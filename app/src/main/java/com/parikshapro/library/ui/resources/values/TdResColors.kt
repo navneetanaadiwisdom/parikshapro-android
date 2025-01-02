@@ -45,21 +45,50 @@ object TdResColors {
     val CHART_3 = Color(0xCCCE8517)
 
 
-    val ParikshaProPurple = Color(0xFF8907B6)
+    val ParikshaProPurple = Color(0xFF6D36DB)
     val ParikshaProPurple10 = Color(0xFF1A0330)
-    val ParikshaProPurple20 = Color(0xFF38046B)
-    val ParikshaProPurple30 = Color(0xFF50029E)
-    val ParikshaProPurple40 = Color(0xFF7230B3)
-    val ParikshaProPurple50 = Color(0xFF9B3ED5)
-    val ParikshaProPurple60 = Color(0xFFB856F4)
-    val ParikshaProPurple70 = Color(0xFFC574F7)
-    val ParikshaProPurple80 = Color(0xFFD192F8)
-    val ParikshaProPurple90 = Color(0xFFE0B8F8)
-    val ParikshaProPurple95 = Color(0xFFF3E3FD)
+    val ParikshaProPurple20 = Color(0xFF2A1A5C)
+    val ParikshaProPurple30 = Color(0xFF5221B5)
+    val ParikshaProPurple40 = Color(0xFF521BBB)
+    val ParikshaProPurple50 = Color(0xFF6D36DB)
+    val ParikshaProPurple60 = Color(0xFF9B81F5)
+    val ParikshaProPurple70 = Color(0xFFC2B0FF)
+    val ParikshaProPurple80 = Color(0xFFD8CDFF)
+    val ParikshaProPurple90 = Color(0xFFE7E0FF)
+    val ParikshaProPurple95 = Color(0xFFF2EEFF)
     val ParikshaProPurple99 = Color(0xFFecfff3)
 
     val ParikshaProPurpleA1 = Color(0xFF8C49CA)
     val ParikshaProPurpleA2 = Color(0xFF8503A5)
+
+//    internal val DarkPurpleGray10 = Color(0xFF201A1B)
+//    internal val DarkPurpleGray20 = Color(0xFF362F30)
+//    internal val DarkPurpleGray90 = Color(0xFFECDFE0)
+//    internal val DarkPurpleGray95 = Color(0xFFFAEEEF)
+//    internal val DarkPurpleGray99 = Color(0xFFFCFCFC)
+//
+//    internal val PurpleGray30 = Color(0xFF4D444C)
+//    internal val PurpleGray50 = Color(0xFF7F747C)
+//    internal val PurpleGray60 = Color(0xFF998D96)
+//    internal val PurpleGray80 = Color(0xFFD0C3CC)
+//    internal val PurpleGray90 = Color(0xFFEDDEE8)
+
+
+    val ParikshaProPink = Color(0xFFF64C72)
+    val ParikshaProPink10 = Color(0xFF3B060E)
+    val ParikshaProPink20 = Color(0xFF6B071E)
+    val ParikshaProPink30 = Color(0xFFa91a3a)
+    val ParikshaProPink40 = Color(0xFFF22654)
+    val ParikshaProPink50 = Color(0xFFF64C72)
+    val ParikshaProPink60 = Color(0xFFf56787)
+    val ParikshaProPink70 = Color(0xFFf892a9)
+    val ParikshaProPink80 = Color(0xFFf9a8ba)
+    val ParikshaProPink90 = Color(0xFFfbbdcb)
+    val ParikshaProPink95 = Color(0xFFfde9ed)
+    val ParikshaProPink99 = Color(0xFFfef4f6)
+
+//    val ParikshaProPinkA1 = Color(0xFF8C49CA)
+//    val ParikshaProPinkA2 = Color(0xFF8503A5)
 
 
     val ParikshaProGreen = Color(0xFF1ADA66)
@@ -80,7 +109,7 @@ object TdResColors {
     val ParikshaProGreenA2 = Color(0xFF30C158)
 
 
-    val ParikshaProYellow = Color(0xFFFFCA10)
+    val ParikshaProYellow = Color(0xFFFFDE98)
     val ParikshaProYellow10 = Color(0xFF463407)
     val ParikshaProYellow20 = Color(0xFF7f6508)
     val ParikshaProYellow30 = Color(0xFFCBA23B)
@@ -98,20 +127,14 @@ object TdResColors {
     val ParikshaProRed40 = Color(0xFFA71A11)
     val ParikshaProRed50 = Color(0xFFC9271C)
 
-    val MedalGold = Color(0xFFFEED5B)
-    val MedalSilver = Color(0xFFC9C9C9)
-    val MedalBronze = Color(0xFFDCA050)
-    val MedalOther = Color(0xFFADF4BD)
 
-
-    val MedalGoldDark = Color(0xFFE3BA28)
-    val MedalSilverDark = Color(0xFFB8B8B8)
-    val MedalBronzeDark = Color(0xFF8C5912)
-    val MedalOtherDark = Color(0xFF8DCD9C)
 
     val StateGreen = Color(0xFF01B047)
     val StateRed = Color(0xFFB73A04)
     val StateErrorRed = Color(0xFFFF4C41)
+    val StateErrorRed10 = Color(0xFF280402)
+    val StateErrorRed80 = Color(0xFFFCA39F)
+    val StateErrorRed90 = Color(0xFFFFDEDC)
 
     val CameraGreen = Color(0xFF20CDC3)
     val CameraBlue = Color(0xFF137EE1)

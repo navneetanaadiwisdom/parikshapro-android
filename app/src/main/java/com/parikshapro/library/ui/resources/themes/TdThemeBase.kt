@@ -17,17 +17,32 @@ object TdThemeBase {
     val colorPrimary50 = TdResColors.ParikshaProPurple50
     val colorPrimary60 = TdResColors.ParikshaProPurple60
     val colorPrimary70 = TdResColors.ParikshaProPurple70
+    val colorPrimary80 = TdResColors.ParikshaProPurple80
     val colorPrimary90 = TdResColors.ParikshaProPurple90
 
-    val colorSecondary = TdResColors.ParikshaProYellow
-    val colorSecondaryDark = TdResColors.ParikshaProYellow40
-    val colorSecondary10 = TdResColors.ParikshaProYellow10
-    val colorSecondary20 = TdResColors.ParikshaProYellow20
-    val colorSecondary30 = TdResColors.ParikshaProYellow30
-    val colorSecondary40 = TdResColors.ParikshaProYellow40
-    val colorSecondary50 = TdResColors.ParikshaProYellow50
-    val colorSecondary60 = TdResColors.ParikshaProYellow60
-    val colorSecondary70 = TdResColors.ParikshaProYellow70
-    val colorSecondary90 = TdResColors.ParikshaProYellow90
-    val colorSecondary99 = TdResColors.ParikshaProYellow99
+    val colorSecondary = TdResColors.ParikshaProPink
+    val colorSecondaryDark = TdResColors.ParikshaProPink40
+    val colorSecondary10 = TdResColors.ParikshaProPink10
+    val colorSecondary20 = TdResColors.ParikshaProPink20
+    val colorSecondary30 = TdResColors.ParikshaProPink30
+    val colorSecondary40 = TdResColors.ParikshaProPink40
+    val colorSecondary50 = TdResColors.ParikshaProPink50
+    val colorSecondary60 = TdResColors.ParikshaProPink60
+    val colorSecondary70 = TdResColors.ParikshaProPink70
+    val colorSecondary80 = TdResColors.ParikshaProPink80
+    val colorSecondary90 = TdResColors.ParikshaProPink90
+    val colorSecondary99 = TdResColors.ParikshaProPink99
+
+    val colorTertiary = TdResColors.ParikshaProYellow
+    val colorTertiaryDark = TdResColors.ParikshaProYellow40
+    val colorTertiary10 = TdResColors.ParikshaProYellow10
+    val colorTertiary20 = TdResColors.ParikshaProYellow20
+    val colorTertiary30 = TdResColors.ParikshaProYellow30
+    val colorTertiary40 = TdResColors.ParikshaProYellow40
+    val colorTertiary50 = TdResColors.ParikshaProYellow50
+    val colorTertiary60 = TdResColors.ParikshaProYellow60
+    val colorTertiary70 = TdResColors.ParikshaProYellow70
+    val colorTertiary80 = TdResColors.ParikshaProYellow80
+    val colorTertiary90 = TdResColors.ParikshaProYellow90
+    val colorTertiary99 = TdResColors.ParikshaProYellow99
 }
