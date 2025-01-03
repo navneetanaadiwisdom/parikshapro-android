@@ -4,4 +4,10 @@
 - https://medium.com/@ramadan123sayed/simple-guide-to-hilt-dependency-injection-in-android-with-jetpack-compose-and-ksp-3ddcbfaad37d
 
 
-##
+## state vs flow
+
+- https://wesalvaro.medium.com/state-vs-stateflow-in-compose-cd13554a57f9
+
+## splash
+
+- https://dev.to/elozino/getting-started-with-splash-screen-in-jetpack-compose-144l

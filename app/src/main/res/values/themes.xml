@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.DayNight.ParikshaProLibrary" parent="android:Theme.Material.Light.NoActionBar" >
+<!--        <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>-->
+<!--        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>-->
 
-    <style name="Theme.ParikshaProLibrary" parent="android:Theme.Material.Light.NoActionBar" />
+    </style>
+
+    <style name="Theme.ParikshaProLibrary" parent="Theme.DayNight.ParikshaProLibrary" />
+
+
+    <style name="NightAdjusted.Theme.Splash" parent="Theme.SplashScreen">
+        <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
+
+
+    <style name="Theme.ParikshaProLibrary.Splash" parent="NightAdjusted.Theme.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>
+        <item name="postSplashScreenTheme">@style/Theme.ParikshaProLibrary</item>
+    </style>
+
 </resources>

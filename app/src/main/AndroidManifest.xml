@@ -12,13 +12,17 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ParikshaProLibrary"
+        android:theme="@style/Theme.ParikshaProLibrary.Splash"
         tools:targetApi="31">
+
+<!--
+            android:theme="@style/Theme.ParikshaProLibrary"-->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.ParikshaProLibrary">
+            android:configChanges="uiMode"
+            android:theme="@style/Theme.ParikshaProLibrary.Splash"
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

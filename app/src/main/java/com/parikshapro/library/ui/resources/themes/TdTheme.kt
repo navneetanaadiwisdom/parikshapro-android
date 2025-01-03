@@ -38,6 +38,21 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  */
 
 object TdThemeM3 {
+
+
+    /**
+     * The default light scrim, as defined by androidx and the platform:
+     * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:activity/activity/src/main/java/androidx/activity/EdgeToEdge.kt;l=35-38;drc=27e7d52e8604a080133e8b842db10c89b4482598
+     */
+    val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+
+    /**
+     * The default dark scrim, as defined by androidx and the platform:
+     * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:activity/activity/src/main/java/androidx/activity/EdgeToEdge.kt;l=40-44;drc=27e7d52e8604a080133e8b842db10c89b4482598
+     */
+    val darkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
+
     val LightColorScheme = lightColorScheme(
         primary = TdThemeBase.colorPrimary40,
         onPrimary = Color.White,
@@ -160,23 +175,40 @@ fun ParikshaProM3Theme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+//    val colorScheme = when {
+//        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+//            val context = LocalContext.current
+//            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+//        }
+//
+//        darkTheme -> {
+//            Log.i("Theme", "DarkMode is On")
+//            TdThemeM3.DarkColorScheme
+//        }
+//        else -> TdThemeM3.DarkColorScheme
+//    }
+
     val colorScheme = when {
+
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
+
         darkTheme -> {
             Log.i("Theme", "DarkMode is On")
             TdThemeM3.DarkColorScheme
         }
-        else -> TdThemeM3.DarkColorScheme
+
+//        else -> if (darkTheme) DarkDefaultColorScheme else LightDefaultColorScheme
+        else -> TdThemeM3.LightColorScheme
     }
 
 //    val systemUiController = rememberSystemUiController()
-    val useDarkIcons = !isSystemInDarkTheme()
+//    val useDarkIcons = !isSystemInDarkTheme()
 
-    val view = LocalView.current
+    /*val view = LocalView.current
     if (!view.isInEditMode) {
 
         SideEffect {
@@ -184,7 +216,7 @@ fun ParikshaProM3Theme(
             window.statusBarColor = Color.Transparent.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
         }
-    }
+    }*/
 
     /*   SideEffect {
    //        systemUiController.isSystemBarsVisible = false
@@ -211,6 +243,6 @@ fun ParikshaProM3Theme(
  */
 data class ThemeSettings(
     val darkTheme: Boolean,
-    val androidTheme: Boolean,
-    val disableDynamicTheming: Boolean,
+//    val androidTheme: Boolean,
+//    val disableDynamicTheming: Boolean,
 )

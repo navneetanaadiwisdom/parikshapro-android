@@ -9,8 +9,8 @@ import javax.inject.Inject
  * Created by Niraj on 2/01/2025
  */
 
-//@HiltViewModel
-class MainViewModel{
+@HiltViewModel
+class MainViewModel @Inject constructor(): ViewModel(){
 
 
 
