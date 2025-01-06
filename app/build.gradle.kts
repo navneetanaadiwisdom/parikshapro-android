@@ -60,6 +60,13 @@ dependencies {
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.androidx.core.splashscreen)
 
+    // adaptive
+    implementation(libs.androidx.material3.adaptive.navigation.suite)
+
+
+//    navigation
+    implementation(libs.androidx.navigation.compose)
+
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 

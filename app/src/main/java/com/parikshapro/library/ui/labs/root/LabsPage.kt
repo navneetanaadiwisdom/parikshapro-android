@@ -1,0 +1,313 @@
+package com.parikshapro.library.ui.labs.root
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.parikshapro.library.ui.labs.NavDirectionsLabs
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.nav.NavDirectionsApp
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+
+/**
+ * Created by Niraj on 3-01-2025.
+ */
+
+@Composable
+fun LabsPage(viewModel: LabsViewModel = hiltViewModel()) {
+
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+
+
+
+    /*  ****************************************
+     *                                              Ui
+     */
+    LabsScreen(
+        uiState = viewModel.uiState,
+
+    )
+
+}
+
+@Composable
+fun LabsScreen(
+
+    modifier: Modifier = Modifier,
+    uiState: LabsUiState,
+//    imagePainter: Painter,
+//    scaleAnimation: Animatable<Float, AnimationVector1D>
+) {
+
+
+    Surface {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
+
+            Spacer(modifier = Modifier.height(30.dp))
+            Spacer(modifier = Modifier.height(20.dp))
+
+           /* Column(
+                modifier = Modifier.padding(horizontal = 12.dp).
+                fillMaxWidth() .background(
+                    TdResDrawable.primaryRadialGradient,
+                    shape = RoundedCornerShape(2.dp)
+                ).padding(12.dp)
+            ) {
+
+                CustomTabOld(Modifier.height(56.dp), items = listOf("AM", "PM"),
+                    topCornerRadius = 28.dp,
+                    bottomCornerRadius = 12.dp,
+                    pSelectedItemIndex = uiState.selectedOldTab - 1,
+
+                    onClick = {
+                        onTabSelect(it + 1, true)
+
+
+                    })
+                Spacer(modifier = Modifier.height(20.dp))
+                CustomTab(Modifier.height(56.dp), items = listOf("AM", "PM", "GM"),
+                    topCornerRadius = 28.dp,
+                    bottomCornerRadius = 12.dp,
+                    pSelectedItemIndex = uiState.selectedTab - 1,
+
+                    onClick = {
+                        onTabSelect(it + 1, false)
+                    })
+            }*/
+
+
+            Spacer(modifier = Modifier.height(20.dp))
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+           // "Main"
+
+            Text(
+                text = "Main", modifier = Modifier
+                    .align(alignment = Alignment.CenterHorizontally)
+                    .padding(0.dp),
+                fontSize = 16.sp
+            )
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Splash.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Launcher")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+//                    LocalNavigationState.dashboardNavigation.setStartDestination(null)
+                    LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsApp.Dashboard.route)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "App")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsLabs.Ui.route)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Ui Elements")
+            }
+
+            /*
+                   Spacer(modifier = Modifier.height(TdResDimens.dp16))
+                   Button(
+                       onClick = { navController.navigate(NavDirectionsApp.HomePage.route) },
+                       modifier = Modifier
+                           .fillMaxWidth()
+                           .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+                   ) {
+                       Text(text = "App")
+                   }
+
+                  Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+
+
+                   Button(
+                       onClick = { navController.navigate("${NavDirectionsApp.SensorDetailPage.route}/${Sensor.TYPE_GRAVITY}") },
+
+                       modifier = Modifier
+                           .fillMaxWidth()
+                           .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+                   ) {
+                       Text(text = "Sensor Detail")
+                   }*/
+
+
+
+
+
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp20))
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+            Text(
+                text = "Section", modifier = Modifier
+                    .align(alignment = Alignment.CenterHorizontally)
+                    .padding(0.dp),
+                fontSize = 16.sp
+            )
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+
+            /*Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    navController.navigate(NavDirectionsLabs.ViewPager.route)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "View Pager")
+            }*/
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Reset  Pref")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Login")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+           //
+            //
+            Spacer(modifier = Modifier.height(TdResDimens.dp20))
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+            Text(
+                text = "Others", modifier = Modifier
+                    .align(alignment = Alignment.CenterHorizontally)
+                    .padding(0.dp),
+                fontSize = 16.sp
+            )
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+//                    getAccessToken()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Access Token")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+//                    syncContact()
+//                    pickImage = true
+//                    LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsApp.SyncContact.route)
+
+                },
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Image Pick ")
+            }
+
+
+
+
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsLabs.Widgets.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "WidgetsTest")
+            }
+
+
+
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp36))
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LabsPreview() {
+    ParikshaProLibraryTheme {
+        LabsScreen(uiState = LabsUiState())
+    }
+}

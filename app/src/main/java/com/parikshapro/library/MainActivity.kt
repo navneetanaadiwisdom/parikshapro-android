@@ -10,7 +10,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.parikshapro.library.ui.MainViewModel
+import com.parikshapro.library.ui.nav.NavGraphApp
 import com.parikshapro.library.ui.resources.themes.ParikshaProM3Theme
 import com.parikshapro.library.ui.resources.themes.TdThemeM3
 import com.parikshapro.library.ui.resources.themes.ThemeSettings
@@ -146,12 +149,21 @@ class MainActivity : ComponentActivity() {
 
             ) {
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+//                    Greeting("Android")
+                    NavGraphApp()
+
                 }
+//
+//                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+//                    Greeting(
+//                        name = "Android",
+//                        modifier = Modifier.padding(innerPadding)
+//                    )
+//                }
 
             }
 //            ParikshaProLibraryTheme {
@@ -178,6 +190,8 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun GreetingPreview() {
     ParikshaProLibraryTheme {
-        Greeting("Android")
+
+        NavGraphApp()
+//        Greeting("Android")
     }
 }

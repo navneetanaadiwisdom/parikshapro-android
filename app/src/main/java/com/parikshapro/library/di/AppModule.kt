@@ -1,0 +1,38 @@
+package com.parikshapro.library.di
+
+import com.parikshapro.library.ui.nav.AppNavigator
+import com.parikshapro.library.ui.nav.impl.DashboardAppNavigator
+import com.parikshapro.library.ui.nav.impl.RootAppNavigator
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Named
+import javax.inject.Singleton
+
+/**
+ *Created by Niraj on 3-01-2025
+ */
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class AppModule {
+
+    companion object {
+        const val NAVIGATOR_ROOT = "navigator.root"
+        const val NAVIGATOR_DASHBOARD = "navigator.dashboard"
+    }
+
+
+    @Named(NAVIGATOR_ROOT)
+    @Singleton
+    @Binds
+    abstract fun bindAppNavigator(appNavigatorImpl: RootAppNavigator): AppNavigator
+
+    @Named(NAVIGATOR_DASHBOARD)
+    @Singleton
+    @Binds
+    abstract fun bindAppNavigatorDashboard(appNavigatorImpl: DashboardAppNavigator): AppNavigator
+
+
+}

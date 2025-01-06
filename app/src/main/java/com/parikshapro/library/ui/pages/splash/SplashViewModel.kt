@@ -14,7 +14,7 @@ import javax.inject.Inject
 import javax.inject.Named
 
 /**
- *Created by Niraj on 05-03-2024
+ *Created by Niraj on 03-01-2025
  */
 
 data class SplashUiState(
