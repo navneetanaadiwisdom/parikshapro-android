@@ -1,0 +1,299 @@
+package com.parikshapro.library.ui.pages.dashboard
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
+import com.parikshapro.library.R
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.nav.NavigationHelper
+import com.parikshapro.library.ui.nav.NavigationIntent
+import com.parikshapro.library.ui.resources.drawable.TdResDrawable
+import com.parikshapro.library.ui.resources.themes.ParikshaProM3Theme
+import com.parikshapro.library.ui.resources.themes.TdThemeBase
+import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import timber.log.Timber
+
+/**
+ * Created by Niraj on 6-01-2025.
+ */
+@SuppressLint("RestrictedApi")
+@Composable
+fun DashboardPage(
+    viewModel: DashboardViewModel = hiltViewModel()
+) {
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val navController = rememberNavController()
+    LocalNavigationState.dashboardNavigation.setNavController(navController)
+
+    val context = LocalContext.current
+
+
+    LaunchedEffect(navController) {
+        Timber.d("dashboardNavigation LaunchedEffect")
+        LocalNavigationState.dashboardNavigation.getNavController.addOnDestinationChangedListener { controller, _, _ ->
+            val routes = controller
+                .currentDestination?.route
+//                .map { it.destination.route }
+//                .joinToString(", ")
+
+            /*if (routes == NavDirectionsDashboard.Others.route ||
+                routes == NavDirectionsDashboard.Estra.route
+            ) {
+                viewModel.clearTabSelection()
+            }*/
+
+
+            /*if( routes == NavDirectionsDashboard.SubscriptionRequest.route){
+                viewModel.onTabSelect()
+            }*/
+
+            // TODO add timer
+
+
+            Timber.d("dashboardNavigation BackStack: $routes")
+        }
+    }
+
+
+
+    /*
+        NavigationEffects(
+            navigationChannel = viewModel.navigationChannel,
+        )*/
+    SideEffect {
+        Timber.d(" DashboardPage LocalNavigationState: ${LocalNavigationState.dashboardNavigation.getStartDestination}")
+    }
+    NavigationEffects(
+        navigationChannel = viewModel.navigationChannel,
+    )
+
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
+
+    Box() {
+        DashboardScreen(snackbarHostState, viewModel.uiState,
+            onTabSelect = { viewModel.onTabSelect(it) },
+
+
+        )
+
+        if (viewModel.uiState.isInProgress) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .clickable { }
+                    .background(color = Color.Black.copy(alpha = 0.5f)),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.width(64.dp),
+                )
+            }
+        }
+
+
+
+    }
+
+
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun DashboardScreen(
+    snackbarHostState: SnackbarHostState,
+    uiSate: DashboardUiState,
+    navController: NavHostController? = null,
+    colorScheme: ColorScheme = MaterialTheme.colorScheme,
+    onTabSelect: (index: Int) -> Unit = {},
+
+) {
+    val lazyListState = rememberLazyListState()
+
+    val scope = rememberCoroutineScope()
+
+    val firstVisibleItemIndex = remember {
+        lazyListState.firstVisibleItemIndex
+    }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+
+
+
+
+
+
+    DashboardScaffold(drawerState= drawerState,
+        currentTabRoute = UiConstants.DashboardTabs.HOME) {
+        Scaffold(
+            modifier = Modifier
+                .background(
+                    TdResDrawable.surfaceRadialGradient(colorScheme)
+                ),
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            topBar = {
+                TopAppBar(
+
+
+                    colors = if (firstVisibleItemIndex > 0) TopAppBarDefaults.topAppBarColors(
+
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.1f), //Add your own color here, just to clarify.
+                    ) else TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent //Add your own color here, just to clarify.
+                    ),
+
+//                TopAppBarDefaults.smallTopAppBarColors(
+//                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+//                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+//                ),
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            scope.launch {
+                                if (drawerState.isClosed) {
+                                    drawerState.open()
+                                } else {
+                                    drawerState.close()
+                                }
+                            }
+                        }) {
+
+                            Icon(painterResource(R.drawable.ic_if_drawer_menu), contentDescription = "Menu")
+                        }
+                    }
+                   ,
+                    title = {
+
+                        Text("Top app bar")
+                    }
+                )
+            },
+        ) { innerPadding ->
+
+//        val modifier = Modifier.padding(innerPadding)
+            NavHost(
+                modifier = Modifier
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding()
+                    .fillMaxSize()
+                    .background(
+                        TdResDrawable.surfaceRadialGradient(colorScheme)
+                    )
+                    .padding(innerPadding),
+                navController = LocalNavigationState.dashboardNavigation.getNavController,
+                startDestination = UiConstants.AppRoute.DASHBOARD,
+//            route = UiConstants.AppRoute.ROOT
+            ) {
+//            composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
+
+                dashboardGraph(
+                    LocalNavigationState.dashboardNavigation,
+                    UiConstants.AppRoute.DASHBOARD,
+                    snackbarHostState,
+                    uiSate
+                )
+            }
+
+        }
+    }
+}
+
+//@Preview(showBackground = true)
+//@Composable
+//fun DashboardPreview() {
+//
+//    val snackbarHostState = remember { SnackbarHostState() }
+//    ParikshaProM3Theme  {
+//        DashboardScreen(snackbarHostState = snackbarHostState, DashboardUiState())
+//    }
+//}
+
+
+@Composable
+fun NavigationEffects(
+    navigationChannel: Channel<NavigationIntent>,
+//    navHostController: NavHostController
+) {
+    val activity = (LocalContext.current as? Activity)
+    LaunchedEffect(activity, navigationChannel) {
+        navigationChannel.receiveAsFlow().collect { intent ->
+            if (activity?.isFinishing == true) {
+                return@collect
+            }
+            when (intent) {
+                is NavigationIntent.NavigationIntentBack -> {
+
+                    NavigationHelper.navigateBack(intent)
+                }
+
+                is NavigationIntent.NavigationIntentInApp -> {
+                    NavigationHelper.navigationIntentInApp(intent)
+                }
+
+                is NavigationIntent.NavigationIntentOtherApp -> {
+                    NavigationHelper.navigationIntentOtherApp(intent)
+                }
+            }
+        }
+    }
+}

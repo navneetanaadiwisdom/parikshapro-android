@@ -6,6 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.AppNavigator
+import com.parikshapro.library.ui.nav.NavDirectionsApp
+import com.parikshapro.library.ui.pages.dashboard.NavDirectionsDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
@@ -27,7 +32,7 @@ data class SplashUiState(
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-//    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context
 ) : ViewModel() {
 
@@ -41,6 +46,28 @@ class SplashViewModel @Inject constructor(
   */
 
 
+     fun navigateToHome() {
+
+        appNavigator.tryNavigateToOtherApp(
+            route = null,
+            startRoute = NavDirectionsDashboard.Root.route,
+            appRoute = UiConstants.AppRoute.DASHBOARD,
+            popUpToRoute = NavDirectionsApp.Splash.route,
+            inclusive = true
+        )
+    }
+
+
+    /*private fun navigateToHome() {
+
+        appNavigator.tryNavigateToOtherApp(
+            route = null,
+            startRoute = NavDirectionsDashboard.TodayQuiz.route,
+            appRoute = UiConstants.AppRoute.DASHBOARD,
+            popUpToRoute = NavDirectionsApp.Splash.route,
+            inclusive = true
+        )
+    }*/
 
 
     /* ******************************************************************

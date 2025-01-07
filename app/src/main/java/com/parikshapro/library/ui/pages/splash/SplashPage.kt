@@ -39,6 +39,29 @@ fun SplashPage(viewModel: SplashViewModel = hiltViewModel()) {
 //        )
 
 
+    LaunchedEffect(key1 = true) {
+        /*scaleAnimation.animateTo(
+            targetValue = 0.5F,
+            animationSpec = tween(
+                durationMillis = durationMillisAnimation,
+                easing = {
+                    OvershootInterpolator(3F).getInterpolation(it)
+                }
+            )
+        )*/
+
+        delay(timeMillis = 1000)
+
+        viewModel.navigateToHome()
+//        navController.navigate(NavDirectionsApp.HomePage.route)
+
+        /*navController.navigate(route = DestinationScreen.MainScreenDest.route) {
+            popUpTo(route = DestinationScreen.SplashScreenDest.route) {
+                inclusive = true
+            }
+        }*/
+    }
+
     Box(){
         SplashScreen()
 

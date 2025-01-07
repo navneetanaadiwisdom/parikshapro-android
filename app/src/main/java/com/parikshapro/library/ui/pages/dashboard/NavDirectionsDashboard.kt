@@ -1,0 +1,52 @@
+package com.parikshapro.library.ui.pages.dashboard
+
+import android.net.Uri
+import androidx.compose.material3.SnackbarHostState
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import androidx.navigation.navigation
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.MultiNavigationAppState
+import com.parikshapro.library.ui.pages.dashboard.home.DashboardHomePage
+import com.parikshapro.library.ui.pages.dashboard.root.DashboardRootPage
+import timber.log.Timber
+
+
+/**
+ * Created by Niraj on 6-01-2025.
+ */
+sealed class NavDirectionsDashboard(val route: String) {
+    object Root : NavDirectionsDashboard("dashboard-root")
+
+    object Home : NavDirectionsDashboard(UiConstants.DashboardTabs.HOME)
+    object Seats : NavDirectionsDashboard(UiConstants.DashboardTabs.SEATS)
+    object Students : NavDirectionsDashboard(UiConstants.DashboardTabs.STUDENTS)
+
+    object Payments : NavDirectionsDashboard(UiConstants.DashboardTabs.PAYMENTS)
+
+    //
+
+
+
+}
+
+
+//@OptIn(ExperimentalPagerApi::class)
+fun NavGraphBuilder.dashboardGraph(
+    appState: MultiNavigationAppState, route: String,
+    snackbarHostState: SnackbarHostState,
+    uiSate: DashboardUiState = DashboardUiState(),
+) {
+    var parsedParams = Uri.parse(appState.getStartDestination)
+
+    Timber.d("dashboardGraph : ${appState.getStartDestination}")
+    navigation(startDestination = appState.getStartDestination, route = route) {
+        composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
+
+        composable(NavDirectionsDashboard.Home.route) { DashboardHomePage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Seats.route) { DashboardHomePage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Students.route) { DashboardHomePage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Payments.route) { DashboardHomePage(snackbarHostState) }
+
+    }
+}

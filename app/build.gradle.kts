@@ -73,6 +73,9 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.jakewharton.timber)
+
+    // event
+    implementation(libs.compose.state.events)
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -11,6 +11,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.ui.labs.labsGraph
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.dashboard.DashboardPage
+import com.parikshapro.library.ui.pages.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -33,8 +35,9 @@ fun NavGraphApp(viewModel: NavDirectionsViewModel =  hiltViewModel()) {
     LocalNavigationState = MultiNavigationStates(
         rootNavigation = rememberMultiNavigationAppState(startDestination =
         if(BuildConfig.DEBUG_OVERALL)  "labs1" else NavDirectionsApp.Splash.route),
-     dashboardNavigation = rememberMultiNavigationAppState(startDestination = "dsd"),// NavDirectionsDashboard.Root.route),
+     dashboardNavigation =  rememberMultiNavigationAppState(startDestination =  NavDirectionsDashboard.Root.route),
     )
+    // rememberMultiNavigationAppState(startDestination = "dsd"),
     LocalNavigationState.rootNavigation.setNavController(rememberNavController())
 
 
@@ -53,7 +56,7 @@ fun NavGraphApp(viewModel: NavDirectionsViewModel =  hiltViewModel()) {
         labsGraph(LocalNavigationState.rootNavigation.getNavController)
         composable(NavDirectionsApp.Splash.route) { SplashPage() }
 
-        composable(NavDirectionsApp.Dashboard.route) { SplashPage() }
+        composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
     }
 }
 
