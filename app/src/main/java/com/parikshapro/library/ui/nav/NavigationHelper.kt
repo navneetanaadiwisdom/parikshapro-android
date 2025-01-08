@@ -51,6 +51,8 @@ object NavigationHelper {
     }
 
     fun navigationIntentOtherApp(intent: NavigationIntent.NavigationIntentOtherApp){
+        // TODO do check if app root is ready to load into other app if the other app routes are in background of current app
+
         val navHostSelfController =  getNavigation(intent.selfAppRoute).getNavController //LocalNavigationState.dashboardNavigation.getNavController
 
         if(intent.popUpToInRoute!=null){

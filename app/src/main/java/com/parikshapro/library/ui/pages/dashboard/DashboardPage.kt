@@ -59,6 +59,7 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.NavigationHelper
 import com.parikshapro.library.ui.nav.NavigationIntent
+import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.themes.ParikshaProM3Theme
 import com.parikshapro.library.ui.resources.themes.TdThemeBase
@@ -92,6 +93,8 @@ fun DashboardPage(
                 .currentDestination?.route
 //                .map { it.destination.route }
 //                .joinToString(", ")
+
+            viewModel.onCurrentRouteChange(routes)
 
             /*if (routes == NavDirectionsDashboard.Others.route ||
                 routes == NavDirectionsDashboard.Estra.route
@@ -133,7 +136,7 @@ fun DashboardPage(
 
     Box() {
         DashboardScreen(snackbarHostState, viewModel.uiState,
-            onTabSelect = { viewModel.onTabSelect(it) },
+            onTabSelected = { viewModel.onTabSelected(it) },
 
 
         )
@@ -167,9 +170,9 @@ fun DashboardScreen(
     uiSate: DashboardUiState,
     navController: NavHostController? = null,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
-    onTabSelect: (index: Int) -> Unit = {},
+    onTabSelected: (tab: DashboardTabItem)  -> Unit = {},
 
-) {
+    ) {
     val lazyListState = rememberLazyListState()
 
     val scope = rememberCoroutineScope()
@@ -185,7 +188,8 @@ fun DashboardScreen(
 
 
     DashboardScaffold(drawerState= drawerState,
-        currentTabRoute = UiConstants.DashboardTabs.HOME) {
+        currentTabRoute = uiSate.activeTab,
+        onTabSelected = onTabSelected) {
         Scaffold(
             modifier = Modifier
                 .background(

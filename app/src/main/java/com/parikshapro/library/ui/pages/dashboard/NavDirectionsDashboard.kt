@@ -9,6 +9,7 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.MultiNavigationAppState
 import com.parikshapro.library.ui.pages.dashboard.home.DashboardHomePage
 import com.parikshapro.library.ui.pages.dashboard.root.DashboardRootPage
+import com.parikshapro.library.ui.pages.dashboard.seats.SeatsPage
 import timber.log.Timber
 
 
@@ -44,7 +45,7 @@ fun NavGraphBuilder.dashboardGraph(
         composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
 
         composable(NavDirectionsDashboard.Home.route) { DashboardHomePage(snackbarHostState) }
-        composable(NavDirectionsDashboard.Seats.route) { DashboardHomePage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Seats.route) { SeatsPage(snackbarHostState) }
         composable(NavDirectionsDashboard.Students.route) { DashboardHomePage(snackbarHostState) }
         composable(NavDirectionsDashboard.Payments.route) { DashboardHomePage(snackbarHostState) }
 

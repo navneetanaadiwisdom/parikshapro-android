@@ -8,7 +8,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.AppNavigator
+import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEvent
 import de.palm.composestateevents.StateEventWithContent
@@ -28,11 +30,19 @@ import javax.inject.Named
  */
 data class DashboardUiState(
     val state: Int = 0,
-    val activeTab: Int = 0,
+    val activeTabIndex: Int = 0,
     val isInProgress: Boolean = false,
     val isIntroOpen: Boolean = false,
 //    val isInitialHomeLoaded: Boolean = false,
     val currentRoute: String = NavDirectionsDashboard.Root.route,
+    val activeTab: String? = null,
+
+    val navigationTabs: List<DashboardTabItem> = UiConstants.DashboardRoutes.TABS.map {
+        DashboardTabItem(
+            tabName = UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(it, ""),
+            inApp = true, tabRoute = it
+        )
+    },
 
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 )
@@ -57,18 +67,17 @@ class DashboardViewModel @Inject constructor(
     }
 
 
-
     fun navigateBack() {
         appNavigator.tryNavigateBack()
     }
 
     fun clearTabSelection() {
         Timber.d("#activeTab: clearTabSelection")
-        uiState = uiState.copy(activeTab = 0)
+        uiState = uiState.copy(activeTabIndex = 0)
     }
 
     fun onTabSelect(index: Int) {
-        if (index == uiState.activeTab) {
+        if (index == uiState.activeTabIndex) {
             return
         }
         val popupto = when (uiState.activeTab) {
@@ -79,34 +88,33 @@ class DashboardViewModel @Inject constructor(
         }
 
         Timber.d("#activeTab: onTabSelect ${index}")
-        uiState = uiState.copy(activeTab = index)
+        uiState = uiState.copy(activeTabIndex = index)
 
 
+        /*  when (index) {
+              1 -> appNavigator.tryNavigateToInApp(
+                  NavDirectionsDashboard.YesterdayQuiz.route,
+                  popUpToRoute = popupto,
+                  inclusive = true
+              )
 
-      /*  when (index) {
-            1 -> appNavigator.tryNavigateToInApp(
-                NavDirectionsDashboard.YesterdayQuiz.route,
-                popUpToRoute = popupto,
-                inclusive = true
-            )
+              2 -> appNavigator.tryNavigateToInApp(
+                  NavDirectionsDashboard.Leaderboard.route,
+                  popUpToRoute = popupto,
+                  inclusive = true
+              )
 
-            2 -> appNavigator.tryNavigateToInApp(
-                NavDirectionsDashboard.Leaderboard.route,
-                popUpToRoute = popupto,
-                inclusive = true
-            )
-
-            3 -> appNavigator.tryNavigateToInApp(
-                NavDirectionsDashboard.MyProfile.route,
-                popUpToRoute = popupto,
-                inclusive = true
-            )
-        }*/
+              3 -> appNavigator.tryNavigateToInApp(
+                  NavDirectionsDashboard.MyProfile.route,
+                  popUpToRoute = popupto,
+                  inclusive = true
+              )
+          }*/
 
     }
 
     fun setCurrentRoute(routes: String) {
-        uiState = uiState.copy(currentRoute = routes)
+
     }
 
 
@@ -126,11 +134,35 @@ class DashboardViewModel @Inject constructor(
     }
 
 
-
     /* *******************************************************************************
      *                                      Navigation
      */
 
+
+    fun onTabSelected(tab: DashboardTabItem) {
+
+        appNavigator.tryNavigateToInApp(
+            tab.tabRoute,
+            popUpToRoute = uiState.activeTab, inclusive = true,
+        )
+    }
+
+
+
+    fun onCurrentRouteChange(routes: String?) {
+
+        if (routes == null) return;
+        uiState = uiState.copy(currentRoute = routes)
+
+        if (routes == NavDirectionsDashboard.Home.route ||
+            routes == NavDirectionsDashboard.Seats.route ||
+            routes == NavDirectionsDashboard.Payments.route ||
+            routes == NavDirectionsDashboard.Students.route
+        ) {
+            uiState = uiState.copy(activeTab = routes)
+        } else {
+        }
+    }
 
 
     /* ***********************************************************************************
@@ -140,7 +172,6 @@ class DashboardViewModel @Inject constructor(
     /* *************************************************************************************
      *                                        Firebase Dynamic Link
      */
-
 
 
     /* ******************************************************************************

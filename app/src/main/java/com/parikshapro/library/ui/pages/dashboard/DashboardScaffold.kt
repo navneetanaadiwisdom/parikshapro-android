@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.dashboard
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -28,9 +29,11 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowHeightSizeClass
+import androidx.compose.ui.util.fastFirst
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
@@ -48,14 +51,91 @@ fun DashboardScaffold(
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
     currentTabRoute: String? = null,
 
+    onTabSelected: (tab: DashboardTabItem) -> Unit = {},
     content: @Composable () -> Unit,
-){
 
-    DashboardScaffoldDrawer(drawerState) {
+    ) {
+
+    DashboardScaffoldLayout(drawerState, sideContent = {
+        DashboardScaffoldDrawer()
+    }) {
         DashboardScaffoldInner(
-            currentTabRoute = currentTabRoute
+            currentTabRoute = currentTabRoute,
+            onTabSelected = onTabSelected
+
         ) {
             content()
+        }
+    }
+
+}
+
+@Composable
+fun DashboardScaffoldLayout(
+    drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
+    windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
+    sideContent: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val layoutTypeDrawer = NavigationSuiteScaffoldDefaults
+        .calculateFromAdaptiveInfoForPermanentDrawer(windowAdaptiveInfo)
+    val isNavigationDrawerPermanent = layoutTypeDrawer == NavigationSuiteType.NavigationDrawer
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = !isNavigationDrawerPermanent,
+        drawerContent = {
+            if (!isNavigationDrawerPermanent) sideContent()
+        },
+    ) {
+
+//    DashboardScaffoldDrawer
+        Layout({
+            // Wrap the navigation suite and content composables each in a Box to not propagate the
+            // parent's (Surface) min constraints to its children (see b/312664933).
+            Box(Modifier.layoutId(DashboardLayoutSideIdTag)) {
+
+                if (isNavigationDrawerPermanent) sideContent()
+            }
+            Box(Modifier.layoutId(DashboardLayoutContentIdTag)) { content() }
+        }) { measurables, constraints ->
+            val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+            // Find the navigation suite composable through it's layoutId tag
+            val navigationPlaceable =
+                measurables
+                    .fastFirst { it.layoutId == DashboardLayoutSideIdTag }
+                    .measure(looseConstraints)
+            val isNavigationDrawer = layoutTypeDrawer == NavigationSuiteType.NavigationDrawer
+            val layoutHeight = constraints.maxHeight
+            val layoutWidth = constraints.maxWidth
+            // Find the content composable through it's layoutId tag
+            val contentPlaceable =
+                measurables
+                    .fastFirst { it.layoutId == DashboardLayoutContentIdTag }
+                    .measure(
+                        if (isNavigationDrawer) {
+                            constraints.copy(
+                                minWidth = layoutWidth - navigationPlaceable.width,
+                                maxWidth = layoutWidth - navigationPlaceable.width
+                            )
+
+                        } else {
+                            constraints
+                        }
+                    )
+
+            layout(layoutWidth, layoutHeight) {
+                if (isNavigationDrawer) {
+                    // Place the navigation component at the start of the screen.
+                    navigationPlaceable.placeRelative(0, 0)
+                    // Place content to the side of the navigation component.
+                    contentPlaceable.placeRelative((navigationPlaceable.width), 0)
+                } else {
+                    // Place the navigation component at the start of the screen.
+                    navigationPlaceable.placeRelative(0, 0)
+                    // Place content to the side of the navigation component.
+                    contentPlaceable.placeRelative((navigationPlaceable.width), 0)
+                }
+            }
         }
     }
 
@@ -70,8 +150,10 @@ fun DashboardScaffoldInner(
 
     currentTabRoute: String? = null,
 
+    onTabSelected: (tab: DashboardTabItem) -> Unit = {},
     content: @Composable () -> Unit,
-){
+
+    ) {
 
     Timber.d("windowAdaptiveInfo: ${windowAdaptiveInfo.windowPosture}")
     Timber.d("windowAdaptiveInfo: ${windowAdaptiveInfo.windowSizeClass}")
@@ -82,7 +164,7 @@ fun DashboardScaffoldInner(
     val navigationSelectedItemColor = MaterialTheme.colorScheme.onPrimaryContainer;
 
     val navigationContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val  navigationIndicatorColor = MaterialTheme.colorScheme.primaryContainer
+    val navigationIndicatorColor = MaterialTheme.colorScheme.primaryContainer
     val navigationSuiteItemColors = NavigationSuiteItemColors(
         navigationBarItemColors = NavigationBarItemDefaults.colors(
             selectedIconColor = navigationSelectedItemColor,
@@ -106,8 +188,12 @@ fun DashboardScaffoldInner(
         ),
     )
 
-    val navigation = UiConstants.DashboardRoutes.TABS.map { DashboardTabItem(tabName = UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(it, ""),
-        inApp = true, tabRoute = it) }
+    val navigation = UiConstants.DashboardRoutes.TABS.map {
+        DashboardTabItem(
+            tabName = UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(it, ""),
+            inApp = true, tabRoute = it
+        )
+    }
 
     NavigationSuiteScaffold(
 
@@ -116,20 +202,23 @@ fun DashboardScaffoldInner(
             navigation.forEach {
 
                 item(
-                    selected = currentTabRoute== it.tabRoute,
+                    selected = currentTabRoute == it.tabRoute,
                     icon = {
-                        UiConstants.DashboardRoutes.ROUTE_ICONS[it.tabRoute]?.let {
-                            icon -> Icon(painterResource(icon), contentDescription = it.tabName)
+                        UiConstants.DashboardRoutes.ROUTE_ICONS[it.tabRoute]?.let { icon ->
+                            Icon(painterResource(icon), contentDescription = it.tabName)
                         }
                     },
                     label = {
-                    Text(UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(
-                        key = it.tabRoute,
-                        defaultValue = ""
-                    ))
+                        Text(
+                            UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(
+                                key = it.tabRoute,
+                                defaultValue = ""
+                            )
+                        )
 
                     },
                     onClick = {
+                        onTabSelected(it)
 
                     }
 
@@ -137,35 +226,7 @@ fun DashboardScaffoldInner(
 
             }
 
-            /*
-            item(
-                selected = selected,
-                onClick = { appState.navigateToTopLevelDestination(destination) },
-                icon = {
-                    Icon(
-                        imageVector = destination.unselectedIcon,
-                        contentDescription = null,
-                    )
-                },
-                selectedIcon = {
-                    Icon(
-                        imageVector = destination.selectedIcon,
-                        contentDescription = null,
-                    )
-                },
-                label = { Text(stringResource(destination.iconTextId)) },
-                modifier =
-                Modifier
-                    .testTag("NiaNavItem")
-                    .then(if (hasUnread) Modifier.notificationDot() else Modifier),
-            )
 
-
-             */
-//            NiaNavigationSuiteScope(
-//                navigationSuiteScope = this,
-//                navigationSuiteItemColors = navigationSuiteItemColors,
-//            ).run(navigationSuiteItems)
         },
         layoutType = layoutTypeTab,
         containerColor = Color.Transparent,
@@ -181,90 +242,74 @@ fun DashboardScaffoldInner(
     }
 
 
-
 }
 
 
 @Composable
 fun DashboardScaffoldDrawer(
-    drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
-    windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
+) {
+    ModalDrawerSheet {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Drawer Title",
+                modifier = Modifier.padding(16.dp),
+                style = MaterialTheme.typography.titleLarge
+            )
+            HorizontalDivider()
 
-    content: @Composable () -> Unit,
-){
-    val layoutTypeDrawer = NavigationSuiteScaffoldDefaults
-        .calculateFromAdaptiveInfoForDrawer(windowAdaptiveInfo)
+            Text(
+                "Section 1",
+                modifier = Modifier.padding(16.dp),
+                style = MaterialTheme.typography.titleMedium
+            )
 
-
-    ModalNavigationDrawer(
-
-        drawerContent = {
-            ModalDrawerSheet {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Spacer(Modifier.height(12.dp))
-                    Text("Drawer Title", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
-                    HorizontalDivider()
-
-                    Text("Section 1", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-
-                    Spacer(Modifier.height(12.dp))
-                }
-            }
-        },
-        drawerState = drawerState
-    ) {
-
-        content()
-
+            Spacer(Modifier.height(12.dp))
+        }
     }
+
 
 }
 
-fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForDrawer(adaptiveInfo: WindowAdaptiveInfo) : NavigationSuiteType {
 
-//    var layoutType =  with(adaptiveInfo) {
-//        if (
-//            windowPosture.isTabletop ||
-//            windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.COMPACT
-//        ) {
-//            NavigationSuiteType.NavigationBar
-//        } else if (
-//            windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED ||
-//            windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.MEDIUM
-//        ) {
-//            NavigationSuiteType.NavigationRail
-//        } else {
-//            NavigationSuiteType.NavigationDrawer
-//        }
-//    }
+fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForPermanentDrawer(adaptiveInfo: WindowAdaptiveInfo): NavigationSuiteType {
+
+
 //
-    var layoutType =  calculateFromAdaptiveInfo(adaptiveInfo);
-
-    if(layoutType== NavigationSuiteType.NavigationBar){
-        return NavigationSuiteType.NavigationDrawer
+    var layoutType = calculateFromAdaptiveInfo(adaptiveInfo);
+    with(adaptiveInfo) {
+        if (layoutType == NavigationSuiteType.NavigationRail && windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+        ) {
+            layoutType = NavigationSuiteType.NavigationDrawer
+        }
     }
 
-    return  layoutType
+    return layoutType
 
 }
 
 
-fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForTab(adaptiveInfo: WindowAdaptiveInfo) : NavigationSuiteType {
+fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForTab(adaptiveInfo: WindowAdaptiveInfo): NavigationSuiteType {
 
-    return   with(adaptiveInfo) {
+    return with(adaptiveInfo) {
         if (
             windowPosture.isTabletop ||
             windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT
         ) {
             Timber.d("calculateFromAdaptiveInfoForTab: 1")
             NavigationSuiteType.NavigationBar
-        } else if ( windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.MEDIUM
+        } else if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.MEDIUM
         ) {
             Timber.d("calculateFromAdaptiveInfoForTab: 2")
             NavigationSuiteType.NavigationRail
+        } else if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+        ) {
+            Timber.d("calculateFromAdaptiveInfoForTab: 2")
+            NavigationSuiteType.None
         } else {
             Timber.d("calculateFromAdaptiveInfoForTab: 3")
 
@@ -276,4 +321,7 @@ fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForTab(adaptiveInfo
 
 }
 
+
+private const val DashboardLayoutSideIdTag = "navigationSuite"
+private const val DashboardLayoutContentIdTag = "content"
 
