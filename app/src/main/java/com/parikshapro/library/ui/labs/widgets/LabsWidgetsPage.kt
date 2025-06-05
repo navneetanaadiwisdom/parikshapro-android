@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 
 /**
@@ -24,25 +26,28 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
  */
 @Composable
 fun LabsWidgetsPage() {
-    Surface {
+    Surface(
+        color = Color.Transparent,
+        modifier = Modifier.background(Color.Transparent)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
+                .background(Color.White.copy(alpha = 0.2f))
                 .padding(12.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
 
             Spacer(modifier = Modifier.height(30.dp))
             Spacer(modifier = Modifier.height(20.dp))
-            Divider(color = Color.White, thickness = TdResDimens.dp1)
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
             Text(
                 text = "Main", modifier = Modifier
                     .align(alignment = Alignment.CenterHorizontally)
                     .padding(0.dp),
                 fontSize = 16.sp
             )
-            Divider(color = Color.White, thickness = TdResDimens.dp1)
+            HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
 
