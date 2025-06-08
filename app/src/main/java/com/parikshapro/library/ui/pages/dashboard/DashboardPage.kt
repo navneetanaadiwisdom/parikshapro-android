@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.pages.dashboard
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -278,7 +279,7 @@ fun NavigationEffects(
     navigationChannel: Channel<NavigationIntent>,
 //    navHostController: NavHostController
 ) {
-    val activity = (LocalContext.current as? Activity)
+    val activity = (LocalActivity.current)
     LaunchedEffect(activity, navigationChannel) {
         navigationChannel.receiveAsFlow().collect { intent ->
             if (activity?.isFinishing == true) {

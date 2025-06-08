@@ -1,0 +1,23 @@
+package com.parikshapro.library.types.users
+
+import com.squareup.moshi.JsonClass
+
+
+/**
+ * Created by Niraj on 8/06/2025
+ */
+@JsonClass(generateAdapter = true)
+data class UserRM(
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val gender: String? = null,
+    val contact: String? = null,
+    val whatsAppContact: String? = null,
+    val emailId: String? = null,
+    val username: String? = null,
+    val password: String? = null,
+    val confirmPassword: String? = null,
+    val sameAsContact: Boolean? = null,
+    val role: String? = null,
+    val tenantId: String
+)

@@ -18,20 +18,20 @@ https://bk.parikshapro.com/library/tenant/validate/lib123
 
   ```json
   {
-    "tenantId": "lib123",
-    "organizationName": null,
-    "emailId": "junkielabs.test@gmail.com",
-    "logoPath": null,
-    "contact": "9393949043",
-    "whatsAppContact": null,
-    "address": null,
-    "city": null,
-    "state": null,
-    "zipcode": null,
-    "country": "India",
-    "isActive": true,
-    "qrCodePath": null
-  }
+  "tenantId": "lib123",
+  "organizationName": null,
+  "emailId": "junkielabs.test@gmail.com",
+  "logoPath": null,
+  "contact": "9393949043",
+  "whatsAppContact": null,
+  "address": null,
+  "city": null,
+  "state": null,
+  "zipcode": null,
+  "country": "India",
+  "isActive": true,
+  "qrCodePath": null
+}
   ```
 
 ### Craete POST
@@ -40,26 +40,26 @@ https://bk.parikshapro.com/library/tenant/create
 
   ```json
   {
-    "tenantId": "lib1234"
-  }
+  "tenantId": "lib1234"
+}
   ```
 
   ```json
   {
-    "tenantId": "lib1234",
-    "organizationName": null,
-    "emailId": null,
-    "logoPath": null,
-    "contact": null,
-    "whatsAppContact": null,
-    "address": null,
-    "city": null,
-    "state": null,
-    "zipcode": null,
-    "country": null,
-    "isActive": true,
-    "qrCodePath": null
-  }
+  "tenantId": "lib1234",
+  "organizationName": null,
+  "emailId": null,
+  "logoPath": null,
+  "contact": null,
+  "whatsAppContact": null,
+  "address": null,
+  "city": null,
+  "state": null,
+  "zipcode": null,
+  "country": null,
+  "isActive": true,
+  "qrCodePath": null
+}
   ```
 
 ### get GET [AUTH]
@@ -129,16 +129,20 @@ https://bk.parikshapro.com/users/activate/787891
 
 - https://bk.parikshapro.com/login
 
-  - req
-    ```
-    username=junkielabs.dev&password=rrsinha88
-    ```
-
-- res
+- req
+  
+  ```
+  headers: X-Library-Tenant
   ```
 
-  headers: x-auth-token
+  ```
+  username=junkielabs.dev&password=rrsinha88
+  ```
 
+- res
+
+  ```
+  headers: x-auth-token
   ```
 
   ```json
@@ -174,5 +178,8 @@ https://bk.parikshapro.com/users/activate/787891
 ### Get GET [AUTH]
 
 ```json
-{"data":[],"totalCount":0}
+{
+  "data": [],
+  "totalCount": 0
+}
 ```

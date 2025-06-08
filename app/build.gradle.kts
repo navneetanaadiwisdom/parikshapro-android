@@ -23,6 +23,10 @@ android {
         buildConfigField("boolean", "DEBUG_OVERALL",
             "true"
         )
+
+        buildConfigField("String", "API_BASE_URL",
+            "\"https://bk.parikshapro.com/\""
+        )
     }
 
     buildTypes {
@@ -67,12 +71,31 @@ dependencies {
 //    navigation
     implementation(libs.androidx.navigation.compose)
 
+
+    // hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.jakewharton.timber)
+
+    // retrofit & moshi
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.moshi)
+    implementation(libs.moshi)
+    implementation(libs.moshi.kotlin)
+    ksp(libs.moshi.kotlin.codegen)
+
+    // okhttp
+    implementation(libs.okhttp.logging)
+
+    // Datastore
+    implementation(libs.datastore.preferences)
+
+
+
+
 
     // event
     implementation(libs.compose.state.events)

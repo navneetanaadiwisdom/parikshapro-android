@@ -1,0 +1,24 @@
+package com.parikshapro.library.data.local.datastore
+
+import androidx.datastore.preferences.core.Preferences
+import kotlinx.coroutines.flow.Flow
+import java.util.Date
+
+
+/**
+ * Created by Niraj on 8/06/2025
+ */
+interface PreferenceStorage {
+
+    suspend fun setAccessToken(accessToken: String?)
+    suspend fun setTenantId(tenantId: String?)
+    suspend fun setUsername(username: String?)
+    suspend fun setPassword(password: String?)
+
+    val accessToken: Flow<String?>
+    val username: Flow<String?>
+    val password: Flow<String?>
+    val tenantId: Flow<String?>
+
+    suspend fun clearAll()
+}

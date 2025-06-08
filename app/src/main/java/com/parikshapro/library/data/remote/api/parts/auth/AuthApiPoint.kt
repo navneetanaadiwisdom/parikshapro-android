@@ -1,0 +1,69 @@
+package com.parikshapro.library.data.remote.api.parts.auth
+
+import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
+import com.parikshapro.library.data.remote.api.parts.auth.internal.OnlyTenant
+import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.types.users.UserRM
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+
+
+/**
+ * Created by Niraj on 8/06/2025
+ */
+interface AuthApiPoint {
+
+    @POST("library/tenant/validate/{tenantId}")
+    suspend fun validateTenant(
+        @Path("tenantId") tenantId: String
+    ): Response<TenantRM>
+
+    @POST("library/tenant/create")
+    suspend fun createTenant(
+        @Path("tenantId") tenantId: String
+    ): Response<TenantRM>
+
+
+    @OnlyTenant
+    @FormUrlEncoded
+    @POST("login")
+    suspend fun login(
+        @Field("username") username: String,
+        @Field("password") password: String
+    ): Response<UserRM>
+
+    /**
+     * if (response.isSuccessful) {
+     *     val token = response.headers()["X-Auth-Token"]
+     *     val tenant = response.body()
+     *
+     *     if (token != null && tenant != null) {
+     *         // Use the token and tenant here
+     *         saveToken(token) // e.g., to DataStore
+     *     }
+     * } else {
+     *     // handle error body
+     * }
+     */
+
+
+
+    @OnlyTenant
+    @POST("users/signup")
+    suspend fun signup(
+        @Body() body: UserSignupDto
+    ): Response<Boolean>
+
+
+    @OnlyTenant
+    @FormUrlEncoded
+    @PUT("users/activate/{code}")
+    suspend fun userActivate(
+        @Path("code") code: String
+    ): Response<Boolean>
+}

@@ -30,10 +30,10 @@ object UiConstants {
 
 
         val ROUTE_ICONS: Map<String, Int> = mapOf(
-            HOME to R.drawable.ic_if_drawer_menu,
-            SEATS to R.drawable.ic_if_drawer_menu,
-            STUDENTS to R.drawable.ic_if_drawer_menu,
-            PAYMENTS to R.drawable.ic_if_drawer_menu
+            HOME to R.drawable.ic_if_home,
+            SEATS to R.drawable.ic_if_seats,
+            STUDENTS to R.drawable.ic_if_students,
+            PAYMENTS to R.drawable.ic_if_payments
         )
 
         val TABS = listOf(DashboardTabs.HOME, DashboardTabs.SEATS, DashboardTabs.STUDENTS, DashboardTabs.PAYMENTS)
