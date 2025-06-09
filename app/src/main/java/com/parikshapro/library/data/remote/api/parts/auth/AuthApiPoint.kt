@@ -1,7 +1,7 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
-import com.parikshapro.library.data.remote.api.parts.auth.internal.OnlyTenant
+import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.UserRM
 import retrofit2.Response
@@ -23,7 +23,7 @@ interface AuthApiPoint {
         @Path("tenantId") tenantId: String
     ): Response<TenantRM>
 
-    @POST("library/tenant/create")
+    @POST("library/tenant/create/{tenantId}")
     suspend fun createTenant(
         @Path("tenantId") tenantId: String
     ): Response<TenantRM>

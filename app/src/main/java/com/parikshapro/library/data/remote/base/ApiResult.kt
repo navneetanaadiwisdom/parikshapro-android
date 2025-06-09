@@ -5,7 +5,7 @@ package com.parikshapro.library.data.remote.base
  */
 sealed interface ApiResult<T> {
 
-    class Success<T>(val data: T) : ApiResult<T>
+    class Success<T>(val data: T, val headers: List<Pair<String, String>>?) : ApiResult<T>
 
     class Message<T>(val code: Int, val message: String?) : ApiResult<T>
 

@@ -1,17 +1,17 @@
 package com.parikshapro.library.data.remote.api.internal
 
-import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthenticatorHelper
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
+import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import retrofit2.Call
 import retrofit2.CallAdapter
 import retrofit2.Retrofit
-import javax.inject.Inject
 import java.lang.reflect.Type
+import javax.inject.Inject
 
 /**
  *Created by Niraj on 8/06/2025
  */
-class RetrofitAuthAdapterFactory @Inject constructor(var mApiMethodRequestCache: ApiMethodRequestCache) : CallAdapter.Factory() {
+class RetrofitAnnotationAdapterFactory @Inject constructor(var mApiMethodRequestCache: ApiMethodRequestCache) : CallAdapter.Factory() {
 
     override fun get(
         returnType: Type,
@@ -19,15 +19,27 @@ class RetrofitAuthAdapterFactory @Inject constructor(var mApiMethodRequestCache:
         retrofit: Retrofit
     ): CallAdapter<*, *>? {
         val auth = isAuthenticated(annotations)
+
+
+        val tenant =    needTenant(annotations);
+
+
         val callAdapterFactories = retrofit.callAdapterFactories()
-            .filterNot { it is RetrofitAuthAdapterFactory }
+            .filterNot { it is RetrofitAnnotationAdapterFactory }
         for (i in callAdapterFactories.indices) {
             val adapter = callAdapterFactories[i].get(returnType, annotations, retrofit)
             adapter?.let { it1 ->
                 auth?.let {
-                    return RetrofitAuthCallAdapter(
+                    return RetrofitAnnotationCallAdapter(
                         it1 as CallAdapter<Any, out Any>,
                         auth.tokenType,
+                        mApiMethodRequestCache)
+                }
+
+                tenant?.let {
+                    return RetrofitAnnotationCallAdapter(
+                        it1 as CallAdapter<Any, out Any>,
+                        tenant.tokenType,
                         mApiMethodRequestCache)
                 }
                 return adapter
@@ -52,6 +64,14 @@ class RetrofitAuthAdapterFactory @Inject constructor(var mApiMethodRequestCache:
         return null
     }
 
+
+    private fun needTenant(annotations: Array<Annotation>): OnlyTenant? {
+        for (annotation in annotations) {
+            if (OnlyTenant::class == annotation.annotationClass) return annotation as OnlyTenant
+        }
+        return null
+    }
+
     /**
      * This [CallAdapter] is a wrapper adapter. After registering the request as an
      * authenticated request, it executes the given [CallAdapter.adapt] call
@@ -59,7 +79,7 @@ class RetrofitAuthAdapterFactory @Inject constructor(var mApiMethodRequestCache:
      * @param <CREDENTIAL_TYPE>  Type of Token to use
      * @param <RETURN_TYPE> Return type of the call
      */
-    internal class RetrofitAuthCallAdapter<RETURN_TYPE : Any>(
+    internal class RetrofitAnnotationCallAdapter<RETURN_TYPE : Any>(
         private val adapter: CallAdapter<Any, RETURN_TYPE>,
         private val tokenType: String,
         private val registration: ApiMethodRequestCache
@@ -69,7 +89,7 @@ class RetrofitAuthAdapterFactory @Inject constructor(var mApiMethodRequestCache:
 
         override fun adapt(call: Call<Any>): RETURN_TYPE {
             registration.register(
-                AuthenticatorHelper.createUniqueIdentifier(
+                ApiRequestHelper.createUniqueIdentifier(
                     call.request()
                 ), tokenType)
             return adapter.adapt(call)

@@ -1,7 +1,6 @@
-package com.parikshapro.library.data.remote.api.parts.auth.internal
+package com.parikshapro.library.data.remote.api.parts.tenants.internal
 
 import com.parikshapro.library.data.DataConstants
-
 
 /**
  *Created by Niraj on 8/06/2025

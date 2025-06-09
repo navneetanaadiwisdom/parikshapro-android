@@ -1,0 +1,55 @@
+package com.parikshapro.library.data.remote.api.parts.auth
+
+import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
+import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
+import com.parikshapro.library.data.remote.base.handleApi
+import com.parikshapro.library.data.remote.base.handleApiForHeaders
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+/**
+ * Created by Niraj on 9/06/2025
+ */
+class AuthApi @Inject constructor(
+    val apiPoint: AuthApiPoint
+
+) {
+
+
+    suspend fun validateTenant(tenantId: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApiForHeaders(
+            headerKeys = listOf(
+                DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
+            )
+        ) { apiPoint.validateTenant(tenantId) }
+    }
+
+    suspend fun createTenant(tenantId: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApiForHeaders(
+            headerKeys = listOf(
+                DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
+            )
+        ) { apiPoint.createTenant(tenantId) }
+    }
+
+    suspend fun login(username: String, password: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApiForHeaders(
+            headerKeys = listOf(
+                DataConstants.Authorization.HEADER_X_AUTH_TOKEN,
+                DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
+            )
+        ) { apiPoint.login(username, password) }
+    }
+
+    suspend fun signup(body: UserSignupDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.signup(body) }
+    }
+
+    suspend fun userActivate(code: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.userActivate(code) }
+    }
+
+
+}

@@ -1,11 +1,11 @@
-package com.parikshapro.library.data.remote.api.parts.auth.internal
+package com.parikshapro.library.data.remote.api.internal
 
 import okhttp3.Request
 
 /**
  *Created by Niraj on 8/06/2025
  */
-object AuthenticatorHelper {
+object ApiRequestHelper {
 
     private const val HASH_PRIME = 31
 
