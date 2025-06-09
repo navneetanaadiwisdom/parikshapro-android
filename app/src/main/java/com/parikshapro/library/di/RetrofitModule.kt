@@ -1,8 +1,13 @@
 package com.parikshapro.library.di
 
 import android.app.Application
+import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.core.BaseApp
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.internal.AuthTokenErrorInterceptor
+import com.parikshapro.library.data.remote.api.internal.AuthTokenInterceptor
+import com.parikshapro.library.data.remote.api.internal.RetrofitAnnotationAdapterFactory
+import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -10,8 +15,15 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.Cache
 import okhttp3.CacheControl
 import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+import timber.log.Timber
 import java.io.File
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
+import javax.inject.Singleton
 
 
 /**
@@ -66,5 +78,105 @@ object RetrofitModule {
         null
     }
 
+    @Named(RETROFIT_API)
+    @Singleton
+    @Provides
+    fun provideOkHttpClientApi(authInterceptor: AuthTokenInterceptor,
+                               cacheInterceptor: Interceptor,
+                               authErrorInterceptor: AuthTokenErrorInterceptor,
+                               cache: Cache?): OkHttpClient {
+        //authErrorInterceptor: AuthTokenErrorInterceptor,
+        // authInterceptor: AuthTokenInterceptor,
+        val httpClient = OkHttpClient.Builder()
+        // TODO-dont-use-in-release getUnsafeOkHttpClient(httpClient)
+
+        /*   httpClient.connectTimeout(55, TimeUnit.SECONDS)
+           httpClient.readTimeout(55, TimeUnit.SECONDS)
+           httpClient.writeTimeout(55, TimeUnit.SECONDS)*/
+
+        // add your other interceptors …
+        // add logging as last interceptor
+        httpClient.addInterceptor(authInterceptor)
+
+
+        if (BuildConfig.DEBUG_OVERALL) {
+            Timber.d("retrofit provideOkHttpClient: ")
+            val logging = HttpLoggingInterceptor()
+            // set your desired log level
+            logging.level = HttpLoggingInterceptor.Level.BODY
+            httpClient.addInterceptor(logging)
+        }
+
+
+        httpClient.addInterceptor(cacheInterceptor)
+        //httpClient.addNetworkInterceptor(provideCacheInterceptor());
+        httpClient.cache(cache)
+        httpClient.addInterceptor(authErrorInterceptor)
+        return httpClient.build()
+
+    }
+
+    @Named(RETROFIT_API_AUTH)
+    @Singleton
+    @Provides
+    fun provideOkHttpClientAuth(
+        cacheInterceptor: Interceptor,
+        cache: Cache?): OkHttpClient {
+        //authErrorInterceptor: AuthTokenErrorInterceptor,
+        // authInterceptor: AuthTokenInterceptor,
+        val httpClient = OkHttpClient.Builder()
+        // TODO-dont-use-in-release getUnsafeOkHttpClient(httpClient)
+
+        /*   httpClient.connectTimeout(55, TimeUnit.SECONDS)
+           httpClient.readTimeout(55, TimeUnit.SECONDS)
+           httpClient.writeTimeout(55, TimeUnit.SECONDS)*/
+
+        // add your other interceptors …
+        // add logging as last interceptor
+//        httpClient.addInterceptor(authInterceptor)
+
+        if (BuildConfig.DEBUG_OVERALL) {
+            Timber.d("retrofit provideOkHttpClient: ")
+            val logging = HttpLoggingInterceptor()
+            // set your desired log level
+            logging.level = HttpLoggingInterceptor.Level.BODY
+            httpClient.addInterceptor(logging)
+        }
+
+
+        httpClient.addInterceptor(cacheInterceptor)
+        //httpClient.addNetworkInterceptor(provideCacheInterceptor());
+        httpClient.cache(cache)
+//        httpClient.addInterceptor(authErrorInterceptor)
+        return httpClient.build()
+
+    }
+
+
+    @Named(RETROFIT_API)
+    @Singleton
+    @Provides
+    fun provideRetrofitApi(@Named(RETROFIT_API) okHttpClient: OkHttpClient, retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory): Retrofit = Retrofit.Builder()
+        .baseUrl(BuildConfig.API_BASE_URL)
+        .client(okHttpClient)
+        .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
+        .addConverterFactory(MoshiConverterFactory.create())
+        .build()
+
+
+    @Named(RETROFIT_API_AUTH)
+    @Singleton
+    @Provides
+    fun provideRetrofitAuth(@Named(RETROFIT_API_AUTH) okHttpClient: OkHttpClient): Retrofit = Retrofit.Builder()
+        .baseUrl(BuildConfig.API_BASE_URL)
+        .client(okHttpClient)
+//        .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
+        .addConverterFactory(MoshiConverterFactory.create())
+        .build()
+
+    @Singleton
+    @Provides
+    fun provideApiPointAuth(@Named(RETROFIT_API_AUTH) retrofit: Retrofit): AuthApiPoint = retrofit.create(
+        AuthApiPoint::class.java)
 
 }
