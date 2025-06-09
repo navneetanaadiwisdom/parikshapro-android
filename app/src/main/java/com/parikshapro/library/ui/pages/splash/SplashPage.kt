@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,6 +26,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.themes.ParikshaProM3Theme
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.delay
 
 /**
@@ -38,6 +41,7 @@ fun SplashPage(viewModel: SplashViewModel = hiltViewModel()) {
 //            color = Color.Transparent
 //        )
 
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(key1 = true) {
         /*scaleAnimation.animateTo(
@@ -50,9 +54,8 @@ fun SplashPage(viewModel: SplashViewModel = hiltViewModel()) {
             )
         )*/
 
-        delay(timeMillis = 1000)
+        viewModel.checkAuth()
 
-        viewModel.navigateToHome()
 //        navController.navigate(NavDirectionsApp.HomePage.route)
 
         /*navController.navigate(route = DestinationScreen.MainScreenDest.route) {
@@ -60,6 +63,13 @@ fun SplashPage(viewModel: SplashViewModel = hiltViewModel()) {
                 inclusive = true
             }
         }*/
+    }
+
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
     }
 
     Box(){

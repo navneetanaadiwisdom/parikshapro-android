@@ -19,11 +19,11 @@ class AuthApi @Inject constructor(
 
 
     suspend fun validateTenant(tenantId: String) = withContext(Dispatchers.IO) {
-        return@withContext handleApiForHeaders(
-            headerKeys = listOf(
-                DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
-            )
-        ) { apiPoint.validateTenant(tenantId) }
+        return@withContext handleApi { apiPoint.validateTenant(tenantId) }
+
+//        headerKeys = listOf(
+//                DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
+//            )
     }
 
     suspend fun createTenant(tenantId: String) = withContext(Dispatchers.IO) {

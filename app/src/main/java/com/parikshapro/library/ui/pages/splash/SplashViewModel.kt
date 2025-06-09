@@ -7,12 +7,18 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.AppNavigator
 import com.parikshapro.library.ui.nav.NavDirectionsApp
 import com.parikshapro.library.ui.pages.dashboard.NavDirectionsDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -24,6 +30,7 @@ import javax.inject.Named
 
 data class SplashUiState(
     val state: Int = 0,
+    val eventSnackbar: StateEventWithContent<String> = consumed(),
 
 //    val search: String = "",
 
@@ -33,14 +40,24 @@ data class SplashUiState(
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    @ApplicationContext var context: Context
+    @ApplicationContext var context: Context,
+
+    private var authRepository: AuthRepository,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(SplashUiState())
         private set
 
 
+    fun checkAuth(){
+        viewModelScope.launch {
+            validateTenant()
 
+            delay(timeMillis = 1000)
+
+            navigateToHome()
+        }
+    }
     /* ************************************************************************
                                  navigation
   */
@@ -70,9 +87,44 @@ class SplashViewModel @Inject constructor(
     }*/
 
 
+
     /* ******************************************************************
      *                              load
      */
 
+    private suspend fun validateTenant() {
+        var result =  authRepository.validateTenant("lib123")
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+
+//            formOtpState.value = formOtpState.value.copy(requestToken = result.value.token)
+//            return true
+            /*            var message = result.value.keywords.joinToString(separator = ", ")
+                        bScanMessage.postValue(message)
+                        navigateToResult(result.value.keywords.toTypedArray())
+                        Log.d("ScanViewModel", "identify: ${result.value}")*/
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+
+    /* ******************************************************************************
+    *                            Event
+    */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
 
 }
