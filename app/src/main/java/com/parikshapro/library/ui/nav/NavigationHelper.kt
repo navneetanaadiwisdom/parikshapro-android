@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.nav
 
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.NavigationIntent
 import timber.log.Timber
 
 /**
@@ -10,10 +11,15 @@ object NavigationHelper {
 
     fun getNavigation(appRoute: String? = null): MultiNavigationAppState {
         Timber.d("getNavigation: $appRoute")
-
+//        else if(appRoute == UiConstants.AppRoute.AUTH){
+//            LocalNavigationState.authNavigation
+//        }
         return if(appRoute == UiConstants.AppRoute.DASHBOARD){
             LocalNavigationState.dashboardNavigation
-        }else if(appRoute == UiConstants.AppRoute.LABS_MULTI_NAV){
+        }
+
+
+        else if(appRoute == UiConstants.AppRoute.LABS_MULTI_NAV){
             LocalNavigationState.dashboardNavigation
         }else {
             LocalNavigationState.rootNavigation
@@ -27,13 +33,13 @@ object NavigationHelper {
         // LocalNavigationState.dashboardNavigation.getNavController
         if (intent.route != null) {
             var isPoped = navHostController.popBackStack(intent.route, intent.inclusive)
-            Timber.d("Dashboard NavigationEffects Pop : ${intent.route} ${isPoped}")
+            Timber.d("NavigationHelper navigateBack Pop : ${intent.route} ${isPoped}")
         } else {
             var isPoped = navHostController.popBackStack()
-            Timber.d("Dashboard NavigationEffects Pop 1 : ${intent.route} ${isPoped}")
+            Timber.d("NavigationHelper navigateBack Pop 1 : ${intent.route} ${isPoped}")
 
             if(!isPoped){
-                Timber.d("Dashboard NavigationEffects Pop 2 : ${intent.route}")
+                Timber.d("NavigationHelper navigateBack Pop 2 : ${intent.route}")
                 // TODO not poped
                 // TODO pop from default root
             }

@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.nav
+package com.parikshapro.library.ui.nav.base
 
 import kotlinx.coroutines.channels.Channel
 

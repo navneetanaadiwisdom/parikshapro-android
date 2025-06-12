@@ -1,7 +1,5 @@
 package com.parikshapro.library.ui.pages.dashboard
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,19 +7,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.AppNavigator
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
 import dagger.hilt.android.lifecycle.HiltViewModel
-import de.palm.composestateevents.StateEvent
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.Calendar
-import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
 

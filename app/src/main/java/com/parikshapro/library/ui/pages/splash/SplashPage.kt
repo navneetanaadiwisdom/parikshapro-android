@@ -24,8 +24,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
-import com.parikshapro.library.ui.resources.themes.ParikshaProM3Theme
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.delay
 
@@ -139,7 +139,7 @@ fun SplashScreen(
 @Preview(showBackground = true)
 @Composable
 fun SplashPreview() {
-    ParikshaProM3Theme {
+    ParikshaProLibraryTheme {
         SplashScreen()
     }
 }

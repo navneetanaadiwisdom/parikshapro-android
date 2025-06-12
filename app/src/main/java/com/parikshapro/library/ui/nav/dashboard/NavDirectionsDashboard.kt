@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.dashboard
+package com.parikshapro.library.ui.nav.dashboard
 
 import android.net.Uri
 import androidx.compose.material3.SnackbarHostState
@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.MultiNavigationAppState
+import com.parikshapro.library.ui.pages.dashboard.DashboardUiState
 import com.parikshapro.library.ui.pages.dashboard.home.DashboardHomePage
 import com.parikshapro.library.ui.pages.dashboard.root.DashboardRootPage
 import com.parikshapro.library.ui.pages.dashboard.seats.SeatsPage

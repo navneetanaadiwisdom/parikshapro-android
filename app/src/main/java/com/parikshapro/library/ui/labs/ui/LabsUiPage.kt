@@ -17,10 +17,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,13 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.parikshapro.library.ui.nav.LocalNavigationState
-import com.parikshapro.library.ui.nav.NavDirectionsApp
 import com.parikshapro.library.ui.resources.extends.modifier.drawBoxShadow
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import timber.log.Timber
 
 /**
  * Created by Niraj on 03-01-2025.

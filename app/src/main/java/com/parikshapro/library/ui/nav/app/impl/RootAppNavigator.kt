@@ -1,8 +1,8 @@
-package com.parikshapro.library.ui.nav.impl
+package com.parikshapro.library.ui.nav.app.impl
 
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.AppNavigator
-import com.parikshapro.library.ui.nav.NavigationIntent
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.nav.base.NavigationIntent
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import javax.inject.Inject
@@ -10,7 +10,7 @@ import javax.inject.Inject
 /**
  *Created by Niraj on 3-01-2025
  */
-class DashboardAppNavigator @Inject constructor() :
+class RootAppNavigator @Inject constructor() :
     AppNavigator {
 
     override val navigationChannel = Channel<NavigationIntent>(
@@ -22,7 +22,7 @@ class DashboardAppNavigator @Inject constructor() :
             NavigationIntent.NavigationIntentBack(
                 route = route,
                 inclusive = inclusive,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.ROOT
             )
         )
     }
@@ -32,7 +32,7 @@ class DashboardAppNavigator @Inject constructor() :
             NavigationIntent.NavigationIntentBack(
                 route = route,
                 inclusive = inclusive,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.ROOT
             )
         )
     }
@@ -52,7 +52,7 @@ class DashboardAppNavigator @Inject constructor() :
                 popUpToRoute = popUpToRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.ROOT
             )
         )
 
@@ -75,7 +75,7 @@ class DashboardAppNavigator @Inject constructor() :
                 appRoute = appRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.ROOT
             )
         )
     }
@@ -93,12 +93,12 @@ class DashboardAppNavigator @Inject constructor() :
                 popUpToRoute = popUpToRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.ROOT
             )
         )
     }
 
-    override  fun tryNavigateToOtherApp(
+    override fun tryNavigateToOtherApp(
         route: String?,
         startRoute: String?,
         appRoute: String?,
@@ -114,7 +114,7 @@ class DashboardAppNavigator @Inject constructor() :
                 appRoute = appRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.ROOT
             )
         )
     }

@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
-import com.parikshapro.library.ui.nav.NavDirectionsApp
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
@@ -39,14 +40,13 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel()) {
     val configuration = LocalConfiguration.current
 
 
-
     /*  ****************************************
      *                                              Ui
      */
     LabsScreen(
         uiState = viewModel.uiState,
 
-    )
+        )
 
 }
 
@@ -70,39 +70,39 @@ fun LabsScreen(
             Spacer(modifier = Modifier.height(30.dp))
             Spacer(modifier = Modifier.height(20.dp))
 
-           /* Column(
-                modifier = Modifier.padding(horizontal = 12.dp).
-                fillMaxWidth() .background(
-                    TdResDrawable.primaryRadialGradient,
-                    shape = RoundedCornerShape(2.dp)
-                ).padding(12.dp)
-            ) {
+            /* Column(
+                 modifier = Modifier.padding(horizontal = 12.dp).
+                 fillMaxWidth() .background(
+                     TdResDrawable.primaryRadialGradient,
+                     shape = RoundedCornerShape(2.dp)
+                 ).padding(12.dp)
+             ) {
 
-                CustomTabOld(Modifier.height(56.dp), items = listOf("AM", "PM"),
-                    topCornerRadius = 28.dp,
-                    bottomCornerRadius = 12.dp,
-                    pSelectedItemIndex = uiState.selectedOldTab - 1,
+                 CustomTabOld(Modifier.height(56.dp), items = listOf("AM", "PM"),
+                     topCornerRadius = 28.dp,
+                     bottomCornerRadius = 12.dp,
+                     pSelectedItemIndex = uiState.selectedOldTab - 1,
 
-                    onClick = {
-                        onTabSelect(it + 1, true)
+                     onClick = {
+                         onTabSelect(it + 1, true)
 
 
-                    })
-                Spacer(modifier = Modifier.height(20.dp))
-                CustomTab(Modifier.height(56.dp), items = listOf("AM", "PM", "GM"),
-                    topCornerRadius = 28.dp,
-                    bottomCornerRadius = 12.dp,
-                    pSelectedItemIndex = uiState.selectedTab - 1,
+                     })
+                 Spacer(modifier = Modifier.height(20.dp))
+                 CustomTab(Modifier.height(56.dp), items = listOf("AM", "PM", "GM"),
+                     topCornerRadius = 28.dp,
+                     bottomCornerRadius = 12.dp,
+                     pSelectedItemIndex = uiState.selectedTab - 1,
 
-                    onClick = {
-                        onTabSelect(it + 1, false)
-                    })
-            }*/
+                     onClick = {
+                         onTabSelect(it + 1, false)
+                     })
+             }*/
 
 
             Spacer(modifier = Modifier.height(20.dp))
             HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
-           // "Main"
+            // "Main"
 
             Text(
                 text = "Main", modifier = Modifier
@@ -219,7 +219,24 @@ fun LabsScreen(
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
                 onClick = {
-                    },
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsAuth.Tenant.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Tenant")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsAuth.Login.route
+                    )
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
@@ -228,7 +245,7 @@ fun LabsScreen(
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
-           //
+            //
             //
             Spacer(modifier = Modifier.height(TdResDimens.dp20))
             HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)

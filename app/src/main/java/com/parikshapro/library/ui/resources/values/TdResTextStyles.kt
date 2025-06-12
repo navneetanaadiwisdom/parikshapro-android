@@ -50,6 +50,19 @@ object TdResTextStyles {
         fontSize = TdResDimens.sp40
     )
 
+    val h1SemiBold = TextStyle(
+        fontFamily = fontsAlbert,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = TdResDimens.sp40
+    )
+
+    val h1Bold = TextStyle(
+        fontFamily = fontsAlbert,
+        fontWeight = FontWeight.Bold,
+        fontSize = TdResDimens.sp40
+    )
+
+
     val h2 = TextStyle(
         fontFamily = fontsAlbert,
         fontWeight = FontWeight.Normal,
@@ -99,7 +112,7 @@ object TdResTextStyles {
     val h6 = TextStyle(
         fontFamily = fontsAlbert,
         fontWeight = FontWeight.Normal,
-        fontSize = TdResDimens.sp14
+        fontSize = TdResDimens.sp16
     )
 
     val p1 = TextStyle(
@@ -132,6 +145,14 @@ object TdResTextStyles {
 
         fontWeight = FontWeight.Medium,
                 fontSize = TdResDimens.sp18
+    )
+
+    val buttonSmall = TextStyle(
+        fontFamily = fontsAlbert,
+//        lineHeight =  0.4.em ,
+
+        fontWeight = FontWeight.Medium,
+        fontSize = TdResDimens.sp16
     )
 
     val caption = TextStyle(

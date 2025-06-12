@@ -11,6 +11,10 @@ android {
     namespace = "com.parikshapro.library"
     compileSdk = 35
 
+//    composeOptions {
+//        kotlinCompilerExtensionVersion = "1.5.15"
+//    }
+
     defaultConfig {
         applicationId = "com.parikshapro.library"
         minSdk = 24

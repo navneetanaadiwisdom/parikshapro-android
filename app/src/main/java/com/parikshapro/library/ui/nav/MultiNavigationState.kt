@@ -91,6 +91,7 @@ fun NavHostController.getDestination(): Sequence<NavDestination>? {
 
 data class MultiNavigationStates(
     var rootNavigation: MultiNavigationAppState = MultiNavigationAppState(),
+//    var authNavigation: MultiNavigationAppState = MultiNavigationAppState(),
     var dashboardNavigation: MultiNavigationAppState = MultiNavigationAppState(
 //        startDestination = NavDirectionsDashboard.TodayQuiz.route
     ),

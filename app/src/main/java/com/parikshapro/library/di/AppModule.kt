@@ -1,8 +1,8 @@
 package com.parikshapro.library.di
 
-import com.parikshapro.library.ui.nav.AppNavigator
-import com.parikshapro.library.ui.nav.impl.DashboardAppNavigator
-import com.parikshapro.library.ui.nav.impl.RootAppNavigator
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.nav.dashboard.impl.DashboardAppNavigator
+import com.parikshapro.library.ui.nav.app.impl.RootAppNavigator
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

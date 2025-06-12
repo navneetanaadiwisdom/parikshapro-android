@@ -10,16 +10,16 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class TenantRM(
     val tenantId: String,
-    val organizationName: String?,
-    val emailId: String?,
-    val logoPath: String?,
-    val contact: String?,
-    val whatsAppContact: String?,
-    val address: String?,
-    val city: String?,
-    val state: String?,
-    val zipcode: String?,
-    val country: String?,
+    val organizationName: String? = null,
+    val emailId: String? = null,
+    val logoPath: String?= null,
+    val contact: String?= null,
+    val whatsAppContact: String?= null,
+    val address: String?= null,
+    val city: String?= null,
+    val state: String?= null,
+    val zipcode: String?= null,
+    val country: String?= null,
     val isActive: Boolean,
-    val qrCodePath: String?
+    val qrCodePath: String?= null
 )

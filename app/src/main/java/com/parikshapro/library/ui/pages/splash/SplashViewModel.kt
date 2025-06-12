@@ -10,9 +10,9 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.AppNavigator
-import com.parikshapro.library.ui.nav.NavDirectionsApp
-import com.parikshapro.library.ui.pages.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent

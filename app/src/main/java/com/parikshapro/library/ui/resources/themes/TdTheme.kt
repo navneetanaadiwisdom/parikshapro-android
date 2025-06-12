@@ -100,6 +100,7 @@ object TdThemeM3 {
         onError = Color.White,
         errorContainer = TdResColors.StateErrorRed,
         onErrorContainer = TdResColors.StateErrorRed90,
+
 //        error = Red80,
 //        onError = Red20,
 //        errorContainer = Red30,
@@ -168,73 +169,73 @@ object TdThemeM3 {
 }
 
 
-
-@Composable
-fun ParikshaProM3Theme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
+//
+//@Composable
+//fun ParikshaProM3Theme(
+//    darkTheme: Boolean = isSystemInDarkTheme(),
+//    dynamicColor: Boolean = false,
+//    content: @Composable () -> Unit
+//) {
+////    val colorScheme = when {
+////        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+////            val context = LocalContext.current
+////            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+////        }
+////
+////        darkTheme -> {
+////            Log.i("Theme", "DarkMode is On")
+////            TdThemeM3.DarkColorScheme
+////        }
+////        else -> TdThemeM3.DarkColorScheme
+////    }
+//
 //    val colorScheme = when {
+//
 //        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
 //            val context = LocalContext.current
 //            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 //        }
 //
+//
 //        darkTheme -> {
 //            Log.i("Theme", "DarkMode is On")
 //            TdThemeM3.DarkColorScheme
 //        }
-//        else -> TdThemeM3.DarkColorScheme
+//
+////        else -> if (darkTheme) DarkDefaultColorScheme else LightDefaultColorScheme
+//        else -> TdThemeM3.LightColorScheme
 //    }
-
-    val colorScheme = when {
-
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-
-        darkTheme -> {
-            Log.i("Theme", "DarkMode is On")
-            TdThemeM3.DarkColorScheme
-        }
-
-//        else -> if (darkTheme) DarkDefaultColorScheme else LightDefaultColorScheme
-        else -> TdThemeM3.LightColorScheme
-    }
-
-//    val systemUiController = rememberSystemUiController()
-//    val useDarkIcons = !isSystemInDarkTheme()
-
-    /*val view = LocalView.current
-    if (!view.isInEditMode) {
-
-        SideEffect {
-            val window = (view.context as Activity).window
-            window.statusBarColor = Color.Transparent.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
-        }
-    }*/
-
-    /*   SideEffect {
-   //        systemUiController.isSystemBarsVisible = false
-           systemUiController.setSystemBarsColor(
-               color = Color.Transparent,
-               darkIcons = useDarkIcons
-           )
-       }*/
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = TdThemeM3.m3Typography,
-        content = content,
-
-
-        )
-
-}
+//
+////    val systemUiController = rememberSystemUiController()
+////    val useDarkIcons = !isSystemInDarkTheme()
+//
+//    /*val view = LocalView.current
+//    if (!view.isInEditMode) {
+//
+//        SideEffect {
+//            val window = (view.context as Activity).window
+//            window.statusBarColor = Color.Transparent.toArgb()
+//            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = darkTheme
+//        }
+//    }*/
+//
+//    /*   SideEffect {
+//   //        systemUiController.isSystemBarsVisible = false
+//           systemUiController.setSystemBarsColor(
+//               color = Color.Transparent,
+//               darkIcons = useDarkIcons
+//           )
+//       }*/
+//
+//    MaterialTheme(
+//        colorScheme = colorScheme,
+//        typography = TdThemeM3.m3Typography,
+//        content = content,
+//
+//
+//        )
+//
+//}
 
 
 /**

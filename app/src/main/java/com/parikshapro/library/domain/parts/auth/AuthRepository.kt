@@ -20,6 +20,9 @@ class AuthRepository @Inject constructor(
 
     ) {
 
+    var mTenant: TenantRM? =  null
+    private set
+
 
     suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
 
@@ -31,6 +34,7 @@ class AuthRepository @Inject constructor(
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
 
             mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+            mTenant = apiResult.data
 
             return DomainResult.Success(apiResult.data)
             /*

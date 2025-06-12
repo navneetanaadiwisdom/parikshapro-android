@@ -45,8 +45,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
-import com.parikshapro.library.ui.resources.themes.ParikshaProM3Theme
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
@@ -217,7 +217,7 @@ fun DashboardHomePreview() {
 //        mutableStateOf(ProfileEditFormState())
 //    }
     val snackbarHostState = remember { SnackbarHostState() }
-    ParikshaProM3Theme {
+    ParikshaProLibraryTheme {
         DashboardHomeScreen(uiState = DashboardHomeUiState())
     }
 }

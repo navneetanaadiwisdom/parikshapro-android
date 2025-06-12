@@ -1,10 +1,8 @@
-package com.parikshapro.library.ui.nav
+package com.parikshapro.library.ui.nav.app
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -12,8 +10,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.ui.labs.labsGraph
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.nav.MultiNavigationStates
+import com.parikshapro.library.ui.nav.NavigationHelper
+import com.parikshapro.library.ui.nav.auth.authGraph
+import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.pages.dashboard.DashboardPage
-import com.parikshapro.library.ui.pages.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -27,16 +31,19 @@ sealed class NavDirectionsApp(val route: String) {
     object Dashboard : NavDirectionsApp("dashboard")
     object LabsMultiNav : NavDirectionsApp("lab_multi_nav")
     object Splash : NavDirectionsApp("splash_page")
+    object Auth : NavDirectionsApp("auth")
 
 }
 
 
 @Composable
-fun NavGraphApp(viewModel: NavDirectionsViewModel =  hiltViewModel()) {
+fun NavGraphApp(viewModel: NavDirectionsAppViewModel =  hiltViewModel()) {
     LocalNavigationState = MultiNavigationStates(
-        rootNavigation = rememberMultiNavigationAppState(startDestination =
-        if(BuildConfig.DEBUG_OVERALL)  "labs1" else NavDirectionsApp.Splash.route),
-     dashboardNavigation =  rememberMultiNavigationAppState(startDestination =  NavDirectionsDashboard.Root.route),
+        rootNavigation = rememberMultiNavigationAppState(
+            startDestination =
+                if (BuildConfig.DEBUG_OVERALL) "labs1" else NavDirectionsApp.Splash.route
+        ),
+        dashboardNavigation = rememberMultiNavigationAppState(startDestination = NavDirectionsDashboard.Root.route),
     )
     // rememberMultiNavigationAppState(startDestination = "dsd"),
     LocalNavigationState.rootNavigation.setNavController(rememberNavController())
@@ -54,6 +61,7 @@ fun NavGraphApp(viewModel: NavDirectionsViewModel =  hiltViewModel()) {
 //        val viewModelHome: HomeViewModel = HomeViewModel()
 //        val viewModelSensor: SensorViewModel = SensorViewModel()
 
+        authGraph(LocalNavigationState.rootNavigation.getNavController)
         labsGraph(LocalNavigationState.rootNavigation.getNavController)
         composable(NavDirectionsApp.Splash.route) { SplashPage() }
 
