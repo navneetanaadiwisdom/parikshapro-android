@@ -336,36 +336,26 @@ fun AuthTenantScreen(
 
                     Button(
                         colors = ButtonDefaults.buttonColors(
-
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White.copy(alpha = 0.9f),
                             disabledContentColor = Color.White.copy(alpha = 0.48f),
                             disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
                         ),
-
                         modifier = Modifier
                             .height(TdResDimens.dp48)
                             .defaultMinSize(minWidth = TdResDimens.dp132),
-
                         shape = RoundedCornerShape(TdResDimens.dp20),
                         enabled = profileEditFormState.value.isEnabled,
-
                         onClick = {
-                            //profileEditFormState
-
                             onClickSubmit(false)
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),
-//                            color = Color.White.copy(alpha = 0.9f),
                             text = "Continue",
-//                text = "Ds",
                             textAlign = TextAlign.Center,
                             style = TdResTextStyles.button,
                         )
                     }
-
-
                 }
 
 

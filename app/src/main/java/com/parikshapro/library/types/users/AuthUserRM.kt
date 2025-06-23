@@ -7,7 +7,9 @@ import com.squareup.moshi.JsonClass
  * Created by Niraj on 8/06/2025
  */
 @JsonClass(generateAdapter = true)
-data class UserRM(
+data class AuthUserRM(
+    val id: Int,
+    val userDetailId: Int,
     val firstName: String? = null,
     val lastName: String? = null,
     val gender: String? = null,
@@ -18,6 +20,5 @@ data class UserRM(
     val password: String? = null,
     val confirmPassword: String? = null,
     val sameAsContact: Boolean? = null,
-    val role: String? = null,
-    val tenantId: String
+    val role: String? = null
 )

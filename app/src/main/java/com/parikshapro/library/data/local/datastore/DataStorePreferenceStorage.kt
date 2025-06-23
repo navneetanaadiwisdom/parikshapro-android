@@ -3,6 +3,7 @@ package com.parikshapro.library.data.local.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.parikshapro.library.BuildConfig
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,15 @@ class DataStorePreferenceStorage @Inject constructor(
         save(PreferenceKeys.TENANT_ID, tenantId)
     }
 
+    override suspend fun setUserId(userId: Int?) {
+        save(PreferenceKeys.USER_ID, userId)
+    }
+
+
+    override suspend fun setUserDetailId(userDetailId: Int?) {
+        save(PreferenceKeys.USER_DETAIL_ID, userDetailId)
+    }
+
     override suspend fun setUsername(username: String?) {
         save(PreferenceKeys.USERNAME, username)
     }
@@ -46,6 +56,8 @@ class DataStorePreferenceStorage @Inject constructor(
 
     override val accessToken: Flow<String?> get() = flow(PreferenceKeys.ACCESS_TOKEN)
     override val tenantId: Flow<String?> get() = flow(PreferenceKeys.TENANT_ID)
+    override val userId: Flow<Int?> get() = flow(PreferenceKeys.USER_ID)
+    override val userDetailId: Flow<Int?> get() = flow(PreferenceKeys.USER_DETAIL_ID)
     override val username: Flow<String?> get() = flow(PreferenceKeys.USERNAME)
     override val password: Flow<String?> get() = flow(PreferenceKeys.PASSWORD)
 
@@ -60,6 +72,8 @@ class DataStorePreferenceStorage @Inject constructor(
     object PreferenceKeys {
         val ACCESS_TOKEN = stringPreferencesKey("ACCESS_TOKEN")
         val TENANT_ID = stringPreferencesKey("TENANT_ID")
+        val USER_ID = intPreferencesKey("USER_ID")
+        val USER_DETAIL_ID = intPreferencesKey("USER_DETAIL_ID")
         val USERNAME = stringPreferencesKey("USERNAME")
         val PASSWORD = stringPreferencesKey("PASSWORD")
     }

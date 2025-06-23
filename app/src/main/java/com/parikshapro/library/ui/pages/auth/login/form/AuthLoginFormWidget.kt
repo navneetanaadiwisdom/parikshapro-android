@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.MailOutline
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -56,8 +57,7 @@ fun AuthLoginFormWidget(
     Column(
         modifier = modifier
 
-            .fillMaxWidth()
-            .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
+            .fillMaxWidth(),
         verticalArrangement = Arrangement.SpaceBetween,
 //        horizontalAlignment =
     ) {
@@ -73,7 +73,7 @@ fun AuthLoginFormWidget(
 //                    .background(color = TdResColors.PaheliPurple40)
                 .fillMaxWidth(),
             label = {
-                Text(text = "Email")
+                Text(text = "Username")
             },
 
 
@@ -84,24 +84,22 @@ fun AuthLoginFormWidget(
                 unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
             ),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            trailingIcon = {
-                Icon(Icons.Rounded.MailOutline, contentDescription = "mail")
-            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+
 
             supportingText = {
-                if (!authLoginFormState.value.emailError.isNullOrBlank()) {
+                if (!authLoginFormState.value.usernameError.isNullOrBlank()) {
                     Text(
-                        text = authLoginFormState.value.emailError?:"",
+                        text = authLoginFormState.value.usernameError ?: "",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
             },
-            value = authLoginFormState.value.email,
+            value = authLoginFormState.value.username,
             onValueChange = { it ->
                 authLoginFormState.value =
-                    authLoginFormState.value.copy(email = it.trimStart().take(20))
+                    authLoginFormState.value.copy(username = it.trimStart().trimEnd())
             },
 
             textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
@@ -111,17 +109,11 @@ fun AuthLoginFormWidget(
 
 
         OutlinedTextField(
-
             modifier = Modifier
-//                    .border(2.dp, MaterialTheme.colorScheme.onSurface.copy(0.64f), shape = RoundedCornerShape(12.dp))
-//                    .background(color = TdResColors.PaheliPurple40)
                 .fillMaxWidth(),
             label = {
                 Text(text = "Password")
             },
-
-
-
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.onSurface,
@@ -131,21 +123,26 @@ fun AuthLoginFormWidget(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             trailingIcon = {
-                Icon(painterResource(id = R.drawable.ic_rounded_visibility_24), contentDescription = "Password")
+                IconButton(
+                    onClick = {
+                        authLoginFormState.value = authLoginFormState.value.copy(
+                            obscureText = !authLoginFormState.value.obscureText
+                        )
+                    }
+                ) {
+                    Icon(
+                        painterResource(id = R.drawable.ic_rounded_visibility_24),
+                        contentDescription = "Password"
+                    )
+                }
             },
-
-            visualTransformation =  if (authLoginFormState.value.obscureText) PasswordVisualTransformation() else VisualTransformation.None,
-
-
+            visualTransformation = if (authLoginFormState.value.obscureText) PasswordVisualTransformation() else VisualTransformation.None,
             value = authLoginFormState.value.password,
             onValueChange = { it ->
                 authLoginFormState.value =
-                    authLoginFormState.value.copy(password = it.trimStart().take(20))
+                    authLoginFormState.value.copy(password = it.trimStart().trimEnd())
             },
-
             textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
-
-            /*...*/
         )
     }
 }

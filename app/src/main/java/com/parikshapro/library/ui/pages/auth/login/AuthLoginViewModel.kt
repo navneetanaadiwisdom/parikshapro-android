@@ -8,8 +8,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
 import com.parikshapro.library.ui.utilities.validators.TdInputValidators
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,6 +46,7 @@ data class AuthLoginUiState(
 class AuthLoginViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
+    private var authRepository: AuthRepository,
 ) : ViewModel() {
 
 
@@ -61,6 +67,22 @@ class AuthLoginViewModel @Inject constructor(
     init {
     }
 
+
+    private fun navigateToHome() {
+
+        // TODO NavDirectionsDashboard.Root.route
+        appNavigator.tryNavigateToOtherApp(
+//            NavDirectionsApp.Dashboard.route,
+            route = null,
+            startRoute = NavDirectionsDashboard.Home.route,
+            appRoute = UiConstants.AppRoute.DASHBOARD,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true,
+
+            )
+    }
+
+
     private fun observeFormChanges() {
         viewModelScope.launch {
 //            snapshotFlow { loginEditFormState.value }
@@ -75,10 +97,20 @@ class AuthLoginViewModel @Inject constructor(
 
             snapshotFlow { loginEditFormState.value }
                 .map { state ->
-                    val valid = state.email.isNotBlank() && TdInputValidators.isValidEmail(state.email)  && state.password.isNotBlank()
-                    val emailError = if(state.email.isBlank() || TdInputValidators.isValidEmail(state.email))  null else "Invalid email format"
-                    state.copy(isEnabled = valid,
-                        emailError = emailError)
+                    val valid =
+                        state.username.isNotBlank() && state.password.isNotBlank()
+//                    val usernameError =
+//                        if (state.username.isNotBlank()) null else "Invalid format"
+
+
+//                    val valid =
+//                        state.email.isNotBlank() && TdInputValidators.isValidEmail(state.email) && state.password.isNotBlank()
+//                    val emailError =
+//                        if (state.email.isBlank() || TdInputValidators.isValidEmail(state.email)) null else "Invalid email format"
+                    state.copy(
+                        isEnabled = valid,
+//                        usernameError = usernameError
+                    )
                 }
                 .distinctUntilChanged()
                 .collect { newState ->
@@ -91,6 +123,64 @@ class AuthLoginViewModel @Inject constructor(
         appNavigator.tryNavigateBack()
     }
 
+    fun bSubmit() {
+
+        submit()
+    }
+
+    private fun submit() {
+
+        viewModelScope.launch {
+
+            val username = loginEditFormState.value.username
+            val password = loginEditFormState.value.password
+            if (username.isBlank() || password.isBlank()) {
+                return@launch
+            }
+
+
+
+            uiState = uiState.copy(isInProgress = true)
+
+            var isSubmitted = login(username, password)
+
+            uiState = uiState.copy(isInProgress = false)
+            if (isSubmitted) {
+
+//                    navigateToSignup()
+                navigateToHome()
+
+            }
+
+
+        }
+    }
+
+    /* ******************************************************
+    *                                               Domain
+    */
+
+    private suspend fun login(username: String, password: String): Boolean {
+        var result = authRepository.login(username, password)
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+
+            return true
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
+    }
+
+
     /*  *********************************************************
      *
      */
@@ -102,7 +192,6 @@ class AuthLoginViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
 
 
 }

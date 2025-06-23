@@ -1,11 +1,13 @@
 package com.parikshapro.library.domain.parts.auth
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
 import com.parikshapro.library.data.remote.base.ApiResult
 
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.types.users.AuthUserRM
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,8 +22,12 @@ class AuthRepository @Inject constructor(
 
     ) {
 
-    var mTenant: TenantRM? =  null
-    private set
+    var mTenant: TenantRM? = null
+        private set
+
+
+    var mUser: AuthUserRM? = null
+        private set
 
 
     suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
@@ -68,6 +74,40 @@ class AuthRepository @Inject constructor(
         return DomainResult.Failure(Throwable("some"))
 
     }
+
+    suspend fun login(username: String, password: String): DomainResult<AuthUserRM> {
+
+        val apiResult = authApi.login(
+            username, password
+        )
+        if (apiResult is ApiResult.Success) {
+            Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+//            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+            mPreferenceStorage.setUserId(apiResult.data.id)
+            mPreferenceStorage.setUserDetailId(apiResult.data.userDetailId)
+            mPreferenceStorage.setUsername(apiResult.data.username)
+            mPreferenceStorage.setPassword(password)
+            var authToken =
+                apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
+
+            if (authToken?.isNotBlank() == true) {
+                mPreferenceStorage.setAccessToken(accessToken = authToken)
+                Timber.d("login: ${authToken}")
+            }
+            mUser = apiResult.data
+
+            return DomainResult.Success(apiResult.data)
+        } else if (apiResult is ApiResult.Exception) {
+            apiResult.throwable.printStackTrace()
+        } else if (apiResult is ApiResult.Message) {
+            return DomainResult.Failure(Throwable("${apiResult.message}"))
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
 
 //    suspend fun createTenant(tenantId: String) = withContext(Dispatchers.IO) {
 //        return@withContext handleApiForHeaders(

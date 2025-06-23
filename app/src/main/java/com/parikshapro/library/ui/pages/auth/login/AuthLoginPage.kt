@@ -100,12 +100,13 @@ fun AuthLoginPage(
             snackbarHostState = snackbarHostState,
             onBackPress = { viewModel.onBackPress() },
             onClickSubmit = {
+                viewModel.bSubmit()
 
 //                viewModel.bSubmit()
 
             },
             onSnackbar = {
-//                viewModel.triggerEventSnackbar(it)
+                viewModel.triggerEventSnackbar(it)
             }
         )
 
@@ -262,53 +263,67 @@ fun AuthLoginScreen(
             }
 
             item {
-                AuthLoginFormWidget(
-                    loginEditFormState,
-                )
 
-            }
-
-            item {
-                Row(
+                Column(
                     modifier = Modifier
+
                         .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp24),
-                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
+                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+//        horizontalAlignment =
                 ) {
+                    AuthLoginFormWidget(
+                        loginEditFormState,
+
+                        modifier = Modifier,
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = TdResDimens.dp24),
+                        horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
 
 
-                    TextButton(
-                        colors = ButtonDefaults.textButtonColors(
+                        TextButton(
+                            colors = ButtonDefaults.textButtonColors(
 
 //                            containerColor = MaterialTheme.colorScheme.primary,
 //                            contentColor = Color.White.copy(alpha = 0.9f),
 
-                            contentColor = MaterialTheme.colorScheme.error,
-                            disabledContentColor = Color.White.copy(alpha = 0.48f),
+                                contentColor = MaterialTheme.colorScheme.error,
+                                disabledContentColor = Color.White.copy(alpha = 0.48f),
 //                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-                        ),
-                        contentPadding = PaddingValues(0.dp),
+                            ),
+                            contentPadding = PaddingValues(0.dp),
 
-                        modifier = Modifier
-                            .height(TdResDimens.dp28),
+                            modifier = Modifier
+                                .height(TdResDimens.dp28),
 
-                        shape = RoundedCornerShape(TdResDimens.dp20),
+                            shape = RoundedCornerShape(TdResDimens.dp20),
 
-                        onClick = {
-                        }) {
-                        Text(
-                            modifier = Modifier.padding(bottom = 0.dp),
+                            onClick = {
+                            }) {
+                            Text(
+                                modifier = Modifier.padding(bottom = 0.dp),
 //                            color = Color.White.copy(alpha = 0.9f),
-                            text = "Forgot Password?",
+                                text = "Forgot Password?",
 //                text = "Ds",
-                            textAlign = TextAlign.Center,
-                            style = TdResTextStyles.buttonSmall,
-                        )
+                                textAlign = TextAlign.Center,
+                                style = TdResTextStyles.buttonSmall,
+                            )
+                        }
+
+
                     }
-
-
                 }
+
+            }
+
+            item {
+
 
 
             }
@@ -322,37 +337,60 @@ fun AuthLoginScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-
                     Button(
                         colors = ButtonDefaults.buttonColors(
-
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = Color.White.copy(alpha = 0.9f),
                             disabledContentColor = Color.White.copy(alpha = 0.48f),
                             disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
                         ),
-
                         modifier = Modifier
                             .height(TdResDimens.dp48)
                             .defaultMinSize(minWidth = TdResDimens.dp132),
-
                         shape = RoundedCornerShape(TdResDimens.dp20),
                         enabled = loginEditFormState.value.isEnabled,
-
                         onClick = {
-                            //loginEditFormState
-
                             onClickSubmit()
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),
-//                            color = Color.White.copy(alpha = 0.9f),
                             text = "Submit",
-//                text = "Ds",
                             textAlign = TextAlign.Center,
                             style = TdResTextStyles.button,
                         )
                     }
+
+
+//                    Button(
+//                        colors = ButtonDefaults.buttonColors(
+//
+//                            containerColor = MaterialTheme.colorScheme.primary,
+//                            contentColor = Color.White.copy(alpha = 0.9f),
+//                            disabledContentColor = Color.White.copy(alpha = 0.48f),
+//                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
+//                        ),
+//
+//                        modifier = Modifier
+//                            .height(TdResDimens.dp48)
+//                            .defaultMinSize(minWidth = TdResDimens.dp132),
+//
+//                        shape = RoundedCornerShape(TdResDimens.dp20),
+//                        enabled = loginEditFormState.value.isEnabled,
+//
+//                        onClick = {
+//                            //loginEditFormState
+//
+//                            onClickSubmit()
+//                        }) {
+//                        Text(
+//                            modifier = Modifier.padding(bottom = 0.dp),
+////                            color = Color.White.copy(alpha = 0.9f),
+//                            text = "Submit",
+////                text = "Ds",
+//                            textAlign = TextAlign.Center,
+//                            style = TdResTextStyles.button,
+//                        )
+//                    }
 
 
                 }
@@ -392,6 +430,7 @@ fun AuthLoginScreen(
                         shape = RoundedCornerShape(TdResDimens.dp20),
 
                         onClick = {
+
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),

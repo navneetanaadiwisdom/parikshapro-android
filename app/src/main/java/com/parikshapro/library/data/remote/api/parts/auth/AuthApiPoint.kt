@@ -3,7 +3,7 @@ package com.parikshapro.library.data.remote.api.parts.auth
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
-import com.parikshapro.library.types.users.UserRM
+import com.parikshapro.library.types.users.AuthUserRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Field
@@ -36,7 +36,7 @@ interface AuthApiPoint {
     suspend fun login(
         @Field("username") username: String,
         @Field("password") password: String
-    ): Response<UserRM>
+    ): Response<AuthUserRM>
 
     /**
      * if (response.isSuccessful) {

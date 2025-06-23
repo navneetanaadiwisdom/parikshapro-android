@@ -12,10 +12,14 @@ interface PreferenceStorage {
 
     suspend fun setAccessToken(accessToken: String?)
     suspend fun setTenantId(tenantId: String?)
+    suspend fun setUserId(userId: Int?)
+    suspend fun setUserDetailId(userDetailId: Int?)
     suspend fun setUsername(username: String?)
     suspend fun setPassword(password: String?)
 
     val accessToken: Flow<String?>
+    val userId: Flow<Int?>
+    val userDetailId: Flow<Int?>
     val username: Flow<String?>
     val password: Flow<String?>
     val tenantId: Flow<String?>
