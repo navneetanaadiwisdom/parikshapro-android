@@ -8,6 +8,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.auth.tenant.form.AuthTenantFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,18 +45,20 @@ data class AuthTenantUiState(
 class AuthTenantViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
+
+    private var authRepository: AuthRepository,
 ) : ViewModel() {
 
 
     var uiState by mutableStateOf(AuthTenantUiState())
         private set
 
-    var profileEditFormState = mutableStateOf(AuthTenantFormState())
+    var authTenantFormState = mutableStateOf(AuthTenantFormState())
 
     init {
-        Timber.tag("gjkf").d("init DetailViewModel $uiState")
+        Timber.tag("gjkf").d("init AuthTenantViewModel $uiState")
         uiState = uiState.copy(state = 1)
-        Timber.d("init DetailViewModel  : : $uiState")
+        Timber.d("init AuthTenantViewModel  : : $uiState")
         observeFormChanges()
 
 //        loadGamer()
@@ -61,22 +67,129 @@ class AuthTenantViewModel @Inject constructor(
     init {
     }
 
+    /* ************************************************************************
+                                 navigation
+  */
+
+    private fun navigateToLogin() {
+//        NavDirectionsAuth.
+        appNavigator.tryNavigateToInApp(
+            NavDirectionsAuth.Login.route,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true
+        )
+    }
+
+    private fun navigateToHome() {
+
+        // TODO NavDirectionsDashboard.Root.route
+//        appNavigator.tryNavigateToOtherApp(
+////            NavDirectionsApp.Dashboard.route,
+//            route = null,
+//            startRoute = NavDirectionsDashboard.TodayQuiz.route,
+//            appRoute = UiConstants.AppRoute.DASHBOARD,
+//            popUpToRoute = NavDirectionsApp.Auth.route,
+//            inclusive = true,
+//
+//            )
+    }
+
+
     private fun observeFormChanges() {
         viewModelScope.launch {
-            snapshotFlow { profileEditFormState.value }
+            snapshotFlow { authTenantFormState.value }
                 .map { state ->
                     val valid = state.tenantId.isNotBlank() // && state.name.isNotBlank()
                     state.copy(isEnabled = valid)
                 }
                 .distinctUntilChanged()
                 .collect { newState ->
-                    profileEditFormState.value = newState
+                    authTenantFormState.value = newState
                 }
         }
     }
 
     fun onBackPress() {
         appNavigator.tryNavigateBack()
+    }
+
+
+    fun bSubmit(isForCreate: Boolean = false){
+        submit(isForCreate)
+    }
+
+
+    private fun submit(isForCreate: Boolean = false){
+
+        viewModelScope.launch {
+
+            val tenantId = authTenantFormState.value.tenantId
+            if(tenantId.isBlank()){
+                return@launch
+            }
+
+
+
+            uiState = uiState.copy(isInProgress = true)
+
+            var isSubmitted =  if(isForCreate) createTenant(tenantId) else validateTenant(tenantId)
+
+            uiState = uiState.copy(isInProgress = false)
+            if(isSubmitted){
+                if(isForCreate){
+//                    navigateToSignup()
+                }else {
+                    navigateToLogin()
+                }
+            }
+
+
+        }
+    }
+
+
+    /* ******************************************************
+     *                                               Domain
+     */
+
+    private suspend fun validateTenant(tenantId: String): Boolean {
+        var result =  authRepository.validateTenant(tenantId)
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+
+            return true
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
+    }
+
+    private suspend fun createTenant(tenantId: String): Boolean {
+        var result =  authRepository.validateTenant(tenantId)
+
+        if (result is DomainResult.Success) {
+            Timber.d("createTenant: ${result.value}")
+
+            return true
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
     }
 
     /*  *********************************************************

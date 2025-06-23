@@ -106,12 +106,12 @@ fun AuthTenantPage(
     Box {
         AuthTenantScreen(
             viewModel.uiState,
-            viewModel.profileEditFormState,
+            viewModel.authTenantFormState,
             snackbarHostState = snackbarHostState,
             onBackPress = { viewModel.onBackPress() },
             onClickSubmit = {
+                viewModel.bSubmit(it)
 
-//                viewModel.bSubmit()
 
             },
             onSnackbar = {
@@ -150,7 +150,7 @@ fun AuthTenantScreen(
     snackbarHostState: SnackbarHostState,
     onBackPress: () -> Unit = {},
 
-    onClickSubmit: () -> Unit = {},
+    onClickSubmit: (isForCreate: Boolean) -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -323,6 +323,7 @@ fun AuthTenantScreen(
                         onClick = {
                             //profileEditFormState
 
+                            onClickSubmit(true)
 //                            onClickSubmit()
                         }) {
                         Text(
@@ -352,7 +353,7 @@ fun AuthTenantScreen(
                         onClick = {
                             //profileEditFormState
 
-                            onClickSubmit()
+                            onClickSubmit(false)
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),

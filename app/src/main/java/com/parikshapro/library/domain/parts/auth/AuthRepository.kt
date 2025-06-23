@@ -26,7 +26,6 @@ class AuthRepository @Inject constructor(
 
     suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
 
-//        preferenceStorage.setTenantId(tenantId)
         val apiResult = authApi.validateTenant(
             tenantId
         )
@@ -37,23 +36,29 @@ class AuthRepository @Inject constructor(
             mTenant = apiResult.data
 
             return DomainResult.Success(apiResult.data)
-            /*
-                        gamerBoxDao.save(apiResult.data.gamer.toBox(true), true)
-                        val gamer = gamerBoxDao.getById(apiResult.data.gamer.id);
-                        Timber.d("apiResult.data: ${apiResult.data}")
-                        if(apiResult.data.oauth2!=null){
-                            preferenceStorage.setRefreshToken(apiResult.data.oauth2.refresh)
-                            preferenceStorage.setAccessToken(apiResult.data.oauth2.access)
-                            preferenceStorage.setAccessTokenExpire(DataConstants.Token.DEFAULT_EXPIRE_TIME)
-                        }
-                        if (gamer != null) {
-                            if(gamer.name.isNotEmpty() && gamer.name.isNotEmpty()){
-                                preferenceStorage.setIntroDone(true)
-                            }
-                            return DomainResult.Success(gamer);
-                        }*/
+        } else if (apiResult is ApiResult.Exception) {
+            apiResult.throwable.printStackTrace()
+        } else if (apiResult is ApiResult.Message) {
+            return DomainResult.Failure(Throwable("${apiResult.message}"))
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
 
 
+    suspend fun createTenant(tenantId: String): DomainResult<TenantRM> {
+
+        val apiResult = authApi.createTenant(
+            tenantId
+        )
+        if (apiResult is ApiResult.Success) {
+            Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+            mTenant = apiResult.data
+
+            return DomainResult.Success(apiResult.data)
         } else if (apiResult is ApiResult.Exception) {
             apiResult.throwable.printStackTrace()
         } else if (apiResult is ApiResult.Message) {
