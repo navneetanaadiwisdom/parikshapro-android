@@ -13,6 +13,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,7 +31,9 @@ import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import timber.log.Timber
 
 /**
  * Created by Niraj on 3-01-2025.
@@ -59,6 +65,17 @@ fun LabsScreen(
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
 
+    var showOfficeSelectorModal by remember { mutableStateOf(false) }
+
+    if (showOfficeSelectorModal) {
+        OfficeSelectorModal(
+            dismissTouchOutside = {
+                Timber.d("Dismiss called")
+                showOfficeSelectorModal = false
+//                    showSearchFriendsDialog =false
+            }
+        )
+    }
 
     Surface {
         Column(
@@ -242,6 +259,18 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Login")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    showOfficeSelectorModal = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Office Select")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

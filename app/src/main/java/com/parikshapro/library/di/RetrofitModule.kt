@@ -4,10 +4,13 @@ import android.app.Application
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.core.BaseApp
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.remote.api.internal.AuthTokenErrorInterceptor
-import com.parikshapro.library.data.remote.api.internal.AuthTokenInterceptor
+import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthTokenErrorInterceptor
+import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthTokenInterceptor
 import com.parikshapro.library.data.remote.api.internal.RetrofitAnnotationAdapterFactory
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
+import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
+import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
+import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -119,7 +122,7 @@ object RetrofitModule {
     @Named(RETROFIT_API_AUTH)
     @Singleton
     @Provides
-    fun provideOkHttpClientAuth(
+    fun provideOkHttpClientAuth(tenantInterceptor: TenantInterceptor,
         cacheInterceptor: Interceptor,
         cache: Cache?): OkHttpClient {
         //authErrorInterceptor: AuthTokenErrorInterceptor,
@@ -134,6 +137,7 @@ object RetrofitModule {
         // add your other interceptors …
         // add logging as last interceptor
 //        httpClient.addInterceptor(authInterceptor)
+        httpClient.addInterceptor(tenantInterceptor)
 
         if (BuildConfig.DEBUG_OVERALL) {
             Timber.d("retrofit provideOkHttpClient: ")
@@ -167,10 +171,10 @@ object RetrofitModule {
     @Named(RETROFIT_API_AUTH)
     @Singleton
     @Provides
-    fun provideRetrofitAuth(@Named(RETROFIT_API_AUTH) okHttpClient: OkHttpClient): Retrofit = Retrofit.Builder()
+    fun provideRetrofitAuth(@Named(RETROFIT_API_AUTH) okHttpClient: OkHttpClient,  retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory): Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.API_BASE_URL)
         .client(okHttpClient)
-//        .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
+        .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
         .addConverterFactory(MoshiConverterFactory.create())
         .build()
 
@@ -178,5 +182,16 @@ object RetrofitModule {
     @Provides
     fun provideApiPointAuth(@Named(RETROFIT_API_AUTH) retrofit: Retrofit): AuthApiPoint = retrofit.create(
         AuthApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointDashboard(@Named(RETROFIT_API) retrofit: Retrofit): DashboardApiPoint = retrofit.create(
+        DashboardApiPoint::class.java)
+
+
+    @Singleton
+    @Provides
+    fun provideApiPointOffice(@Named(RETROFIT_API) retrofit: Retrofit): OfficesApiPoint = retrofit.create(
+        OfficesApiPoint::class.java)
 
 }

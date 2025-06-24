@@ -1,14 +1,14 @@
-package com.parikshapro.library.data.remote.api.internal
+package com.parikshapro.library.data.remote.api.parts.auth.internal
 
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.remote.api.parts.auth.internal.TokenProvider
+import com.parikshapro.library.data.remote.api.internal.ApiMethodRequestCache
+import com.parikshapro.library.data.remote.api.internal.ApiRequestHelper
 import com.parikshapro.library.types.auth.TenantAuth
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
-import javax.inject.Inject
 import okhttp3.Response
 import timber.log.Timber
-
+import javax.inject.Inject
 
 /**
  * Created by Niraj on 9/06/2025
@@ -31,21 +31,21 @@ class AuthTokenErrorInterceptor @Inject constructor(
                 )
             )
         if (authRequestType == DataConstants.TokenType.AUTH_IN_TENANT && response.code == 401) {
-            Timber.i("AuthErrorInterceptor 401 ------------")
+            Timber.Forest.i("AuthErrorInterceptor 401 ------------")
             try {
 //                response.close()
                 var responseRefresh = refreshToken()
-                Timber.i("refresh 4")
+                Timber.Forest.i("refresh 4")
 
                 if (responseRefresh is TenantAuth) {
 
-                    Timber.i("responseRefresh.status: ${responseRefresh.token}")
+                    Timber.Forest.i("responseRefresh.status: ${responseRefresh.token}")
 //                    onApiResponse(it.data!!, phone)
 //
 //                    runBlocking {
 ////                        mPreferenceStorage.setAccessToken(responseRefresh.data.token)
 //                    }
-                    Timber.i("responseRefresh.status 2:")
+                    Timber.Forest.i("responseRefresh.status 2:")
 //
                     val newAuthenticationRequest = originalRequest.newBuilder()
                         .removeHeader(DataConstants.Authorization.HEADER_X_AUTH_TOKEN)
@@ -54,7 +54,7 @@ class AuthTokenErrorInterceptor @Inject constructor(
                             responseRefresh.token
                         )
                         .build()
-                    Timber.i("${newAuthenticationRequest.headers}")
+                    Timber.Forest.i("${newAuthenticationRequest.headers}")
 
                     response.close()
 //                        var requestNew = chain.call().clone().request()
@@ -63,7 +63,7 @@ class AuthTokenErrorInterceptor @Inject constructor(
 
                 } else {
 
-                    Timber.i("responseRefresh: error: logout")
+                    Timber.Forest.i("responseRefresh: error: logout")
 
                     // TODO Logout
 

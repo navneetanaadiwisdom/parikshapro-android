@@ -1,14 +1,12 @@
-package com.parikshapro.library.domain.parts.shared
+package com.parikshapro.library.domain.parts.offices
 
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
-import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
-import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
+import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.dashboard.DashboardRM
-import com.parikshapro.library.types.tenants.TenantRM
-import com.parikshapro.library.types.users.AuthUserRM
-import timber.log.Timber
+import com.parikshapro.library.types.offices.OfficeRM
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,22 +15,24 @@ import javax.inject.Singleton
  * Created by Niraj on 24/06/2025
  */
 @Singleton
-class SharedRepository @Inject constructor(
-    private val dashboardApi: DashboardApi,
-    private val mPreferenceStorage: PreferenceStorage,
+class OfficesRepository @Inject constructor(
+    private val officesApi: OfficesApi,
+//    private val mPreferenceStorage: PreferenceStorage,
 
     ) {
 
 
-    var mDashboardDetails: DashboardRM? = null
+    var mOffices: List<OfficeRM> = listOf()
         private set
 
+    var mOfficeTotal = 0
 
-    suspend fun dashboardDetails(): DomainResult<DashboardRM> {
+    suspend fun getAll(): DomainResult<OfficeGetAllDto> {
 
-        val apiResult = dashboardApi.details()
+        val apiResult = officesApi.getAll()
         if (apiResult is ApiResult.Success) {
-            mDashboardDetails = apiResult.data
+            mOffices = apiResult.data.data;
+            mOfficeTotal =  mOffices.size
 
             return DomainResult.Success(apiResult.data)
         } else if (apiResult is ApiResult.Exception) {

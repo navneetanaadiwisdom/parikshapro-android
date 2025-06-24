@@ -1,0 +1,166 @@
+package com.parikshapro.library.ui.sections.office
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.ui.pages.auth.login.AuthLoginScreen
+import com.parikshapro.library.ui.pages.auth.login.AuthLoginUiState
+import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+
+
+/**
+ * Created by Niraj on 24/06/2025
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OfficeSelectorModal(
+
+    isCancelable: Boolean = true,
+    dismissTouchOutside: () -> Unit,
+    viewModel: OfficeSelectorViewModel = hiltViewModel()
+) {
+
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    LaunchedEffect(Unit) {
+        viewModel.loadStates()
+    }
+    ModalBottomSheet(
+        sheetState = sheetState,
+        onDismissRequest = dismissTouchOutside,
+        shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
+        dragHandle = null,
+    ) {
+
+        Box(Modifier) {
+            OfficeSelectorScreen(
+               uiState =  viewModel.uiState,
+//                dismissTouchOutside,
+//                onLanguageSelected = {
+//                    viewModel.bLanguageChange(it)
+//                },
+                onSelected = {
+                    viewModel.onSelected(it)
+                }
+//                leadersStateFlow = viewModel.pagingDataState,
+            )
+        }
+
+
+    }
+//        sheetContent = {
+//
+//
+//        }
+//    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OfficeSelectorScreen(
+    modifier: Modifier = Modifier.widthIn(max = 264.dp),
+    uiState: OfficeSelectorUiState,
+//    dismissTouchOutside: () -> Unit = {},
+    onSelected: (value: OfficeRM?) -> Unit = {},
+//    onClickSubmit: () -> Unit = {},
+//    clearSelection: () -> Unit = {},
+) {
+    Column(modifier = Modifier.padding(TdResDimens.dp16)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Select Office", style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = {
+//                scope.launch { sheetState.hide(); onDone() }
+            }) {
+                Text("Done", color = Color(0xFF9C27B0))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        TextButton(onClick = {onSelected(null) }) {
+            Icon(Icons.Default.Clear, contentDescription = null)
+            Spacer(Modifier.width(4.dp))
+            Text("Clear")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        uiState.offices.forEach { office ->
+            val isSelected = office == uiState.selectedOffice
+            val bgColor = if (isSelected) Color(0xFFDFFFD9) else Color.Transparent
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(bgColor)
+                    .clickable { onSelected(office) }
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(office.name?:"")
+                    if (isSelected) {
+                        Icon(Icons.Default.Check, contentDescription = null)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+
+}
+
+@Preview()
+@Composable
+fun OfficeSelectorScreenPreview() {
+
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = true) {
+        OfficeSelectorScreen(   uiState= OfficeSelectorUiState())
+    }
+}
