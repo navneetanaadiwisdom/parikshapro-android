@@ -21,4 +21,9 @@ class OfficesApi @Inject constructor(
         ) { apiPoint.getAll() }
     }
 
+    suspend fun  getById( id: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.byId(id)  }
+    }
+
+
 }

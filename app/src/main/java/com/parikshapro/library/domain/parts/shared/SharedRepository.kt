@@ -3,12 +3,17 @@ package com.parikshapro.library.domain.parts.shared
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
+import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.dashboard.DashboardRM
 import com.parikshapro.library.types.offices.OfficeRM
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,7 +24,9 @@ import javax.inject.Singleton
 @Singleton
 class SharedRepository @Inject constructor(
     private val dashboardApi: DashboardApi,
+    private val officesApi: OfficesApi,
     private val mPreferenceStorage: PreferenceStorage,
+    private val appScope: CoroutineScope // injected scope
 
     ) {
 
@@ -28,15 +35,24 @@ class SharedRepository @Inject constructor(
         private set
 
 
-
     private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>()
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
 
+    init {
+        appScope.launch {
 
-    suspend fun setOfficeSelected(office: OfficeRM?){
-        _selectedOfficeFlow.emit(office)
+            loadOffice()
+
+        }
+
+
     }
 
+
+    suspend fun setOfficeSelected(office: OfficeRM?) {
+        mPreferenceStorage.setDefaultOfficeId(office?.id)
+        _selectedOfficeFlow.emit(office)
+    }
 
 
     suspend fun dashboardDetails(): DomainResult<DashboardRM> {
@@ -53,6 +69,27 @@ class SharedRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    private suspend fun loadOffice() {
+        var officeId = mPreferenceStorage.officeId.first()
+        Timber.d("loadOffice")
+        if (officeId == null) {
+            return;
+
+        }
+        val apiResult = officesApi.getById(officeId)
+        if (apiResult is ApiResult.Success) {
+
+            setOfficeSelected(office = apiResult.data)
+
+        } else if (apiResult is ApiResult.Exception) {
+            apiResult.throwable.printStackTrace()
+        } else if (apiResult is ApiResult.Message) {
+
+//            return DomainResult.Failure(Throwable("${apiResult.message}"))
+        }
 
     }
 }

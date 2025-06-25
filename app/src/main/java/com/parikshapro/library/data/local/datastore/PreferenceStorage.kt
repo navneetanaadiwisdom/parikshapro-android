@@ -16,6 +16,7 @@ interface PreferenceStorage {
     suspend fun setUserDetailId(userDetailId: Int?)
     suspend fun setUsername(username: String?)
     suspend fun setPassword(password: String?)
+    suspend fun setDefaultOfficeId(officeId: String?)
 
     val accessToken: Flow<String?>
     val userId: Flow<Int?>
@@ -23,6 +24,7 @@ interface PreferenceStorage {
     val username: Flow<String?>
     val password: Flow<String?>
     val tenantId: Flow<String?>
+    val officeId: Flow<String?>
 
     suspend fun clearAll()
 }

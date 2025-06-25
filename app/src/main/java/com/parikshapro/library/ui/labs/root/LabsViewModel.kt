@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.domain.parts.shared.SharedRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
@@ -30,6 +31,8 @@ data class LabsUiState(
 @HiltViewModel
 class LabsViewModel @Inject constructor(
     @ApplicationContext var context: Context,
+
+    val sharedRepository: SharedRepository
 ) : ViewModel() {
 
     var isPlaying = false
