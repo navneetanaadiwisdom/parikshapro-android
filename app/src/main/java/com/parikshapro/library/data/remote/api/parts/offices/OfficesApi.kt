@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.parts.offices
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.base.handleApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,10 +16,10 @@ class OfficesApi @Inject constructor(
 ) {
 
 
-    suspend fun getAll() = withContext(Dispatchers.IO) {
+    suspend fun getAll(size: Int = DataConstants.Pagination.PAGE_SIZE, page: Int = 0) = withContext(Dispatchers.IO) {
         return@withContext handleApi(
 
-        ) { apiPoint.getAll() }
+        ) { apiPoint.getAll(size, page) }
     }
 
     suspend fun  getById( id: String) = withContext(Dispatchers.IO) {

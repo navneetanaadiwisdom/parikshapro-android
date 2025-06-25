@@ -98,7 +98,9 @@ dependencies {
     implementation(libs.datastore.preferences)
 
 
-
+    // Paging
+    implementation(libs.paging.runtime)
+    implementation(libs.paging.compose)
 
 
     // event

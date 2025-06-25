@@ -6,6 +6,7 @@ import com.parikshapro.library.types.offices.OfficeRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 /**
@@ -22,6 +23,9 @@ interface OfficesApiPoint {
     @Authorized
     @GET("library/office")
     suspend fun getAll(
+
+        @Query("size") size: Int,
+        @Query("page") page: Int,
     ): Response<OfficeGetAllDto>
 
 }

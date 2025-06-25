@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
@@ -15,6 +17,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -46,6 +50,13 @@ class OfficeSelectorViewModel @Inject constructor(
     var uiState by mutableStateOf(OfficeSelectorUiState())
         private set
 
+    private val _pagingDataState: MutableStateFlow<PagingData<OfficeRM>> =
+        MutableStateFlow(value = PagingData.empty())
+    val pagingDataState: MutableStateFlow<PagingData<OfficeRM>> get() = _pagingDataState
+
+
+    private var recentJob: Job? = null
+
     init {
 
         Timber.d("init: ..........")
@@ -65,9 +76,10 @@ class OfficeSelectorViewModel @Inject constructor(
 //        loadGamer()
     }
 
-    fun loadStates(){
+    fun loadStates() {
         viewModelScope.launch {
-            loadOffice()
+            // loadOffice()
+            loadPager()
         }
     }
 
@@ -88,6 +100,18 @@ class OfficeSelectorViewModel @Inject constructor(
     /* ********************************************************************
      *                              Domain
      */
+
+    private fun loadPager() {
+        recentJob?.cancel()
+        recentJob = viewModelScope.launch {
+//            Timber.d("SearchFriendsViewModel ${uiState.search}")
+            var result = officeRepository.findAllPager()
+            result.cachedIn(viewModelScope).collect {
+                _pagingDataState.value = it
+            }
+        }
+    }
+
     private suspend fun loadOffice() {
         var result = officeRepository.getAll()
 

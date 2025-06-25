@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -35,10 +37,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.R
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.pages.auth.login.AuthLoginScreen
@@ -47,6 +54,9 @@ import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.pager.ErrorMessage
+import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
+import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -82,6 +92,7 @@ fun OfficeSelectorModal(
         Box(Modifier) {
             OfficeSelectorScreen(
                 uiState = viewModel.uiState,
+                pagingStateFlow = viewModel.pagingDataState,
 //                dismissTouchOutside,
 //                onLanguageSelected = {
 //                    viewModel.bLanguageChange(it)
@@ -117,13 +128,19 @@ fun OfficeSelectorModal(
 fun OfficeSelectorScreen(
 //    modifier: Modifier = Modifier.widthIn(max = 264.dp),
     uiState: OfficeSelectorUiState,
+    pagingStateFlow: MutableStateFlow<PagingData<OfficeRM>> = MutableStateFlow(value = PagingData.empty()),
 //    dismissTouchOutside: () -> Unit = {},
     onSelected: (value: OfficeRM?) -> Unit = {},
     onClickSubmit: () -> Unit = {},
 //    clearSelection: () -> Unit = {},
 ) {
+
+    var context = LocalContext.current
+    val pagingItems: LazyPagingItems<OfficeRM> = pagingStateFlow.collectAsLazyPagingItems()
+
     Column(
-        modifier = Modifier.padding(TdResDimens.dp16), verticalArrangement = Arrangement.spacedBy(
+        modifier = Modifier
+            .fillMaxHeight(0.85f).padding(TdResDimens.dp16), verticalArrangement = Arrangement.spacedBy(
             TdResDimens.dp16
         )
     ) {
@@ -163,10 +180,87 @@ fun OfficeSelectorScreen(
 
 
 
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+//            .padding(horizontal = 12.dp)
+                .padding(horizontal = 12.dp),
+
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+//        .verticalScroll(rememberScrollState())
+        ) {
+            items(pagingItems.itemCount) { index ->
+
+                val entity = pagingItems[index];
+                val isSelected = entity == uiState.selectedOffice
+                val bgColor =
+                    if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
+                        alpha = 0.04f
+                    )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(bgColor)
+                        .clickable { onSelected(entity) }
+                        .padding(16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(entity?.name ?: "")
+                        if (isSelected) {
+                            Icon(Icons.Default.Check, contentDescription = null)
+                        }
+                    }
+                }
+            }
+
+            pagingItems.apply {
+                when {
+                    loadState.refresh is LoadState.Loading -> {
+                        item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
+                    }
+
+                    loadState.refresh is LoadState.Error -> {
+                        val error = pagingItems.loadState.refresh as LoadState.Error
+                        item {
+                            ErrorMessage(
+                                modifier = Modifier.fillParentMaxSize(),
+                                message = error.error.localizedMessage!!,
+                                onClickRetry = { retry() })
+                        }
+                    }
+
+                    loadState.append is LoadState.Loading -> {
+                        item { LoadingNextPageItem(modifier = Modifier) }
+                    }
+
+                    loadState.append is LoadState.Error -> {
+                        val error = pagingItems.loadState.append as LoadState.Error
+                        item {
+                            ErrorMessage(
+                                modifier = Modifier,
+                                message = error.error.localizedMessage!!,
+                                onClickRetry = { retry() })
+                        }
+                    }
+//                    else -> {
+//                        item { Spacer(modifier = Modifier) }
+//                    }
+                }
+            }
+        }
 
 
 
-        uiState.offices.forEach { office ->
+
+
+      /*  uiState.offices.forEach { office ->
             val isSelected = office == uiState.selectedOffice
             val bgColor =
                 if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
@@ -194,7 +288,7 @@ fun OfficeSelectorScreen(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-        }
+        }*/
     }
 
 }

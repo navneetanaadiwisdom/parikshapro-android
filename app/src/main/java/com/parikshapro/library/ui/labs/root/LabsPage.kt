@@ -52,6 +52,7 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel()) {
     LabsScreen(
         uiState = viewModel.uiState,
 
+
         )
 
 }
@@ -147,6 +148,11 @@ fun LabsScreen(
                 onClick = {
 //                    LocalNavigationState.dashboardNavigation.setStartDestination(null)
                     LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsApp.Dashboard.route)
+//                    LocalNavigationState.dashboardNavigation.setStartDestination(
+//                        NavDirectionsDashboard.Root.route
+//                    )
+//                    navController.navigate(NavDirectionsApp.Dashboard.route )
+
                 },
                 modifier = Modifier
                     .fillMaxWidth()
