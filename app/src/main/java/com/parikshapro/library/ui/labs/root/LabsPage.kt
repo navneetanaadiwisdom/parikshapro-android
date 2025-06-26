@@ -74,6 +74,11 @@ fun LabsScreen(
                 Timber.d("Dismiss called")
                 showOfficeSelectorModal = false
 //                    showSearchFriendsDialog =false
+            },
+
+            onDone = {
+
+                showOfficeSelectorModal = false
             }
         )
     }
@@ -277,6 +282,20 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Office Select")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Shifts.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Shifts")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

@@ -3,13 +3,11 @@ package com.parikshapro.library.domain.parts.offices
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.api.parts.offices.paging.OfficePagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.dashboard.DashboardRM
 import com.parikshapro.library.types.offices.OfficeRM
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -42,7 +40,7 @@ class OfficesRepository @Inject constructor(
         ).flow
     }
 
-    suspend fun getAll(): DomainResult<OfficeGetAllDto> {
+    suspend fun getPreloadedList(): DomainResult<OfficeGetAllDto> {
 
         val apiResult = officesApi.getAll()
         if (apiResult is ApiResult.Success) {

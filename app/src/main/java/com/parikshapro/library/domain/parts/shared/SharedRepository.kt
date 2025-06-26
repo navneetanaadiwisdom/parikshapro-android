@@ -35,7 +35,7 @@ class SharedRepository @Inject constructor(
         private set
 
 
-    private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>()
+    private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>(replay = 1)
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
 
     init {

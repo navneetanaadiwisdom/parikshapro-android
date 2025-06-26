@@ -1,0 +1,136 @@
+package com.parikshapro.library.ui.pages.shifts.list
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.sections.office.OfficeSelectorUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+
+
+/**
+ * Created by Niraj on 26/06/2025
+ */
+
+data class ShiftsUiState(
+    val state: Int = 0,
+    val isInProgress: Boolean = false,
+
+//    val search: String = "",
+    val isEnabled: Boolean = true,
+    val selectedOffice: OfficeRM? = null,
+    val eventSnackbar: StateEventWithContent<String> = consumed(),
+    val eventCompleted: StateEventWithContent<Boolean> = consumed(),
+)
+
+@HiltViewModel
+class ShiftsViewModel @Inject constructor(
+    val sharedRepository: SharedRepository,
+    val shiftsRepository: ShiftsRepository,
+
+    @ApplicationContext var context: Context,
+) : ViewModel() {
+
+    var uiState by mutableStateOf(ShiftsUiState())
+        private set
+
+    private val _pagingDataState: MutableStateFlow<PagingData<ShiftRM>> =
+        MutableStateFlow(value = PagingData.empty())
+    val pagingDataState: MutableStateFlow<PagingData<ShiftRM>> get() = _pagingDataState
+
+    private var recentJob: Job? = null
+
+
+//    private val refreshTrigger = MutableStateFlow(Unit)
+
+    init {
+
+        Timber.d("init: ..........")
+        viewModelScope.launch {
+            sharedRepository.selectedOfficeFlow.collect { result ->
+                uiState = uiState.copy(
+                    selectedOffice = result
+                )
+
+
+                Timber.d("Office: .......... $result")
+                loadPager()
+
+            }
+        }
+
+
+    }
+
+
+    fun clearStates() {
+        uiState = ShiftsUiState()
+//        loadGamer()
+    }
+
+    fun loadStates() {
+        viewModelScope.launch {
+            // loadOffice()
+            loadPager()
+        }
+    }
+
+
+
+
+    /* ********************************************************************
+     *                              Domain
+     */
+
+    private fun loadPager() {
+        var officeId = uiState.selectedOffice?.id?:return;
+        recentJob?.cancel()
+        recentJob = viewModelScope.launch {
+//            Timber.d("SearchFriendsViewModel ${uiState.search}")
+            var result = shiftsRepository.findAllPager(officeId)
+            result.cachedIn(viewModelScope).collect {
+                _pagingDataState.value = it
+            }
+        }
+    }
+
+
+    /*  *********************************************************
+     *
+     */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
+
+
+}
+
+
+data class ShiftsFilter(
+    val officeId: String,
+//    val searchQuery: String = ""
+)

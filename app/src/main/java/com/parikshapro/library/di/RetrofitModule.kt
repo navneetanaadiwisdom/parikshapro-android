@@ -10,6 +10,7 @@ import com.parikshapro.library.data.remote.api.internal.RetrofitAnnotationAdapte
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
+import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import dagger.Module
 import dagger.Provides
@@ -193,5 +194,10 @@ object RetrofitModule {
     @Provides
     fun provideApiPointOffice(@Named(RETROFIT_API) retrofit: Retrofit): OfficesApiPoint = retrofit.create(
         OfficesApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointShift(@Named(RETROFIT_API) retrofit: Retrofit): ShiftsApiPoint = retrofit.create(
+        ShiftsApiPoint::class.java)
 
 }

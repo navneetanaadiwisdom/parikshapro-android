@@ -102,7 +102,11 @@ object TdResTextStyles {
         fontWeight = FontWeight.Normal,
         fontSize = TdResDimens.sp18
     )
-
+    val h5Medium = TextStyle(
+        fontFamily = fontsAlbert,
+        fontWeight = FontWeight.Medium,
+        fontSize = TdResDimens.sp18
+    )
     val h5SemiBold = TextStyle(
         fontFamily = fontsAlbert,
         fontWeight = FontWeight.SemiBold,

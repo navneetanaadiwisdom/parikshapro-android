@@ -65,9 +65,11 @@ class OfficeSelectorViewModel @Inject constructor(
                 uiState = uiState.copy(
                     selectedOffice = result
                 )
+
+
+                Timber.d("Office 1: .......... $result")
             }
         }
-        Timber.d("Office: ..........")
     }
 
 
@@ -113,7 +115,7 @@ class OfficeSelectorViewModel @Inject constructor(
     }
 
     private suspend fun loadOffice() {
-        var result = officeRepository.getAll()
+        var result = officeRepository.getPreloadedList()
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")

@@ -38,11 +38,14 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun OfficeSelectorButton(
+    modifier: Modifier = Modifier,
     office: OfficeRM? = null,
 
     onClick:() -> Unit = {}
 
     ) {
+
+
     Button(
         colors = ButtonDefaults.buttonColors(
 
@@ -55,7 +58,7 @@ fun OfficeSelectorButton(
 //                colors = ButtonDefaults.buttonColors(
 //                    containerColor = Color(0xFFDE1D34)),
 
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
 //            .height(TdResDimens.dp44)
             .defaultMinSize(minWidth = TdResDimens.dp168)
