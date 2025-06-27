@@ -81,11 +81,11 @@ fun ShiftsScreen(
                 }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, contentDescription = null)
-            }
-        }
+//        floatingActionButton = {
+//            FloatingActionButton(onClick = onAdd) {
+//                Icon(Icons.Default.Add, contentDescription = null)
+//            }
+//        }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
 //            SearchBar(uiState.searchQuery, onSearch)

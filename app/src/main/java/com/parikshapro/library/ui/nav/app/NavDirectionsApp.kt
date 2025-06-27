@@ -18,6 +18,7 @@ import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
+import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import kotlinx.coroutines.channels.Channel
@@ -34,6 +35,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Splash : NavDirectionsApp("splash_page")
     object Auth : NavDirectionsApp("auth")
     object Shifts : NavDirectionsApp("shifts")
+    object Offices : NavDirectionsApp("offices")
 
 }
 
@@ -69,6 +71,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel =  hiltViewModel()) {
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage() }
+        composable(NavDirectionsApp.Offices.route) { OfficesPage() }
     }
 }
 

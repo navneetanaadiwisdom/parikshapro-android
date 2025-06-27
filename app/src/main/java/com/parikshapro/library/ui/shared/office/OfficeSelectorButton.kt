@@ -41,9 +41,9 @@ fun OfficeSelectorButton(
     modifier: Modifier = Modifier,
     office: OfficeRM? = null,
 
-    onClick:() -> Unit = {}
+    onClick: () -> Unit = {}
 
-    ) {
+) {
 
 
     Button(
@@ -63,7 +63,7 @@ fun OfficeSelectorButton(
 //            .height(TdResDimens.dp44)
             .defaultMinSize(minWidth = TdResDimens.dp168)
             .background(
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.tertiary,
 //            TdResDrawable.cameraLinearGradient,
                 shape = CircleShape//(20.dp)
             )
@@ -87,26 +87,31 @@ fun OfficeSelectorButton(
             Box(
                 Modifier
                     .size(TdResDimens.dp44)
-                    .background(color = Color.White.copy(alpha = 0.1f), shape = CircleShape),
+                    .background(color = Color.Black.copy(alpha = 0.1f), shape = CircleShape),
 //                .align(Alignment.Center),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painterResource(R.drawable.ic_if_book_saved),
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
+                    tint = Color.White
+
                 )
             }
             Text(
                 office?.name ?: "Select Office",
                 modifier = Modifier.weight(1f),
 
-                style = TdResTextStyles.button
+                style = TdResTextStyles.button.copy(
+                    color = Color.White
+                )
             )
             Icon(
                 painterResource(R.drawable.ic_if_arrow_down),
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(18.dp),
+                tint = Color.White
             )
 
         }

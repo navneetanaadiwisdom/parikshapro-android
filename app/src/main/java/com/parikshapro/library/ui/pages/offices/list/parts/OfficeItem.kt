@@ -1,0 +1,270 @@
+package com.parikshapro.library.ui.pages.offices.list.parts
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.R
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.pages.shifts.list.item.ShiftItem
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+
+
+/**
+ * Created by Niraj on 27/06/2025
+ */
+@Composable
+fun OfficeItem(
+    office: OfficeRM,
+    onEdit: () -> Unit = {},
+            onDelete: () -> Unit = {}
+) {
+
+    var expanded by remember { mutableStateOf(false) }
+
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(TdResDimens.dp20))
+            .background(
+                color = MaterialTheme.colorScheme.surface
+            ) // Round top corners
+            .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
+//        shape = RoundedCornerShape(16.dp),
+//        colors = MaterialTheme.colorScheme.background,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)) {
+
+            // Title and menu
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        office.name.orEmpty(),
+                        style = TdResTextStyles.h5Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    // Address
+                    office.address?.let {
+                        Text(
+                            it, style = TdResTextStyles.h6,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                        )
+                    }
+                }
+                Box {
+                    IconButton(
+                        modifier =  Modifier
+                            .size(32.dp)
+                            .padding(all = 0.dp),
+
+                                onClick = { expanded = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_if_more_circle),
+                            contentDescription = "More",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Update") },
+                            onClick = {
+                                expanded = false
+//                                onUpdateClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete") },
+                            onClick = {
+                                expanded = false
+//                                onDeleteClick()
+                            }
+                        )
+                    }
+                }
+            }
+
+
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp8))
+
+            // Shifts
+            if (office.shifts.isNotEmpty()) {
+                Text(
+                    "Shift",
+                    style = TdResTextStyles.h6,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(TdResDimens.dp4))
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8),
+                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)
+                ) {
+                    office.shifts.forEach { shift ->
+                        Text(
+                            text = "${shift.startTime} – ${shift.endTime}",
+                            modifier = Modifier
+                                .background(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+                                    RoundedCornerShape(TdResDimens.dp12)
+                                )
+                                .padding(horizontal = TdResDimens.dp12, vertical = 6.dp),
+                            style = TdResTextStyles.h6,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(TdResDimens.dp8))
+            }
+
+            // Seats, Manager, Paid On
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Seats",
+                        style = TdResTextStyles.h6,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        office.totalSeat.toString(),
+                        style = TdResTextStyles.h5,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Manager",
+                        style = TdResTextStyles.h6,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        office.officeManager.orEmpty(),
+                        style = TdResTextStyles.h5,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Total Locker",
+                        style = TdResTextStyles.h6,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                    Text(
+                        office.totalLocker.toString(),
+                        style = TdResTextStyles.h5,
+
+                        color = MaterialTheme.colorScheme.onSurface
+                    ) // TODO: make dynamic if needed
+                }
+            }
+        }
+    }
+}
+
+@Preview()
+@Composable
+fun ShiftsScreenPreview() {
+
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val office = OfficeRM(
+        id = "92",
+        name = "off1",
+        address = "Patna city",
+        city = "patna",
+        state = "Bihar",
+        zipcode = "800008",
+        country = "India",
+        officeManager = "off1M",
+        totalSeat = 20,
+        shiftIds = listOf(204, 205),
+        isActive = true,
+        shifts = listOf(
+            ShiftRM(
+                id = 204,
+                officeId = null,
+                shiftName = "dsds",
+                startTime = "09:53",
+                endTime = "04:53",
+                amountPerMonth = 500.00,
+                isActive = true
+            ),
+            ShiftRM(
+                id = 205,
+                officeId = null,
+                shiftName = "ewd",
+                startTime = "23:25",
+                endTime = "17:25",
+                amountPerMonth = 400.00,
+                isActive = true
+            )
+        ),
+        totalLocker = 32,
+        lockerFee = 100.00,
+        registrationFee = 100.00
+    )
+    ParikshaProLibraryTheme(
+        darkTheme = true,
+
+        dynamicColor = false,
+    ) {
+        OfficeItem(
+            office = office
+        )
+    }
+}

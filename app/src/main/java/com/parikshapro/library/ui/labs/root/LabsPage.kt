@@ -299,6 +299,20 @@ fun LabsScreen(
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Offices.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Offices")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
             //
             //
             Spacer(modifier = Modifier.height(TdResDimens.dp20))

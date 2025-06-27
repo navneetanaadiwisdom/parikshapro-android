@@ -59,7 +59,7 @@ fun ShiftItem(shift: ShiftRM, onEdit: () -> Unit = {}) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(
                 color = MaterialTheme.colorScheme.surface
             ) // Round top corners
