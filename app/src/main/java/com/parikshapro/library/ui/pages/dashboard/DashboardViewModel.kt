@@ -62,7 +62,7 @@ class DashboardViewModel @Inject constructor(
 
 
     fun navigateBack() {
-        appNavigator.tryNavigateBack()
+        appNavigator.tryNavigateBack<Any?>()
     }
 
     fun clearTabSelection() {

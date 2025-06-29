@@ -4,11 +4,18 @@ import android.content.Context
 import android.content.res.AssetFileDescriptor
 import android.media.MediaPlayer
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
@@ -16,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Named
 
 /**
  * Created by Niraj on 3-01-2025.
@@ -32,7 +40,10 @@ data class LabsUiState(
 class LabsViewModel @Inject constructor(
     @ApplicationContext var context: Context,
 
-    val sharedRepository: SharedRepository
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    val sharedRepository: SharedRepository,
+
+   var savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     var isPlaying = false
@@ -51,8 +62,29 @@ class LabsViewModel @Inject constructor(
 
     init {
         Timber.tag("gjkf").d("init LabsViewModel $uiState")
+//        savedStateHandle.consumeOnce<OfficeEditResultArg?>(UiConstants.NavigationResultArgs.RESULT_KEY) {
+////            _editedProfile.value = it
+//
+//            Timber.d("OfficeEditResultArg 1: ${it}")
+//        }
+    }
+
+    fun navigateToOffice(){
+        /*savedStateHandle.consumeResultOnce<OfficeEditResultArg> (
+            UiConstants.NavigationResultArgs.RESULT_KEY
+        ){
+            // Handle result of type D1 from B1
+            Timber.d("OfficeEditResultArg 2: ${it}")
+        }*/
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.OfficeEdit.route}92",
+            popUpToRoute = null,
+            inclusive = false
+        )
 
     }
+
+
 
 
 }

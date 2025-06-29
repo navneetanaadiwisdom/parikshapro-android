@@ -7,6 +7,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.parikshapro.library.ui.labs.labsGraph
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.UiConstants
@@ -18,30 +20,33 @@ import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
+import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
+import timber.log.Timber
 
 /**
  * Created by Niraj on 03-01-2025.
  */
 
 sealed class NavDirectionsApp(val route: String) {
-    object Root : NavDirectionsApp("root")
+    object Root : NavDirectionsApp("appRoot")
     object Dashboard : NavDirectionsApp("dashboard")
     object LabsMultiNav : NavDirectionsApp("lab_multi_nav")
     object Splash : NavDirectionsApp("splash_page")
     object Auth : NavDirectionsApp("auth")
     object Shifts : NavDirectionsApp("shifts")
     object Offices : NavDirectionsApp("offices")
+    object OfficeEdit : NavDirectionsApp("office_edit/")
 
 }
 
 
 @Composable
-fun NavGraphApp(viewModel: NavDirectionsAppViewModel =  hiltViewModel()) {
+fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
     LocalNavigationState = MultiNavigationStates(
         rootNavigation = rememberMultiNavigationAppState(
             startDestination =
@@ -58,9 +63,11 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel =  hiltViewModel()) {
     )
 //    val navController = rememberNavController()
 //NavDirectionsApp.Splash.route
-    NavHost(navController =  LocalNavigationState.rootNavigation.getNavController,
+    NavHost(
+        navController = LocalNavigationState.rootNavigation.getNavController,
         startDestination = LocalNavigationState.rootNavigation.getStartDestination,
-        route = UiConstants.AppRoute.ROOT) {
+        route = UiConstants.AppRoute.ROOT
+    ) {
         // startDestination "labs1"
 //        val viewModelHome: HomeViewModel = HomeViewModel()
 //        val viewModelSensor: SensorViewModel = SensorViewModel()
@@ -72,9 +79,28 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel =  hiltViewModel()) {
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage() }
         composable(NavDirectionsApp.Offices.route) { OfficesPage() }
+        composable(
+            "${NavDirectionsApp.OfficeEdit.route}{id}",
+
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+
+            var id = it.arguments?.getString("id")
+
+            Timber.d("composable ${NavDirectionsApp.OfficeEdit.route}: ${id}")
+
+            id = if(id?.isNotBlank()== true) id else null;
+            Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${id}")
+            OfficeEditPage(hiltViewModel(it), id) }
+
     }
 }
-
 
 
 @Composable
@@ -83,16 +109,17 @@ fun NavigationEffects(
 //    navHostController: NavHostController
 ) {
     val activity = (LocalActivity.current)
-    LaunchedEffect(activity,  navigationChannel) {
+    LaunchedEffect(activity, navigationChannel) {
         navigationChannel.receiveAsFlow().collect { intent ->
             if (activity?.isFinishing == true) {
                 return@collect
             }
             when (intent) {
-                is NavigationIntent.NavigationIntentBack -> {
+                is NavigationIntent.NavigationIntentBack<*> -> {
 
                     NavigationHelper.navigateBack(intent)
                 }
+
                 is NavigationIntent.NavigationIntentInApp -> {
                     NavigationHelper.navigationIntentInApp(intent)
                 }

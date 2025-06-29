@@ -52,7 +52,7 @@ class DataStorePreferenceStorage @Inject constructor(
         save(PreferenceKeys.PASSWORD, password)
     }
 
-    override suspend fun setDefaultOfficeId(officeId: String?) {
+    override suspend fun setDefaultOfficeId(officeId: Int?) {
         save(PreferenceKeys.OFFICE_ID, officeId)
     }
 
@@ -65,7 +65,7 @@ class DataStorePreferenceStorage @Inject constructor(
     override val userDetailId: Flow<Int?> get() = flow(PreferenceKeys.USER_DETAIL_ID)
     override val username: Flow<String?> get() = flow(PreferenceKeys.USERNAME)
     override val password: Flow<String?> get() = flow(PreferenceKeys.PASSWORD)
-    override val officeId: Flow<String?> get() = flow(PreferenceKeys.OFFICE_ID)
+    override val officeId: Flow<Int?> get() = flow(PreferenceKeys.OFFICE_ID)
 
     /* ---------- misc ---------- */
 
@@ -82,7 +82,7 @@ class DataStorePreferenceStorage @Inject constructor(
         val USER_DETAIL_ID = intPreferencesKey("USER_DETAIL_ID")
         val USERNAME = stringPreferencesKey("USERNAME")
         val PASSWORD = stringPreferencesKey("PASSWORD")
-        val OFFICE_ID = stringPreferencesKey("OFFICE_ID")
+        val OFFICE_ID = intPreferencesKey("OFFICE_ID1")
     }
 
     companion object {

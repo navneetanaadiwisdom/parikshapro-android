@@ -15,9 +15,11 @@ interface AppNavigator {
     )
 
 
-    fun tryNavigateBack(
+    fun <T> tryNavigateBack(
         route: String? = null,
         inclusive: Boolean = false,
+        result: T? = null,
+        resultKey: String? =  null
     )
 
     suspend fun navigateToInApp(
@@ -55,10 +57,12 @@ interface AppNavigator {
 }
 
 sealed class NavigationIntent {
-    data class NavigationIntentBack(
+    data class NavigationIntentBack<T>(
         val route: String? = null,
         val inclusive: Boolean = false,
         val selfAppRoute: String? = null,
+        val result: T? = null,
+        val resultKey: String? =  null
     ) : NavigationIntent()
 
     data class NavigationIntentInApp(

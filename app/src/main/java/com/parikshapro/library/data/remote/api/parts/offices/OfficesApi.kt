@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.parts.offices
 
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.base.handleApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,8 +23,12 @@ class OfficesApi @Inject constructor(
         ) { apiPoint.getAll(size, page) }
     }
 
-    suspend fun  getById( id: String) = withContext(Dispatchers.IO) {
+    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.byId(id)  }
+    }
+
+    suspend fun  update( id: String, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.update(id, editDto)  }
     }
 
 

@@ -1,10 +1,13 @@
 package com.parikshapro.library.data.remote.api.parts.offices
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.types.offices.OfficeRM
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -17,7 +20,7 @@ interface OfficesApiPoint {
     @Authorized
     @GET("library/office/{id}")
     suspend fun byId(
-        @Path("id") id: String
+        @Path("id") id: Int
     ): Response<OfficeRM>
 
     @Authorized
@@ -27,5 +30,13 @@ interface OfficesApiPoint {
         @Query("size") size: Int,
         @Query("page") page: Int,
     ): Response<OfficeGetAllDto>
+
+
+    @Authorized
+    @PUT("library/office/{id}")
+    suspend fun update(
+        @Path("id") id: String,
+        @Body() editDto: OfficeEditDto
+    ): Response<OfficeRM>
 
 }

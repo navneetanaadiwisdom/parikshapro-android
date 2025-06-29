@@ -18,7 +18,7 @@ import timber.log.Timber
  */
 
 sealed class NavDirectionsAuth(val route: String) {
-    object Root : NavDirectionsAuth("root")
+    object Root : NavDirectionsAuth("authRoot")
     object Tenant : NavDirectionsAuth("authTenant")
     object Login : NavDirectionsAuth("authLogin")
 

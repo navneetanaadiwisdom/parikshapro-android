@@ -120,7 +120,7 @@ class AuthLoginViewModel @Inject constructor(
     }
 
     fun onBackPress() {
-        appNavigator.tryNavigateBack()
+        appNavigator.tryNavigateBack<Any>()
     }
 
     fun bSubmit() {

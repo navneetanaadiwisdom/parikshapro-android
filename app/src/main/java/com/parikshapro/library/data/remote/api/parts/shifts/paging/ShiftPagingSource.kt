@@ -14,7 +14,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
  */
 class ShiftPagingSource(
     private val shiftsApi: ShiftsApi,
-    private val officeId: String
+    private val officeId: Int
 ) : PagingSource<Int, ShiftRM>() {
 
     companion object{

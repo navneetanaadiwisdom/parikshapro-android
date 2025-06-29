@@ -20,7 +20,7 @@ interface ShiftsApiPoint {
     @GET("library/shift/search/{officeId}")
     suspend fun getAll(
 
-        @Path("officeId") officeId: String,
+        @Path("officeId") officeId: Int,
         @Query("size") size: Int,
         @Query("page") page: Int,
     ): Response<ShiftGetAllDto>

@@ -51,6 +51,17 @@ object UiConstants {
 
     }
 
+    object NavigationResultArgs {
+//        final String argResultCode = 'resultCode';
+//        final String argRequestCode = 'requestCode';
+//        final String argData = 'data';
+//        final String argMessage = 'message';
+
+        const val RESULT_KEY = "RESULT_KEY";
+        const val resultSuccess = 0x10;
+        const val resultCanceled = 0x02;
+        const val resultFailed = 0x01;
+    }
 
 }
 

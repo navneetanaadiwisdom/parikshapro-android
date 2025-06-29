@@ -23,7 +23,7 @@ class ShiftsRepository @Inject constructor(
 
 
 
-    fun findAllPager(officeId: String): Flow<PagingData<ShiftRM>> {
+    fun findAllPager(officeId: Int): Flow<PagingData<ShiftRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = ShiftPagingSource.PAGE_SIZE

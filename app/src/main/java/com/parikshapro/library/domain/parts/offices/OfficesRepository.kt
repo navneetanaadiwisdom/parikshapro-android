@@ -10,8 +10,11 @@ import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.printStackTrace
 
 
 /**
@@ -31,7 +34,30 @@ class OfficesRepository @Inject constructor(
 
     var mOfficeTotal = 0
 
-     fun findAllPager(): Flow<PagingData<OfficeRM>> {
+     suspend fun byId(id: Int): DomainResult<OfficeRM> {
+        Timber.d("byId")
+
+        val apiResult = officesApi.getById(id)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                val office = apiResult.data;
+                return DomainResult.Success(office)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    fun findAllPager(): Flow<PagingData<OfficeRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = OfficePagingSource.PAGE_SIZE

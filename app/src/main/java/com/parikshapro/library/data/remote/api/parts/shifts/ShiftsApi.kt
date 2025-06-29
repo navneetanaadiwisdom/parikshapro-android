@@ -18,7 +18,7 @@ class ShiftsApi @Inject constructor(
 
 
     suspend fun getAll(
-        officeId: String,
+        officeId: Int,
         size: Int = DataConstants.Pagination.PAGE_SIZE,
         page: Int = 0
     ) = withContext(Dispatchers.IO) {

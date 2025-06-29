@@ -19,7 +19,7 @@ class RootAppNavigator @Inject constructor() :
     )
     override suspend fun navigateBack(route: String?, inclusive: Boolean) {
         navigationChannel.send(
-            NavigationIntent.NavigationIntentBack(
+            NavigationIntent.NavigationIntentBack<Any?>(
                 route = route,
                 inclusive = inclusive,
                 selfAppRoute = UiConstants.AppRoute.ROOT
@@ -27,12 +27,15 @@ class RootAppNavigator @Inject constructor() :
         )
     }
 
-    override fun tryNavigateBack(route: String?, inclusive: Boolean) {
+    override fun <T> tryNavigateBack(route: String?, inclusive: Boolean, result: T?,
+                                     resultKey: String? ) {
         navigationChannel.trySend(
             NavigationIntent.NavigationIntentBack(
                 route = route,
                 inclusive = inclusive,
-                selfAppRoute = UiConstants.AppRoute.ROOT
+                selfAppRoute = UiConstants.AppRoute.ROOT,
+                result = result,
+                resultKey = resultKey
             )
         )
     }

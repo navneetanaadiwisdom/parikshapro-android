@@ -1,11 +1,14 @@
 package com.parikshapro.library.types.shifts
 
+import android.os.Parcelable
 import com.squareup.moshi.JsonClass
 
+import kotlinx.parcelize.Parcelize
 
 /**
  * Created by Niraj on 24/06/2025
  */
+@Parcelize
 @JsonClass(generateAdapter = true)
 data class ShiftRM(
     val id: Int,// 204,
@@ -15,4 +18,4 @@ data class ShiftRM(
     val endTime: String?,// "04:53",
     val amountPerMonth: Double?,// 500.00,
     val isActive: Boolean,// true
-)
+) : Parcelable

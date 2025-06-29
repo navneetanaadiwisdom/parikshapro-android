@@ -273,7 +273,7 @@ fun NavigationEffects(
                 return@collect
             }
             when (intent) {
-                is NavigationIntent.NavigationIntentBack -> {
+                is NavigationIntent.NavigationIntentBack<*> -> {
 
                     NavigationHelper.navigateBack(intent)
                 }

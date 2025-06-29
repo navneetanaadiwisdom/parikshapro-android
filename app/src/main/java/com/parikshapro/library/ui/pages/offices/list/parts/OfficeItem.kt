@@ -223,7 +223,7 @@ fun ShiftsScreenPreview() {
     val snackbarHostState = remember { SnackbarHostState() }
 
     val office = OfficeRM(
-        id = "92",
+        id = 92,
         name = "off1",
         address = "Patna city",
         city = "patna",

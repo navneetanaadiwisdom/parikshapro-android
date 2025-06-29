@@ -110,7 +110,7 @@ class AuthTenantViewModel @Inject constructor(
     }
 
     fun onBackPress() {
-        appNavigator.tryNavigateBack()
+        appNavigator.tryNavigateBack<Any?>()
     }
 
 

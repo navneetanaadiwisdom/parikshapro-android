@@ -13,6 +13,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,13 +28,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
+import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.utils.rememberNavigationResult
 import timber.log.Timber
 
 /**
@@ -40,17 +47,55 @@ import timber.log.Timber
  */
 
 @Composable
-fun LabsPage(viewModel: LabsViewModel = hiltViewModel()) {
+fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntry, ) {
 
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
 
+    val result = entry.savedStateHandle.getLiveData<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
+//    LaunchedEffect(Unit) {
+//        Timber.d("LabsPage rememberNavigationResult 1: ")
+//        result.observeForever { office ->
+//            if (office != null) {
+//                Timber.d("Received Office: $office")
+//                entry.savedStateHandle.remove<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
+//                // Do something with it
+////                viewModel.savedStateHandle.remove<OfficeRM>(RESULT_KEY)
+//            }
+//        }
+//    }
 
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("LabsPage rememberNavigationResult 1: ")
+        val observer = Observer<OfficeEditResultArg?> { office ->
+            if (office != null) {
+                Timber.d("Received Office: $office")
+                entry.savedStateHandle.remove<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+        Timber.d("LabsPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
+    }
+
+//    rememberNavigationResult<OfficeEditResultArg>(
+//        entry,
+//        OfficeEditResultArg.RESULT_KEY
+//    ) {
+//        Timber.d("Got result: $it")
+////        viewModel.onOfficeResult(it)
+//    }
     /*  ****************************************
      *                                              Ui
      */
     LabsScreen(
         uiState = viewModel.uiState,
+        navigateToOffice = {
+            viewModel.navigateToOffice()
+        }
 
 
         )
@@ -62,6 +107,7 @@ fun LabsScreen(
 
     modifier: Modifier = Modifier,
     uiState: LabsUiState,
+    navigateToOffice: ()->Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -310,6 +356,37 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Offices")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.OfficeEdit.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Office Edit")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+            Button(
+                onClick = {
+
+
+                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
+                        "${NavDirectionsApp.OfficeEdit.route}92"
+                    )*/
+                    navigateToOffice()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Office Edit ee")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

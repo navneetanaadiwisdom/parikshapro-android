@@ -14,40 +14,60 @@ object NavigationHelper {
 //        else if(appRoute == UiConstants.AppRoute.AUTH){
 //            LocalNavigationState.authNavigation
 //        }
-        return if(appRoute == UiConstants.AppRoute.DASHBOARD){
+        return if (appRoute == UiConstants.AppRoute.DASHBOARD) {
             LocalNavigationState.dashboardNavigation
-        }
-
-
-        else if(appRoute == UiConstants.AppRoute.LABS_MULTI_NAV){
+        } else if (appRoute == UiConstants.AppRoute.LABS_MULTI_NAV) {
             LocalNavigationState.dashboardNavigation
-        }else {
+        } else {
             LocalNavigationState.rootNavigation
         }
     }
 
-    fun navigateBack(intent: NavigationIntent.NavigationIntentBack){
+    fun <T> navigateBack(intent: NavigationIntent.NavigationIntentBack<T>) {
 
 
         val navHostController = getNavigation(intent.selfAppRoute).getNavController
         // LocalNavigationState.dashboardNavigation.getNavController
+
+
         if (intent.route != null) {
             var isPoped = navHostController.popBackStack(intent.route, intent.inclusive)
             Timber.d("NavigationHelper navigateBack Pop : ${intent.route} ${isPoped}")
         } else {
-            var isPoped = navHostController.popBackStack()
-            Timber.d("NavigationHelper navigateBack Pop 1 : ${intent.route} ${isPoped}")
+            if (intent.result != null) {
+                Timber.d(
+                    "NavigationHelper navigateBack Pop 0 : ${
+                        navHostController.previousBackStackEntry
+                            ?.savedStateHandle == null
+                    } ${intent.result}"
+                )
+                navHostController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.set(
+                        intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
+                        intent.result
+                    )
+            }
 
-            if(!isPoped){
-                Timber.d("NavigationHelper navigateBack Pop 2 : ${intent.route}")
+            val route = navHostController.previousBackStackEntry?.destination?.route
+
+            Timber.d("NavigationHelper navigateBack Pop 1 previous:  ${route}")
+            var isPoped = navHostController.popBackStack()
+            Timber.d("NavigationHelper navigateBack Pop 2 : ${intent.route} ${isPoped}")
+
+            if (!isPoped) {
+                Timber.d("NavigationHelper navigateBack Pop 3: ${intent.route}")
                 // TODO not poped
                 // TODO pop from default root
             }
         }
     }
 
-    fun navigationIntentInApp(intent: NavigationIntent.NavigationIntentInApp){
-        val navHostController =  getNavigation(intent.selfAppRoute).getNavController //LocalNavigationState.dashboardNavigation.getNavController
+    fun navigationIntentInApp(intent: NavigationIntent.NavigationIntentInApp) {
+
+        Timber.d("navigationIntentInApp: ${intent.selfAppRoute}")
+        val navHostController =
+            getNavigation(intent.selfAppRoute).getNavController //LocalNavigationState.dashboardNavigation.getNavController
         navHostController.navigate(intent.route) {
             launchSingleTop = intent.isSingleTop
             intent.popUpToRoute?.let { popUpToRoute ->
@@ -56,37 +76,40 @@ object NavigationHelper {
         }
     }
 
-    fun navigationIntentOtherApp(intent: NavigationIntent.NavigationIntentOtherApp){
+    fun navigationIntentOtherApp(intent: NavigationIntent.NavigationIntentOtherApp) {
         // TODO do check if app root is ready to load into other app if the other app routes are in background of current app
 
-        val navHostSelfController =  getNavigation(intent.selfAppRoute).getNavController //LocalNavigationState.dashboardNavigation.getNavController
+        val navHostSelfController =
+            getNavigation(intent.selfAppRoute).getNavController //LocalNavigationState.dashboardNavigation.getNavController
 
-        if(intent.popUpToInRoute!=null){
+        if (intent.popUpToInRoute != null) {
 
             Timber.d("navigationIntentOtherApp 1: ${intent.popUpToInRoute} ${intent.inclusive}")
             navHostSelfController.popBackStack(intent.popUpToInRoute, intent.inclusive)
         }
 
 //        val navHostNavigation =  getNavigation(intent.appRoute)//LocalNavigationState.dashboardNavigation.getNavController
-        val navHostNavigationRoot =  getNavigation(UiConstants.AppRoute.ROOT)//LocalNavigationState.dashboardNavigation.getNavController
+        val navHostNavigationRoot =
+            getNavigation(UiConstants.AppRoute.ROOT)//LocalNavigationState.dashboardNavigation.getNavController
 
-        if(intent.appRoute !=null && intent.appRoute != UiConstants.AppRoute.ROOT){
+        if (intent.appRoute != null && intent.appRoute != UiConstants.AppRoute.ROOT) {
 //            navHostController
-            val navHostNavigation =  getNavigation(intent.appRoute)//LocalNavigationState.dashboardNavigation.getNavController
+            val navHostNavigation =
+                getNavigation(intent.appRoute)//LocalNavigationState.dashboardNavigation.getNavController
 
-            if(intent.startRoute!=null){
-                 navHostNavigation.setStartDestination(intent.startRoute)
+            if (intent.startRoute != null) {
+                navHostNavigation.setStartDestination(intent.startRoute)
                 navHostNavigationRoot.getNavController.navigate(intent.appRoute)
-            }else if(intent.route!=null){
-                navHostNavigation.getNavController.navigate(intent.appRoute )
+            } else if (intent.route != null) {
+                navHostNavigation.getNavController.navigate(intent.appRoute)
             }
 
 
 //            navHostNavigation.getNavController.navigate(intent.appRoute )
- /*           LocalNavigationState.dashboardNavigation.setStartDestination(
-                NavDirectionsDashboard.MyProfile.route
-            )  */
-        }else {
+            /*           LocalNavigationState.dashboardNavigation.setStartDestination(
+                           NavDirectionsDashboard.MyProfile.route
+                       )  */
+        } else {
 
             intent.route?.let { navHostNavigationRoot.getNavController.navigate(it) }
         }

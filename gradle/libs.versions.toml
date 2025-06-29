@@ -70,4 +70,5 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hiltAndroid" }
 google-ksp = { id = "com.google.devtools.ksp", version.ref = "googleKSP" }
+kotlin-parcelize = { id = "kotlin-parcelize" }
 
