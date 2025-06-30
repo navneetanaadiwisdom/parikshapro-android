@@ -27,7 +27,7 @@ class OfficesApi @Inject constructor(
         return@withContext handleApi {  apiPoint.byId(id)  }
     }
 
-    suspend fun  update( id: String, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
+    suspend fun  update( id: Int, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.update(id, editDto)  }
     }
 

@@ -134,7 +134,7 @@ fun OfficeItem(
             Spacer(modifier = Modifier.height(TdResDimens.dp8))
 
             // Shifts
-            if (office.shifts.isNotEmpty()) {
+            if (office.shifts?.isNotEmpty()==true) {
                 Text(
                     "Shift",
                     style = TdResTextStyles.h6,

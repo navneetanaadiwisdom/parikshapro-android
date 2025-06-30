@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.api.parts.offices.paging.OfficePagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
@@ -54,6 +55,32 @@ class OfficesRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+    suspend fun update(id: Int,  updateDto: OfficeEditDto): DomainResult<OfficeRM>{
+       val apiResult = officesApi.update(id, updateDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+
+
+                return  byId(id)
+
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
 
     }
 

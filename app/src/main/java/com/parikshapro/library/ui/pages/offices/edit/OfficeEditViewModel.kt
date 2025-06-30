@@ -4,22 +4,26 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.cachedIn
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -55,14 +59,57 @@ class OfficeEditViewModel @Inject constructor(
 
     ) : ViewModel() {
 
-    var uiState by mutableStateOf(OfficeEditUiState(officeId= savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()))
+    var uiState by mutableStateOf(
+        OfficeEditUiState(
+            officeId = savedStateHandle.getNonBlankOrNullString(
+                "id"
+            )?.toIntOrNull()
+        )
+    )
         private set
+
+
+    var officeInfoFormState = mutableStateOf(OfficeInfoFormState())
 
 //    val id: String? = savedStateHandle["id"]
 
     init {
+        observeFormChanges()
+
+    }
+
+    private fun observeFormChanges() {
+        viewModelScope.launch {
+            snapshotFlow { officeInfoFormState.value }
+                .map { state ->
+
+                    formValidate(state, uiState.office)
 
 
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    officeInfoFormState.value = newState
+                }
+        }
+    }
+
+    fun formValidate(state: OfficeInfoFormState,  office: OfficeRM?): OfficeInfoFormState {
+        val isValid =
+            state.name.isNotBlank() && state.officeManager.isNotBlank()
+
+
+        val isModified = office?.let { it ->
+            state.name != (it.name ?: "") ||
+                    state.officeManager != (it.officeManager ?: "") ||
+                    state.totalSeats != it.totalSeat
+//                                ||
+//                                state.selectedShiftIds != office.shiftIds.toSet()
+        } ?: true // If creating new, it's considered modified
+        return state.copy(
+            isEnabled = isValid && isModified,
+//                        usernameError = usernameError
+        )
     }
 
     fun loadStates() {
@@ -71,16 +118,48 @@ class OfficeEditViewModel @Inject constructor(
         viewModelScope.launch {
             // loadOffice()
             loadOffice()
+
         }
     }
 
     fun navigateBack() {
-        appNavigator.tryNavigateBack(result = OfficeEditResultArg(
-            resultArg = UiConstants.NavigationResultArgs.resultSuccess,
-            data = uiState.office,
-        ),
-            resultKey = OfficeEditResultArg.RESULT_KEY)
+        appNavigator.tryNavigateBack(
+            result = OfficeEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.office,
+            ),
+            resultKey = OfficeEditResultArg.RESULT_KEY
+        )
 
+    }
+
+    private fun bindForm(office: OfficeRM) {
+
+        officeInfoFormState.value = officeInfoFormState.value.copy(
+            name = office.name ?: "",
+            totalSeats = office.totalSeat,
+            officeManager = office?.officeManager ?: "",
+            selectedShiftIds = office.shiftIds?.toSet()?:setOf()
+        )
+    }
+
+    fun bFormSubmitInfo(){
+        viewModelScope.launch {
+            var dto = OfficeEditDto(
+                name = officeInfoFormState.value.name,
+                officeManager = officeInfoFormState.value.officeManager
+            )
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: OfficeRM? = null
+            if (uiState.officeId != null) {
+               result =  updateOffice(uiState.officeId!!, dto)
+            }
+            uiState = uiState.copy(isInProgress = false, office = result?:uiState.office)
+            result?.let { officeInfoFormState.value = formValidate(officeInfoFormState.value, it) }
+
+
+        }
     }
 
 
@@ -89,14 +168,15 @@ class OfficeEditViewModel @Inject constructor(
     */
 
     private suspend fun loadOffice() {
-        if(uiState.officeId == null) return;
-        var result =  officesRepository.byId(uiState.officeId!!)
+        if (uiState.officeId == null) return;
+        var result = officesRepository.byId(uiState.officeId!!)
 
         if (result is DomainResult.Success) {
             Timber.d("loadOffice: ${result.value}")
-            uiState =  uiState.copy(
+            uiState = uiState.copy(
                 office = result.value
             )
+            bindForm(office = result.value)
 
 
         } else {
@@ -108,6 +188,35 @@ class OfficeEditViewModel @Inject constructor(
             }
         }
     }
+
+
+    private suspend fun updateOffice(id:Int, dto: OfficeEditDto): OfficeRM? {
+
+        var result = officesRepository.update(id, dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadOffice: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return  null
+    }
+
+
 
 
     /*  *********************************************************

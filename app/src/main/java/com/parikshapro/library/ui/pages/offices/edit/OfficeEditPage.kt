@@ -1,6 +1,10 @@
 package com.parikshapro.library.ui.pages.offices.edit
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,12 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +46,9 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormWidget
 import com.parikshapro.library.ui.pages.offices.list.OfficesUiState
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -49,6 +60,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
 import kotlinx.coroutines.flow.MutableStateFlow
+import timber.log.Timber
 
 
 /**
@@ -63,27 +75,58 @@ fun OfficeEditPage(
         viewModel.loadStates()
     }
 
+    BackHandler {
+        Timber.d ("haha here")
+    }
 
-    OfficeEditScreen(
-        uiState = viewModel.uiState,
-        navigateBack = {
-            viewModel.navigateBack()
-        }
+    Box {
+        OfficeEditScreen(
+            uiState = viewModel.uiState,
+            viewModel.officeInfoFormState,
+            navigateBack = {
+                viewModel.navigateBack()
+            },
+            onSubmit = {
+                viewModel.bFormSubmitInfo()
+
+            }
 
         )
+
+        if (viewModel.uiState.isInProgress) {
+            Column(
+
+                Modifier
+                    .fillMaxSize()
+                    .clickable { }
+                    .background(color = Color.Black.copy(alpha = 0.5f)),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.width(64.dp),
+                )
+
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OfficeEditScreen(
     uiState: OfficeEditUiState,
+    officeInfoFormState: MutableState<OfficeInfoFormState>,
 //    onEdit: (Shift) -> Unit,
-    navigateBack: () -> Unit = {}
+    navigateBack: () -> Unit = {},
+
+    onCancel: () -> Unit = {},
+    onSubmit: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Shifts") },
+                title = { Text("Office") },
                 navigationIcon = {
                     IconButton(onClick = { /* Back */ }) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -111,14 +154,13 @@ fun OfficeEditScreen(
 //                    .padding(horizontal = 20.dp)
 //            )
 
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
-            ) {
-                SearchInputWidget(Modifier.weight(1f))
-                AddButtonWidget()
-            }
+            OfficeInfoFormWidget(
+
+                formState = officeInfoFormState,
+                onSubmit = onSubmit
+            )
+
+
             Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier
@@ -145,7 +187,7 @@ fun OfficeEditScreen(
                     }) {
                     Text(
                         modifier = Modifier.padding(bottom = 0.dp),
-                        text = "Submit",
+                        text = "Back",
                         textAlign = TextAlign.Center,
                         style = TdResTextStyles.button,
                     )
@@ -162,9 +204,13 @@ fun OfficeEditScreen(
 @Composable
 fun OfficeEditScreenPreview() {
 
-
+    var formState = remember {
+        mutableStateOf(OfficeInfoFormState())
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        OfficeEditScreen(uiState = OfficeEditUiState())
+        OfficeEditScreen(uiState = OfficeEditUiState(),
+            formState
+            )
     }
 }

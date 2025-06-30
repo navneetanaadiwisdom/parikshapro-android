@@ -22,11 +22,11 @@ data class OfficeRM(
     val country: String?, // "India",
     val officeManager: String?, // "off1M",
     val totalSeat: Int?, // 20,
-    val shiftIds: List<Int>, // [
+    val shiftIds: List<Int>?, // [
 //204
 //],
     val isActive: Boolean, // true,
-    val shifts: List<ShiftRM>, // [
+    val shifts: List<ShiftRM>?, // [
 
     val totalLocker: Int?,// 32,
     val lockerFee: Double?,// null,

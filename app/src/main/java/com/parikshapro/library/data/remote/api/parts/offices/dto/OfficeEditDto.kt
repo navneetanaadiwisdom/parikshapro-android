@@ -9,17 +9,17 @@ import com.squareup.moshi.JsonClass
  */
 @JsonClass(generateAdapter = true)
 data class OfficeEditDto(
-    val name: String?, // "off1",
-    val address: String?, // "Patna city",
-    val city: String?, // "patna",
-    val state: String?, // "Bihar",
-    val zipcode: String?, // "800008",
-    val country: String?, // "India",
-    val officeManager: String?, // "off1M",
-    val totalSeat: Int, // 20,
-    val isActive: Boolean, // true,
+    val name: String?  =null, // "off1",
+    val address: String? =null, // "Patna city",
+    val city: String? =null, // "patna",
+    val state: String? =null, // "Bihar",
+    val zipcode: String? =null, // "800008",
+    val country: String? =null, // "India",
+    val officeManager: String? =null, // "off1M",
+    val totalSeat: Int? =null, // 20,
+    val isActive: Boolean? =null, // true,
 
-    val totalLocker: Int,// 32,
-    val lockerFee: Double?,// null,
-    val registrationFee: Double?,// null
+    val totalLocker: Int? =null,// 32,
+    val lockerFee: Double? =null,// null,
+    val registrationFee: Double? =null,// null
 )
