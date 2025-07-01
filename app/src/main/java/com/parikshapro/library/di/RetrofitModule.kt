@@ -12,6 +12,8 @@ import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
 import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -158,25 +160,38 @@ object RetrofitModule {
     }
 
 
+    @Provides
+    @Singleton
+    fun provideMoshi(): Moshi = Moshi.Builder()
+        .add(KotlinJsonAdapterFactory())
+        .build()
+
     @Named(RETROFIT_API)
     @Singleton
     @Provides
-    fun provideRetrofitApi(@Named(RETROFIT_API) okHttpClient: OkHttpClient, retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory): Retrofit = Retrofit.Builder()
+    fun provideRetrofitApi(@Named(RETROFIT_API) okHttpClient: OkHttpClient,
+                           retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory,
+                           moshi: Moshi, // inject the provided Moshi instance here
+         ): Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.API_BASE_URL)
         .client(okHttpClient)
         .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
-        .addConverterFactory(MoshiConverterFactory.create())
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
 
 
     @Named(RETROFIT_API_AUTH)
     @Singleton
     @Provides
-    fun provideRetrofitAuth(@Named(RETROFIT_API_AUTH) okHttpClient: OkHttpClient,  retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory): Retrofit = Retrofit.Builder()
+    fun provideRetrofitAuth(@Named(RETROFIT_API_AUTH) okHttpClient: OkHttpClient,
+                            retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory
+                            ,
+                            moshi: Moshi, // inject the provided Moshi instance here
+    ): Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.API_BASE_URL)
         .client(okHttpClient)
         .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
-        .addConverterFactory(MoshiConverterFactory.create())
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
 
     @Singleton

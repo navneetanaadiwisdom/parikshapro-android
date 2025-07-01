@@ -130,7 +130,7 @@ https://bk.parikshapro.com/users/activate/787891
 - https://bk.parikshapro.com/login
 
 - req
-  
+
   ```
   headers: X-Library-Tenant
   ```
@@ -183,3 +183,58 @@ https://bk.parikshapro.com/users/activate/787891
   "totalCount": 0
 }
 ```
+
+## locker allocation
+
+
+-  check
+PUT
+https://bk.parikshapro.com/library/locker/allocation/check/92
+
+```json
+{
+  "name": "dsds",
+  "address": "Patna city",
+  "city": "patna",
+  "state": "Bihar",
+  "zipcode": "800008",
+  "country": "India",
+  "officeManager": "off1M",
+  "totalSeat": 20,
+  "totalLocker": null,
+  "lockerFee": null,
+  "registrationFee": 200
+}
+```
+response:  false
+
+ - allocate
+POST
+https://bk.parikshapro.com/library/locker/allocation
+
+```json
+{
+  "id": null,
+  "officeId": 92,
+  "lockerNumber": 1,
+  "studentId": 962,
+  "paymentId": null
+}
+
+```
+
+response:
+
+```json
+{
+    "lockerAllocationId": 90,
+    "studentId": 962,
+    "officeId": 92,
+    "lockerNumber": 1,
+    "validTo": null,
+    "validFrom": null,
+    "isActive": true
+}
+```
+
+

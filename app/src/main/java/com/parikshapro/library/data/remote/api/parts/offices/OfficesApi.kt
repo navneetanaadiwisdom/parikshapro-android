@@ -3,6 +3,7 @@ package com.parikshapro.library.data.remote.api.parts.offices
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.base.handleApi
+import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -12,7 +13,8 @@ import javax.inject.Inject
  * Created by Niraj on 24/06/2025
  */
 class OfficesApi @Inject constructor(
-    val apiPoint: OfficesApiPoint
+    val apiPoint: OfficesApiPoint,
+    private val moshi: Moshi
 
 ) {
 
@@ -28,7 +30,7 @@ class OfficesApi @Inject constructor(
     }
 
     suspend fun  update( id: Int, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.update(id, editDto)  }
+        return@withContext handleApi {  apiPoint.update(id, editDto.toJsonMap(moshi)?:mapOf())  }
     }
 
 

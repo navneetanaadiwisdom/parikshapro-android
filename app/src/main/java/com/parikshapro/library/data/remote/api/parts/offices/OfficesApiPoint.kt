@@ -36,7 +36,8 @@ interface OfficesApiPoint {
     @PUT("library/office/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body() editDto: OfficeEditDto
+        @Body body: Map<String,@JvmSuppressWildcards Any?>
+//        @Body() editDto: OfficeEditDto
     ): Response<OfficeRM>
 
 }

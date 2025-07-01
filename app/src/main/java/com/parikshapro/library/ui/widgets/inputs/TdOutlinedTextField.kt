@@ -29,6 +29,9 @@ fun TdOutlinedTextField(modifier: Modifier = Modifier,
 
                         supportingText: @Composable (() -> Unit)? = null,
                         singleLine: Boolean =  true,
+                        prefix:  @Composable (() -> Unit)? = null,
+
+                        leadingIcon: @Composable (() -> Unit)? = null,
                         keyboardOptions : KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)) {
 
 
@@ -57,6 +60,9 @@ fun TdOutlinedTextField(modifier: Modifier = Modifier,
         onValueChange = onValueChange,
 
         textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
+        leadingIcon = leadingIcon
+        ,
+        prefix =prefix
 
         /*...*/
     )

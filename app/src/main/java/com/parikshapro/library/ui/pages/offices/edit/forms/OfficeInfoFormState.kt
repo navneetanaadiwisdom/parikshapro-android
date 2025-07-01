@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.offices.edit.forms
 
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 
 
@@ -10,10 +11,38 @@ data class OfficeInfoFormState(
     val name: String ="", // "off1",
     val officeManager: String ="", // "off1M",
     val totalSeats: Int? = null,
+    val registrationFee: Double? = null,
+
     val selectedShiftIds:  Set<Int> = emptySet(),
     val shifts: List<ShiftRM> = emptyList(),
+
+    val lockerEnabled: Boolean = false,
+    val totalLocker: Int? = null,
+    val lockerFee: Double? = null,
+
     val usernameError: String? = null,
     val isEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
 ) {
+
+    fun isValid(): Boolean {
+       return name.isNotBlank() && officeManager.isNotBlank()
+    }
+
+    fun isModified(office : OfficeRM? ) : Boolean{
+
+        return office?.let { it ->
+            name != (it.name ?: "") ||
+                    officeManager != (it.officeManager ?: "") ||
+                    totalSeats != it.totalSeat ||
+                    registrationFee != it.registrationFee ||
+                    lockerFee != it.lockerFee ||
+                    totalLocker != it.totalLocker ||
+                    (lockerEnabled && (it.lockerFee==null || it.totalLocker==null)) ||
+                    (!lockerEnabled && (it.lockerFee!=null || it.totalLocker!=null))
+
+//                                ||
+//                                state.selectedShiftIds != office.shiftIds.toSet()
+        } ?: true
+    }
 }

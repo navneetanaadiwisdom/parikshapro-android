@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.parts.offices.dto
 
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.squareup.moshi.JsonClass
+import com.squareup.moshi.Moshi
 
 
 /**
@@ -22,4 +23,24 @@ data class OfficeEditDto(
     val totalLocker: Int? =null,// 32,
     val lockerFee: Double? =null,// null,
     val registrationFee: Double? =null,// null
-)
+
+    @Transient
+    val exClearTotalLocker: Boolean = false
+) {
+    fun toJsonMap(moshi: Moshi): Map<String, Any?>? {
+        val adapter = moshi.adapter(OfficeEditDto::class.java)
+        val jsonMap = adapter.toJsonValue(this) as? MutableMap<String, Any?>
+
+
+        if(jsonMap==null)return null;
+
+
+
+        if (exClearTotalLocker) {
+            jsonMap["totalLocker"] = null
+            jsonMap["lockerFee"] = null
+        }
+
+        return jsonMap
+    }
+}

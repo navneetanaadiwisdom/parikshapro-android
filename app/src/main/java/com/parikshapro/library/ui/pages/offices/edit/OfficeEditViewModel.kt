@@ -95,17 +95,11 @@ class OfficeEditViewModel @Inject constructor(
     }
 
     fun formValidate(state: OfficeInfoFormState,  office: OfficeRM?): OfficeInfoFormState {
+
         val isValid =
-            state.name.isNotBlank() && state.officeManager.isNotBlank()
+            state.isValid()
 
-
-        val isModified = office?.let { it ->
-            state.name != (it.name ?: "") ||
-                    state.officeManager != (it.officeManager ?: "") ||
-                    state.totalSeats != it.totalSeat
-//                                ||
-//                                state.selectedShiftIds != office.shiftIds.toSet()
-        } ?: true // If creating new, it's considered modified
+        val isModified = state.isModified(office) // If creating new, it's considered modified
         return state.copy(
             isEnabled = isValid && isModified,
 //                        usernameError = usernameError
@@ -138,8 +132,13 @@ class OfficeEditViewModel @Inject constructor(
         officeInfoFormState.value = officeInfoFormState.value.copy(
             name = office.name ?: "",
             totalSeats = office.totalSeat,
-            officeManager = office?.officeManager ?: "",
-            selectedShiftIds = office.shiftIds?.toSet()?:setOf()
+            registrationFee = office.registrationFee,
+            officeManager = office.officeManager ?: "",
+            selectedShiftIds = office.shiftIds?.toSet()?:setOf(),
+            shifts = office.shifts?:listOf(),
+            lockerEnabled = office.lockerFee!=null || office.totalLocker!=null,
+            totalLocker = office.totalLocker,
+            lockerFee = office.lockerFee
         )
     }
 
