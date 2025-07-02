@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -231,39 +232,9 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
 
 @Preview(showBackground = true)
 @Composable
-fun AuthLoginFormWidgetPreview() {
+fun OfficeInfoFormWidgetPreview() {
     var state = remember {
-        mutableStateOf(OfficeInfoFormState(
-
-            name = "Common Library",
-            officeManager = "Hari Sadu",
-            totalSeats = 100,
-            selectedShiftIds = setOf(204),
-            lockerEnabled = true,
-            shifts = listOf(
-                ShiftRM(
-                    id = 204,
-                    officeId = null,
-                    shiftName = "Morning",
-                    startTime = "08:00",
-                    endTime = "10:00",
-                    amountPerMonth = 500.0,
-                    isActive = true
-                ),
-                ShiftRM(
-                    id = 205,
-                    officeId = null,
-                    shiftName = "Evening",
-                    startTime = "18:00",
-                    endTime = "23:00",
-                    amountPerMonth = 1000.0,
-                    isActive = true
-                )
-            ),
-            usernameError = null,
-            isEnabled = true,
-            submissionSuccess = false
-        ))
+        mutableStateOf(DummyDataOffice.FORM_INFO)
     }
     ParikshaProLibraryTheme(
         darkTheme = true

@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.offices.edit.forms
 
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 
@@ -44,5 +45,27 @@ data class OfficeInfoFormState(
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()
         } ?: true
+    }
+
+    fun bind(office: OfficeRM): OfficeInfoFormState {
+        return copy(
+            name = office.name ?: "",
+            totalSeats = office.totalSeat,
+            registrationFee = office.registrationFee,
+            officeManager = office.officeManager ?: "",
+            selectedShiftIds = office.shiftIds?.toSet()?:setOf(),
+            shifts = office.shifts?:listOf(),
+            lockerEnabled = office.lockerFee!=null || office.totalLocker!=null,
+            totalLocker = office.totalLocker,
+            lockerFee = office.lockerFee
+        )
+    }
+
+    fun toDto(): OfficeEditDto {
+
+        return OfficeEditDto(
+            name = name,
+            officeManager = officeManager
+        )
     }
 }

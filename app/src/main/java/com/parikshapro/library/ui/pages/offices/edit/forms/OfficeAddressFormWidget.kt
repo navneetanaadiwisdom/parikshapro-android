@@ -1,0 +1,178 @@
+package com.parikshapro.library.ui.pages.offices.edit.forms
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.DummyDataOffice
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
+
+
+/**
+ * Created by Niraj on 2/07/2025
+ */
+
+@Composable
+fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
+                             formState: MutableState<OfficeAddressFormState>,
+                             onCancel: () -> Unit = {},
+                             onSubmit: () -> Unit = {}
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(24.dp)
+    ) {
+
+        Spacer(Modifier.height(16.dp))
+
+        // Name Field
+        TdOutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = formState.value.address,
+            singleLine = false,
+            onValueChange = {
+                formState.value =
+                    formState.value.copy(address = it.trimStart().trimEnd())
+            },
+            label = "Name"
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+        ) {
+            // Total Shift Field
+            TdOutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = formState.value.city ,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(city = it.trimStart().trimEnd())
+//                text = it
+//                it.toIntOrNull()?.let(onValueChange)
+                },
+                label = "City",
+            )
+
+            TdOutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = formState.value.state ,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(state = it.trimStart().trimEnd())
+//                text = it
+//                it.toIntOrNull()?.let(onValueChange)
+                },
+                label = "State",
+            )
+
+
+
+        }
+
+
+        Spacer(Modifier.height(16.dp))
+
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+        ) {
+            // Total Shift Field
+            TdOutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = formState.value.country ,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(country = it.trimStart().trimEnd())
+//                text = it
+//                it.toIntOrNull()?.let(onValueChange)
+                },
+                label = "Country",
+            )
+
+            TdOutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = formState.value.zipcode ,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(zipcode = it.trimStart().trimEnd())
+                },
+                label = "Pin Code",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+
+
+
+        }
+
+
+        Spacer(Modifier.height(24.dp))
+
+        SubmitButtonWidget(
+            submitLabel = "Save"
+            ,
+            isSubmitEnabled = formState.value.isEnabled,
+            onSubmit = onSubmit
+
+        )
+
+        // Actions
+//        OfficeEditActions(
+//            onCancel = onCancel,
+//            onSave = { viewModel.submit(onSave) }
+//        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OfficeAddressFormWidgetPreview() {
+    var state = remember {
+        mutableStateOf(DummyDataOffice.FORM_ADDRESS)
+    }
+    ParikshaProLibraryTheme(
+        darkTheme = true
+    ) {
+        Box(
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.surface
+                ),
+        ) {
+            OfficeAddressFormWidget(formState = state)
+        }
+
+    }
+}

@@ -8,6 +8,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
@@ -15,6 +16,7 @@ import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,6 +42,7 @@ data class OfficeEditUiState(
 
     val office: OfficeRM? = null,
     val isInProgress: Boolean = false,
+    val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 
 )
@@ -54,7 +57,7 @@ class OfficeEditViewModel @Inject constructor(
 
     @ApplicationContext var context: Context,
 
-    var savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     val officesRepository: OfficesRepository,
 
     ) : ViewModel() {
@@ -71,6 +74,8 @@ class OfficeEditViewModel @Inject constructor(
 
     var officeInfoFormState = mutableStateOf(OfficeInfoFormState())
 
+    var officeAddressFormState = mutableStateOf(OfficeAddressFormState())
+
 //    val id: String? = savedStateHandle["id"]
 
     init {
@@ -83,7 +88,7 @@ class OfficeEditViewModel @Inject constructor(
             snapshotFlow { officeInfoFormState.value }
                 .map { state ->
 
-                    formValidate(state, uiState.office)
+                    formValidateInfo(state, uiState.office)
 
 
                 }
@@ -92,9 +97,38 @@ class OfficeEditViewModel @Inject constructor(
                     officeInfoFormState.value = newState
                 }
         }
+
+        viewModelScope.launch {
+            snapshotFlow { officeAddressFormState.value }
+                .map { state ->
+
+                    formValidateAddress(state, uiState.office)
+
+
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    officeAddressFormState.value = newState
+                }
+        }
     }
 
-    fun formValidate(state: OfficeInfoFormState,  office: OfficeRM?): OfficeInfoFormState {
+    fun formValidateInfo(state: OfficeInfoFormState, office: OfficeRM?): OfficeInfoFormState {
+
+        val isValid =
+            state.isValid()
+
+        val isModified = state.isModified(office) // If creating new, it's considered modified
+        return state.copy(
+            isEnabled = isValid && isModified,
+//                        usernameError = usernameError
+        )
+    }
+
+    fun formValidateAddress(
+        state: OfficeAddressFormState,
+        office: OfficeRM?
+    ): OfficeAddressFormState {
 
         val isValid =
             state.isValid()
@@ -108,12 +142,29 @@ class OfficeEditViewModel @Inject constructor(
 
     fun loadStates() {
 
-        Timber.d("loadStates: ${uiState.officeId} ${savedStateHandle.keys().toString()}")
+        Timber.d("loadStates: ${uiState.officeId}")
         viewModelScope.launch {
             // loadOffice()
             loadOffice()
 
         }
+    }
+
+    fun onPopBackStack(entry: NavBackStackEntry?) {
+        var resultArgs = if (uiState.isUpdated) {
+
+            OfficeEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.office,
+            )
+        } else {
+            OfficeEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.office,
+            )
+        }
+
+        entry?.savedStateHandle?.set(OfficeEditResultArg.RESULT_KEY, resultArgs)
     }
 
     fun navigateBack() {
@@ -129,33 +180,41 @@ class OfficeEditViewModel @Inject constructor(
 
     private fun bindForm(office: OfficeRM) {
 
-        officeInfoFormState.value = officeInfoFormState.value.copy(
-            name = office.name ?: "",
-            totalSeats = office.totalSeat,
-            registrationFee = office.registrationFee,
-            officeManager = office.officeManager ?: "",
-            selectedShiftIds = office.shiftIds?.toSet()?:setOf(),
-            shifts = office.shifts?:listOf(),
-            lockerEnabled = office.lockerFee!=null || office.totalLocker!=null,
-            totalLocker = office.totalLocker,
-            lockerFee = office.lockerFee
-        )
+        officeInfoFormState.value = officeInfoFormState.value.bind(office)
+        officeAddressFormState.value = officeAddressFormState.value.bind(office)
     }
 
-    fun bFormSubmitInfo(){
+    fun bFormSubmitInfo() {
         viewModelScope.launch {
-            var dto = OfficeEditDto(
-                name = officeInfoFormState.value.name,
-                officeManager = officeInfoFormState.value.officeManager
-            )
+            var dto = officeInfoFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
             var result: OfficeRM? = null
             if (uiState.officeId != null) {
-               result =  updateOffice(uiState.officeId!!, dto)
+                result = updateOffice(uiState.officeId!!, dto)
             }
-            uiState = uiState.copy(isInProgress = false, office = result?:uiState.office)
-            result?.let { officeInfoFormState.value = formValidate(officeInfoFormState.value, it) }
+            uiState = uiState.copy(isInProgress = false, office = result ?: uiState.office)
+            result?.let {
+                officeInfoFormState.value = formValidateInfo(officeInfoFormState.value, it)
+            }
+
+
+        }
+    }
+
+    fun bFormSubmitAddress() {
+        viewModelScope.launch {
+            var dto = officeAddressFormState.value.toDto()
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: OfficeRM? = null
+            if (uiState.officeId != null) {
+                result = updateOffice(uiState.officeId!!, dto)
+            }
+            uiState = uiState.copy(isInProgress = false, office = result ?: uiState.office)
+            result?.let {
+                officeAddressFormState.value = formValidateAddress(officeAddressFormState.value, it)
+            }
 
 
         }
@@ -189,7 +248,7 @@ class OfficeEditViewModel @Inject constructor(
     }
 
 
-    private suspend fun updateOffice(id:Int, dto: OfficeEditDto): OfficeRM? {
+    private suspend fun updateOffice(id: Int, dto: OfficeEditDto): OfficeRM? {
 
         var result = officesRepository.update(id, dto)
 
@@ -212,10 +271,8 @@ class OfficeEditViewModel @Inject constructor(
             }
         }
 
-        return  null
+        return null
     }
-
-
 
 
     /*  *********************************************************

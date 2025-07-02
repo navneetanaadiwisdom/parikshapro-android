@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.offices.edit.forms
 
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 
@@ -8,17 +9,12 @@ import com.parikshapro.library.types.shifts.ShiftRM
  * Created by Niraj on 1/07/2025
  */
 data class OfficeAddressFormState(
-    val name: String ="", // "off1",
-    val officeManager: String ="", // "off1M",
-    val totalSeats: Int? = null,
-    val registrationFee: Double? = null,
+    val address: String = "", // "off1",
+    val city: String = "",
+    val state: String = "",
+    val zipcode: String = "",
+    val country: String = "",
 
-    val selectedShiftIds:  Set<Int> = emptySet(),
-    val shifts: List<ShiftRM> = emptyList(),
-
-    val lockerEnabled: Boolean = false,
-    val totalLocker: Int? = null,
-    val lockerFee: Double? = null,
 
     val usernameError: String? = null,
     val isEnabled: Boolean = false,
@@ -26,23 +22,42 @@ data class OfficeAddressFormState(
 ) {
 
     fun isValid(): Boolean {
-       return name.isNotBlank() && officeManager.isNotBlank()
+        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
+                zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }
 
-    fun isModified(office : OfficeRM? ) : Boolean{
+    fun isModified(office: OfficeRM?): Boolean {
 
         return office?.let { it ->
-            name != (it.name ?: "") ||
-                    officeManager != (it.officeManager ?: "") ||
-                    totalSeats != it.totalSeat ||
-                    registrationFee != it.registrationFee ||
-                    lockerFee != it.lockerFee ||
-                    totalLocker != it.totalLocker ||
-                    (lockerEnabled && (it.lockerFee==null || it.totalLocker==null)) ||
-                    (!lockerEnabled && (it.lockerFee!=null || it.totalLocker!=null))
+            address != (it.address ?: "") ||
+                    city != (it.city ?: "") ||
+                    state != it.state ||
+                    zipcode != it.zipcode ||
+                    country != it.country
 
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()
         } ?: true
+    }
+
+    fun bind(office: OfficeRM): OfficeAddressFormState {
+        return copy(
+            address = office.address ?: "",
+            city = office.city ?: "",
+            state = office.state ?: "",
+            zipcode = office.zipcode ?: "",
+            country = office.country ?: "India"
+        )
+    }
+
+    fun toDto(): OfficeEditDto {
+
+        return OfficeEditDto(
+            address = address,
+            city = city,
+            state = state,
+            country = country,
+            zipcode = zipcode
+        )
     }
 }
