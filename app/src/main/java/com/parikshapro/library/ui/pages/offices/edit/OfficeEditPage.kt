@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
@@ -31,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,6 +55,8 @@ import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.line.DottedLine
+import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
 
@@ -66,14 +68,26 @@ fun OfficeEditPage(
     viewModel: OfficeEditViewModel = hiltViewModel(),
     id: String? = null
 ) {
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+
     LaunchedEffect(Unit) {
         viewModel.loadStates()
     }
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
 
-    BackHandler {
+    BackHandler(enabled = true) {
         Timber.d("haha here")
-        viewModel.onPopBackStack(LocalNavigationState.rootNavigation.getNavController
-            .previousBackStackEntry)
+        viewModel.onPopBackStack(
+            LocalNavigationState.rootNavigation.getNavController
+                .previousBackStackEntry
+        )
 
 
     }
@@ -81,6 +95,7 @@ fun OfficeEditPage(
     Box {
         OfficeEditScreen(
             uiState = viewModel.uiState,
+            snackbarHostState,
             viewModel.officeInfoFormState,
             viewModel.officeAddressFormState,
             navigateBack = {
@@ -94,7 +109,7 @@ fun OfficeEditPage(
             },
 
 
-        )
+            )
 
         if (viewModel.uiState.isInProgress) {
             Column(
@@ -119,6 +134,7 @@ fun OfficeEditPage(
 @Composable
 fun OfficeEditScreen(
     uiState: OfficeEditUiState,
+    snackbarHostState: SnackbarHostState,
     officeInfoFormState: MutableState<OfficeInfoFormState>,
     officeAddressFormState: MutableState<OfficeAddressFormState>,
 //    onEdit: (Shift) -> Unit,
@@ -130,6 +146,11 @@ fun OfficeEditScreen(
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
+
+        modifier = Modifier.fillMaxSize()
+            .imePadding(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+
         topBar = {
             TopAppBar(
                 title = { Text("Office") },
@@ -150,9 +171,13 @@ fun OfficeEditScreen(
         LazyColumn(
 
             modifier = Modifier
+//                .consumeWindowInsets(it)
+                .fillMaxSize()
+
+//                .padding(it) // Use padding() instead of contentPadding
                 .consumeWindowInsets(it)
-                .imePadding()
-                .fillMaxSize(),
+//                .imePadding()
+                ,
             verticalArrangement = Arrangement.SpaceBetween,
             contentPadding = it,
             state = lazyListState
@@ -177,18 +202,54 @@ fun OfficeEditScreen(
 //                    .padding(horizontal = 20.dp)
 //            )
             item {
-                OfficeInfoFormWidget(
 
-                    formState = officeInfoFormState,
-                    onSubmit = onSubmitInfo
+                Box {
+                    OfficeInfoFormWidget(
+                        modifier = Modifier.alpha(if (uiState.isRestrictedInfo) 0.4f else 1.0f),
+                        formState = officeInfoFormState,
+                        onSubmit = onSubmitInfo
+                    )
+                    if (uiState.isRestrictedInfo) {
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .background(Color.Transparent)
+                                .clickable(enabled = true) { }
+                        )
+                    }
+                }
+
+            }
+
+            item {
+
+
+                DottedLine(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = TdResDimens.dp20)
                 )
             }
             item {
-                OfficeAddressFormWidget(
 
-                    formState = officeAddressFormState,
-                    onSubmit = onSubmitAddress
-                )
+                Box {
+                    OfficeAddressFormWidget(
+                        modifier = Modifier.alpha(if (uiState.isRestrictedAddress) 0.4f else 1.0f),
+                        formState = officeAddressFormState,
+                        onSubmit = onSubmitAddress
+                    )
+
+                    if (uiState.isRestrictedAddress) {
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .background(Color.Transparent)
+                                .clickable(enabled = true) { }
+                        )
+                    }
+                }
+
+
             }
 
             item {
@@ -250,6 +311,7 @@ fun OfficeEditScreenPreview() {
     ParikshaProLibraryTheme(darkTheme = true) {
         OfficeEditScreen(
             uiState = OfficeEditUiState(),
+            snackbarHostState = snackbarHostState,
             formStateInfo,
             formStateAddress
         )

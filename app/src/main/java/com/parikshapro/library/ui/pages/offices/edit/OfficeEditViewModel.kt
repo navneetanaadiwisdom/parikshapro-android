@@ -41,6 +41,8 @@ data class OfficeEditUiState(
     val officeId: Int? = null,
 
     val office: OfficeRM? = null,
+    val isRestrictedInfo: Boolean = false,
+    val isRestrictedAddress: Boolean = false,
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -119,7 +121,12 @@ class OfficeEditViewModel @Inject constructor(
             state.isValid()
 
         val isModified = state.isModified(office) // If creating new, it's considered modified
+
+        uiState = uiState.copy(
+            isRestrictedAddress = isModified
+        )
         return state.copy(
+
             isEnabled = isValid && isModified,
 //                        usernameError = usernameError
         )
@@ -134,6 +141,11 @@ class OfficeEditViewModel @Inject constructor(
             state.isValid()
 
         val isModified = state.isModified(office) // If creating new, it's considered modified
+
+        uiState = uiState.copy(
+            isRestrictedInfo = isModified
+        )
+
         return state.copy(
             isEnabled = isValid && isModified,
 //                        usernameError = usernameError

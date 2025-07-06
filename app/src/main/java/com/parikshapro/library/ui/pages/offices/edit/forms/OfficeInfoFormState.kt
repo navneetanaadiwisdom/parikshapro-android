@@ -65,7 +65,10 @@ data class OfficeInfoFormState(
 
         return OfficeEditDto(
             name = name,
-            officeManager = officeManager
+            officeManager = officeManager,
+            exClearTotalLocker = !lockerEnabled,
+            totalLocker =  totalLocker,
+
         )
     }
 }

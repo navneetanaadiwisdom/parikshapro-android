@@ -9,7 +9,9 @@ import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthTokenInte
 import com.parikshapro.library.data.remote.api.internal.RetrofitAnnotationAdapterFactory
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
+import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAllocationsApiPoint
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApiPoint
 import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import com.squareup.moshi.Moshi
@@ -214,5 +216,19 @@ object RetrofitModule {
     @Provides
     fun provideApiPointShift(@Named(RETROFIT_API) retrofit: Retrofit): ShiftsApiPoint = retrofit.create(
         ShiftsApiPoint::class.java)
+
+
+
+    @Singleton
+    @Provides
+    fun provideApiPointLockerAllocations(@Named(RETROFIT_API) retrofit: Retrofit): LockerAllocationsApiPoint = retrofit.create(
+        LockerAllocationsApiPoint::class.java)
+
+
+    @Singleton
+    @Provides
+    fun provideApiPointSeatAllocations(@Named(RETROFIT_API) retrofit: Retrofit): SeatAllocationsApiPoint = retrofit.create(
+        SeatAllocationsApiPoint::class.java)
+
 
 }

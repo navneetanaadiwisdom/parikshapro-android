@@ -3,10 +3,14 @@ package com.parikshapro.library.domain.parts.offices
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAllocationsApi
+import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.api.parts.offices.paging.OfficePagingSource
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApi
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
@@ -26,6 +30,9 @@ class OfficesRepository @Inject constructor(
     private val officesApi: OfficesApi,
 //    private val mPreferenceStorage: PreferenceStorage,
 
+    private val lockerAllocationsApi: LockerAllocationsApi,
+    private val seatAllocationsApi: SeatAllocationsApi
+
 ) {
 
 
@@ -35,7 +42,7 @@ class OfficesRepository @Inject constructor(
 
     var mOfficeTotal = 0
 
-     suspend fun byId(id: Int): DomainResult<OfficeRM> {
+    suspend fun byId(id: Int): DomainResult<OfficeRM> {
         Timber.d("byId")
 
         val apiResult = officesApi.getById(id)
@@ -59,14 +66,41 @@ class OfficesRepository @Inject constructor(
     }
 
 
-    suspend fun update(id: Int,  updateDto: OfficeEditDto): DomainResult<OfficeRM>{
-       val apiResult = officesApi.update(id, updateDto)
+    suspend fun update(id: Int, updateDto: OfficeEditDto): DomainResult<OfficeRM> {
+
+        if (updateDto.exClearTotalLocker || updateDto.totalLocker != null) {
+           val lockerCheckResult = canChangeLockerAllocation(
+                officeId = id,
+                dto = LockerAllocationCheckDto(if (updateDto.exClearTotalLocker) 0 else updateDto.totalLocker?:0)
+            )
+
+            if(lockerCheckResult is DomainResult.Failure){
+                return DomainResult.Failure(
+                    lockerCheckResult.throwable
+                )
+            }
+        }
+
+        if (updateDto.totalSeat != null) {
+            val lockerCheckResult = canChangeSeatAllocation(
+                officeId = id,
+                dto = SeatAllocationCheckDto( updateDto.totalSeat)
+            )
+
+            if(lockerCheckResult is DomainResult.Failure){
+                return DomainResult.Failure(
+                    lockerCheckResult.throwable
+                )
+            }
+        }
+
+        val apiResult = officesApi.update(id, updateDto)
 
         when (apiResult) {
             is ApiResult.Success -> {
 
 
-                return  byId(id)
+                return byId(id)
 
             }
 
@@ -108,6 +142,53 @@ class OfficesRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    suspend fun canChangeSeatAllocation(
+        officeId: Int,
+        dto: SeatAllocationCheckDto
+    ): DomainResult<Boolean> {
+        val apiResult = seatAllocationsApi.check(officeId, dto);
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(true)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+    suspend fun canChangeLockerAllocation(
+        officeId: Int,
+        dto: LockerAllocationCheckDto
+    ): DomainResult<Boolean> {
+        val apiResult = lockerAllocationsApi.check(officeId, dto);
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(true)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+        return DomainResult.Failure(Throwable("something went wrong"))
 
     }
 }
