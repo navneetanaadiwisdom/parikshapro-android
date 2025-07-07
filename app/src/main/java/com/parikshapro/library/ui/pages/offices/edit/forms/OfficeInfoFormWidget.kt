@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,10 +23,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataOffice
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.shifts.ShiftChip
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
@@ -55,12 +52,12 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
+            label = "Name",
             value = formState.value.name,
             onValueChange = {
                 formState.value =
                     formState.value.copy(name = it.trimStart().trimEnd())
                 },
-            label = "Name"
         )
 
         Spacer(Modifier.height(16.dp))
@@ -68,11 +65,11 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
         // Manager Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
+            label = "Manager",
             value = formState.value.officeManager,
             onValueChange = {
                 formState.value =
                     formState.value.copy(officeManager = it.trimStart().trimEnd()) },
-            label = "Manager"
         )
 
         Spacer(Modifier.height(16.dp))
@@ -85,6 +82,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
             // Total Shift Field
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
+                label = "Total Shift",
                 value = formState.value.totalSeats?.toString() ?: "",
                 onValueChange = {
                     formState.value =
@@ -92,12 +90,12 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
-                label = "Total Shift",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
 
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
+                label = "Registration Fee",
                 value = formState.value.registrationFee?.toString() ?: "",
                 onValueChange = {
                     formState.value =
@@ -105,11 +103,10 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
-                label = "Registration Fee",
                 prefix = {
                     Text(text = "₹", style = TdResTextStyles.h4)
                 },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
 
         }
@@ -182,6 +179,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
             ) {
                 TdOutlinedTextField(
                     modifier = Modifier.weight(1f),
+                    label = "Total Locker",
                     value = formState.value.totalLocker?.toString() ?: "",
                     onValueChange = {
                         formState.value =
@@ -189,12 +187,12 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                     },
-                    label = "Total Locker",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
 
                 TdOutlinedTextField(
                     modifier = Modifier.weight(1f),
+                    label = "Locker Fee",
                     value = formState.value.lockerFee?.toString() ?: "",
                     onValueChange = {
                         formState.value =
@@ -202,11 +200,10 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                     },
-                    label = "Locker Fee",
                     prefix = {
                         Text(text = "₹", style = TdResTextStyles.h4)
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
             }
 

@@ -14,9 +14,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,10 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.types.datetime.DateTimeEntity
+import com.parikshapro.library.ui.pages.shifts.edit.forms.ShiftFormWidget
 import com.parikshapro.library.ui.resources.extends.modifier.drawBoxShadow
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.visuals.TimeRangeVisualWidget
 
 /**
  * Created by Niraj on 03-01-2025.
@@ -38,9 +45,9 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun LabsUiPage(navController: NavController) {
 
-
-
-
+    var shiftState = remember {
+        mutableStateOf(DummyDataShift.FORM_EDIT)
+    }
     /*  ****************************************
      *                                              Ui
      */
@@ -115,7 +122,25 @@ fun LabsUiPage(navController: NavController) {
 
                 Text(text = "dashboard")
             }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
 
+
+                ShiftFormWidget(formState = shiftState)
+
+            Box(
+                Modifier
+                    .fillMaxWidth()
+
+                    .padding(TdResDimens.dp16)
+            ) {
+                TimeRangeVisualWidget(
+                    start = DateTimeEntity(
+                        hour = 17, minute = 30
+                    ), end = DateTimeEntity(
+                        hour = 4, minute = 30
+                    )
+                )
+            }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
@@ -146,26 +171,27 @@ fun LabsUiPage(navController: NavController) {
                         offsetY = 6.dp,
                         offsetX = 0.dp,
                         spread = (-1).dp,
-                        blur =0.dp,
+                        blur = 0.dp,
                     )
 //                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)) // Round top corners
-  /*                  .innerShadow(
-                        shape = RoundedCornerShape(24.dp),
-                        color = Color.Yellow.copy(alpha = 0.76f),
-                        offsetY = (-20).dp,
-                        offsetX = 0.dp,
-                        spread =10.dp,
-                        blur = 6.dp,
+                    /*                  .innerShadow(
+                                          shape = RoundedCornerShape(24.dp),
+                                          color = Color.Yellow.copy(alpha = 0.76f),
+                                          offsetY = (-20).dp,
+                                          offsetX = 0.dp,
+                                          spread =10.dp,
+                                          blur = 6.dp,
 
-                        )
-                        */
+                                          )
+                                          */
 
 
                     .padding(20.dp)
             ) {
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = "Inner Blur test", textAlign = TextAlign.Center)
+                    text = "Inner Blur test", textAlign = TextAlign.Center
+                )
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp36))

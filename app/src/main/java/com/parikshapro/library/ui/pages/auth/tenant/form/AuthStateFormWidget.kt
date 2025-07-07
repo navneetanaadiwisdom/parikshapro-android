@@ -79,7 +79,8 @@ fun  AuthTenantFormWidget( profileEditFormState: MutableState<AuthTenantFormStat
             OutlinedTextField(
 
                 modifier = Modifier
-                    .border(2.dp, MaterialTheme.colorScheme.onSurface.copy(0.64f), shape = RoundedCornerShape(12.dp))
+                    .border(2.dp, MaterialTheme.colorScheme.onSurface.copy(0.64f),
+                        shape = RoundedCornerShape(12.dp))
 //                    .background(color = TdResColors.PaheliPurple40)
                     .fillMaxWidth(),
 

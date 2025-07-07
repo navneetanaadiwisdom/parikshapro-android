@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -23,9 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataOffice
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
-import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
@@ -52,13 +48,13 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
+            label = "Name",
             value = formState.value.address,
-            singleLine = false,
             onValueChange = {
                 formState.value =
                     formState.value.copy(address = it.trimStart().trimEnd())
             },
-            label = "Name"
+            singleLine = false,
         )
 
         Spacer(Modifier.height(16.dp))
@@ -72,26 +68,26 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
             // Total Shift Field
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                value = formState.value.city ,
+                label = "City",
+                value = formState.value.city,
                 onValueChange = {
                     formState.value =
                         formState.value.copy(city = it.trimStart().trimEnd())
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
-                label = "City",
             )
 
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                value = formState.value.state ,
+                label = "State",
+                value = formState.value.state,
                 onValueChange = {
                     formState.value =
                         formState.value.copy(state = it.trimStart().trimEnd())
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
-                label = "State",
             )
 
 
@@ -110,25 +106,25 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
             // Total Shift Field
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                value = formState.value.country ,
+                label = "Country",
+                value = formState.value.country,
                 onValueChange = {
                     formState.value =
                         formState.value.copy(country = it.trimStart().trimEnd())
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
-                label = "Country",
             )
 
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                value = formState.value.zipcode ,
+                label = "Pin Code",
+                value = formState.value.zipcode,
                 onValueChange = {
                     formState.value =
                         formState.value.copy(zipcode = it.trimStart().trimEnd())
                 },
-                label = "Pin Code",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
 
 

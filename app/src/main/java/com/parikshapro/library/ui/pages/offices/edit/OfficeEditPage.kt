@@ -84,12 +84,13 @@ fun OfficeEditPage(
 
     BackHandler(enabled = true) {
         Timber.d("haha here")
-        viewModel.onPopBackStack(
-            LocalNavigationState.rootNavigation.getNavController
-                .previousBackStackEntry
-        )
+//        viewModel.onPopBackStack(
+//            LocalNavigationState.rootNavigation.getNavController
+//                .previousBackStackEntry
+//        )
 
 
+        viewModel.navigateBack()
     }
 
     Box {

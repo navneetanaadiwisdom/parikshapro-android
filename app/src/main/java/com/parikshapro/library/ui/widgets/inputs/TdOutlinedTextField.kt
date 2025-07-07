@@ -1,12 +1,12 @@
 package com.parikshapro.library.ui.widgets.inputs
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,17 +22,28 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  * Created by Niraj on 30/06/2025
  */
 @Composable
-fun TdOutlinedTextField(modifier: Modifier = Modifier,
-                        label: String = "Input",
-                        value: String ="",
-                        onValueChange:  (String) -> Unit = {},
+fun TdOutlinedTextField(
+    modifier: Modifier = Modifier,
+    label: String = "Input",
+    value: String = "",
+    onValueChange: (String) -> Unit = {},
 
-                        supportingText: @Composable (() -> Unit)? = null,
-                        singleLine: Boolean =  true,
-                        prefix:  @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    singleLine: Boolean = true,
+    prefix: @Composable (() -> Unit)? = null,
 
-                        leadingIcon: @Composable (() -> Unit)? = null,
-                        keyboardOptions : KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)) {
+    trailingIcon: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+
+    colors: TextFieldColors =  OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+        cursorColor = Color.Black.copy(0.75f),
+        unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
+    ),
+    keyboardOptions: KeyboardOptions? = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+    readOnly: Boolean = false,
+    enabled: Boolean = true
+) {
 
 
     OutlinedTextField(
@@ -47,22 +58,21 @@ fun TdOutlinedTextField(modifier: Modifier = Modifier,
 
 
         shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = Color.Black.copy(0.75f),
-            unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
-        ),
+        colors = colors,
         singleLine = singleLine,
-        keyboardOptions = keyboardOptions,
+        keyboardOptions = keyboardOptions?:KeyboardOptions.Default,
+        readOnly =  readOnly,
 
         supportingText = supportingText,
         value = value,
         onValueChange = onValueChange,
 
-        textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
+        textStyle = TdResTextStyles.h4,
         leadingIcon = leadingIcon
         ,
-        prefix =prefix
+        trailingIcon =  trailingIcon,
+        prefix =prefix,
+        enabled =enabled
 
         /*...*/
     )
@@ -78,6 +88,6 @@ fun ShiftsScreenPreview() {
 
 
     ParikshaProLibraryTheme(darkTheme = true) {
-        TdOutlinedTextField( )
+        TdOutlinedTextField()
     }
 }

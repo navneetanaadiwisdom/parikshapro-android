@@ -181,13 +181,25 @@ class OfficeEditViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack(
-            result = OfficeEditResultArg(
-                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
-                data = uiState.office,
-            ),
+            result = getResultArgs(),
             resultKey = OfficeEditResultArg.RESULT_KEY
         )
 
+    }
+
+    fun getResultArgs(): OfficeEditResultArg {
+        return if (uiState.isUpdated) {
+
+            OfficeEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.office,
+            )
+        } else {
+            OfficeEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.office,
+            )
+        }
     }
 
     private fun bindForm(office: OfficeRM) {
