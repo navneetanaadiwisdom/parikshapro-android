@@ -238,3 +238,91 @@ response:
 ```
 
 
+## Students
+
+### search
+
+POST https://bk.parikshapro.com/students/search
+- request:
+- {"status":"ACTIVE","pageIndex":0,"size":10}
+
+- response:
+```json
+{
+    "data": [
+        {
+            "id": 962,
+            "firstName": "An",
+            "middleName": null,
+            "lastName": null,
+            "emailId": "an@dk.co",
+            "contact": "8393989487",
+            "gender": "MALE",
+            "whatsAppContact": null,
+            "photoPath": null,
+            "signaturePath": null,
+            "govtIdPath": null,
+            "address": null,
+            "city": null,
+            "state": null,
+            "country": "India",
+            "zipcode": null,
+            "registrationDate": "2025-06-02T18:30:00.000+0000",
+            "exam": "BA",
+            "guardianName": "jsk",
+            "relation": "f",
+            "educationalQualification": "BA",
+            "bloodGroup": "A+",
+            "guardianEmergencyContact": "8393989487",
+            "status": "NEW",
+            "officeId": null,
+            "seatAllocation": {
+                "seatAllocationId": 753,
+                "studentId": 962,
+                "officeId": 92,
+                "shiftId": "204",
+                "seatNumber": 4,
+                "validTo": null,
+                "validFrom": null,
+                "isActive": true
+            },
+            "lockerAllocation": {
+                "lockerAllocationId": 90,
+                "studentId": 962,
+                "officeId": 92,
+                "lockerNumber": 1,
+                "validTo": null,
+                "validFrom": null,
+                "isActive": true
+            }
+        }
+    ],
+    "totalCount": 1
+}
+```
+
+
+## upload
+
+### photo
+- url
+  ```
+https://d2xayaqdeuvii7.cloudfront.net/{path}
+```
+
+- create
+
+POST https://bk.parikshapro.com/uploadImage?type=photo
+
+request: 
+```
+type=photo
+file=data
+```
+
+response:
+```json
+{
+  "path": "lib123/library/user/photo/images/1126/08-Jul-2025/934_lotuses-6496702_1280.jpg"
+}
+```

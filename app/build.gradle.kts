@@ -107,6 +107,12 @@ dependencies {
 
     // event
     implementation(libs.compose.state.events)
+
+    // coil
+    implementation(libs.coil3.compose)
+    implementation(libs.coil3.okhttp)
+
+
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

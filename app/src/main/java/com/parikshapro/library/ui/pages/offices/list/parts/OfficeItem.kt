@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.pages.shifts.list.item.ShiftItem
@@ -217,47 +218,13 @@ fun OfficeItem(
 
 @Preview()
 @Composable
-fun ShiftsScreenPreview() {
+fun OfficeItemPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val office = OfficeRM(
-        id = 92,
-        name = "off1",
-        address = "Patna city",
-        city = "patna",
-        state = "Bihar",
-        zipcode = "800008",
-        country = "India",
-        officeManager = "off1M",
-        totalSeat = 20,
-        shiftIds = listOf(204, 205),
-        isActive = true,
-        shifts = listOf(
-            ShiftRM(
-                id = 204,
-                officeId = null,
-                shiftName = "dsds",
-                startTime = "09:53",
-                endTime = "04:53",
-                amountPerMonth = 500.00,
-                isActive = true
-            ),
-            ShiftRM(
-                id = 205,
-                officeId = null,
-                shiftName = "ewd",
-                startTime = "23:25",
-                endTime = "17:25",
-                amountPerMonth = 400.00,
-                isActive = true
-            )
-        ),
-        totalLocker = 32,
-        lockerFee = 100.00,
-        registrationFee = 100.00
-    )
+    val office = DummyDataOffice.OFFICE
+
     ParikshaProLibraryTheme(
         darkTheme = true,
 

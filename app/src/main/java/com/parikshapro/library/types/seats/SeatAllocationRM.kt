@@ -1,13 +1,16 @@
 package com.parikshapro.library.types.seats
 
+import android.os.Parcelable
 import com.squareup.moshi.JsonClass
+import kotlinx.parcelize.Parcelize
 
 
 /**
  * Created by Niraj on 24/06/2025
  */
+@Parcelize
 @JsonClass(generateAdapter = true)
-data class AllocationRM(
+data class SeatAllocationRM(
     val seatAllocationId: Int,// 753,
     val studentId: Int,// 962,
     val officeId: Int,// 92,
@@ -16,4 +19,4 @@ data class AllocationRM(
     val validTo: String?,// null,
     val validFrom: String?,// null,
     val isActive: Boolean,// true
-)
+) : Parcelable

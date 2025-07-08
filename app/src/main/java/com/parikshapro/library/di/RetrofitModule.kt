@@ -13,6 +13,7 @@ import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAl
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApiPoint
 import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApiPoint
+import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
@@ -229,6 +230,11 @@ object RetrofitModule {
     @Provides
     fun provideApiPointSeatAllocations(@Named(RETROFIT_API) retrofit: Retrofit): SeatAllocationsApiPoint = retrofit.create(
         SeatAllocationsApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointStudents(@Named(RETROFIT_API) retrofit: Retrofit): StudentsApiPoint = retrofit.create(
+        StudentsApiPoint::class.java)
 
 
 }
