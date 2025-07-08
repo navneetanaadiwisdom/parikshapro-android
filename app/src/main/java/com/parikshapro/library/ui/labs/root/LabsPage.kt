@@ -14,7 +14,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
-import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -39,7 +37,6 @@ import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.utils.rememberNavigationResult
 import timber.log.Timber
 
 /**
@@ -94,8 +91,12 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
     LabsScreen(
         uiState = viewModel.uiState,
         navigateToOffice = {
-            viewModel.navigateToOffice()
+            viewModel.navigateToOfficeEdit()
+        },
+        navigateToShiftEdit = {
+            viewModel.navigateToShiftEdit()
         }
+
 
 
         )
@@ -107,7 +108,8 @@ fun LabsScreen(
 
     modifier: Modifier = Modifier,
     uiState: LabsUiState,
-    navigateToOffice: ()->Unit = {}
+    navigateToOffice: ()->Unit = {},
+    navigateToShiftEdit: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -387,6 +389,24 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Office Edit ee")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+            Button(
+                onClick = {
+
+
+                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
+                        "${NavDirectionsApp.OfficeEdit.route}92"
+                    )*/
+                    navigateToShiftEdit()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Shift Edit 204")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

@@ -22,6 +22,7 @@ import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
+import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import kotlinx.coroutines.channels.Channel
@@ -39,6 +40,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Splash : NavDirectionsApp("splash_page")
     object Auth : NavDirectionsApp("auth")
     object Shifts : NavDirectionsApp("shifts")
+    object ShiftEdit : NavDirectionsApp("shift_edit/")
     object Offices : NavDirectionsApp("offices")
     object OfficeEdit : NavDirectionsApp("office_edit/")
 
@@ -78,6 +80,23 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage() }
+
+        composable(
+            "${NavDirectionsApp.ShiftEdit.route}{id}",
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            var id = it.arguments?.getString("id")
+
+            id = if (id?.isNotBlank() == true) id else null;
+            Timber.d("composable 2: ${NavDirectionsApp.ShiftEdit.route}: ${id}")
+            ShiftEditPage(hiltViewModel(it), id)
+        }
         composable(NavDirectionsApp.Offices.route) { OfficesPage() }
         composable(
             "${NavDirectionsApp.OfficeEdit.route}{id}",
@@ -95,9 +114,10 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
             Timber.d("composable ${NavDirectionsApp.OfficeEdit.route}: ${id}")
 
-            id = if(id?.isNotBlank()== true) id else null;
+            id = if (id?.isNotBlank() == true) id else null;
             Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${id}")
-            OfficeEditPage(hiltViewModel(it), id) }
+            OfficeEditPage(hiltViewModel(it), id)
+        }
 
     }
 }

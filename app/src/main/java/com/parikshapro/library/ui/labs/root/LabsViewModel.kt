@@ -1,26 +1,18 @@
 package com.parikshapro.library.ui.labs.root
 
 import android.content.Context
-import android.content.res.AssetFileDescriptor
 import android.media.MediaPlayer
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.shared.SharedRepository
-import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
@@ -69,7 +61,7 @@ class LabsViewModel @Inject constructor(
 //        }
     }
 
-    fun navigateToOffice(){
+    fun navigateToOfficeEdit(){
         /*savedStateHandle.consumeResultOnce<OfficeEditResultArg> (
             UiConstants.NavigationResultArgs.RESULT_KEY
         ){
@@ -78,6 +70,21 @@ class LabsViewModel @Inject constructor(
         }*/
         appNavigator.tryNavigateToInApp(
             "${NavDirectionsApp.OfficeEdit.route}92",
+            popUpToRoute = null,
+            inclusive = false
+        )
+
+    }
+
+    fun navigateToShiftEdit(){
+        /*savedStateHandle.consumeResultOnce<OfficeEditResultArg> (
+            UiConstants.NavigationResultArgs.RESULT_KEY
+        ){
+            // Handle result of type D1 from B1
+            Timber.d("OfficeEditResultArg 2: ${it}")
+        }*/
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.ShiftEdit.route}204",
             popUpToRoute = null,
             inclusive = false
         )
