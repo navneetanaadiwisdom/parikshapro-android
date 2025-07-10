@@ -40,15 +40,27 @@ class OfficesRepository @Inject constructor(
         private set
 
 
+
+
     var mOfficeTotal = 0
 
-    suspend fun byId(id: Int): DomainResult<OfficeRM> {
+    private val officeCache = mutableMapOf<Int, OfficeRM>()
+
+
+    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<OfficeRM> {
         Timber.d("byId")
+
+        if(isLocalFirst){
+            officeCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
 
         val apiResult = officesApi.getById(id)
         when (apiResult) {
             is ApiResult.Success -> {
                 val office = apiResult.data;
+                officeCache[id] = office
                 return DomainResult.Success(office)
             }
 

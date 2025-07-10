@@ -1,10 +1,16 @@
 package com.parikshapro.library.data
 
+import com.parikshapro.library.BuildConfig
+
 
 /**
  * Created by Niraj on 8/06/2025
  */
 object DataConstants {
+
+    object URLS {
+        const val PHOTO = BuildConfig.PHOTO_BASE_URL
+    }
 
     object Pagination {
         const val PAGE_SIZE = 20

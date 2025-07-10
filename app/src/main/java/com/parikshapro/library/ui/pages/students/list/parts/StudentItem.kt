@@ -4,6 +4,7 @@ import android.R.attr.name
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +18,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,11 +41,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItem
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
 
@@ -47,128 +58,258 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  * Created by Niraj on 9/07/2025
  */
 @Composable
-fun StudentItem( student: StudentRM,
-                 onEdit: () -> Unit = {},
-                 onDelete: () -> Unit = {},
-                 onAssignLibraryClick: () -> Unit = {},
-                 onOptionsClick: () -> Unit = {},
-                 onPaymentClick: () -> Unit ={}) {
+fun StudentItem(
+    student: StudentRM,
+    officeRM: OfficeRM? = null,
+    onEdit: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    onAssignLibraryClick: () -> Unit = {},
+    onOptionsClick: () -> Unit = {},
+    onPaymentClick: () -> Unit = {}
+) {
 
-    val name = listOfNotNull(student.firstName, student.middleName, student.lastName).joinToString(" ")
-    val avatarUrl = student.photoPath
+    var office by rememberOfficeById(student.seatAllocation?.officeId, officeRM)
+    val name =
+        listOfNotNull(student.firstName, student.middleName, student.lastName).joinToString(" ")
+    val avatarUrl =
+        if (student.photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + student.photoPath else null
     val phone = student.contact.orEmpty()
     val email = student.emailId.orEmpty()
 
-    val libraryName = student.officeId?.let { "Common Library" } // Replace with actual mapping if needed
+//    val libraryName =
+//        student.officeId?.let { "Common Library" } // Replace with actual mapping if needed
     val seatNo = student.seatAllocation?.seatNumber
     val shifts = student.seatAllocation?.shiftId
         ?.split(",")
         ?.map { shiftId -> shiftId.trim() } ?: emptyList()
+    val lockerNo = student.lockerAllocation?.lockerNumber
 
-    Column(
+    val hasAllocation = student.seatAllocation != null || student.lockerAllocation != null
+
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .padding(16.dp)
+            .clip(RoundedCornerShape(TdResDimens.dp20))
+            .background(
+                color = MaterialTheme.colorScheme.surface
+            ) // Round top corners
+            .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
+//        shape = RoundedCornerShape(16.dp),
+//        colors = MaterialTheme.colorScheme.background,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // Avatar
-            if (!avatarUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = avatarUrl,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .border(1.dp, Color.Gray.copy(alpha = 0.2f), CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFECECEC)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = name.firstOrNull()?.uppercase() ?: "",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.Black
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Avatar
+                if (!avatarUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = avatarUrl,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .border(1.dp, Color.Gray.copy(alpha = 0.2f), CircleShape),
+                        contentScale = ContentScale.Crop
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFECECEC)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = name.firstOrNull()?.uppercase() ?: "",
+                            style = TdResTextStyles.h5Medium.copy(fontWeight = FontWeight.Bold),
+                            color = Color.Black
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        name,
+                        style = TdResTextStyles.h5Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        "$phone, $email",
+                        style = TdResTextStyles.h6,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                    )
+                }
+
+                Box {
+                    IconButton(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .padding(all = 0.dp),
+
+                        onClick = { expanded = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_if_more_circle),
+                            contentDescription = "More",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Update") },
+                            onClick = {
+                                expanded = false
+//                                onUpdateClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete") },
+                            onClick = {
+                                expanded = false
+//                                onDeleteClick()
+                            }
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("$phone, $email", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-            }
-
-            IconButton(onClick = onOptionsClick) {
-                Icon(painterResource(R.drawable.ic_if_more_circle), contentDescription = "Options")
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (student.officeId != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFFFF5D3))
-                    .padding(12.dp)
-            ) {
-                Text(libraryName ?: "", fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("Seat No  : $seatNo", style = MaterialTheme.typography.bodySmall)
-                Text("Shift     : ${shifts.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .clip(CircleShape)
-                    .background(Color(0xFFFFE7AC))
-                    .clickable { onPaymentClick() }
-                    .padding(10.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_if_payments),
-                    contentDescription = "Payment",
-                    tint = Color.Black,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        } else {
-            Text("No Library Connected", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFEFE2FF))
-                    .clickable { onAssignLibraryClick() }
-                    .padding(vertical = 12.dp, horizontal = 16.dp)
-            ) {
+            if (hasAllocation) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f))
+                        .padding(12.dp)
                 ) {
-                    Text("Assign Library", modifier = Modifier.weight(1f))
-                    Icon(Icons.Default.Add, contentDescription = "Add")
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+
+                    ) {
+
+                        if(office!=null){
+                            Text(
+                                office?.name ?: "",
+                                style = TdResTextStyles.h5Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        if (student.seatAllocation != null) {
+
+
+                            Row {
+                                Text(
+                                    "Seat No  : ",
+                                    style = TdResTextStyles.h6,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                                Text(
+                                    "$seatNo",
+                                    style = TdResTextStyles.h6,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+
+                            }
+
+                            Row {
+                                Text(
+                                    "Shift     : ",
+                                    style = TdResTextStyles.h6,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                                Text(
+                                    shifts.joinToString(", "),
+                                    style = TdResTextStyles.h6,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+
+                            }
+                        }
+
+//                        if (student.lockerAllocation != null) {
+//                            Row {
+//                                Text(
+//                                    "Locker No  : ",
+//                                    style = TdResTextStyles.h6,
+//                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+//                                )
+//                                Text(
+//                                    "$lockerNo",
+//                                    style = TdResTextStyles.h6,
+//                                    color = MaterialTheme.colorScheme.onSurface
+//                                )
+//
+//                            }
+//                        }
+
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.tertiary)
+                            .clickable { onPaymentClick() }
+                            .padding(10.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_if_receipt_search),
+                            contentDescription = "Payment",
+                            tint = Color.Black,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
+            } else {
+                Text(
+                    "No Library Connected",
+                    style = TdResTextStyles.h6,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                        .clickable { onAssignLibraryClick() }
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Allocate Seat",
+                            modifier = Modifier.weight(1f),
+                            style = TdResTextStyles.button,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = "Add",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
         }
     }
 }
-
 
 
 @Preview()
@@ -184,8 +325,15 @@ fun StudentItemPreview() {
 
         dynamicColor = false,
     ) {
-        StudentItem(
-            student = student
-        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
+            StudentItem(
+                student = student,
+                officeRM = DummyDataOffice.OFFICE
+            )
+            StudentItem(
+                student = DummyDataStudent.STUDENT_NO_ALLOCATION
+            )
+        }
     }
 }

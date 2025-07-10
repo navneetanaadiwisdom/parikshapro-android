@@ -336,6 +336,20 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Students.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Students")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
                         NavDirectionsApp.Shifts.route
                     )
                 },

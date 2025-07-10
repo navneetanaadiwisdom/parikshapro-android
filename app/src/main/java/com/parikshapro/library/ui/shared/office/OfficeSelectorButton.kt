@@ -63,7 +63,7 @@ fun OfficeSelectorButton(
 //            .height(TdResDimens.dp44)
             .defaultMinSize(minWidth = TdResDimens.dp168)
             .background(
-                color = MaterialTheme.colorScheme.tertiary,
+                color = MaterialTheme.colorScheme.secondary,
 //            TdResDrawable.cameraLinearGradient,
                 shape = CircleShape//(20.dp)
             )

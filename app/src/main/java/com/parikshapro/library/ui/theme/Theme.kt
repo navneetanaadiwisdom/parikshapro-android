@@ -14,17 +14,17 @@ import com.parikshapro.library.ui.resources.themes.TdThemeBase
 import com.parikshapro.library.ui.resources.themes.TdThemeM3
 
 private val DarkColorScheme =  TdThemeM3.DarkColorScheme.copy(
-    primary = Purple60,
-    primaryContainer =Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink50
+//    primary = Purple60,
+//    primaryContainer =Purple80,
+//    secondary = PurpleGrey80,
+//    tertiary = Pink50
 
 )
 
 private val LightColorScheme = TdThemeM3.LightColorScheme.copy(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+//    primary = Purple40,
+//    secondary = PurpleGrey40,
+//    tertiary = Pink40
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),

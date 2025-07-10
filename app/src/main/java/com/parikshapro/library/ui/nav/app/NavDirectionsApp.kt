@@ -25,6 +25,7 @@ import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
+import com.parikshapro.library.ui.pages.students.list.StudentsPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import timber.log.Timber
@@ -39,6 +40,7 @@ sealed class NavDirectionsApp(val route: String) {
     object LabsMultiNav : NavDirectionsApp("lab_multi_nav")
     object Splash : NavDirectionsApp("splash_page")
     object Auth : NavDirectionsApp("auth")
+    object Students : NavDirectionsApp("students")
     object Shifts : NavDirectionsApp("shifts")
     object ShiftEdit : NavDirectionsApp("shift_edit/")
     object Offices : NavDirectionsApp("offices")
@@ -80,6 +82,9 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage() }
+        composable(NavDirectionsApp.Students.route) { StudentsPage(
+            hiltViewModel(it)
+        ) }
 
         composable(
             "${NavDirectionsApp.ShiftEdit.route}{id}",

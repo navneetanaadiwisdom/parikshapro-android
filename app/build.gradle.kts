@@ -32,6 +32,9 @@ android {
         buildConfigField("String", "API_BASE_URL",
             "\"https://bk.parikshapro.com/\""
         )
+        buildConfigField("String", "PHOTO_BASE_URL",
+            "\"https://d2xayaqdeuvii7.cloudfront.net/\""
+        )
     }
 
     buildTypes {

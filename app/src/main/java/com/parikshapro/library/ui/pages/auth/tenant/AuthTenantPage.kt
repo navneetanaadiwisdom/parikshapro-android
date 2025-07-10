@@ -228,7 +228,7 @@ fun AuthTenantScreen(
 
                         style = TdResTextStyles.h1Bold.copy(
                             brush = Brush.linearGradient(
-                                Pair(0f, MaterialTheme.colorScheme.tertiary.copy(alpha = 1f)),
+                                Pair(0f, MaterialTheme.colorScheme.secondary.copy(alpha = 1f)),
 //                                Pair(0.6f, MaterialTheme.colorScheme.primary.copy(alpha = 1f)),
                                 Pair(1f, MaterialTheme.colorScheme.primary.copy(alpha = 1f)),
 //                                start = Offset(0f,0f),
@@ -242,7 +242,7 @@ fun AuthTenantScreen(
                             .padding(0.dp),
                         style = TdResTextStyles.h1.copy(
                             brush = Brush.linearGradient(
-                                Pair(0f, MaterialTheme.colorScheme.tertiary.copy(alpha = 1f)),
+                                Pair(0f, MaterialTheme.colorScheme.secondary.copy(alpha = 1f)),
                                 Pair(1f, MaterialTheme.colorScheme.primary.copy(alpha = 1f))
                             )
                         ),
