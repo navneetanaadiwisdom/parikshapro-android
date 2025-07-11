@@ -326,3 +326,86 @@ response:
   "path": "lib123/library/user/photo/images/1126/08-Jul-2025/934_lotuses-6496702_1280.jpg"
 }
 ```
+
+
+## payment
+
+
+### pay
+- POST
+- https://bk.parikshapro.com/library/payment
+
+- request
+```json
+{
+  "paymentId": null,
+  "paymentMode": "CASH",
+  "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
+  "transactionAmount": 400,
+  "studentId": 962,
+  "validTo": "2025-06-29T18:30:00.000Z",
+  "validFrom": "2025-05-31T18:30:00.000Z",
+  "officeId": 92,
+  "seatNumber": 4,
+  "lockerNumber": 1,
+  "paymentDate": "2025-07-09T18:30:00.000Z",
+  "paymentType": "MONTHLY_FEE",
+  "shiftId": "204"
+}
+```
+- response
+
+```json
+{
+    "paymentId": 2140,
+    "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
+    "transactionAmount": 400,
+    "paymentMode": "CASH",
+    "paymentDate": "2025-07-09T18:30:00.000+0000",
+    "studentId": 962,
+    "officeId": 92,
+    "shiftId": null,
+    "seatNumber": null,
+    "lockerNumber": null,
+    "validTo": "2025-06-29T18:30:00.000+0000",
+    "validFrom": "2025-05-31T18:30:00.000+0000",
+    "updatedDate": "2025-07-10T14:37:11.683+0000",
+    "createdDate": "2025-07-10T14:37:11.683+0000",
+    "isActive": true,
+    "year": 2025,
+    "month": 7,
+    "totalTransactionAmount": null,
+    "paymentType": "MONTHLY_FEE",
+    "studentName": null
+}
+```
+
+### last paid
+
+- GET https://bk.parikshapro.com/library/payment/last/962
+
+- response
+```json
+{
+    "paymentId": 2140,
+    "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
+    "transactionAmount": 400,
+    "paymentMode": "CASH",
+    "paymentDate": "2025-07-09T18:30:00.000+0000",
+    "studentId": 962,
+    "officeId": 92,
+    "shiftId": null,
+    "seatNumber": null,
+    "lockerNumber": null,
+    "validTo": "2025-06-29T18:30:00.000+0000",
+    "validFrom": "2025-05-31T18:30:00.000+0000",
+    "updatedDate": "2025-07-10T14:37:11.683+0000",
+    "createdDate": "2025-07-10T14:37:11.683+0000",
+    "isActive": true,
+    "year": 2025,
+    "month": 7,
+    "totalTransactionAmount": null,
+    "paymentType": "MONTHLY_FEE",
+    "studentName": null
+}
+```

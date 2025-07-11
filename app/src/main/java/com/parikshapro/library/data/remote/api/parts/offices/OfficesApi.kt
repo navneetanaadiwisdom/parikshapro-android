@@ -19,11 +19,7 @@ class OfficesApi @Inject constructor(
 ) {
 
 
-    suspend fun getAll(size: Int = DataConstants.Pagination.PAGE_SIZE, page: Int = 0) = withContext(Dispatchers.IO) {
-        return@withContext handleApi(
 
-        ) { apiPoint.getAll(size, page) }
-    }
 
     suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.byId(id)  }
@@ -33,5 +29,9 @@ class OfficesApi @Inject constructor(
         return@withContext handleApi {  apiPoint.update(id, editDto.toJsonMap(moshi)?:mapOf())  }
     }
 
+    suspend fun getAll(size: Int = DataConstants.Pagination.PAGE_SIZE, page: Int = 0) = withContext(Dispatchers.IO) {
+        return@withContext handleApi(
 
+        ) { apiPoint.getAll(size, page) }
+    }
 }

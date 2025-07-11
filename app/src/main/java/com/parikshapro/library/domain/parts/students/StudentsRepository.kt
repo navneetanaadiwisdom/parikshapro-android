@@ -5,10 +5,14 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApi
 import com.parikshapro.library.data.remote.api.parts.students.paging.StudentsPagingSource
+import com.parikshapro.library.data.remote.base.ApiResult
+import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.collections.set
 
 
 /**
@@ -16,18 +20,50 @@ import javax.inject.Singleton
  */
 @Singleton
 class StudentsRepository @Inject constructor(
-    private val shiftsApi: StudentsApi,
+    private val studentsApi: StudentsApi,
 //    private val mPreferenceStorage: PreferenceStorage,
 
 ) {
 
+
+    private val studentCache = mutableMapOf<Int, StudentRM>()
+
+    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<StudentRM> {
+        Timber.d("byId")
+
+        if(isLocalFirst){
+            studentCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
+
+        val apiResult = studentsApi.getById(id)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                val office = apiResult.data;
+                studentCache[id] = office
+                return DomainResult.Success(office)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
 
     fun searchAllPager(): Flow<PagingData<StudentRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = StudentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { StudentsPagingSource(shiftsApi) }
+            pagingSourceFactory = { StudentsPagingSource(studentsApi) }
         ).flow
     }
 }

@@ -4,6 +4,8 @@ import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftGetAllDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQueryDto
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.students.StudentRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -16,6 +18,13 @@ import retrofit2.http.Query
  * Created by Niraj on 8/07/2025
  */
 interface StudentsApiPoint {
+
+    @Authorized
+    @GET("students/{id}")
+    suspend fun byId(
+        @Path("id") id: Int
+    ): Response<StudentRM>
+
 
     @Authorized
     @POST("students/search")

@@ -14,3 +14,5 @@ fun Double.isEqualTo(other: Double?, epsilon: Double = 0.0001): Boolean {
     }
     return kotlin.math.abs(this - other) < epsilon
 }
+
+fun String?.orDash(): String = this ?: "-"

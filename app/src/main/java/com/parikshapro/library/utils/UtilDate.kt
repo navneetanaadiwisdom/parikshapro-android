@@ -1,0 +1,100 @@
+package com.parikshapro.library.utils
+
+import android.annotation.SuppressLint
+import timber.log.Timber
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.TimeUnit
+
+/**
+ *Created by Niraj on 11-07-2025
+ */
+object UtilDate {
+
+    /*fun getLocalizedPattern(template: String, locale: Locale): String {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            DateFormat.getBestDateTimePattern(locale, template)
+        } else {
+            SimpleDateFormat(template, locale).toLocalizedPattern()
+        }
+    }*/
+    private const val serverFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSZ"
+    const val FORMAT_MMM_D_YYYY = "MMM d, yyyy"
+
+    @SuppressLint("ConstantLocale")
+    val readableFormat = SimpleDateFormat(FORMAT_MMM_D_YYYY, Locale.getDefault())
+
+    fun String?.fromIsoToDateOrNull(): Date? {
+        if (this == null) return null
+        return try {
+            SimpleDateFormat(serverFormat, Locale.getDefault()).parse(this)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun Date?.readableDate(format: DateFormat = readableFormat): String? {
+
+        this?.let {
+            return format.format(it)
+        }
+        return null
+    }
+
+    fun parseIsoDate(isoDateString: String): Date? {
+        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.getDefault())
+
+//        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.getDefault())
+        return try {
+            val date = sdf.parse(isoDateString)
+            sdf.setTimeZone(TimeZone.getTimeZone("IST"))
+
+//            format.parse(isoDateString)
+            println("parseIsoDate : isoDate: ${isoDateString} date: ${sdf.format(date)} ")
+            return date
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+
+    fun time(date: Date): String {
+
+
+        // Format the date
+//        val  result = sdf.format(date)
+//        Timber.d("timeHindi: ${date.toString()} $result")
+//        return  result
+
+        val sdf = SimpleDateFormat("hh:mm a", Locale.getDefault())
+
+//        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.getDefault())
+        return try {
+            val result = sdf.format(date)
+
+//            format.parse(isoDateString)
+            println("time : isoDate: ${date.toString()} date: ${result} ")
+            return result
+        } catch (e: Exception) {
+            ""
+        }
+
+    }
+
+    @SuppressLint("DefaultLocale")
+    fun timeFormatted(millis: Long): String {
+        return String.format(
+            "%02d:%02d:%02d",
+            TimeUnit.MILLISECONDS.toHours(millis),
+            TimeUnit.MILLISECONDS.toMinutes(millis) -
+                    TimeUnit.HOURS.toMinutes(TimeUnit.MILLISECONDS.toHours(millis)),  // The change is in this line
+            TimeUnit.MILLISECONDS.toSeconds(millis) -
+                    TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(millis))
+        )
+    }
+
+}

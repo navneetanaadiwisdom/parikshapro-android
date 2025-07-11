@@ -16,6 +16,9 @@ class StudentsApi @Inject constructor(
     val apiPoint: StudentsApiPoint
 
 ) {
+    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.byId(id)  }
+    }
 
     suspend fun searchAll(
         status: String = "ACTIVE",
