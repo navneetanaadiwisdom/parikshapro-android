@@ -40,4 +40,14 @@ data class StudentRM(
     val officeId: Int?,
     val seatAllocation: SeatAllocationRM?,
     val lockerAllocation: LockerAllocationRM?
-) : Parcelable
+) : Parcelable {
+    fun getFullName(): String {
+        return listOfNotNull(firstName, middleName?.takeIf { it.isNotBlank() }, lastName?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
+
+    fun getFirstAndLastName(): String {
+        return listOfNotNull(firstName, lastName?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
+}

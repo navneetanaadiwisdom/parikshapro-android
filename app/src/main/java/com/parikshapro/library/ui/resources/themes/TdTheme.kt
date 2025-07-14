@@ -84,7 +84,7 @@ object TdThemeM3 {
 
 
     val DarkColorScheme = darkColorScheme(
-        primary =TdThemeBase.colorPrimary60,
+        primary =TdThemeBase.colorPrimary50,
         onPrimary =TdThemeBase.colorPrimary20,
         primaryContainer =TdThemeBase.colorPrimary30,
         onPrimaryContainer =TdThemeBase.colorPrimary90,

@@ -12,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface OfficesRepositoryEntryPoint {
-    fun getRepository(): OfficesRepository
+    fun officeRepository(): OfficesRepository
 }

@@ -36,7 +36,7 @@ object TdResColors {
     val backgroundBottom = Color(0xFF0C100E)
 
 
-    val lightBackgroundColor = Color(0xFFfcfcfc)
+    val lightBackgroundColor = Color(0xFFF6F6F6)
     val lightSurfaceColor = Color(0xFFffffff)
 
     val darkBackgroundColor = Color(0xFF0C100E)
@@ -51,12 +51,12 @@ object TdResColors {
     val ParikshaProPurple30 = Color(0xFF5221B5)
     val ParikshaProPurple40 = Color(0xFF521BBB)
     val ParikshaProPurple50 = Color(0xFF6D36DB)
-    val ParikshaProPurple60 = Color(0xFF9B81F5)
+    val ParikshaProPurple60 = Color(0xFF8045F3)
 
-    val ParikshaProPurple70 = Color(0xFFC2B0FF)
-    val ParikshaProPurple80 = Color(0xFFD8CDFF)
-    val ParikshaProPurple90 = Color(0xFFE7E0FF)
-    val ParikshaProPurple95 = Color(0xFFF2EEFF)
+    val ParikshaProPurple70 = Color(0xFF997EF6)
+    val ParikshaProPurple80 = Color(0xFFAA93FA)
+    val ParikshaProPurple90 = Color(0xFFBFAEF8)
+    val ParikshaProPurple95 = Color(0xFFCEBFF8)
     val ParikshaProPurple99 = Color(0xFFecfff3)
 
     val ParikshaProPurpleA1 = Color(0xFF8C49CA)
@@ -146,4 +146,22 @@ object TdResColors {
     val ParikshaProStarLabel = Color(0xFF0CD85D)
     val ParikshaProStarLabelDark = Color(0xFF0CB83C)
 //    val ParikshaProGreen40 = Color(0xFF00A943)
+
+
+    fun blendColors(fg: Color, bg: Color): Color {
+        val alphaFg = fg.alpha
+        val alphaBg = bg.alpha * (1 - alphaFg)
+        val outAlpha = alphaFg + alphaBg
+
+        fun blendChannel(cFg: Float, cBg: Float): Float {
+            return (cFg * alphaFg + cBg * alphaBg) / outAlpha
+        }
+
+        return Color(
+            red = blendChannel(fg.red, bg.red),
+            green = blendChannel(fg.green, bg.green),
+            blue = blendChannel(fg.blue, bg.blue),
+            alpha = outAlpha
+        )
+    }
 }

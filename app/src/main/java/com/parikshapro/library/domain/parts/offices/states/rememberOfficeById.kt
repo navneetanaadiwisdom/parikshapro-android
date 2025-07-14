@@ -31,7 +31,7 @@ fun rememberOfficeById(officeId: Int?,
             EntryPointAccessors.fromApplication(
                 context,
                 OfficesRepositoryEntryPoint::class.java
-            ).getRepository()
+            ).officeRepository()
         }
 //
 //

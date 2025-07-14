@@ -44,12 +44,13 @@ import timber.log.Timber
  */
 
 @Composable
-fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntry, ) {
+fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntry) {
 
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
 
-    val result = entry.savedStateHandle.getLiveData<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
+    val result =
+        entry.savedStateHandle.getLiveData<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
 //    LaunchedEffect(Unit) {
 //        Timber.d("LabsPage rememberNavigationResult 1: ")
 //        result.observeForever { office ->
@@ -73,7 +74,7 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         result.observeForever(observer)
         onDispose {
 
-        Timber.d("LabsPage rememberNavigationResult 2: dispose")
+            Timber.d("LabsPage rememberNavigationResult 2: dispose")
             result.removeObserver(observer)
         }
     }
@@ -95,11 +96,14 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         },
         navigateToShiftEdit = {
             viewModel.navigateToShiftEdit()
+        },
+        navigateToStudentDetails = {
+            viewModel.navigateToStudentDetails()
+
         }
 
 
-
-        )
+    )
 
 }
 
@@ -108,8 +112,9 @@ fun LabsScreen(
 
     modifier: Modifier = Modifier,
     uiState: LabsUiState,
-    navigateToOffice: ()->Unit = {},
-    navigateToShiftEdit: () -> Unit = {}
+    navigateToOffice: () -> Unit = {},
+    navigateToShiftEdit: () -> Unit = {},
+    navigateToStudentDetails: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -402,7 +407,7 @@ fun LabsScreen(
                     .fillMaxWidth()
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
-                Text(text = "Office Edit ee")
+                Text(text = "Office Edit 92")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
@@ -421,6 +426,22 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Shift Edit 204")
+            }
+
+            Button(
+                onClick = {
+
+
+                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
+                        "${NavDirectionsApp.OfficeEdit.route}92"
+                    )*/
+                    navigateToStudentDetails()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Student Detail 962")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

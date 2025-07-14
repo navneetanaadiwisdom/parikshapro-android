@@ -25,6 +25,7 @@ import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
+import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
 import com.parikshapro.library.ui.pages.students.list.StudentsPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -41,6 +42,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Splash : NavDirectionsApp("splash_page")
     object Auth : NavDirectionsApp("auth")
     object Students : NavDirectionsApp("students")
+    object StudentDetails : NavDirectionsApp("student_details/")
     object Shifts : NavDirectionsApp("shifts")
     object ShiftEdit : NavDirectionsApp("shift_edit/")
     object Offices : NavDirectionsApp("offices")
@@ -82,9 +84,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage() }
-        composable(NavDirectionsApp.Students.route) { StudentsPage(
-            hiltViewModel(it)
-        ) }
+
 
         composable(
             "${NavDirectionsApp.ShiftEdit.route}{id}",
@@ -101,6 +101,23 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             id = if (id?.isNotBlank() == true) id else null;
             Timber.d("composable 2: ${NavDirectionsApp.ShiftEdit.route}: ${id}")
             ShiftEditPage(hiltViewModel(it), id)
+        }
+        composable(NavDirectionsApp.Students.route) { StudentsPage(
+            hiltViewModel(it)
+        ) }
+        composable(
+            "${NavDirectionsApp.StudentDetails.route}{id}",
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            var id = it.arguments?.getString("id")
+            id = if (id?.isNotBlank() == true) id else null;
+            StudentDetailsPage(hiltViewModel(it), id)
         }
         composable(NavDirectionsApp.Offices.route) { OfficesPage() }
         composable(
