@@ -31,6 +31,6 @@ object DummyDataPayment {
         month = 7,
         totalTransactionAmount = null,
         paymentType = "MONTHLY_FEE",
-        studentName = null
+        studentName = "sd"
     )
 }

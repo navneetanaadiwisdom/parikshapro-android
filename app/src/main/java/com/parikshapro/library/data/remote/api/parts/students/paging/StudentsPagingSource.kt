@@ -12,7 +12,7 @@ import com.parikshapro.library.types.students.StudentRM
 * Created by Niraj on 8/07/2025
 */
 class StudentsPagingSource(
-    private val shiftsApi: StudentsApi,
+    private val studentsApi: StudentsApi,
     private val status: String = "ACTIVE"
 ) : PagingSource<Int, StudentRM>() {
 
@@ -24,7 +24,7 @@ class StudentsPagingSource(
         return try {
             val page = params.key ?: 0
 //            val pageSize = params.loadSize
-            val apiResult = shiftsApi.searchAll( status = status, PAGE_SIZE, page )
+            val apiResult = studentsApi.searchAll( status = status, PAGE_SIZE, page )
 
             when (apiResult) {
                 is ApiResult.Success -> {

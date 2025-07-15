@@ -53,9 +53,6 @@ data class OfficeEditUiState(
 class OfficeEditViewModel @Inject constructor(
 
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-//    val gamerBySelfUseCase: GamerBySelfUseCase,
-//    val mediaUploadImageUseCase: MediaUploadImageUseCase,
-//    val gamerUpdateUseCase: GamerUpdateUseCase,
 
     @ApplicationContext var context: Context,
 

@@ -4,11 +4,13 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApi
+import com.parikshapro.library.data.remote.api.parts.payments.paging.PaymentsPagingSource
 import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApi
 import com.parikshapro.library.data.remote.api.parts.students.paging.StudentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
 import javax.inject.Inject
@@ -53,12 +55,12 @@ class PaymentsRepository @Inject constructor(
 
     }
 
-    /*fun searchAllPager(): Flow<PagingData<PaymentRM>> {
+    fun searchAllPager(): Flow<PagingData<PaymentRM>> {
         return Pager(
             config = PagingConfig(
-                pageSize = StudentsPagingSource.PAGE_SIZE
+                pageSize = PaymentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { StudentsPagingSource(last) }
+            pagingSourceFactory = { PaymentsPagingSource(paymentsApi) }
         ).flow
-    }*/
+    }
 }

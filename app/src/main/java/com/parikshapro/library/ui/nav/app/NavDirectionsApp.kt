@@ -22,6 +22,7 @@ import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
+import com.parikshapro.library.ui.pages.payments.list.PaymentsPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
@@ -47,6 +48,7 @@ sealed class NavDirectionsApp(val route: String) {
     object ShiftEdit : NavDirectionsApp("shift_edit/")
     object Offices : NavDirectionsApp("offices")
     object OfficeEdit : NavDirectionsApp("office_edit/")
+    object Payments : NavDirectionsApp("payments")
 
 }
 
@@ -140,6 +142,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${id}")
             OfficeEditPage(hiltViewModel(it), id)
         }
+        composable(NavDirectionsApp.Payments.route) { PaymentsPage() }
 
     }
 }

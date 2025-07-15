@@ -445,6 +445,20 @@ fun LabsScreen(
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Payments.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Payments")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
             //
             //
             Spacer(modifier = Modifier.height(TdResDimens.dp20))
@@ -524,7 +538,7 @@ fun LabsScreen(
 @Preview(showBackground = true)
 @Composable
 fun LabsPreview() {
-    ParikshaProLibraryTheme {
+    ParikshaProLibraryTheme(darkTheme = true) {
         LabsScreen(uiState = LabsUiState())
     }
 }
