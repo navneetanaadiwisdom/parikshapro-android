@@ -27,6 +27,7 @@ import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
+import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
 import com.parikshapro.library.ui.pages.students.list.StudentsPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -44,6 +45,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Auth : NavDirectionsApp("auth")
     object Students : NavDirectionsApp("students")
     object StudentDetails : NavDirectionsApp("student_details/")
+    object StudentEdits : NavDirectionsApp("student_edit/")
     object Shifts : NavDirectionsApp("shifts")
     object ShiftEdit : NavDirectionsApp("shift_edit/")
     object Offices : NavDirectionsApp("offices")
@@ -120,6 +122,20 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             var id = it.arguments?.getString("id")
             id = if (id?.isNotBlank() == true) id else null;
             StudentDetailsPage(hiltViewModel(it), id)
+        }
+        composable(
+            "${NavDirectionsApp.StudentEdits.route}{id}",
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            var id = it.arguments?.getString("id")
+            id = if (id?.isNotBlank() == true) id else null;
+            StudentEditPage(hiltViewModel(it), id)
         }
         composable(NavDirectionsApp.Offices.route) { OfficesPage() }
         composable(

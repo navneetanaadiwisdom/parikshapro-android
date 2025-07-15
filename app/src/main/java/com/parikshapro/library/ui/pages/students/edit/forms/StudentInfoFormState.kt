@@ -1,0 +1,102 @@
+package com.parikshapro.library.ui.pages.students.edit.forms
+
+import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
+import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
+import com.parikshapro.library.utils.UtilDate.readableDate
+import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
+import java.util.Date
+
+
+/**
+ * Created by Niraj on 15/07/2025
+ */
+data class StudentInfoFormState(
+    val firstName: String = "",
+    val middleName: String = "",
+    val lastName: String = "",
+    val emailId: String = "",
+    val contact: String = "",
+    val contactCode: String = "+91",
+    val whatsAppContact: String = "",
+
+    val whatsAppContactCode: String = "+91",
+    val sameAsContact: Boolean = true,
+
+    val gender: String = "",
+    val bloodGroup: String = "",
+    val registrationDate: Date? = null,
+    val exam: String = "",
+    val educationalQualification: String = "",
+
+    val photoPath: String? = null,
+
+    val isEnabled: Boolean = false,
+    val submissionSuccess: Boolean = false
+) {
+
+
+    fun isValid(): Boolean {
+        return firstName.isNotBlank() &&
+                contact.isNotBlank() &&
+                gender.isNotBlank() &&
+                exam.isNotBlank() &&
+                registrationDate != null
+        // TODO add registrationDate validation
+    }
+
+    fun isModified(student: StudentRM?): Boolean {
+        return student?.let {
+            firstName != it.firstName ||
+                    middleName != (it.middleName ?: "") ||
+                    lastName != (it.lastName ?: "") ||
+                    emailId != (it.emailId ?: "") ||
+                    contact != (it.contact ?: "") ||
+                    whatsAppContact != (it.whatsAppContact ?: "") ||
+                    sameAsContact != it.sameAsContact() ||
+                    gender != (it.gender ?: "") ||
+                    bloodGroup != (it.bloodGroup ?: "") ||
+                    it.registrationDate.fromIsoToDateOrNull()?.time != registrationDate?.time ||
+                    exam != (it.exam ?: "") ||
+                    educationalQualification != (it.educationalQualification ?: "") ||
+                    photoPath != it.photoPath
+        } ?: true
+    }
+
+    fun bind(student: StudentRM): StudentInfoFormState {
+        return copy(
+            firstName = student.firstName,
+            middleName = student.middleName.orEmpty(),
+            lastName = student.lastName.orEmpty(),
+            emailId = student.emailId.orEmpty(),
+            contact = student.contact.orEmpty(),
+            whatsAppContact = student.whatsAppContact.orEmpty(),
+            sameAsContact = student.whatsAppContact.isNullOrBlank() || student.whatsAppContact == student.contact,
+            gender = student.gender.orEmpty(),
+            bloodGroup = student.bloodGroup.orEmpty(),
+            registrationDate = student.registrationDate.fromIsoToDateOrNull(),
+            exam = student.exam.orEmpty(),
+            educationalQualification = student.educationalQualification.orEmpty(),
+            photoPath = student.photoPath
+        )
+    }
+
+    fun toDto(): StudentEditDto {
+        return StudentEditDto(
+            firstName = firstName,
+            middleName = middleName.ifBlank { null },
+            lastName = lastName,
+            emailId = emailId.ifBlank { null },
+            contact = contact,
+            whatsAppContact = if (sameAsContact) contact else whatsAppContact.ifBlank { null },
+            gender = gender.ifBlank { null },
+            bloodGroup = bloodGroup.ifBlank { null },
+            registrationDate = registrationDate?.toIsoStringOrNull(),
+            exam = exam.ifBlank { null },
+            educationalQualification = educationalQualification.ifBlank { null },
+            photoPath = photoPath
+        )
+    }
+
+
+}

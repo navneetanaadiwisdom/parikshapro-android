@@ -2,7 +2,11 @@ package com.parikshapro.library.data.dummy
 
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
+import java.util.Date
 
 
 /**
@@ -86,6 +90,26 @@ object DummyDataStudent {
         officeId = 92,
         seatAllocation = null,
         lockerAllocation = null
+    )
+
+
+    val FORM_INFO = StudentInfoFormState(
+
+        firstName = "Sonu",
+        middleName = "",
+        lastName = "Nigam",
+        emailId = "nigam@gmail.com",
+        contact = "9840283946",
+        contactCode = "+91",
+        whatsAppContact = "9840283946",
+        whatsAppContactCode =  "+91",
+        sameAsContact = true,
+        gender = "Male",
+        registrationDate = Date(), // current date
+        exam = "CAT",
+        photoPath = null,
+        isEnabled = true,
+        submissionSuccess = false
     )
 
 }

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import timber.log.Timber
 import java.text.DateFormat
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -34,6 +35,23 @@ object UtilDate {
         } catch (e: Exception) {
             null
         }
+    }
+
+    fun Date?.toIsoStringOrNull(): String? {
+        if (this == null) return null
+
+        var sdf = SimpleDateFormat(serverFormat, Locale.getDefault())
+
+        return try {
+            val result = sdf.format(this)
+
+//            format.parse(isoDateString)
+            println("time : isoDate: ${this.toString()} date: ${result} ")
+            return result
+        } catch (e: Exception) {
+            null
+        }
+
     }
 
     fun Date?.readableDate(format: DateFormat = readableFormat): String? {
@@ -95,6 +113,19 @@ object UtilDate {
             TimeUnit.MILLISECONDS.toSeconds(millis) -
                     TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(millis))
         )
+    }
+
+
+    fun createDate(year: Int, month: Int, dayOfMonth: Int): Date {
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.YEAR, year)
+        calendar.set(Calendar.MONTH, month - 1) // Note: MONTH is 0-based
+        calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        return calendar.time
     }
 
 }

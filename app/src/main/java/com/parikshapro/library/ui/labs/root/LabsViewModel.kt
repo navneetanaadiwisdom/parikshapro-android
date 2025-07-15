@@ -100,6 +100,14 @@ class LabsViewModel @Inject constructor(
 
     }
 
+    fun navigateToStudentEdit(){
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.StudentEdits.route}962",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
 
 
 

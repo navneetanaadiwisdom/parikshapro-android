@@ -50,4 +50,8 @@ data class StudentRM(
         return listOfNotNull(firstName, lastName?.takeIf { it.isNotBlank() })
             .joinToString(" ")
     }
+
+    fun sameAsContact(): Boolean{
+        return whatsAppContact==contact && contact?.isNotBlank()== true
+    }
 }

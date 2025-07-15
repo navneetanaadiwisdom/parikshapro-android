@@ -3,10 +3,15 @@ package com.parikshapro.library.domain.parts.students
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApi
+import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.data.remote.api.parts.students.paging.StudentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
@@ -55,6 +60,34 @@ class StudentsRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    suspend fun update(id: Int, updateDto: StudentEditDto): DomainResult<StudentRM> {
+
+
+
+        val apiResult = studentsApi.update(id, updateDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+
+
+                return byId(id)
+
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
 
     }
 

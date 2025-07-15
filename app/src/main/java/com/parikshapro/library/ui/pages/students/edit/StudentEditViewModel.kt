@@ -8,21 +8,29 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
+import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
-import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditUiState
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -62,25 +70,62 @@ class StudentEditViewModel @Inject constructor(
         private set
 
 
+    var studentInfoFormState = mutableStateOf(StudentInfoFormState())
+
     init {
         observeFormChanges()
 
     }
 
+    fun loadStates() {
+
+//        Timber.d("loadStates: ${uiState.officeId}")
+        viewModelScope.launch {
+            // loadStudent()
+            loadStudent()
+
+        }
+    }
+
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(
+            result = getResultArgs(),
+            resultKey = StudentEditResultArg.RESULT_KEY
+        )
+
+    }
+
+    fun getResultArgs(): StudentEditResultArg {
+        return if (uiState.isUpdated) {
+
+            StudentEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.student,
+            )
+        } else {
+            StudentEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.student,
+            )
+        }
+    }
+
+
     private fun observeFormChanges() {
-//        viewModelScope.launch {
-//            snapshotFlow { officeInfoFormState.value }
-//                .map { state ->
-//
-//                    formValidateInfo(state, uiState.office)
-//
-//
-//                }
-//                .distinctUntilChanged()
-//                .collect { newState ->
-//                    officeInfoFormState.value = newState
-//                }
-//        }
+        viewModelScope.launch {
+            snapshotFlow { studentInfoFormState.value }
+                .map { state ->
+
+                    formValidateInfo(state, uiState.student)
+
+
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    studentInfoFormState.value = newState
+                }
+        }
 //
 //        viewModelScope.launch {
 //            snapshotFlow { officeAddressFormState.value }
@@ -95,5 +140,114 @@ class StudentEditViewModel @Inject constructor(
 //                    officeAddressFormState.value = newState
 //                }
 //        }
+    }
+
+
+    fun formValidateInfo(state: StudentInfoFormState, student: StudentRM?): StudentInfoFormState {
+
+        val isValid = state.isValid()
+
+        val isModified = state.isModified(student) // If creating new, it's considered modified
+
+        uiState = uiState.copy(
+            isRestrictedAddress = isModified
+        )
+        return state.copy(
+            isEnabled = isValid && isModified,
+//                        usernameError = usernameError
+        )
+    }
+
+
+    private fun bindForm(student: StudentRM) {
+
+        studentInfoFormState.value = studentInfoFormState.value.bind(student)
+//        officeAddressFormState.value = officeAddressFormState.value.bind(office)
+    }
+
+    fun bFormSubmitInfo() {
+        viewModelScope.launch {
+            var dto = studentInfoFormState.value.toDto()
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: StudentRM? = null
+            if (uiState.studentId != null) {
+                result = updateStudent(uiState.studentId!!, dto)
+            }
+            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
+            result?.let {
+                studentInfoFormState.value = formValidateInfo(studentInfoFormState.value, it)
+            }
+
+
+        }
+    }
+
+
+
+    /* ********************************************************************
+    *                              Domain
+    */
+
+    private suspend fun loadStudent() {
+        if (uiState.studentId == null) return;
+        var result = studentsRepository.byId(uiState.studentId!!)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadStudent: ${result.value}")
+            uiState = uiState.copy(
+                student = result.value
+            )
+            bindForm(student = result.value)
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+
+    private suspend fun updateStudent(id: Int, dto: StudentEditDto): StudentRM? {
+
+        var result = studentsRepository.update(id, dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadStudent: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+
+    /*  *********************************************************
+     *
+     */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
     }
 }

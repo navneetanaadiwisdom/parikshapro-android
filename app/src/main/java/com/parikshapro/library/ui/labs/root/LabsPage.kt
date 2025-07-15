@@ -100,6 +100,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         navigateToStudentDetails = {
             viewModel.navigateToStudentDetails()
 
+        },
+        navigateToStudentEdit = {
+            viewModel.navigateToStudentEdit()
         }
 
 
@@ -114,7 +117,8 @@ fun LabsScreen(
     uiState: LabsUiState,
     navigateToOffice: () -> Unit = {},
     navigateToShiftEdit: () -> Unit = {},
-    navigateToStudentDetails: () -> Unit = {}
+    navigateToStudentDetails: () -> Unit = {},
+            navigateToStudentEdit: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -354,6 +358,35 @@ fun LabsScreen(
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
                 onClick = {
+
+
+                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
+                        "${NavDirectionsApp.OfficeEdit.route}92"
+                    )*/
+                    navigateToStudentDetails()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Student Detail 962")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    navigateToStudentEdit()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Student Edit 962")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
                         NavDirectionsApp.Shifts.route
                     )
@@ -428,23 +461,7 @@ fun LabsScreen(
                 Text(text = "Shift Edit 204")
             }
 
-            Button(
-                onClick = {
 
-
-                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
-                        "${NavDirectionsApp.OfficeEdit.route}92"
-                    )*/
-                    navigateToStudentDetails()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
-            ) {
-                Text(text = "Student Detail 962")
-            }
-
-            Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(

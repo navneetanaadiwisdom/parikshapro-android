@@ -24,7 +24,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun TdOutlinedTextField(
     modifier: Modifier = Modifier,
-    label: String = "Input",
+    label: String = "",
     value: String = "",
     onValueChange: (String) -> Unit = {},
 
@@ -35,15 +35,18 @@ fun TdOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
 
-    colors: TextFieldColors =  OutlinedTextFieldDefaults.colors(
+    colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = MaterialTheme.colorScheme.onSurface,
         cursorColor = Color.Black.copy(0.75f),
         unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
     ),
     keyboardOptions: KeyboardOptions? = KeyboardOptions(keyboardType = KeyboardType.Ascii),
     readOnly: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    disableClick: Boolean =  false
 ) {
+
+
 
 
     OutlinedTextField(
@@ -53,26 +56,33 @@ fun TdOutlinedTextField(
 //                    .background(color = TdResColors.PaheliPurple40)
 
         label = {
-            Text(text = label, style = TdResTextStyles.h5,)
+            if (label.isNotBlank()) {
+                Text(text = label, style = TdResTextStyles.h5)
+            }
         },
 
 
         shape = RoundedCornerShape(12.dp),
-        colors = colors,
+        colors = if(disableClick) OutlinedTextFieldDefaults.colors(
+            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+            disabledBorderColor = MaterialTheme.colorScheme.onSurface,
+            disabledLabelColor = MaterialTheme.colorScheme.onSurface,
+            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface,
+
+            ) else  colors,
         singleLine = singleLine,
-        keyboardOptions = keyboardOptions?:KeyboardOptions.Default,
-        readOnly =  readOnly,
+        keyboardOptions =if(disableClick) KeyboardOptions.Default  else  keyboardOptions ?: KeyboardOptions.Default,
+        readOnly = if(disableClick) true else  readOnly,
 
         supportingText = supportingText,
         value = value,
         onValueChange = onValueChange,
 
         textStyle = TdResTextStyles.h4,
-        leadingIcon = leadingIcon
-        ,
-        trailingIcon =  trailingIcon,
-        prefix =prefix,
-        enabled =enabled
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        prefix = prefix,
+        enabled = if(disableClick) false else  enabled
 
         /*...*/
     )
@@ -83,8 +93,6 @@ fun TdOutlinedTextField(
 @Preview()
 @Composable
 fun ShiftsScreenPreview() {
-
-
 
 
     ParikshaProLibraryTheme(darkTheme = true) {
