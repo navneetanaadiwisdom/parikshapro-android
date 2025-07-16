@@ -14,12 +14,15 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditUiState
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,6 +49,8 @@ data class StudentEditUiState(
     val student: StudentRM? = null,
     val isRestrictedInfo: Boolean = false,
     val isRestrictedAddress: Boolean = false,
+    val isEditingInfo: Boolean = false,
+    val isEditingAddress: Boolean = false,
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -58,7 +63,7 @@ class StudentEditViewModel @Inject constructor(
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
     val studentsRepository: StudentsRepository,
-    ) : ViewModel() {
+) : ViewModel() {
 
     var uiState by mutableStateOf(
         StudentEditUiState(
@@ -71,6 +76,8 @@ class StudentEditViewModel @Inject constructor(
 
 
     var studentInfoFormState = mutableStateOf(StudentInfoFormState())
+
+    var studentAddressFormState = mutableStateOf(StudentAddressFormState())
 
     init {
         observeFormChanges()
@@ -127,19 +134,43 @@ class StudentEditViewModel @Inject constructor(
                 }
         }
 //
-//        viewModelScope.launch {
-//            snapshotFlow { officeAddressFormState.value }
-//                .map { state ->
-//
-//                    formValidateAddress(state, uiState.office)
-//
-//
-//                }
-//                .distinctUntilChanged()
-//                .collect { newState ->
-//                    officeAddressFormState.value = newState
-//                }
-//        }
+        viewModelScope.launch {
+            snapshotFlow { studentAddressFormState.value }
+                .map { state ->
+
+                    formValidateAddress(state, uiState.student)
+
+
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    studentAddressFormState.value = newState
+                }
+        }
+    }
+
+    fun onUpdateUiState(state: StudentEditUiState) {
+        uiState = state
+    }
+
+    fun formCancelInfo() {
+
+        if (uiState.student != null) {
+            bindForm(student = uiState.student!!)
+        } else {
+            studentInfoFormState.value = StudentInfoFormState()
+        }
+        uiState = uiState.copy(isEditingInfo = false, isRestrictedAddress =  false)
+    }
+
+    fun formCancelAddress() {
+
+        if (uiState.student != null) {
+            bindForm(student = uiState.student!!)
+        } else {
+            studentAddressFormState.value = StudentAddressFormState()
+        }
+        uiState = uiState.copy(isEditingAddress = false, isRestrictedInfo = false)
     }
 
 
@@ -149,9 +180,33 @@ class StudentEditViewModel @Inject constructor(
 
         val isModified = state.isModified(student) // If creating new, it's considered modified
 
-        uiState = uiState.copy(
-            isRestrictedAddress = isModified
+        Timber.d("formValidateInfo: isValid:  ${isValid}, isModified: ${isModified}")
+
+//        uiState = uiState.copy(
+//            isRestrictedAddress = isModified
+//        )
+        return state.copy(
+            isEnabled = isValid && isModified,
+//                        usernameError = usernameError
         )
+    }
+
+
+    fun formValidateAddress(
+        state: StudentAddressFormState,
+        student: StudentRM?
+    ): StudentAddressFormState {
+
+        val isValid =
+            state.isValid()
+
+        val isModified = state.isModified(student) // If creating new, it's considered modified
+
+        Timber.d("formValidateAddress: isValid:  ${isValid}, isModified: ${isModified}")
+//        uiState = uiState.copy(
+//            isRestrictedInfo = isModified
+//        )
+
         return state.copy(
             isEnabled = isValid && isModified,
 //                        usernameError = usernameError
@@ -162,7 +217,7 @@ class StudentEditViewModel @Inject constructor(
     private fun bindForm(student: StudentRM) {
 
         studentInfoFormState.value = studentInfoFormState.value.bind(student)
-//        officeAddressFormState.value = officeAddressFormState.value.bind(office)
+        studentAddressFormState.value = studentAddressFormState.value.bind(student)
     }
 
     fun bFormSubmitInfo() {
@@ -183,6 +238,24 @@ class StudentEditViewModel @Inject constructor(
         }
     }
 
+    fun bFormSubmitAddress() {
+        viewModelScope.launch {
+            var dto = studentAddressFormState.value.toDto()
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: StudentRM? = null
+            if (uiState.studentId != null) {
+                result = updateStudent(uiState.studentId!!, dto)
+            }
+            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
+            result?.let {
+                studentAddressFormState.value =
+                    formValidateAddress(studentAddressFormState.value, it)
+            }
+
+
+        }
+    }
 
 
     /* ********************************************************************
@@ -250,4 +323,6 @@ class StudentEditViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 }

@@ -4,7 +4,9 @@ import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
 import java.util.Date
 
@@ -108,6 +110,17 @@ object DummyDataStudent {
         registrationDate = Date(), // current date
         exam = "CAT",
         photoPath = null,
+        isEnabled = true,
+        submissionSuccess = false
+    )
+
+    val FORM_ADDRESS = StudentAddressFormState(
+        address = "Patna city",
+        city = "patna",
+        state = "Bihar",
+        zipcode = "800008",
+        country = "India",
+        usernameError = null,
         isEnabled = true,
         submissionSuccess = false
     )

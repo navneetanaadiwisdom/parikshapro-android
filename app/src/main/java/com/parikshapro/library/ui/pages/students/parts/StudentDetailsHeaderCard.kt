@@ -27,8 +27,9 @@ import com.parikshapro.library.utils.UtilDate.readableDate
  * Created by Niraj on 11/07/2025
  */
 @Composable
-fun StudentDetailsHeaderCard(student: StudentRM) {
+fun StudentDetailsHeaderCard(student: StudentRM, modifier: Modifier = Modifier) {
     Row(
+        modifier ,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(
             TdResDimens.dp12

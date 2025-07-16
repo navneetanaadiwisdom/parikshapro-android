@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
@@ -57,6 +58,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.images.ImageViewerWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 import com.parikshapro.library.ui.widgets.inputs.TdTimePickerField
@@ -86,6 +88,27 @@ fun StudentInfoFormWidget(
             .fillMaxWidth()
             .padding(24.dp)
     ) {
+        
+        Text("Basic Info", style = TdResTextStyles.h4, color = MaterialTheme.colorScheme.onSurface)
+
+        Spacer(Modifier.height(8.dp))
+
+        ImageViewerWidget(
+            size = TdResDimens.dp108,
+            imageUrl = if(formState.value.photoPath?.isNotBlank() ==  true) DataConstants.URLS.PHOTO + formState.value.photoPath else null,
+            imageUri = formState.value.avatarUri,
+
+            onPicked = {
+                if(it!=null) {
+                    Timber.d("Image Picked ${it.path}")
+                    formState.value = formState.value.copy(
+                        avatarUri = it
+                    )
+                }
+            }
+        )
+
+
 
         Spacer(Modifier.height(16.dp))
 
@@ -171,7 +194,10 @@ fun StudentInfoFormWidget(
                         formState.value.copy(contactCode = it.trimStart().trimEnd())
                 },
                 modifier = Modifier.weight(1f),
-                label = "Contact"
+                label = "Contact",
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number
+                )
             )
         }
 
@@ -185,7 +211,8 @@ fun StudentInfoFormWidget(
                     formState.value =
                         formState.value.copy(
                             sameAsContact = it,
-                            whatsAppContact = if (it) formState.value.contact else formState.value.whatsAppContact
+                            whatsAppContact = if (it) formState.value.contact else formState.value.whatsAppContactFromServer,
+
                         )
 
                 }
@@ -221,7 +248,10 @@ fun StudentInfoFormWidget(
                 },
                 modifier = Modifier.weight(1f),
                 label = "Whatsapp Contact",
-                readOnly = formState.value.sameAsContact
+                readOnly = formState.value.sameAsContact,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number
+                )
             )
         }
 
@@ -380,12 +410,12 @@ fun StudentInfoFormWidget(
         // 🔘 Locker Switch
 
 
-        Spacer(Modifier.height(24.dp))
 
         SubmitButtonWidget(
             submitLabel = "Save",
             isSubmitEnabled = formState.value.isEnabled,
-            onSubmit = onSubmit
+            onSubmit = onSubmit,
+            onCancel = onCancel
 
         )
 

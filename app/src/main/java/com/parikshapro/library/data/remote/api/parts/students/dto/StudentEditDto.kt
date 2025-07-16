@@ -21,7 +21,13 @@ data class StudentEditDto(
     val registrationDate: String? = null, // Keep as String if backend expects ISO format
     val exam: String? =  null,
     val educationalQualification: String? =  null,
-    val photoPath: String? =  null
+    val photoPath: String? =  null,
+
+    val address: String? =null, // "Patna city",
+    val city: String? =null, // "patna",
+    val state: String? =null, // "Bihar",
+    val zipcode: String? =null, // "800008",
+    val country: String? =null, // "India",
 ) {
 
     fun toJsonMap(moshi: Moshi): Map<String, Any?>? {

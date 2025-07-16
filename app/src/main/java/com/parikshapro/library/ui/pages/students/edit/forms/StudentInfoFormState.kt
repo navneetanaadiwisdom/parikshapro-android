@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.students.edit.forms
 
+import android.net.Uri
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
@@ -19,6 +20,7 @@ data class StudentInfoFormState(
     val contact: String = "",
     val contactCode: String = "+91",
     val whatsAppContact: String = "",
+    val whatsAppContactFromServer: String = "",
 
     val whatsAppContactCode: String = "+91",
     val sameAsContact: Boolean = true,
@@ -30,6 +32,8 @@ data class StudentInfoFormState(
     val educationalQualification: String = "",
 
     val photoPath: String? = null,
+    val avatarUri: Uri? = null,
+    val avatarSynced: Boolean = false,
 
     val isEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
@@ -59,7 +63,8 @@ data class StudentInfoFormState(
                     it.registrationDate.fromIsoToDateOrNull()?.time != registrationDate?.time ||
                     exam != (it.exam ?: "") ||
                     educationalQualification != (it.educationalQualification ?: "") ||
-                    photoPath != it.photoPath
+                    photoPath != it.photoPath ||
+                    avatarUri !=null && !avatarSynced
         } ?: true
     }
 
@@ -71,13 +76,15 @@ data class StudentInfoFormState(
             emailId = student.emailId.orEmpty(),
             contact = student.contact.orEmpty(),
             whatsAppContact = student.whatsAppContact.orEmpty(),
-            sameAsContact = student.whatsAppContact.isNullOrBlank() || student.whatsAppContact == student.contact,
+            whatsAppContactFromServer = student.whatsAppContact.orEmpty(),
+            sameAsContact = student.sameAsContact(),
             gender = student.gender.orEmpty(),
             bloodGroup = student.bloodGroup.orEmpty(),
             registrationDate = student.registrationDate.fromIsoToDateOrNull(),
             exam = student.exam.orEmpty(),
             educationalQualification = student.educationalQualification.orEmpty(),
-            photoPath = student.photoPath
+            photoPath = student.photoPath,
+
         )
     }
 

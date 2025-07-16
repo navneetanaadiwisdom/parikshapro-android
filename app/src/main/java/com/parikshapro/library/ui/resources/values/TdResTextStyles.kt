@@ -169,7 +169,7 @@ object TdResTextStyles {
 //        lineHeight =  0.4.em ,
 
         fontWeight = FontWeight.Medium,
-        fontSize = TdResDimens.sp16
+        fontSize = TdResDimens.sp15
     )
 
     val caption = TextStyle(

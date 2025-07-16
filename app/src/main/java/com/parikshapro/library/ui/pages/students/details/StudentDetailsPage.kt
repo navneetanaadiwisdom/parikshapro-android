@@ -55,6 +55,7 @@ import com.parikshapro.library.ui.pages.offices.edit.OfficeEditViewModel
 import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
 import com.parikshapro.library.ui.pages.students.parts.StudentDetailsHeaderCard
 import com.parikshapro.library.ui.pages.students.parts.StudentExamCard
+import com.parikshapro.library.ui.pages.students.parts.StudentInfoCard
 import com.parikshapro.library.ui.pages.students.parts.StudentLastPaymentCard
 import com.parikshapro.library.ui.pages.students.parts.StudentSeatAllocationCard
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
@@ -146,8 +147,8 @@ fun StudentDetailsScreen( uiState: StudentDetailsUiState, onAssignLibraryClick: 
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             if (uiState.student != null) {
-                StudentDetailsHeaderCard(uiState.student)
-                StudentAddressCard(uiState.student)
+                StudentInfoCard(student=uiState.student)
+                StudentAddressCard(student=uiState.student)
                 StudentSeatAllocationCard(uiState.student, onAssignLibraryClick = onAssignLibraryClick)
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)
