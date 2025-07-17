@@ -9,6 +9,7 @@ import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthTokenInte
 import com.parikshapro.library.data.remote.api.internal.RetrofitAnnotationAdapterFactory
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
+import com.parikshapro.library.data.remote.api.parts.image_upload.ImageUploadApiPoint
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAllocationsApiPoint
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApiPoint
@@ -241,5 +242,11 @@ object RetrofitModule {
     @Provides
     fun provideApiPointPayments(@Named(RETROFIT_API) retrofit: Retrofit): PaymentsApiPoint = retrofit.create(
         PaymentsApiPoint::class.java)
+
+
+    @Singleton
+    @Provides
+    fun provideApiImageUpload(@Named(RETROFIT_API) retrofit: Retrofit): ImageUploadApiPoint = retrofit.create(
+        ImageUploadApiPoint::class.java)
 
 }

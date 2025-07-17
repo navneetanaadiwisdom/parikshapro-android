@@ -102,7 +102,8 @@ fun StudentInfoFormWidget(
                 if(it!=null) {
                     Timber.d("Image Picked ${it.path}")
                     formState.value = formState.value.copy(
-                        avatarUri = it
+                        avatarUri = it,
+                        avatarSynced = false
                     )
                 }
             }

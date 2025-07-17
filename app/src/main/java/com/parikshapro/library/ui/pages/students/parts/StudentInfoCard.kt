@@ -36,7 +36,7 @@ import com.parikshapro.library.utils.orDash
  */
 @Composable
 fun StudentInfoCard(
-    modifier: Modifier = Modifier, student: StudentRM, isForEdit: Boolean = false, onEdit: () -> Unit = {}
+    modifier: Modifier = Modifier, student: StudentRM?, isForEdit: Boolean = false, onEdit: () -> Unit = {}
 ) {
     Column(
         modifier = modifier,
@@ -59,11 +59,13 @@ fun StudentInfoCard(
                 )
             }
         }
+        if(student!=null) {
 
-        StudentDetailsHeaderCard(
-            student = student, modifier = Modifier
-                .fillMaxWidth()
-        )
+            StudentDetailsHeaderCard(
+                student = student, modifier = Modifier
+                    .fillMaxWidth()
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -79,12 +81,12 @@ fun StudentInfoCard(
 
             Spacer(modifier = Modifier.height(2.dp))
 
-            InfoRow(label = "Email", value = student.emailId.orDash())
+            InfoRow(label = "Email", value = student?.emailId.orDash())
             InfoRow(
                 label = "Phone",
-                value = student.contact.orDash()
+                value = student?.contact.orDash()
             )
-            if (!student.sameAsContact() && student.whatsAppContact?.isNotBlank() == true) {
+            if (student?.sameAsContact()==true && student.whatsAppContact?.isNotBlank() == true) {
                 InfoRow(
                     label = "Whatsapp",
                     value = student.whatsAppContact.orDash()
@@ -92,22 +94,22 @@ fun StudentInfoCard(
             }
             InfoRow(
                 label = "Exam",
-                value = student.exam.orDash()
+                value = student?.exam.orDash()
             )
 
             InfoRow(
                 label = "Gender",
-                value = student.gender.orDash()
+                value = student?.gender.orDash()
             )
 
             InfoRow(
                 label = "Blood",
-                value = student.bloodGroup.orDash()
+                value = student?.bloodGroup.orDash()
             )
 
             InfoRow(
                 label = "Joined",
-                value = student.registrationDate.fromIsoToDateOrNull()?.readableDate().orDash()
+                value = student?.registrationDate.fromIsoToDateOrNull()?.readableDate().orDash()
             )
 
 

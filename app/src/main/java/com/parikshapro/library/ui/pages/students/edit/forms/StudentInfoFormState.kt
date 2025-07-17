@@ -64,7 +64,7 @@ data class StudentInfoFormState(
                     exam != (it.exam ?: "") ||
                     educationalQualification != (it.educationalQualification ?: "") ||
                     photoPath != it.photoPath ||
-                    avatarUri !=null && !avatarSynced
+                    avatarUri != null && !avatarSynced
         } ?: true
     }
 
@@ -85,7 +85,7 @@ data class StudentInfoFormState(
             educationalQualification = student.educationalQualification.orEmpty(),
             photoPath = student.photoPath,
 
-        )
+            )
     }
 
     fun toDto(): StudentEditDto {
@@ -102,6 +102,43 @@ data class StudentInfoFormState(
             exam = exam.ifBlank { null },
             educationalQualification = educationalQualification.ifBlank { null },
             photoPath = photoPath
+        )
+    }
+
+    fun toModifiedDto(student: StudentRM?): StudentEditDto {
+        return StudentEditDto(
+            firstName = if (student == null || firstName != student.firstName) firstName else null,
+            middleName = if (student == null || middleName != (student.middleName
+                    ?: "")
+            ) middleName.ifBlank { null } else null,
+            lastName = if (student == null || lastName != (student.lastName
+                    ?: "")
+            ) lastName else null,
+            emailId = if (student == null || emailId != (student.emailId
+                    ?: "")
+            ) emailId.ifBlank { null } else null,
+            contact = if (student == null || contact != (student.contact ?: "")) contact else null,
+            whatsAppContact = if (student == null || !sameAsContact || whatsAppContact != (student.whatsAppContact
+                    ?: "")
+            ) {
+                if (sameAsContact) contact else whatsAppContact.ifBlank { null }
+            } else null,
+            gender = if (student == null || gender != (student.gender
+                    ?: "")
+            ) gender.ifBlank { null } else null,
+            bloodGroup = if (student == null || bloodGroup != (student.bloodGroup
+                    ?: "")
+            ) bloodGroup.ifBlank { null } else null,
+            registrationDate = if (student == null || student.registrationDate.fromIsoToDateOrNull()?.time != registrationDate?.time)
+                registrationDate?.toIsoStringOrNull()
+            else null,
+            exam = if (student == null || exam != (student.exam
+                    ?: "")
+            ) exam.ifBlank { null } else null,
+            educationalQualification = if (student == null || educationalQualification != (student.educationalQualification
+                    ?: "")
+            ) educationalQualification.ifBlank { null } else null,
+            photoPath = if (student == null || photoPath != student.photoPath) photoPath else null
         )
     }
 

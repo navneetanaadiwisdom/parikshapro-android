@@ -42,7 +42,7 @@ interface StudentsApiPoint {
         @Path("id") id: Int,
         @Body body: Map<String,@JvmSuppressWildcards Any?>
 //        @Body() editDto: StudentsEditDto
-    ): Response<OfficeRM>
+    ): Response<StudentRM>
 
 
 }

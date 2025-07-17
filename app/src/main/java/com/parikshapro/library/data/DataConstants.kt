@@ -25,6 +25,10 @@ object DataConstants {
         const val ONLY_TENANT = "ONLY_TENANT"
     }
 
+    object ImageUpload {
+        const val TYPE_PHOTO = "photo"
+    }
+
 
     object Common {
 

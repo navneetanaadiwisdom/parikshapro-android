@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.students.edit
 
 import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +15,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
+import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
@@ -36,6 +38,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
+import kotlin.printStackTrace
 
 
 /**
@@ -63,6 +66,7 @@ class StudentEditViewModel @Inject constructor(
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
     val studentsRepository: StudentsRepository,
+    val uploadImageRepository: UploadImageRepository,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(
@@ -222,12 +226,25 @@ class StudentEditViewModel @Inject constructor(
 
     fun bFormSubmitInfo() {
         viewModelScope.launch {
-            var dto = studentInfoFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
+            if (studentInfoFormState.value.avatarUri != null && !studentInfoFormState.value.avatarSynced) {
+                val isUploaded = uploadImage()
+                if (!isUploaded) {
+                    uiState = uiState.copy(isInProgress = false)
+                    return@launch
+                }
+            }
+
+            var dto = studentInfoFormState.value.toModifiedDto(uiState.student)
+
             var result: StudentRM? = null
+
+
             if (uiState.studentId != null) {
                 result = updateStudent(uiState.studentId!!, dto)
+            }else {
+                // TODO create
             }
             uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
             result?.let {
@@ -309,6 +326,32 @@ class StudentEditViewModel @Inject constructor(
         }
 
         return null
+    }
+
+    private suspend fun uploadImage(): Boolean {
+        var uri: Uri = studentInfoFormState.value.avatarUri ?: return false;
+        var results = uploadImageRepository.uploadImage(uri)
+        if (results is DomainResult.Success) {
+//            Timber.d("loadFriends: leaders: ${results.value}")
+
+//            updateGamerUseCase(profileEditFormState)
+            studentInfoFormState.value = studentInfoFormState.value.copy(
+                photoPath = results.value.path,
+                avatarSynced = true
+            )
+//            _friendsListState.emit(results.value)
+            return true
+        } else {
+            if (results is DomainResult.Failure) {
+
+                results.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                results.throwable?.message?.let {
+                    triggerEventSnackbar(it)
+                }
+            }
+        }
+        return false
     }
 
 

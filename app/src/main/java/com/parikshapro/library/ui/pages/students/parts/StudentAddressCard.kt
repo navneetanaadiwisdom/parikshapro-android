@@ -42,7 +42,7 @@ import com.parikshapro.library.utils.orDash
  */
 @Composable
 fun StudentAddressCard(  modifier: Modifier = Modifier
-    .fillMaxWidth(), student: StudentRM,
+    .fillMaxWidth(), student: StudentRM?,
                        isForEdit: Boolean = false,
                        onEdit: () -> Unit = {}) {
 
@@ -72,19 +72,19 @@ fun StudentAddressCard(  modifier: Modifier = Modifier
 
         Spacer(modifier = Modifier.height(2.dp))
 
-        InfoRow(label = "Line", value = student.address.orDash())
+        InfoRow(label = "Line", value = student?.address.orDash())
         InfoRow(
             label = "City",
             value = listOfNotNull(
-                student.city?.takeIf { it.isNotBlank() },
-                student.zipcode?.takeIf { it.isNotBlank() }
+                student?.city?.takeIf { it.isNotBlank() },
+                student?.zipcode?.takeIf { it.isNotBlank() }
             ).joinToString(", ").ifBlank { "-" }
         )
         InfoRow(
             label = "State",
             value = listOfNotNull(
-                student.state?.takeIf { it.isNotBlank() },
-                student.country?.takeIf { it.isNotBlank() }
+                student?.state?.takeIf { it.isNotBlank() },
+                student?.country?.takeIf { it.isNotBlank() }
             ).joinToString(", ").ifBlank { "-" }
         )
 
