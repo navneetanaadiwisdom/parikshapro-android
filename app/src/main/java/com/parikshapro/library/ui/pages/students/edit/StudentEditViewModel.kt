@@ -25,6 +25,7 @@ import com.parikshapro.library.ui.pages.offices.edit.OfficeEditUiState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentDocumentFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -52,8 +53,10 @@ data class StudentEditUiState(
     val student: StudentRM? = null,
     val isRestrictedInfo: Boolean = false,
     val isRestrictedAddress: Boolean = false,
+    val isRestrictedDocument: Boolean = false,
     val isEditingInfo: Boolean = false,
     val isEditingAddress: Boolean = false,
+    val isEditingDocument: Boolean = false,
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -82,6 +85,8 @@ class StudentEditViewModel @Inject constructor(
     var studentInfoFormState = mutableStateOf(StudentInfoFormState())
 
     var studentAddressFormState = mutableStateOf(StudentAddressFormState())
+
+    var studentDocumentFormState = mutableStateOf(StudentDocumentFormState())
 
     init {
         observeFormChanges()
@@ -151,6 +156,20 @@ class StudentEditViewModel @Inject constructor(
                     studentAddressFormState.value = newState
                 }
         }
+
+        viewModelScope.launch {
+            snapshotFlow { studentDocumentFormState.value }
+                .map { state ->
+
+                    formValidateDocument(state, uiState.student)
+
+
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    studentDocumentFormState.value = newState
+                }
+        }
     }
 
     fun onUpdateUiState(state: StudentEditUiState) {
@@ -164,7 +183,7 @@ class StudentEditViewModel @Inject constructor(
         } else {
             studentInfoFormState.value = StudentInfoFormState()
         }
-        uiState = uiState.copy(isEditingInfo = false, isRestrictedAddress =  false)
+        uiState = uiState.copy(isEditingInfo = false, isRestrictedAddress =  false, isRestrictedDocument = false)
     }
 
     fun formCancelAddress() {
@@ -174,8 +193,19 @@ class StudentEditViewModel @Inject constructor(
         } else {
             studentAddressFormState.value = StudentAddressFormState()
         }
-        uiState = uiState.copy(isEditingAddress = false, isRestrictedInfo = false)
+        uiState = uiState.copy(isEditingAddress = false, isRestrictedInfo = false, isRestrictedDocument = false)
     }
+
+    fun formCancelDocument() {
+
+        if (uiState.student != null) {
+            bindForm(student = uiState.student!!)
+        } else {
+            studentDocumentFormState.value = StudentDocumentFormState()
+        }
+        uiState = uiState.copy(isEditingDocument = false, isRestrictedInfo = false, isRestrictedAddress = false)
+    }
+
 
 
     fun formValidateInfo(state: StudentInfoFormState, student: StudentRM?): StudentInfoFormState {
@@ -217,11 +247,30 @@ class StudentEditViewModel @Inject constructor(
         )
     }
 
+    fun formValidateDocument(
+        state: StudentDocumentFormState,
+        student: StudentRM?
+    ): StudentDocumentFormState {
+
+        val isValid =
+            state.isValid()
+
+        val isModified = state.isModified(student) // If creating new, it's considered modified
+
+        Timber.d("formValidateAddress: isValid:  ${isValid}, isModified: ${isModified}")
+
+        return state.copy(
+            isEnabled = isValid && isModified,
+//                        usernameError = usernameError
+        )
+    }
+
 
     private fun bindForm(student: StudentRM) {
 
         studentInfoFormState.value = studentInfoFormState.value.bind(student)
         studentAddressFormState.value = studentAddressFormState.value.bind(student)
+        studentDocumentFormState.value = studentDocumentFormState.value.bind(student)
     }
 
     fun bFormSubmitInfo() {
@@ -229,14 +278,24 @@ class StudentEditViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = true)
 
             if (studentInfoFormState.value.avatarUri != null && !studentInfoFormState.value.avatarSynced) {
-                val isUploaded = uploadImage()
-                if (!isUploaded) {
+                val imagePath = uploadImage(imageUri = studentInfoFormState.value.avatarUri!!)
+                if(imagePath.isNullOrBlank()){
                     uiState = uiState.copy(isInProgress = false)
                     return@launch
+                }else {
+                    studentInfoFormState.value = studentInfoFormState.value.copy(
+                        photoPath = imagePath,
+                        avatarSynced = true
+                    )
                 }
+//                val isUploaded = uploadImage()
+//                if (!isUploaded) {
+//                    uiState = uiState.copy(isInProgress = false)
+//                    return@launch
+//                }
             }
 
-            var dto = studentInfoFormState.value.toModifiedDto(uiState.student)
+            var dto = studentInfoFormState.value.toDto(uiState.student)
 
             var result: StudentRM? = null
 
@@ -257,7 +316,7 @@ class StudentEditViewModel @Inject constructor(
 
     fun bFormSubmitAddress() {
         viewModelScope.launch {
-            var dto = studentAddressFormState.value.toDto()
+            var dto = studentAddressFormState.value.toDto(uiState.student)
             uiState = uiState.copy(isInProgress = true)
 
             var result: StudentRM? = null
@@ -268,6 +327,56 @@ class StudentEditViewModel @Inject constructor(
             result?.let {
                 studentAddressFormState.value =
                     formValidateAddress(studentAddressFormState.value, it)
+            }
+
+
+        }
+    }
+
+
+    fun bFormSubmitDocument() {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+
+            if (studentDocumentFormState.value.govtIdUri != null && !studentDocumentFormState.value.govtIdSynced) {
+                val imagePath = uploadImage(imageUri = studentDocumentFormState.value.govtIdUri!!)
+                if(imagePath.isNullOrBlank()){
+                    uiState = uiState.copy(isInProgress = false)
+                    return@launch
+                }else {
+                    studentDocumentFormState.value = studentDocumentFormState.value.copy(
+                        govtIdPath = imagePath,
+                        govtIdSynced = true
+                    )
+                }
+            }
+
+            if (studentDocumentFormState.value.signatureUri != null && !studentDocumentFormState.value.signatureSynced) {
+                val imagePath = uploadImage(imageUri = studentDocumentFormState.value.signatureUri!!)
+                if(imagePath.isNullOrBlank()){
+                    uiState = uiState.copy(isInProgress = false)
+                    return@launch
+                }else {
+                    studentDocumentFormState.value = studentDocumentFormState.value.copy(
+                        signaturePath = imagePath,
+                        signatureSynced = true
+                    )
+                }
+            }
+
+            var dto = studentDocumentFormState.value.toDto(uiState.student)
+
+            var result: StudentRM? = null
+
+
+            if (uiState.studentId != null) {
+                result = updateStudent(uiState.studentId!!, dto)
+            }else {
+                // TODO create
+            }
+            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
+            result?.let {
+                studentDocumentFormState.value = formValidateDocument(studentDocumentFormState.value, it)
             }
 
 
@@ -328,19 +437,40 @@ class StudentEditViewModel @Inject constructor(
         return null
     }
 
-    private suspend fun uploadImage(): Boolean {
-        var uri: Uri = studentInfoFormState.value.avatarUri ?: return false;
-        var results = uploadImageRepository.uploadImage(uri)
+//    private suspend fun uploadImage(): Boolean {
+//        var uri: Uri = studentInfoFormState.value.avatarUri ?: return false;
+//        var results = uploadImageRepository.uploadImage(uri)
+//        if (results is DomainResult.Success) {
+////            Timber.d("loadFriends: leaders: ${results.value}")
+//
+////            updateGamerUseCase(profileEditFormState)
+//            studentInfoFormState.value = studentInfoFormState.value.copy(
+//                photoPath = results.value.path,
+//                avatarSynced = true
+//            )
+////            _friendsListState.emit(results.value)
+//            return true
+//        } else {
+//            if (results is DomainResult.Failure) {
+//
+//                results.throwable?.printStackTrace()
+////                uiState.eventSnackbar
+//                results.throwable?.message?.let {
+//                    triggerEventSnackbar(it)
+//                }
+//            }
+//        }
+//        return false
+//    }
+
+    private suspend fun uploadImage( imageUri: Uri): String? {
+        var results = uploadImageRepository.uploadImage(imageUri)
         if (results is DomainResult.Success) {
 //            Timber.d("loadFriends: leaders: ${results.value}")
 
 //            updateGamerUseCase(profileEditFormState)
-            studentInfoFormState.value = studentInfoFormState.value.copy(
-                photoPath = results.value.path,
-                avatarSynced = true
-            )
-//            _friendsListState.emit(results.value)
-            return true
+
+            return results.value.path
         } else {
             if (results is DomainResult.Failure) {
 
@@ -351,7 +481,7 @@ class StudentEditViewModel @Inject constructor(
                 }
             }
         }
-        return false
+        return null
     }
 
 

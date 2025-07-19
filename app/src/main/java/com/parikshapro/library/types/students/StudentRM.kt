@@ -54,4 +54,6 @@ data class StudentRM(
     fun sameAsContact(): Boolean{
         return whatsAppContact==contact && contact?.isNotBlank()== true
     }
+
+
 }

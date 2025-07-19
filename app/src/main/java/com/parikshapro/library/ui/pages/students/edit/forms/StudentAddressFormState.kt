@@ -54,9 +54,9 @@ val submissionSuccess: Boolean = false
         )
     }
 
-    fun toDto(): StudentEditDto {
+    fun toDto(student: StudentRM?): StudentEditDto {
 
-        return StudentEditDto(
+        return StudentEditDto.fromStudent(student).copy(
             address = address,
             city = city,
             state = state,

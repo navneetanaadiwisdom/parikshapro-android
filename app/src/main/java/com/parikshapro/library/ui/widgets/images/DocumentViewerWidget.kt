@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -40,49 +41,43 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.resources.values.TdResDimens
-import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
 
 /**
- * Created by Niraj on 16/07/2025
+ * Created by Niraj on 17-07-2025
  */
-
 @Composable
-fun ImageViewerWidget(imageUrl: String? = null,
-                      imageUri: Uri? = null, size: Dp = 56.dp,
-                      onPicked: (uris: Uri?) -> Unit = {}) {
+fun DocumentViewerWidget (
+    modifier: Modifier = Modifier,
+    imageUrl: String? = null,
+    imageUri: Uri? = null,
+//                          size: Dp = 56.dp,
+    contentScale: ContentScale =  ContentScale.Fit,
+    borderRadius : Dp = 24.dp,) {
 
 
-    val context = LocalContext.current
-    val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri: Uri? ->
 
-        onPicked(uri)
-//        uri?.let {
-//        }
-    }
 
 //    val imageUrl =
 //        if (photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + photoPath else null
     Box(
-        modifier = Modifier
-            .size(96.dp)
-            .clip(RoundedCornerShape(size.div(4)))
-            .border(
-                1.dp, MaterialTheme.colorScheme.onSurface,
-                RoundedCornerShape(size.div(4))
-            )
+    modifier = modifier
+    .aspectRatio(16.0f/9.0f, matchHeightConstraintsFirst = false)
+    .clip(RoundedCornerShape(borderRadius))
+    .border(
+    1.dp, MaterialTheme.colorScheme.onSurface,
+    RoundedCornerShape(borderRadius)
+    )
 
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
-            .clickable {
+    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+    .clickable {
 //  TODO              onPhotoClick()
 
-                imagePickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
-            },
-        contentAlignment = Alignment.Center
+
+    },
+    contentAlignment = Alignment.Center
     ) {
         if (imageUri != null || !imageUrl.isNullOrBlank()) {
 
@@ -96,80 +91,49 @@ fun ImageViewerWidget(imageUrl: String? = null,
                     R.drawable.ic_gallery_add,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(size)
-                    .clip(RoundedCornerShape(size.div(4)))
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(borderRadius))
                     .border(
                         1.dp,
                         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                        RoundedCornerShape(size.div(4))
+                        RoundedCornerShape(borderRadius)
                     ),
 
 //                placeholder = painterResource(id = R.drawable.ic_gallery_add),
                 contentScale = if (imageUri != null || !imageUrl.isNullOrBlank()) {
-                    ContentScale.Crop
+                    contentScale
                 } else ContentScale.FillBounds
             )
 
-            Box(
-                modifier = Modifier
-                    .matchParentSize() ,
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(TdResDimens.dp12))
 
-
-                        .background(Color.Black.copy(alpha = 0.5f))
-                        .padding(
-                            horizontal = TdResDimens.dp6,
-                            vertical = TdResDimens.dp8
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(id = R.drawable.ic_if_gallery_edit), // Replace with your plus icon
-
-                        contentDescription = null, tint = Color.White
-                    )
-                    Text(
-                        "click to change",
-                        textAlign = TextAlign.Center,
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-            }
 
         } else {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_if_gallery_add), // Replace with your plus icon
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+//                Icon(
+//                    painter = painterResource(id = R.drawable.ic_if_gallery_add), // Replace with your plus icon
+//                    contentDescription = null,
+//                    tint = MaterialTheme.colorScheme.primary,
+//                    modifier = Modifier.size(28.dp)
+//                )
+//                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    "Add Image",
+                    "No file attached",
                     modifier = Modifier
                         .clip(RoundedCornerShape(TdResDimens.dp12))
 
 
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+//                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                         .padding(
                             horizontal = TdResDimens.dp6,
                             vertical = TdResDimens.dp6
                         ),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 )
             }
         }
@@ -182,7 +146,7 @@ fun ImageViewerWidget(imageUrl: String? = null,
 
 @Preview()
 @Composable
-fun ImageViewerWidgetPreview() {
+fun DocumentViewerWidgetPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -195,11 +159,11 @@ fun ImageViewerWidgetPreview() {
     ) {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
-            ImageViewerWidget(
+            DocumentViewerWidget(
                 imageUrl = DataConstants.URLS.PHOTO + student.photoPath
             )
 
-            ImageViewerWidget(
+            DocumentViewerWidget(
 
             )
 

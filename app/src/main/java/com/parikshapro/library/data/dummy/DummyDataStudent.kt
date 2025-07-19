@@ -7,6 +7,7 @@ import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentDocumentFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
 import java.util.Date
 
@@ -121,6 +122,12 @@ object DummyDataStudent {
         zipcode = "800008",
         country = "India",
         usernameError = null,
+        isEnabled = true,
+        submissionSuccess = false
+    )
+
+    val FORM_DOCUMENT = StudentDocumentFormState(
+        signaturePath = "lib123/library/user/signature/images/1126/17-Jul-2025/913_lotuses-6496702_1280.jpg",
         isEnabled = true,
         submissionSuccess = false
     )

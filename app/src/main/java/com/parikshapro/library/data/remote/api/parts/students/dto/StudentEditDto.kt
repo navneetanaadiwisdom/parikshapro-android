@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.parts.students.dto
 
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
+import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
 
@@ -23,12 +24,49 @@ data class StudentEditDto(
     val educationalQualification: String? =  null,
     val photoPath: String? =  null,
 
+
+    val govtIdPath: String? =  null,
+    val signaturePath : String? = null,
+
     val address: String? =null, // "Patna city",
     val city: String? =null, // "patna",
     val state: String? =null, // "Bihar",
     val zipcode: String? =null, // "800008",
     val country: String? =null, // "India",
 ) {
+
+    companion object {
+        fun fromStudent(student: StudentRM?)  : StudentEditDto{
+            return if (student == null) {
+                StudentEditDto()
+            } else {
+                StudentEditDto(
+                    firstName = student.firstName,
+                    middleName = student.middleName,
+                    lastName = student.lastName,
+                    emailId = student.emailId,
+                    contact = student.contact,
+                    whatsAppContact = student.whatsAppContact,
+                    gender = student.gender,
+                    bloodGroup = student.bloodGroup,
+                    registrationDate = student.registrationDate, // already in String ISO format
+                    exam = student.exam,
+                    educationalQualification = student.educationalQualification,
+                    photoPath = student.photoPath,
+
+                    govtIdPath = student.govtIdPath,
+                    signaturePath = student.signaturePath,
+
+
+                    address = student.address,
+                    city = student.city,
+                    state = student.state,
+                    zipcode = student.zipcode,
+                    country = student.country
+                )
+            }
+        }
+    }
 
     fun toJsonMap(moshi: Moshi): Map<String, Any?>? {
         val adapter = moshi.adapter(StudentEditDto::class.java)

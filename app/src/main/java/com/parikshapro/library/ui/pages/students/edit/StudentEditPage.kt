@@ -50,9 +50,12 @@ import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormWidget
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentDocumentFormState
+import com.parikshapro.library.ui.pages.students.edit.forms.StudentDocumentFormWidget
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormWidget
 import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
+import com.parikshapro.library.ui.pages.students.parts.StudentDocumentsCard
 import com.parikshapro.library.ui.pages.students.parts.StudentInfoCard
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -105,6 +108,8 @@ fun StudentEditPage(
             snackbarHostState,
             viewModel.studentInfoFormState,
             viewModel.studentAddressFormState,
+
+            viewModel.studentDocumentFormState,
 //            student = viewModel.uiState.student,
             onUpdateUiState = {
                 viewModel.onUpdateUiState(it)
@@ -112,17 +117,21 @@ fun StudentEditPage(
             navigateBack = {
                 viewModel.navigateBack()
             },
-            onCancelInfo = {viewModel.formCancelInfo()},
-            onCancelAddress = {viewModel.formCancelAddress()},
+            onCancelInfo = { viewModel.formCancelInfo() },
+            onCancelAddress = { viewModel.formCancelAddress() },
+            onCancelDocument = { viewModel.formCancelDocument() },
             onSubmitInfo = {
                 viewModel.bFormSubmitInfo()
             },
             onSubmitAddress = {
                 viewModel.bFormSubmitAddress()
             },
+            onSubmitDocument = {
+                viewModel.bFormSubmitDocument()
+            }
 
 
-            )
+        )
 
         if (viewModel.uiState.isInProgress) {
             Column(
@@ -152,14 +161,17 @@ fun StudentEditScreen(
     snackbarHostState: SnackbarHostState,
     officeInfoFormState: MutableState<StudentInfoFormState>,
     studentAddressFormState: MutableState<StudentAddressFormState>,
+    studentDocumentFormState: MutableState<StudentDocumentFormState>,
 //    student: StudentRM? = null,
-    onUpdateUiState: (uiState: StudentEditUiState) -> Unit ={},
+    onUpdateUiState: (uiState: StudentEditUiState) -> Unit = {},
     navigateBack: () -> Unit = {},
 
     onCancelInfo: () -> Unit = {},
     onCancelAddress: () -> Unit = {},
+    onCancelDocument: () -> Unit = {},
     onSubmitInfo: () -> Unit = {},
-    onSubmitAddress: () -> Unit = {}
+    onSubmitAddress: () -> Unit = {},
+    onSubmitDocument: () -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -244,7 +256,8 @@ fun StudentEditScreen(
                                 onUpdateUiState.invoke(
                                     uiState.copy(
                                         isEditingInfo = true,
-                                        isRestrictedAddress = true
+                                        isRestrictedAddress = true,
+                                        isRestrictedDocument = true
                                     )
                                 )
                             }
@@ -266,6 +279,7 @@ fun StudentEditScreen(
                 DottedLine(
                     Modifier
                         .fillMaxWidth()
+
                         .padding(horizontal = TdResDimens.dp20)
                 )
             }
@@ -288,14 +302,15 @@ fun StudentEditScreen(
                         StudentAddressCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = TdResDimens.dp20),
+                                .padding( TdResDimens.dp20),
                             student = uiState.student,
                             isForEdit = !uiState.isRestrictedAddress,
                             onEdit = {
                                 onUpdateUiState.invoke(
                                     uiState.copy(
                                         isEditingAddress = true,
-                                        isRestrictedInfo = true
+                                        isRestrictedInfo = true,
+                                        isRestrictedDocument = true
                                     )
                                 )
                             }
@@ -321,6 +336,60 @@ fun StudentEditScreen(
 
 
             }
+
+            item {
+
+
+                DottedLine(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = TdResDimens.dp20)
+                )
+            }
+
+            item {
+
+                Box {
+//                    StudentInfoFormWidget(
+//                        modifier = Modifier.alpha(if (uiState.isRestrictedInfo) 0.4f else 1.0f),
+//                        formState = officeInfoFormState,
+//                        onSubmit = onSubmitInfo
+//                    )
+                    if (uiState.studentId != null && !uiState.isEditingDocument) {
+//                        Box(
+//                            Modifier
+//                                .matchParentSize()
+//                                .background(Color.Transparent)
+//                                .clickable(enabled = true) { }
+//                        )
+                        StudentDocumentsCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp)
+                                ,
+                            student = uiState.student,
+                            isForEdit = !uiState.isRestrictedDocument,
+                            onEdit = {
+                                onUpdateUiState.invoke(
+                                    uiState.copy(
+                                        isEditingDocument = true,
+                                        isRestrictedInfo = true,
+                                        isRestrictedAddress = true
+                                    )
+                                )
+                            }
+                        )
+                    } else {
+                        StudentDocumentFormWidget(
+                            formState = studentDocumentFormState,
+                            onSubmit = onSubmitDocument,
+                            onCancel = onCancelDocument
+                        )
+                    }
+                }
+
+            }
+
 
             item {
                 Spacer(Modifier.height(8.dp))
@@ -365,7 +434,10 @@ fun StudentEditScreen(
 }
 
 
-@Preview()
+@Preview(
+
+    heightDp = 2000
+)
 @Composable
 fun StudentEditScreenPreview() {
 
@@ -377,6 +449,10 @@ fun StudentEditScreenPreview() {
     var formStateAddress = remember {
         mutableStateOf(DummyDataStudent.FORM_ADDRESS)
     }
+
+    var formStateDocument = remember {
+        mutableStateOf(DummyDataStudent.FORM_DOCUMENT)
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
         StudentEditScreen(
@@ -384,6 +460,7 @@ fun StudentEditScreenPreview() {
             snackbarHostState = snackbarHostState,
             formStateInfo,
             formStateAddress,
+            formStateDocument
 //            student = DummyDataStudent.STUDENT
         )
     }

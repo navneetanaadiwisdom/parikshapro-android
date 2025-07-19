@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -18,17 +17,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -37,31 +30,20 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import com.parikshapro.library.R
 import com.parikshapro.library.data.DataConstants
 
-import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
-import com.parikshapro.library.ui.widgets.images.ImageViewerWidget
+import com.parikshapro.library.ui.widgets.images.ImagePickerWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
-import com.parikshapro.library.ui.widgets.inputs.TdTimePickerField
 import timber.log.Timber
 
 
@@ -83,6 +65,9 @@ fun StudentInfoFormWidget(
     val bloodOptions = listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
     var expandedBlood by remember { mutableStateOf(false) }
 
+
+
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -93,7 +78,7 @@ fun StudentInfoFormWidget(
 
         Spacer(Modifier.height(8.dp))
 
-        ImageViewerWidget(
+        ImagePickerWidget(
             size = TdResDimens.dp108,
             imageUrl = if(formState.value.photoPath?.isNotBlank() ==  true) DataConstants.URLS.PHOTO + formState.value.photoPath else null,
             imageUri = formState.value.avatarUri,
@@ -167,7 +152,7 @@ fun StudentInfoFormWidget(
             value = formState.value.emailId,
             onValueChange = {
                 formState.value =
-                    formState.value.copy(lastName = it.trimStart().trimEnd())
+                    formState.value.copy(emailId = it.trimStart().trimEnd())
             },
             label = "Email",
             modifier = Modifier.fillMaxWidth()

@@ -27,6 +27,8 @@ object DataConstants {
 
     object ImageUpload {
         const val TYPE_PHOTO = "photo"
+        const val TYPE_GOVT_ID = "govtId"
+        const val TYPE_SIGNATURE = "signature"
     }
 
 
