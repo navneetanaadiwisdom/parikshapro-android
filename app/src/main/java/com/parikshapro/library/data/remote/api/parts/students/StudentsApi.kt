@@ -20,8 +20,8 @@ class StudentsApi @Inject constructor(
     private val moshi: Moshi
 
 ) {
-    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.byId(id)  }
+    suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.byId(id) }
     }
 
     suspend fun searchAll(
@@ -38,8 +38,12 @@ class StudentsApi @Inject constructor(
         }
     }
 
-    suspend fun  update( id: Int, editDto: StudentEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.update(id, editDto.toJsonMap(moshi)?:mapOf())  }
+    suspend fun update(id: Int, editDto: StudentEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
+    }
+
+    suspend fun getUnallocated() = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getUnallocated() }
     }
 
 

@@ -64,17 +64,11 @@ class StudentsRepository @Inject constructor(
     }
 
     suspend fun update(id: Int, updateDto: StudentEditDto): DomainResult<StudentRM> {
-
-
-
         val apiResult = studentsApi.update(id, updateDto)
 
         when (apiResult) {
             is ApiResult.Success -> {
-
-
                 return byId(id)
-
             }
 
             is ApiResult.Exception -> {
@@ -91,6 +85,8 @@ class StudentsRepository @Inject constructor(
 
     }
 
+//    suspend fun
+
     fun searchAllPager(): Flow<PagingData<StudentRM>> {
         return Pager(
             config = PagingConfig(
@@ -98,5 +94,27 @@ class StudentsRepository @Inject constructor(
             ),
             pagingSourceFactory = { StudentsPagingSource(studentsApi) }
         ).flow
+    }
+
+    suspend fun getUnallocated(): DomainResult<List<StudentRM>> {
+        val apiResult = studentsApi.getUnallocated()
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
     }
 }

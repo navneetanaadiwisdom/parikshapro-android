@@ -1,9 +1,14 @@
 package com.parikshapro.library.data.remote.api.parts.seat_allocations
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
@@ -13,11 +18,37 @@ import retrofit2.http.Path
  */
 interface SeatAllocationsApiPoint {
 
+
+    @Authorized
+    @PUT("library/seat/allocation")
+    suspend fun create(
+        @Body() editDto: SeatAllocationEditDto
+    ): Response<SeatAllocationRM>
+
+    @Authorized
+    @PUT("library/seat/allocation/{id}")
+    suspend fun update(
+        @Path("id") id: Int,
+        @Body() editDto: SeatAllocationEditDto
+    ): Response<SeatAllocationRM>
+
+    @Authorized
+    @DELETE("library/seat/allocation/{id}")
+    suspend fun delete(
+        @Path("id") id: Int,
+    ): Response<Boolean>
+
+
+    @Authorized
+    @PUT("library/seat/allocation")
+    suspend fun getAllocations(): Response<List<SeatAllocationRM>>
+
+
     @Authorized
     @PUT("library/seat/allocation/check/{officeId}")
     suspend fun check(
         @Path("officeId") officeId: Int,
         @Body body: Map<String,@JvmSuppressWildcards Any?>
-//        @Body() editDto: OfficeEditDto
     ): Response<Boolean>
+
 }

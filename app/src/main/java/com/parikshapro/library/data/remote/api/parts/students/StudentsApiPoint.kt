@@ -36,6 +36,8 @@ interface StudentsApiPoint {
     ): Response<StudentGetAllDto>
 
 
+
+
     @Authorized
     @PUT("students/{id}")
     suspend fun update(
@@ -43,6 +45,10 @@ interface StudentsApiPoint {
         @Body body: Map<String,@JvmSuppressWildcards Any?>
 //        @Body() editDto: StudentsEditDto
     ): Response<StudentRM>
+
+    @Authorized
+    @GET("students/unallocated")
+    suspend fun getUnallocated(): Response<List<StudentRM>>
 
 
 }

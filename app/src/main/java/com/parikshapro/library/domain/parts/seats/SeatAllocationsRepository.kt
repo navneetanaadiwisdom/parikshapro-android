@@ -1,0 +1,116 @@
+package com.parikshapro.library.domain.parts.seats
+
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApi
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.base.ApiResult
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import javax.inject.Inject
+import javax.inject.Singleton
+
+
+/**
+ * Created by Niraj on 22-07-2025
+ */
+@Singleton
+class SeatAllocationsRepository  @Inject constructor(
+    private val seatAllocationsApi: SeatAllocationsApi,
+//    private val mPreferenceStorage: PreferenceStorage,
+
+) {
+
+
+    private val seatAllocationsByOfficeCache = mutableMapOf<Int, List<SeatAllocationRM>>()
+    suspend fun update(id: Int, updateDto: SeatAllocationEditDto): DomainResult<ShiftRM> {
+
+        val apiResult = seatAllocationsApi.update(id, updateDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+//                return byId(id)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+
+    suspend fun delete(id: Int): DomainResult<Boolean> {
+
+        val apiResult = seatAllocationsApi.delete(id)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+
+    suspend fun getAllocations(officeId: Int?,  isLocalFirst: Boolean = false): DomainResult<List<SeatAllocationRM>> {
+
+        // Check cache if local-first is enabled
+        if (isLocalFirst && seatAllocationsByOfficeCache.isNotEmpty()) {
+            val cachedList = officeId?.let { seatAllocationsByOfficeCache[it] } ?: seatAllocationsByOfficeCache.values.flatten()
+            if (cachedList.isNotEmpty()) {
+                return DomainResult.Success(cachedList)
+            }
+        }
+
+        val apiResult = seatAllocationsApi.getAllocations()
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+
+                val seatAllocations = apiResult.data;
+                seatAllocationsByOfficeCache.clear()
+                seatAllocationsByOfficeCache.putAll(
+                    seatAllocations.groupBy { it.officeId }
+                )
+                val resultList = officeId?.let { seatAllocationsByOfficeCache[it] } ?: apiResult.data
+
+                // map here
+
+
+                return DomainResult.Success(resultList)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+
+}
