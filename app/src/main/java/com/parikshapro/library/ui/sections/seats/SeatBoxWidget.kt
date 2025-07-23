@@ -43,6 +43,7 @@ fun SeatBoxWidget(
         SeatVisualState.AVAILABLE -> TdResColors.ParikshaProGreen40 // Green
         SeatVisualState.ALLOCATED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)// Grey
         SeatVisualState.SELECTED -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        SeatVisualState.DiSABLED -> TdResColors.ParikshaProGreen40.copy(alpha = 0.2f)
     }
 
     val borderColor = if (seatState == SeatVisualState.SELECTED) MaterialTheme.colorScheme.primary else Color.Transparent
@@ -59,6 +60,7 @@ fun SeatBoxWidget(
             text = seatNumber.toString(),
             color =when (seatState) {
                 SeatVisualState.AVAILABLE -> MaterialTheme.colorScheme.onSurface
+                SeatVisualState.DiSABLED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 else -> MaterialTheme.colorScheme.onSurface
             },
             style = TdResTextStyles.h5
@@ -74,6 +76,7 @@ fun SeatBoxWidget(
                     color = when (seatState) {
                         SeatVisualState.ALLOCATED -> Color.Red
                         SeatVisualState.SELECTED -> MaterialTheme.colorScheme.primary
+                        SeatVisualState.DiSABLED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                         else -> Color.White
                     },
                     shape = CircleShape
@@ -109,6 +112,10 @@ fun SeatBoxWidgetPreview() {
                 )
             SeatBoxWidget(
                 seatState  = SeatVisualState.AVAILABLE,
+
+                )
+            SeatBoxWidget(
+                seatState  = SeatVisualState.DiSABLED,
 
                 )
 

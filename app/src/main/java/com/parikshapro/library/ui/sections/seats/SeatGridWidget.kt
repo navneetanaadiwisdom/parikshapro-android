@@ -45,6 +45,12 @@ fun SeatGridWidget(
     seatSize: Dp = 56.dp,
     seatSpacing: Dp = 8.dp
 ) {
+//
+    var selectedSeatRestriction = remember(selectedShiftWithSeats) {
+        selectedShiftWithSeats.firstOrNull()
+
+    }
+
     val windowInfo = LocalWindowInfo.current
     val screenWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
     val columns = max(1, (screenWidth / (seatSize + seatSpacing)).toInt())
@@ -57,8 +63,7 @@ fun SeatGridWidget(
             selectedSeat = selectedShiftWithSeats.map { it.second }.toSet().toList().firstOrNull(),
             onSeatSelected = {
 
-                selectedShiftIds.forEach {
-                    shiftId ->
+                selectedShiftIds.forEach { shiftId ->
                     onSelectedShiftWithSeat(shiftId, it)
                 }
             },
@@ -80,11 +85,13 @@ fun SeatGridWidget(
                     shiftIds = listOf(shiftId),
                     allocations = allocations,
                     office = office,
-                    selectedSeat = selectedShiftWithSeats.firstOrNull { it.first ==shiftId }?.second,
+                    restrictForSelectedSeat = if (selectedSeatRestriction != null && selectedSeatRestriction.first != shiftId) {
+                        selectedSeatRestriction.second
+                    } else null,
+                    selectedSeat = selectedShiftWithSeats.firstOrNull { it.first == shiftId }?.second,
                     onSeatSelected = {
 //                        if(selectedShiftIds.)
-                        selectedShiftIds.firstOrNull()?.let {
-                                shiftId ->
+                        selectedShiftIds.firstOrNull()?.let { shiftId ->
                             onSelectedShiftWithSeat(shiftId, it)
                         }
                     },
@@ -105,6 +112,7 @@ fun SingleShiftSeatGrid(
     allocations: List<SeatAllocationRM>,
     office: OfficeRM,
     selectedSeat: Int?,
+    restrictForSelectedSeat: Int? = null,
     onSeatSelected: (Int) -> Unit,
     filter: SeatFilterOption,
     seatSize: Dp,
@@ -124,10 +132,10 @@ fun SingleShiftSeatGrid(
             .toSet()
     }
 
-    val seats = remember(filter, allocatedSeats, totalSeats) {
+    val seats = remember(filter, allocatedSeats, totalSeats, restrictForSelectedSeat) {
         when (filter) {
             SeatFilterOption.ALL -> (1..totalSeats).toList()
-            SeatFilterOption.AVAILABLE -> (1..totalSeats).filterNot { allocatedSeats.contains(it) }
+            SeatFilterOption.AVAILABLE -> (1..totalSeats).filterNot { allocatedSeats.contains(it) || (restrictForSelectedSeat != null && restrictForSelectedSeat != it) }
             SeatFilterOption.ALLOCATED -> allocatedSeats.toList().sorted()
         }
     }
@@ -145,6 +153,7 @@ fun SingleShiftSeatGrid(
                 val state = when {
                     selectedSeat == seatNumber -> SeatVisualState.SELECTED
                     allocatedSeats.contains(seatNumber) -> SeatVisualState.ALLOCATED
+                    restrictForSelectedSeat != null && seatNumber != restrictForSelectedSeat -> SeatVisualState.DiSABLED
                     else -> SeatVisualState.AVAILABLE
                 }
 

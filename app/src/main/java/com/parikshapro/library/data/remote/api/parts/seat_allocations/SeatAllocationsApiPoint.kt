@@ -2,6 +2,8 @@ package com.parikshapro.library.data.remote.api.parts.seat_allocations
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityReqDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityResDto
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -9,6 +11,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
@@ -50,5 +53,11 @@ interface SeatAllocationsApiPoint {
         @Path("officeId") officeId: Int,
         @Body body: Map<String,@JvmSuppressWildcards Any?>
     ): Response<Boolean>
+
+    @Authorized
+    @POST("library/seat/allocation/check/seat/availability")
+    suspend fun checkAvailability(
+        @Body editDto: SeatAvailabilityReqDto
+    ): Response<SeatAvailabilityResDto>
 
 }

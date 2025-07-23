@@ -38,7 +38,7 @@ fun StudentDetailsHeaderCard(student: StudentRM, modifier: Modifier = Modifier) 
         StudentAvatarWidget(
             photoPath = student.photoPath,
             size = TdResDimens.dp96,
-            name = "${student.firstName} ${student.lastName.orEmpty()}"
+            name = student.getFirstAndLastName()
         )
 
         Column(

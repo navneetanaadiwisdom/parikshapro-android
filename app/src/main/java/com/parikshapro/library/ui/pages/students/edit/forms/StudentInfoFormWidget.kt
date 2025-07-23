@@ -413,7 +413,8 @@ fun StudentInfoFormWidget(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true,
+    heightDp = 1200)
 @Composable
 fun StudentInfoFormWidgetPreview() {
     var state = remember {

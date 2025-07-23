@@ -55,5 +55,12 @@ data class StudentRM(
         return whatsAppContact==contact && contact?.isNotBlank()== true
     }
 
+    fun getContactInfo(): String {
+        return listOfNotNull(contact, emailId?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
+
+
+
 
 }

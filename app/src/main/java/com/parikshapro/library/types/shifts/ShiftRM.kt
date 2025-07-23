@@ -18,4 +18,16 @@ data class ShiftRM(
     val endTime: String?,// "04:53",
     val amountPerMonth: Double?,// 500.00,
     val isActive: Boolean,// true
-) : Parcelable
+) : Parcelable {
+    fun getTimeRange(): String {
+//        val name = shiftName ?: ""
+        val timeRange = if (!startTime.isNullOrBlank() && !endTime.isNullOrBlank()) {
+            " ($startTime - $endTime)"
+        } else {
+            ""
+        }
+//
+//        return "$name$timeRange"
+        return "$timeRange"
+    }
+}

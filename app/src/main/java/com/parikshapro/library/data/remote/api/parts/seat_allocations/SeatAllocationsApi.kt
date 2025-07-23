@@ -4,6 +4,7 @@ import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityReqDto
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.base.handleApi
 import com.squareup.moshi.Moshi
@@ -39,6 +40,10 @@ class SeatAllocationsApi @Inject constructor(
 
     suspend fun  check( officeId: Int, editDto: SeatAllocationCheckDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.check(officeId, editDto.toJsonMap(moshi)?:mapOf())  }
+    }
+
+    suspend fun  checkAvailability( reqDto: SeatAvailabilityReqDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.checkAvailability(reqDto)  }
     }
 
 }

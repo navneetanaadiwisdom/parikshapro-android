@@ -1,8 +1,205 @@
 package com.parikshapro.library.ui.pages.allocations.seats.edit.forms
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.DummyDataAllocation
+import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.seats.SeatBoxWidget
+import com.parikshapro.library.ui.sections.seats.SeatVisualState
+import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
+import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.chips.InputChipSelectableWidget
+import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
+
 
 /**
  * Created by Niraj on 22-07-2025
  */
-class SeatAllocationFormWidget {
+@Composable
+fun SeatAllocationFormWidget(
+    modifier: Modifier = Modifier,
+    formState: MutableState<SeatAllocationFormState>,
+    shifts: List<ShiftRM> = emptyList(),
+//    seats: List<Int> =  emptyList(),
+    onStudentRefresh: () -> Unit = {},
+    onSeatRefresh: () -> Unit = {},
+    onCancel: () -> Unit = {},
+    onSubmit: () -> Unit = {}
+) {
+    val showStudentSelector = remember { mutableStateOf(false) }
+    if (showStudentSelector.value) {
+        StudentSelectorModal(
+            student = formState.value.student,
+//            dismissTouchOutside = {
+//                showStudentSelector.value = false
+//            },
+            onDone = { selectedStudent ->
+                formState.value = formState.value.copy(student = selectedStudent)
+                showStudentSelector.value = false
+            }
+        )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        // Student Info
+        OutlinedCard(
+            modifier = Modifier.fillMaxWidth(),
+            RoundedCornerShape(16.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                if (formState.value.student != null) {
+                    StudentAvatarWidget(
+                        size = 40.dp,
+                        photoPath = formState.value.student?.photoPath,
+                        name = formState.value.student?.getFullName()
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = formState.value.student?.getFirstAndLastName() ?: "Select Student",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    formState.value.student?.let {
+                        Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                IconButton(onClick = {
+                    showStudentSelector.value = true
+                }) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Refresh Student")
+                }
+            }
+        }
+
+        // Office
+        TdOutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = formState.value.office?.name ?: "",
+            onValueChange = {},
+            enabled = false,
+            label = "Office",
+            readOnly = true
+        )
+
+        // Shifts Selection
+        Text(
+            "Shift",
+            style = TdResTextStyles.h6,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            shifts.forEach { shift ->
+                val selected = formState.value.selectedShiftIds.contains(shift.id)
+                InputChipSelectableWidget(
+                    selected = selected,
+//                    leadingIcon = if(selected),
+                    onClick = {
+                        val updated = formState.value.selectedShiftIds.toMutableList()
+                        if (selected) updated.remove(shift.id) else updated.add(shift.id)
+                        formState.value = formState.value.copy(selectedShiftIds = updated)
+                    },
+                    label = shift.getTimeRange()
+                )
+            }
+        }
+
+        // Seat
+        Text(
+            "Seat",
+            style = TdResTextStyles.h6,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        OutlinedCard(
+            modifier = Modifier.fillMaxWidth(),
+            RoundedCornerShape(16.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    formState.value.seatNumber?.let {
+                        SeatBoxWidget(
+                            seatState = SeatVisualState.SELECTED
+                        )
+                    } ?: Text("No seat selected")
+                }
+                IconButton(onClick = onSeatRefresh) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Refresh Seat")
+                }
+            }
+        }
+
+        SubmitButtonWidget(
+            submitLabel = "Save",
+            isSubmitEnabled = formState.value.isEnabled,
+            onSubmit = onSubmit
+
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SeatAllocationFormWidgetPreview() {
+    var state = remember {
+        mutableStateOf(DummyDataAllocation.FORM_EDIT)
+    }
+    ParikshaProLibraryTheme(
+        darkTheme = true
+    ) {
+        Box(
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.surface
+                ),
+        ) {
+            SeatAllocationFormWidget(formState = state, shifts = DummyDataShift.SHIFTS)
+        }
+
+    }
 }

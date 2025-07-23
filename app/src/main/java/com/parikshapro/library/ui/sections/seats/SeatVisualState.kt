@@ -7,5 +7,6 @@ package com.parikshapro.library.ui.sections.seats
 enum class SeatVisualState {
     SELECTED,
     ALLOCATED,
-    AVAILABLE
+    AVAILABLE,
+    DiSABLED
 }

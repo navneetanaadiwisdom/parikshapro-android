@@ -2,6 +2,8 @@ package com.parikshapro.library.domain.parts.seats
 
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApi
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityReqDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityResDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -22,13 +24,39 @@ class SeatAllocationsRepository  @Inject constructor(
 
 
     private val seatAllocationsByOfficeCache = mutableMapOf<Int, List<SeatAllocationRM>>()
-    suspend fun update(id: Int, updateDto: SeatAllocationEditDto): DomainResult<ShiftRM> {
+
+
+    suspend fun create( createDto: SeatAllocationEditDto): DomainResult<SeatAllocationRM> {
+
+        val apiResult = seatAllocationsApi.create(createDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                attachAllocation(apiResult.data)
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+    }
+
+
+    suspend fun update(id: Int, updateDto: SeatAllocationEditDto): DomainResult<SeatAllocationRM> {
 
         val apiResult = seatAllocationsApi.update(id, updateDto)
 
         when (apiResult) {
             is ApiResult.Success -> {
-//                return byId(id)
+                attachAllocation(apiResult.data)
+                return DomainResult.Success(apiResult.data)
             }
 
             is ApiResult.Exception -> {
@@ -52,6 +80,9 @@ class SeatAllocationsRepository  @Inject constructor(
 
         when (apiResult) {
             is ApiResult.Success -> {
+                if(apiResult.data) {
+                    detachAllocation(id)
+                }
                 return DomainResult.Success(apiResult.data)
             }
 
@@ -68,6 +99,27 @@ class SeatAllocationsRepository  @Inject constructor(
 
 
     }
+    suspend fun checkAvailability(reqDto: SeatAvailabilityReqDto): DomainResult<SeatAvailabilityResDto> {
+
+        val apiResult = seatAllocationsApi.checkAvailability(reqDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+    }
+
 
 
     suspend fun getAllocations(officeId: Int?,  isLocalFirst: Boolean = false): DomainResult<List<SeatAllocationRM>> {
@@ -109,6 +161,45 @@ class SeatAllocationsRepository  @Inject constructor(
 
         return DomainResult.Failure(Throwable("some"))
 
+    }
+
+
+    private fun attachAllocation(allocation: SeatAllocationRM ){
+        val officeId = allocation.officeId
+        val currentList = seatAllocationsByOfficeCache[officeId]?.toMutableList() ?: mutableListOf()
+
+        // Find if allocation exists (by seatAllocationId)
+        val index = currentList.indexOfFirst { it.seatAllocationId == allocation.seatAllocationId }
+        if (index >= 0) {
+            // Update existing allocation
+            currentList[index] = allocation
+        } else {
+            // Add new allocation
+            currentList.add(allocation)
+        }
+
+        // Update the cache
+        seatAllocationsByOfficeCache[officeId] = currentList
+
+    }
+
+
+    private fun detachAllocation(allocationId: Int) {
+        // Find the office list that contains this allocation
+        val officeEntry = seatAllocationsByOfficeCache.entries.find { entry ->
+            entry.value.any { it.seatAllocationId == allocationId }
+        }
+
+        officeEntry?.let { entry ->
+            val updatedList = entry.value.filterNot { it.seatAllocationId == allocationId }
+            if (updatedList.isEmpty()) {
+                // Remove the office key if no allocations are left
+                seatAllocationsByOfficeCache.remove(entry.key)
+            } else {
+                // Update the list for the office
+                seatAllocationsByOfficeCache[entry.key] = updatedList
+            }
+        }
     }
 
 

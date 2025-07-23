@@ -1,6 +1,9 @@
 package com.parikshapro.library.data.dummy
 
+import com.parikshapro.library.types.datetime.DateTimeEntity
 import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
+import com.parikshapro.library.ui.pages.shifts.edit.forms.ShiftFormState
 
 
 /**
@@ -17,5 +20,15 @@ object DummyDataAllocation {
         validTo = null,
         validFrom = null,
         isActive = true
+    )
+
+    val FORM_EDIT = SeatAllocationFormState(
+        office = DummyDataOffice.OFFICE,
+        student = DummyDataStudent.STUDENT,
+        officeId = DummyDataOffice.OFFICE.id,
+        selectedShiftIds = listOf(204),
+        seatNumber = 4,
+        isEnabled = true,
+        submissionSuccess = false
     )
 }

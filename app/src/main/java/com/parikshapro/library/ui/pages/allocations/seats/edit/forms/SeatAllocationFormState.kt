@@ -7,8 +7,9 @@ import com.parikshapro.library.types.students.StudentRM
 /**
  * Created by Niraj on 22-07-2025
  */
-class SeatAllocationFormState(
+data class SeatAllocationFormState(
     val student: StudentRM? = null,
+    val office: OfficeRM? = null,
     val officeId: Int? = null,
     val selectedShiftIds: List<Int> = emptyList(),
     val seatNumber: Int? = null,

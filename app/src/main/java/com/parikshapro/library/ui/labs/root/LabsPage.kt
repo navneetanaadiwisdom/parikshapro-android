@@ -36,6 +36,7 @@ import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
+import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import timber.log.Timber
 
@@ -124,6 +125,7 @@ fun LabsScreen(
 ) {
 
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
+    var showStudentSelectorModal by remember { mutableStateOf(false) }
 
     if (showOfficeSelectorModal) {
         OfficeSelectorModal(
@@ -136,6 +138,21 @@ fun LabsScreen(
             onDone = {
 
                 showOfficeSelectorModal = false
+            }
+        )
+    }
+
+    if (showStudentSelectorModal) {
+        StudentSelectorModal(
+            dismissTouchOutside = {
+                Timber.d("Dismiss called")
+                showStudentSelectorModal = false
+//                    showSearchFriendsDialog =false
+            },
+
+            onDone = {
+
+                showStudentSelectorModal = false
             }
         )
     }
@@ -339,6 +356,18 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Office Select")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    showStudentSelectorModal = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Student Select")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
