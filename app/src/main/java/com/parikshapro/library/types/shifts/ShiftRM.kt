@@ -30,4 +30,9 @@ data class ShiftRM(
 //        return "$name$timeRange"
         return "$timeRange"
     }
+
+    fun getDetailLine(): String {
+        return listOfNotNull(shiftName, getTimeRange().takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
 }

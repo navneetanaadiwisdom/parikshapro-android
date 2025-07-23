@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +19,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,10 +28,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
+import com.parikshapro.library.domain.parts.students.states.rememberStudentById
+import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.seats.SeatBoxWidget
-import com.parikshapro.library.ui.sections.seats.SeatVisualState
+import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithInputField
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -46,6 +50,7 @@ fun SeatAllocationFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<SeatAllocationFormState>,
     shifts: List<ShiftRM> = emptyList(),
+    allocations: List<SeatAllocationRM> = emptyList(),
 //    seats: List<Int> =  emptyList(),
     onStudentRefresh: () -> Unit = {},
     onSeatRefresh: () -> Unit = {},
@@ -53,14 +58,14 @@ fun SeatAllocationFormWidget(
     onSubmit: () -> Unit = {}
 ) {
     val showStudentSelector = remember { mutableStateOf(false) }
+
+    val student by rememberStudentById(formState.value.studentId)
+    val office by rememberOfficeById(formState.value.officeId)
     if (showStudentSelector.value) {
         StudentSelectorModal(
-            student = formState.value.student,
-//            dismissTouchOutside = {
-//                showStudentSelector.value = false
-//            },
+            student = student,
             onDone = { selectedStudent ->
-                formState.value = formState.value.copy(student = selectedStudent)
+                formState.value = formState.value.copy(studentId = selectedStudent?.id)
                 showStudentSelector.value = false
             }
         )
@@ -85,26 +90,26 @@ fun SeatAllocationFormWidget(
                 verticalAlignment = Alignment.CenterVertically
             ) {
 
-                if (formState.value.student != null) {
+                if (student != null) {
                     StudentAvatarWidget(
                         size = 40.dp,
-                        photoPath = formState.value.student?.photoPath,
-                        name = formState.value.student?.getFullName()
+                        photoPath = student?.photoPath,
+                        name = student?.getFullName()
                     )
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = formState.value.student?.getFirstAndLastName() ?: "Select Student",
+                        text = student?.getFirstAndLastName() ?: "Select Student",
                         style = MaterialTheme.typography.titleMedium
                     )
-                    formState.value.student?.let {
+                    student?.let {
                         Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 IconButton(onClick = {
                     showStudentSelector.value = true
                 }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Refresh Student")
+                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Refresh Student")
                 }
             }
         }
@@ -112,7 +117,7 @@ fun SeatAllocationFormWidget(
         // Office
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = formState.value.office?.name ?: "",
+            value = office?.name ?: "",
             onValueChange = {},
             enabled = false,
             label = "Office",
@@ -148,29 +153,45 @@ fun SeatAllocationFormWidget(
             style = TdResTextStyles.h6,
             color = MaterialTheme.colorScheme.onSurface
         )
-        OutlinedCard(
-            modifier = Modifier.fillMaxWidth(),
-            RoundedCornerShape(16.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    formState.value.seatNumber?.let {
-                        SeatBoxWidget(
-                            seatState = SeatVisualState.SELECTED
-                        )
-                    } ?: Text("No seat selected")
-                }
-                IconButton(onClick = onSeatRefresh) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Refresh Seat")
-                }
-            }
-        }
+
+        ShiftWithInputField(
+
+            value = formState.value.getShiftsWithSeatSelections(),
+            totalSeatsCount = office?.totalSeat?:0,
+            shifts = shifts,
+            allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
+            initialValue = formState.value.initialShiftToSeat,
+            onValueChange = {
+                formState.value = formState.value.setSelections(it)
+            },
+
+
+
+
+        )
+//        OutlinedCard(
+//            modifier = Modifier.fillMaxWidth(),
+//            RoundedCornerShape(16.dp)
+//        ) {
+//            Row(
+//                modifier = Modifier
+//                    .padding(12.dp)
+//                    .fillMaxWidth(),
+//                horizontalArrangement = Arrangement.SpaceBetween,
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//                Row(verticalAlignment = Alignment.CenterVertically) {
+//                    formState.value.seatNumber?.let {
+//                        SeatBoxWidget(
+//                            seatState = SeatVisualState.SELECTED
+//                        )
+//                    } ?: Text("No seat selected")
+//                }
+//                IconButton(onClick = onSeatRefresh) {
+//                    Icon(Icons.Default.Refresh, contentDescription = "Refresh Seat")
+//                }
+//            }
+//        }
 
         SubmitButtonWidget(
             submitLabel = "Save",

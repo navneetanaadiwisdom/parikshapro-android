@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.sections.seats
+package com.parikshapro.library.ui.sections.seats.box
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

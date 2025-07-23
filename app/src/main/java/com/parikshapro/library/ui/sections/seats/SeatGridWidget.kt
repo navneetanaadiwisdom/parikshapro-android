@@ -2,28 +2,42 @@ package com.parikshapro.library.ui.sections.seats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataAllocation
 import com.parikshapro.library.data.dummy.DummyDataOffice
+import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.domain.parts.shifts.states.rememberShiftById
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
+import com.parikshapro.library.ui.sections.seats.box.SeatVisualState
+import com.parikshapro.library.ui.sections.seats.filters.SeatFilterOption
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import timber.log.Timber
 import kotlin.math.max
 
 /**
@@ -34,12 +48,13 @@ import kotlin.math.max
 @Composable
 fun SeatGridWidget(
     modifier: Modifier = Modifier,
-    office: OfficeRM,
+    totalSeatsCount: Int,
     allocations: List<SeatAllocationRM> = emptyList(),
-    selectedShiftIds: List<Int> = emptyList(),
+//    availableShiftIds: List<Int> = emptyList(),
+    availableShifts: List<ShiftRM> = emptyList(),
 //    selectedSeat: Int? = null,
     selectedShiftWithSeats: List<Pair<Int, Int>> = emptyList(),
-    onSelectedShiftWithSeat: (Int, Int) -> Unit = { shift, seat -> {} },
+    onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { },
     filter: SeatFilterOption = SeatFilterOption.ALL,
     isUnifiedView: Boolean = true, // new param
     seatSize: Dp = 56.dp,
@@ -51,54 +66,52 @@ fun SeatGridWidget(
 
     }
 
-    val windowInfo = LocalWindowInfo.current
-    val screenWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
-    val columns = max(1, (screenWidth / (seatSize + seatSpacing)).toInt())
 
-    if (isUnifiedView || selectedShiftIds.size <= 1) {
-        SingleShiftSeatGrid(
-            shiftIds = selectedShiftIds,
-            allocations = allocations,
-            office = office,
-            selectedSeat = selectedShiftWithSeats.map { it.second }.toSet().toList().firstOrNull(),
-            onSeatSelected = {
 
-                selectedShiftIds.forEach { shiftId ->
-                    onSelectedShiftWithSeat(shiftId, it)
-                }
-            },
-            filter = filter,
-            seatSize = seatSize,
-            seatSpacing = seatSpacing,
-            columns = columns
-        )
-    } else {
-        Column {
-            selectedShiftIds.forEach { shiftId ->
-                Text(
-                    text = "Shift $shiftId",
-                    modifier = Modifier.padding(start = 8.dp, top = 12.dp),
-                    fontWeight = FontWeight.SemiBold
+    Column(modifier) {
+        if (isUnifiedView || availableShifts.size <= 1) {
+            SingleShiftSeatGrid(
+//            modifier = modifier,
+                shiftIds = availableShifts.map { it.id },
+                allocations = allocations,
+                totalSeatsCount = totalSeatsCount,
+                selectedSeat = selectedShiftWithSeats.map { it.second }.toSet().toList()
+                    .firstOrNull(),
+                onSeatSelected = {
+                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
+                },
+                filter = filter,
+                seatSize = seatSize,
+                seatSpacing = seatSpacing,
+            )
+
+        } else {
+            availableShifts.forEach { shift ->
+                SingleShiftHeader(
+                    shift,
+                    shiftId = shift.id
                 )
 
                 SingleShiftSeatGrid(
-                    shiftIds = listOf(shiftId),
+                    shiftIds = listOf(shift.id),
                     allocations = allocations,
-                    office = office,
-                    restrictForSelectedSeat = if (selectedSeatRestriction != null && selectedSeatRestriction.first != shiftId) {
+                    totalSeatsCount = totalSeatsCount,
+                    restrictForSelectedSeat = if (selectedSeatRestriction != null && selectedSeatRestriction.first != shift.id) {
                         selectedSeatRestriction.second
                     } else null,
-                    selectedSeat = selectedShiftWithSeats.firstOrNull { it.first == shiftId }?.second,
-                    onSeatSelected = {
-//                        if(selectedShiftIds.)
-                        selectedShiftIds.firstOrNull()?.let { shiftId ->
-                            onSelectedShiftWithSeat(shiftId, it)
-                        }
+                    selectedSeat = selectedShiftWithSeats.firstOrNull { it.first == shift.id }?.second,
+                    onSeatSelected = { it ->
+
+                        onSelectedShiftWithSeat(
+                            selectedShiftWithSeats
+                                .filter { it1 -> it1.second == it } + (shift.id to it))
+//                        availableShifts.firstOrNull()?.let { shiftId ->
+//                            onSelectedShiftWithSeat(shiftId, it)
+//                        }
                     },
                     filter = filter,
                     seatSize = seatSize,
                     seatSpacing = seatSpacing,
-                    columns = columns
                 )
             }
         }
@@ -107,19 +120,36 @@ fun SeatGridWidget(
 
 
 @Composable
+fun SingleShiftHeader(
+    initialShift: ShiftRM? = null,
+    shiftId: Int
+) {
+    var shift by rememberShiftById(shiftId, initialShift = initialShift)
+
+
+    Text(
+        text = "Shift : ${shift?.getDetailLine() ?: ""}",
+        modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+        style = TdResTextStyles.h6,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+
+}
+
+
+@Composable
 fun SingleShiftSeatGrid(
     shiftIds: List<Int>,
     allocations: List<SeatAllocationRM>,
-    office: OfficeRM,
+    totalSeatsCount: Int,
     selectedSeat: Int?,
     restrictForSelectedSeat: Int? = null,
     onSeatSelected: (Int) -> Unit,
     filter: SeatFilterOption,
     seatSize: Dp,
     seatSpacing: Dp,
-    columns: Int
 ) {
-    val totalSeats = office.totalSeat ?: 0
+//    val totalSeats = office.totalSeat ?: 0
 
     val allocatedSeats = remember(allocations, shiftIds) {
         allocations
@@ -132,10 +162,133 @@ fun SingleShiftSeatGrid(
             .toSet()
     }
 
-    val seats = remember(filter, allocatedSeats, totalSeats, restrictForSelectedSeat) {
+
+
+    val seats = remember(filter, allocatedSeats, totalSeatsCount, restrictForSelectedSeat) {
         when (filter) {
-            SeatFilterOption.ALL -> (1..totalSeats).toList()
-            SeatFilterOption.AVAILABLE -> (1..totalSeats).filterNot { allocatedSeats.contains(it) || (restrictForSelectedSeat != null && restrictForSelectedSeat != it) }
+            SeatFilterOption.ALL -> (1..totalSeatsCount).toList()
+            SeatFilterOption.AVAILABLE -> (1..totalSeatsCount).filterNot {
+                allocatedSeats.contains(
+                    it
+                ) || (restrictForSelectedSeat != null && restrictForSelectedSeat != it)
+            }
+
+            SeatFilterOption.ALLOCATED -> allocatedSeats.toList().sorted()
+        }
+    }
+    NonLazySeatGrid(
+        seats,
+        allocatedSeats,
+        selectedSeat,
+        restrictForSelectedSeat,
+        seatSize,
+        seatSpacing,
+        onSeatSelected
+    )
+
+}
+
+
+@Composable
+fun NonLazySeatGrid(
+    seats: List<Int>,
+    allocatedSeats: Set<Int>,
+    selectedSeat: Int?,
+    restrictForSelectedSeat: Int? = null,
+    seatSize: Dp,
+    seatSpacing: Dp,
+    onSeatSelected: (Int) -> Unit
+) {
+    var containerWidthDp by remember { mutableStateOf(0.dp) }
+
+    val density = LocalDensity.current
+    val columns = if (containerWidthDp > 0.dp) {
+        max(1, ((containerWidthDp + seatSpacing).div(seatSize + seatSpacing)).toInt())
+    } else 0
+
+    val actualSeatSize =
+    if(columns>0){
+
+        containerWidthDp.minus(seatSpacing.times(columns-1)).div(columns)
+
+
+    }else seatSize;
+
+
+    val rows = if(columns>0) seats.chunked(columns) else emptyList()
+    Column(
+        modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+            val widthPx = coordinates.size.width
+            containerWidthDp = with(density) { widthPx.toDp() }
+        },
+        verticalArrangement = Arrangement.spacedBy(seatSpacing),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+            rows.forEach { rowSeats ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(seatSpacing)
+                ) {
+                    rowSeats.forEach { seatNumber ->
+                        val state = when {
+                            selectedSeat == seatNumber -> SeatVisualState.SELECTED
+                            allocatedSeats.contains(seatNumber) -> SeatVisualState.ALLOCATED
+                            restrictForSelectedSeat != null && seatNumber != restrictForSelectedSeat -> SeatVisualState.DiSABLED
+                            else -> SeatVisualState.AVAILABLE
+                        }
+
+                        SeatBoxWidget(
+                            seatNumber = seatNumber,
+                            seatState = state,
+                            seatSize = actualSeatSize,
+                            onClick = {
+                                if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) onSeatSelected(seatNumber)
+                            }
+                        )
+                    }
+                }
+            }
+
+    }
+}
+
+
+@Composable
+fun SingleShiftSeatGridOld(
+    shiftIds: List<Int>,
+    allocations: List<SeatAllocationRM>,
+    totalSeatsCount: Int,
+    selectedSeat: Int?,
+    restrictForSelectedSeat: Int? = null,
+    onSeatSelected: (Int) -> Unit,
+    filter: SeatFilterOption,
+    seatSize: Dp,
+    seatSpacing: Dp,
+    columns: Int
+) {
+//    val totalSeats = office.totalSeat ?: 0
+
+    val allocatedSeats = remember(allocations, shiftIds) {
+        allocations
+            .filter { allocation ->
+                val seatShifts =
+                    allocation.shiftId?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList()
+                seatShifts.any { it in shiftIds }
+            }
+            .map { it.seatNumber }
+            .toSet()
+    }
+
+    val seats = remember(filter, allocatedSeats, totalSeatsCount, restrictForSelectedSeat) {
+        when (filter) {
+            SeatFilterOption.ALL -> (1..totalSeatsCount).toList()
+            SeatFilterOption.AVAILABLE -> (1..totalSeatsCount).filterNot {
+                allocatedSeats.contains(
+                    it
+                ) || (restrictForSelectedSeat != null && restrictForSelectedSeat != it)
+            }
+
             SeatFilterOption.ALLOCATED -> allocatedSeats.toList().sorted()
         }
     }
@@ -144,6 +297,7 @@ fun SingleShiftSeatGrid(
         columns = GridCells.Fixed(columns),
         verticalArrangement = Arrangement.spacedBy(seatSpacing),
         horizontalArrangement = Arrangement.spacedBy(seatSpacing),
+        userScrollEnabled = false,
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp)
@@ -171,73 +325,8 @@ fun SingleShiftSeatGrid(
 }
 
 
-@Composable
-fun SeatGridWidgetOld(
-    modifier: Modifier = Modifier,
-    office: OfficeRM,
-    allocations: List<SeatAllocationRM> = emptyList<SeatAllocationRM>(),
-    selectedShiftIds: List<Int> = emptyList<Int>(),
-    selectedSeat: Int? = null,
-    onSeatSelected: (Int) -> Unit = {},
-    filter: SeatFilterOption = SeatFilterOption.ALL,
-    seatSize: Dp = 56.dp,          // Size of each seat box (you can adjust as needed)
-    seatSpacing: Dp = 8.dp
-) {
-    val totalSeats = office.totalSeat ?: 0
-    val allocatedSeats = remember(allocations, selectedShiftIds) {
-        allocations
-            .filter { allocation ->
-                val seatShifts = allocation.shiftId?.split(",")
-                    ?.mapNotNull { it.toIntOrNull() } ?: emptyList()
-
-                seatShifts.any { it in selectedShiftIds }
-            }
-            .map { it.seatNumber }
-            .toSet()
-    }
-
-    val seats = remember(filter, allocatedSeats, totalSeats) {
-        when (filter) {
-            SeatFilterOption.ALL -> (1..totalSeats).toList()
-            SeatFilterOption.AVAILABLE -> (1..totalSeats).filterNot { allocatedSeats.contains(it) }
-            SeatFilterOption.ALLOCATED -> allocatedSeats.toList().sorted()
-        }
-    }
-
-    val windowInfo = LocalWindowInfo.current
-    val screenWidthPx = windowInfo.containerSize.width
-    val screenWidth = with(LocalDensity.current) { screenWidthPx.toDp() }
-
-    val columns = max(1, (screenWidth / (seatSize + seatSpacing)).toInt())
-
-
-    LazyVerticalGrid(
-        modifier = modifier.padding(8.dp),
-        columns = GridCells.Fixed(columns),
-        verticalArrangement = Arrangement.spacedBy(seatSpacing),
-        horizontalArrangement = Arrangement.spacedBy(seatSpacing),
-    ) {
-        seats.forEach { seatNumber ->
-            item {
-                val state = when {
-                    selectedSeat == seatNumber -> SeatVisualState.SELECTED
-                    allocatedSeats.contains(seatNumber) -> SeatVisualState.ALLOCATED
-                    else -> SeatVisualState.AVAILABLE
-                }
-
-                SeatBoxWidget(
-                    seatNumber = seatNumber,
-                    seatState = state,
-                    seatSize = seatSize,
-                    onClick = { if (state != SeatVisualState.ALLOCATED) onSeatSelected(seatNumber) }
-                )
-            }
-        }
-    }
-}
-
 @Preview(
-    heightDp = 1500
+    heightDp = 1800
 )
 @Composable
 fun SeatGridWidgetPreview() {
@@ -252,24 +341,32 @@ fun SeatGridWidgetPreview() {
         dynamicColor = false,
     ) {
 
-        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp32)) {
             SeatGridWidget(
-                office = DummyDataOffice.OFFICE
+                totalSeatsCount = 20
             )
 
             SeatGridWidget(
-                office = DummyDataOffice.OFFICE,
-                selectedShiftIds = listOf(204),
+                totalSeatsCount = 20,
+                availableShifts = DummyDataShift.SHIFTS.subList(0, 1),
                 allocations = listOf(DummyDataAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
 
                 )
 
             SeatGridWidget(
-                office = DummyDataOffice.OFFICE,
-                selectedShiftIds = listOf(204, 201),
+                totalSeatsCount = 20,
+                availableShifts = DummyDataShift.SHIFTS,
                 allocations = listOf(DummyDataAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
+                isUnifiedView = false
+
+            )
+            SeatGridWidget(
+                totalSeatsCount = 20,
+                availableShifts = DummyDataShift.SHIFTS,
+                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                selectedShiftWithSeats = listOf(Pair(204, 2), Pair(205, 2)),
                 isUnifiedView = false
 
             )

@@ -108,7 +108,13 @@ class LabsViewModel @Inject constructor(
         )
     }
 
-
+    fun navigateToSeatAllocationEdit(){
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.SeatAllocationEdit.route}753",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
 
 
 }

@@ -104,6 +104,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         },
         navigateToStudentEdit = {
             viewModel.navigateToStudentEdit()
+        },
+        navigateToSeatAllocationEdit = {
+            viewModel.navigateToSeatAllocationEdit()
         }
 
 
@@ -119,7 +122,8 @@ fun LabsScreen(
     navigateToOffice: () -> Unit = {},
     navigateToShiftEdit: () -> Unit = {},
     navigateToStudentDetails: () -> Unit = {},
-            navigateToStudentEdit: () -> Unit = {}
+            navigateToStudentEdit: () -> Unit = {},
+    navigateToSeatAllocationEdit: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -490,6 +494,26 @@ fun LabsScreen(
                 Text(text = "Shift Edit 204")
             }
 
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+            Button(
+                onClick = {
+
+
+                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
+                        "${NavDirectionsApp.OfficeEdit.route}92"
+                    )*/
+                    navigateToSeatAllocationEdit()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Seat Allocation 753")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
 
             Button(
                 onClick = {
@@ -581,7 +605,8 @@ fun LabsScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true,
+    heightDp = 2000)
 @Composable
 fun LabsPreview() {
     ParikshaProLibraryTheme(darkTheme = true) {

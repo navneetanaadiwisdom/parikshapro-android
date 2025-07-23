@@ -1,20 +1,121 @@
 package com.parikshapro.library.ui.pages.allocations.seats.edit.forms
 
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
+import timber.log.Timber
 
 
 /**
  * Created by Niraj on 22-07-2025
  */
 data class SeatAllocationFormState(
-    val student: StudentRM? = null,
-    val office: OfficeRM? = null,
+//    val student: StudentRM? = null,
+//    val office: OfficeRM? = null,
+    val studentId: Int? = null,
     val officeId: Int? = null,
     val selectedShiftIds: List<Int> = emptyList(),
     val seatNumber: Int? = null,
 
+    val initialStudentId: Int? =  null,
+    val initialShiftToSeat: List<Pair<Int, Int>> = emptyList(),
+
     val isEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
 ) {
+
+
+    fun isValid(): Boolean {
+        return studentId != null &&
+                officeId != null &&
+                selectedShiftIds.isNotEmpty() &&
+                seatNumber != null
+    }
+
+
+    fun isModified(seat: SeatAllocationRM?): Boolean {
+        return seat?.let {
+            studentId != initialStudentId ||
+                    officeId != it.officeId ||
+                    selectedShiftIds.toSet() != it.shiftId?.split(",")?.mapNotNull { it.toIntOrNull() }?.toSet() ||
+                    seatNumber != it.seatNumber
+        } ?: true
+    }
+
+    fun bind(
+        seat: SeatAllocationRM,
+    ): SeatAllocationFormState {
+        return copy(
+//            student = student,
+//            office = office,
+            studentId= seat.studentId,
+            initialStudentId= seat.studentId,
+            officeId = seat.officeId,
+            selectedShiftIds = seat.shiftId?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList(),
+            seatNumber = seat.seatNumber,
+            initialShiftToSeat = if (seat.shiftId != null && seat.seatNumber > 0)
+                seat.shiftId.split(",").mapNotNull { id ->
+                    id.toIntOrNull()?.let { it to seat.seatNumber }
+                } else emptyList()
+        )
+    }
+
+    fun toDto(): SeatAllocationEditDto? {
+        if (!isValid()) return null
+
+        return SeatAllocationEditDto(
+            studentId = studentId!!,
+            officeId = officeId!!,
+            shiftId = selectedShiftIds.joinToString(","),
+            seatNumber = seatNumber!!
+        )
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    fun setSelections(selectedShiftToSeats: List<Pair<Int, Int>>): SeatAllocationFormState {
+
+        Timber.d("setSelections : ${selectedShiftToSeats.toString()}")
+
+        val seatNumber = selectedShiftToSeats.firstOrNull()?.second;
+        if (seatNumber == null) {
+            return copy(
+                selectedShiftIds = emptyList(),
+                seatNumber = null
+            )
+        }
+        return copy(
+            selectedShiftIds = selectedShiftToSeats.filter { it.second == seatNumber }
+                .map { it.first },
+            seatNumber = seatNumber
+        )
+
+    }
+
+    fun getShiftsWithSeatSelections(): List<Pair<Int, Int>> {
+        if(seatNumber==null){
+            return emptyList()
+        }
+
+        return selectedShiftIds.map { it to seatNumber }
+
+    }
+
+
+
 }

@@ -11,6 +11,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -43,7 +44,14 @@ interface SeatAllocationsApiPoint {
 
 
     @Authorized
-    @PUT("library/seat/allocation")
+    @GET("library/seat/allocation/{id}")
+    suspend fun byId(
+        @Path("id") id: Int
+    ): Response<SeatAllocationRM>
+
+
+    @Authorized
+    @GET("library/seat/allocation")
     suspend fun getAllocations(): Response<List<SeatAllocationRM>>
 
 

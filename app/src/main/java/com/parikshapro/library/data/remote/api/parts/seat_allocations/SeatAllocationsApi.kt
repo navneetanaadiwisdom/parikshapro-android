@@ -21,6 +21,11 @@ class SeatAllocationsApi @Inject constructor(
     private val moshi: Moshi
 
 ) {
+
+    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.byId(id)  }
+    }
+
     suspend fun  create( editDto: SeatAllocationEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.create( editDto)  }
     }

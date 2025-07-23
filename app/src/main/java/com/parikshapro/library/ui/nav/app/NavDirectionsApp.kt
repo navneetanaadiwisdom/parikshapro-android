@@ -20,6 +20,7 @@ import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsPage
@@ -51,6 +52,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Offices : NavDirectionsApp("offices")
     object OfficeEdit : NavDirectionsApp("office_edit/")
     object Payments : NavDirectionsApp("payments")
+    object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
 
 }
 
@@ -160,6 +162,26 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         }
         composable(NavDirectionsApp.Payments.route) { PaymentsPage() }
 
+        composable(
+            "${NavDirectionsApp.SeatAllocationEdit.route}{id}",
+
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+
+            var id = it.arguments?.getString("id")
+
+            Timber.d("composable ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+
+            id = if (id?.isNotBlank() == true) id else null;
+            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+            SeatAllocationEditPage(hiltViewModel(it), id)
+        }
     }
 }
 

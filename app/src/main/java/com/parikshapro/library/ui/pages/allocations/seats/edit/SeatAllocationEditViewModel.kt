@@ -1,8 +1,332 @@
 package com.parikshapro.library.ui.pages.allocations.seats.edit
 
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
+import com.parikshapro.library.utils.getNonBlankOrNullString
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
+
 
 /**
  * Created by Niraj on 22-07-2025
  */
-class SeatAllocationEditViewModel {
+
+data class SeatAllocationEditUiState(
+    val state: Int = 0,
+    val seatAllocationId: Int? = null,
+
+    val seatAllocation: SeatAllocationRM? = null,
+
+    val office: OfficeRM? = null,
+    val shifts: List<ShiftRM> = emptyList(),
+
+    val allocations: List<SeatAllocationRM> = emptyList(),
+
+    val isInProgress: Boolean = false,
+    val isUpdated: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed()
+
+){
+
+}
+
+@HiltViewModel
+class SeatAllocationEditViewModel @Inject constructor(
+
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+//    val gamerBySelfUseCase: GamerBySelfUseCase,
+//    val mediaUploadImageUseCase: MediaUploadImageUseCase,
+//    val gamerUpdateUseCase: GamerUpdateUseCase,
+
+    @ApplicationContext var context: Context,
+
+    savedStateHandle: SavedStateHandle,
+    val allocationsRepository: SeatAllocationsRepository,
+    val sharedRepository: SharedRepository,
+
+    ) : ViewModel() {
+
+    var uiState by mutableStateOf(
+        SeatAllocationEditUiState(
+            seatAllocationId = savedStateHandle.getNonBlankOrNullString(
+                "id"
+            )?.toIntOrNull()
+        )
+    )
+        private set
+
+
+    var seatAllocationFormState = mutableStateOf(SeatAllocationFormState())
+
+
+//    val id: String? = savedStateHandle["id"]
+
+    init {
+        observeFormChanges()
+
+        viewModelScope.launch {
+            sharedRepository.selectedOfficeFlow.collect { result ->
+                uiState = uiState.copy(
+                    shifts = result?.shifts ?: emptyList(),
+                    office = result,
+
+//                    selectedOffice = result
+                )
+
+                if (result != null) {
+                    loadOfficeDetails()
+                }else {
+                   uiState = uiState.copy(
+                       allocations = emptyList()
+                   )
+
+                }
+
+
+                Timber.d("Office 1: .......... $result")
+
+
+            }
+        }
+
+    }
+
+    private fun observeFormChanges() {
+        viewModelScope.launch {
+            snapshotFlow { seatAllocationFormState.value }
+                .map { state ->
+
+                    formValidate(state, uiState.seatAllocation)
+
+
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    seatAllocationFormState.value = newState
+                }
+        }
+
+
+    }
+
+    fun formValidate(
+        state: SeatAllocationFormState,
+        office: SeatAllocationRM?
+    ): SeatAllocationFormState {
+
+        val isValid =
+            state.isValid()
+
+        val isModified = state.isModified(office) // If creating new, it's considered modified
+
+        return state.copy(
+
+            isEnabled = isValid && isModified,
+//                        usernameError = usernameError
+        )
+    }
+
+
+    fun loadStates() {
+
+        Timber.d("loadStates: ${uiState.seatAllocationId}")
+        viewModelScope.launch {
+            // loadSeatAllocation()
+            uiState = uiState.copy(isInProgress = true)
+            loadSeatAllocation()
+
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+    fun onPopBackStack(entry: NavBackStackEntry?) {
+        var resultArgs = if (uiState.isUpdated) {
+
+            SeatAllocationEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.seatAllocation,
+            )
+        } else {
+            SeatAllocationEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.seatAllocation,
+            )
+        }
+
+        entry?.savedStateHandle?.set(SeatAllocationEditResultArg.RESULT_KEY, resultArgs)
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(
+            result = getResultArgs(),
+            resultKey = SeatAllocationEditResultArg.RESULT_KEY
+        )
+
+    }
+
+    fun getResultArgs(): SeatAllocationEditResultArg {
+        return if (uiState.isUpdated) {
+
+            SeatAllocationEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.seatAllocation,
+            )
+        } else {
+            SeatAllocationEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.seatAllocation,
+            )
+        }
+    }
+
+    private fun bindForm(seatAllocation: SeatAllocationRM) {
+
+        seatAllocationFormState.value = seatAllocationFormState.value.bind(seatAllocation)
+    }
+
+    fun bFormSubmit() {
+        viewModelScope.launch {
+            var dto = seatAllocationFormState.value.toDto()
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: SeatAllocationRM? = null
+            if (uiState.seatAllocationId != null && dto != null) {
+                result = updateSeatAllocation(uiState.seatAllocationId!!, dto)
+            }
+            uiState = uiState.copy(
+                isInProgress = false,
+                seatAllocation = result ?: uiState.seatAllocation
+            )
+            result?.let {
+                seatAllocationFormState.value = formValidate(seatAllocationFormState.value, it)
+            }
+
+
+        }
+    }
+
+    private fun loadOfficeDetails() {
+        viewModelScope.launch {
+            loadAllocations()
+        }
+    }
+
+    /* ********************************************************************
+    *                              Domain
+    */
+
+    private suspend fun loadSeatAllocation() {
+        if (uiState.seatAllocationId == null) return;
+        var result = allocationsRepository.byId(uiState.seatAllocationId!!)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+            uiState = uiState.copy(
+                seatAllocation = result.value
+            )
+            bindForm(seatAllocation = result.value)
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+    private suspend fun loadAllocations() {
+        var officeId = uiState.office?.id;
+        if (officeId == null) return;
+        var result = allocationsRepository.getAllocations(officeId)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+
+            uiState = uiState.copy(
+                allocations = result.value
+            )
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+
+    private suspend fun updateSeatAllocation(
+        id: Int,
+        dto: SeatAllocationEditDto
+    ): SeatAllocationRM? {
+
+        var result = allocationsRepository.update(id, dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+
+    /*  *********************************************************
+     *
+     */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
+
 }

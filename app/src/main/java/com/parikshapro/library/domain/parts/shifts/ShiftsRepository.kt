@@ -12,11 +12,13 @@ import com.parikshapro.library.data.remote.api.parts.shifts.paging.ShiftPagingSo
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.collections.set
 
 
 /**
@@ -28,15 +30,22 @@ class ShiftsRepository @Inject constructor(
 //    private val mPreferenceStorage: PreferenceStorage,
 
 ) {
+    private val shiftCache = mutableMapOf<Int, ShiftRM>()
 
-    suspend fun byId(id: Int): DomainResult<ShiftRM> {
+    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<ShiftRM> {
+        if(isLocalFirst){
+            shiftCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
         Timber.d("byId")
-
         val apiResult = shiftsApi.getById(id)
         when (apiResult) {
             is ApiResult.Success -> {
-                val office = apiResult.data;
-                return DomainResult.Success(office)
+                val shift = apiResult.data;
+                shiftCache[shift.id] = shift
+                return DomainResult.Success(shift)
+
             }
 
             is ApiResult.Exception -> {
@@ -84,4 +93,6 @@ class ShiftsRepository @Inject constructor(
             pagingSourceFactory = { ShiftPagingSource(shiftsApi, officeId) }
         ).flow
     }
+
+
 }

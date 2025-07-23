@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import com.parikshapro.library.data.dummy.DummyDataOffice
+import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.di.entries.OfficesRepositoryEntryPoint
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
@@ -48,6 +50,8 @@ fun rememberOfficeById(officeId: Int?,
                 }
             }
         }
+    }else if(officeId!=null) {
+        officeState.value = DummyDataOffice.OFFICE
     }
 
     return officeState

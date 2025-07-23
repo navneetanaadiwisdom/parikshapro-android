@@ -12,20 +12,20 @@ import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormStat
  */
 data class StudentAddressFormState(
     val address: String = "", // "off1",
-val city: String = "",
-val state: String = "",
-val zipcode: String = "",
-val country: String = "",
+    val city: String = "",
+    val state: String = "",
+    val zipcode: String = "",
+    val country: String = "",
 
 
-val usernameError: String? = null,
-val isEnabled: Boolean = false,
-val submissionSuccess: Boolean = false
+    val usernameError: String? = null,
+    val isEnabled: Boolean = false,
+    val submissionSuccess: Boolean = false
 ) {
 
     fun isValid(): Boolean {
 
-        return   zipcode.isBlank() || zipcode.matches(Regex("^[1-9][0-9]{5}$"));
+        return zipcode.isBlank() || zipcode.matches(Regex("^[1-9][0-9]{5}$"));
 //        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
 //                zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }
@@ -37,7 +37,7 @@ val submissionSuccess: Boolean = false
                     city != (it.city ?: "") ||
                     state != (it.state ?: "") ||
                     zipcode != (it.zipcode ?: "") ||
-                    country != (it.country  ?: "")
+                    country != (it.country ?: "")
 
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()

@@ -25,21 +25,35 @@ class SeatAllocationsRepository  @Inject constructor(
 
     private val seatAllocationsByOfficeCache = mutableMapOf<Int, List<SeatAllocationRM>>()
 
-
-    suspend fun create( createDto: SeatAllocationEditDto): DomainResult<SeatAllocationRM> {
-
-        val apiResult = seatAllocationsApi.create(createDto)
-
+    suspend fun byId( id: Int): DomainResult<SeatAllocationRM> {
+        val apiResult = seatAllocationsApi.getById(id)
         when (apiResult) {
             is ApiResult.Success -> {
                 attachAllocation(apiResult.data)
                 return DomainResult.Success(apiResult.data)
             }
-
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
             }
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
 
+        return DomainResult.Failure(Throwable("some"))
+    }
+
+    suspend fun create( createDto: SeatAllocationEditDto): DomainResult<SeatAllocationRM> {
+
+        val apiResult = seatAllocationsApi.create(createDto)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                attachAllocation(apiResult.data)
+                return DomainResult.Success(apiResult.data)
+            }
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
             is ApiResult.Message -> {
                 return DomainResult.Failure(Throwable("${apiResult.message}"))
             }
@@ -99,6 +113,9 @@ class SeatAllocationsRepository  @Inject constructor(
 
 
     }
+
+
+
     suspend fun checkAvailability(reqDto: SeatAvailabilityReqDto): DomainResult<SeatAvailabilityResDto> {
 
         val apiResult = seatAllocationsApi.checkAvailability(reqDto)

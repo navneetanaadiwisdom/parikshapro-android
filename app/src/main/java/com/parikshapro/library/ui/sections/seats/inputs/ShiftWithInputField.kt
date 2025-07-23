@@ -1,0 +1,150 @@
+package com.parikshapro.library.ui.sections.seats.inputs
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
+import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
+import com.parikshapro.library.ui.sections.seats.box.SeatVisualState
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import timber.log.Timber
+
+
+/**
+ * Created by Niraj on 23-07-2025
+ */
+@Composable
+fun ShiftWithInputField(
+    shifts: List<ShiftRM> = emptyList(),
+    allocations: List<SeatAllocationRM> = emptyList(),
+    value: List<Pair<Int, Int>> = emptyList(),
+    initialValue: List<Pair<Int, Int>> = emptyList(),
+    totalSeatsCount: Int = 0,
+    onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
+) {
+    val windowInfo = LocalWindowInfo.current
+    val containerWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
+    Timber.d("container Info 1: ${containerWidth} ")
+
+    var expandedState by remember { mutableStateOf(false) }
+    LaunchedEffect(initialValue, value) {
+        if (initialValue.isEmpty() && value.isEmpty()) {
+            expandedState = true
+        }
+    }
+
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expandedState = !expandedState },
+        RoundedCornerShape(16.dp)
+    ) {
+
+        if (expandedState && totalSeatsCount > 0) {
+
+            SeatsSelectorWidget(
+                modifier = Modifier.fillMaxWidth(),
+                totalSeatsCount = totalSeatsCount, selectedShiftWithSeats = value,
+                onSelectedShiftWithSeat = onValueChange,
+                availableShifts = shifts,
+                allocations = allocations
+
+            )
+
+        } else {
+            Row(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+
+                    if (value.isNotEmpty()) {
+
+
+                        SeatBoxWidget(
+                            seatState = SeatVisualState.SELECTED,
+                            seatNumber = value.firstOrNull()?.second ?: 0
+                        )
+                    } else {
+                        Text("No seat selected")
+                    }
+                }
+
+                if (value.toSet() != initialValue.toSet()) {
+                    IconButton(onClick = { onValueChange.invoke(initialValue.toList()) }) {
+//                Box(Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Default.Refresh,
+//                        modifier = Modifier.align(alignment = Alignment.Center),
+                            contentDescription = "Refresh Seat"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+
+@Preview()
+@Composable
+fun SeatInputFieldPreview() {
+
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(
+        darkTheme = true,
+
+        dynamicColor = false,
+    ) {
+
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
+            ShiftWithInputField(totalSeatsCount = 20)
+            ShiftWithInputField(
+                totalSeatsCount = 20,
+                value = listOf(Pair(204, 12))
+            )
+            ShiftWithInputField(
+                totalSeatsCount = 20,
+
+                initialValue = listOf(Pair(204, 12))
+            )
+            ShiftWithInputField(
+                totalSeatsCount = 20,
+                value = listOf(Pair(204, 12)),
+
+                initialValue = listOf(Pair(204, 12))
+            )
+        }
+    }
+}

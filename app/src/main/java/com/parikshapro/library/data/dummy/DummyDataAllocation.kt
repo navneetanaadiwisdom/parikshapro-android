@@ -23,8 +23,8 @@ object DummyDataAllocation {
     )
 
     val FORM_EDIT = SeatAllocationFormState(
-        office = DummyDataOffice.OFFICE,
-        student = DummyDataStudent.STUDENT,
+//        office = DummyDataOffice.OFFICE,
+        studentId = DummyDataStudent.STUDENT.id,
         officeId = DummyDataOffice.OFFICE.id,
         selectedShiftIds = listOf(204),
         seatNumber = 4,
