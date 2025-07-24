@@ -18,10 +18,12 @@ data class SeatAllocationFormState(
     val selectedShiftIds: List<Int> = emptyList(),
     val seatNumber: Int? = null,
 
+    val initialAllocationId: Int? =  null,
     val initialStudentId: Int? =  null,
     val initialShiftToSeat: List<Pair<Int, Int>> = emptyList(),
 
     val isEnabled: Boolean = false,
+    val isDeleteEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
 ) {
 
@@ -31,6 +33,11 @@ data class SeatAllocationFormState(
                 officeId != null &&
                 selectedShiftIds.isNotEmpty() &&
                 seatNumber != null
+    }
+
+    fun isForDelete(): Boolean {
+        return initialAllocationId != null &&
+                (selectedShiftIds.isEmpty() || seatNumber==null)
     }
 
 
@@ -49,8 +56,9 @@ data class SeatAllocationFormState(
         return copy(
 //            student = student,
 //            office = office,
-            studentId= seat.studentId,
+            initialAllocationId= seat.seatAllocationId,
             initialStudentId= seat.studentId,
+            studentId= seat.studentId,
             officeId = seat.officeId,
             selectedShiftIds = seat.shiftId?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList(),
             seatNumber = seat.seatNumber,

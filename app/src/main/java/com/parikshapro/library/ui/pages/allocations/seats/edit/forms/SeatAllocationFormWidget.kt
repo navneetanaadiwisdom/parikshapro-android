@@ -37,6 +37,7 @@ import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithInputField
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.chips.InputChipSelectableWidget
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
@@ -55,7 +56,8 @@ fun SeatAllocationFormWidget(
     onStudentRefresh: () -> Unit = {},
     onSeatRefresh: () -> Unit = {},
     onCancel: () -> Unit = {},
-    onSubmit: () -> Unit = {}
+    onSubmit: () -> Unit = {},
+    onDelete:  () -> Unit = {}
 ) {
     val showStudentSelector = remember { mutableStateOf(false) }
 
@@ -106,10 +108,15 @@ fun SeatAllocationFormWidget(
                         Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                IconButton(onClick = {
-                    showStudentSelector.value = true
-                }) {
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Refresh Student")
+                if(formState.value.initialStudentId==null) {
+                    IconButton(onClick = {
+                        showStudentSelector.value = true
+                    }) {
+                        Icon(
+                            Icons.Default.KeyboardArrowDown,
+                            contentDescription = "Refresh Student"
+                        )
+                    }
                 }
             }
         }
@@ -168,6 +175,7 @@ fun SeatAllocationFormWidget(
 
 
 
+
         )
 //        OutlinedCard(
 //            modifier = Modifier.fillMaxWidth(),
@@ -193,12 +201,22 @@ fun SeatAllocationFormWidget(
 //            }
 //        }
 
-        SubmitButtonWidget(
-            submitLabel = "Save",
-            isSubmitEnabled = formState.value.isEnabled,
-            onSubmit = onSubmit
+        if(formState.value.isDeleteEnabled){
+            DeleteButtonWidget(
+                submitLabel = "Delete",
+                isDeleteEnabled = formState.value.isDeleteEnabled,
+                onDelete = onDelete
 
-        )
+            )
+        }else {
+
+            SubmitButtonWidget(
+                submitLabel = "Save",
+                isSubmitEnabled = formState.value.isEnabled,
+                onSubmit = onSubmit
+
+            )
+        }
     }
 }
 

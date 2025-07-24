@@ -17,6 +17,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
@@ -118,6 +119,21 @@ class SeatAllocationEditViewModel @Inject constructor(
 
     }
 
+
+
+    fun loadStates() {
+
+        Timber.d("loadStates: ${uiState.seatAllocationId}")
+        viewModelScope.launch {
+            // loadSeatAllocation()
+            uiState = uiState.copy(isInProgress = true)
+            loadSeatAllocation()
+
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+
     private fun observeFormChanges() {
         viewModelScope.launch {
             snapshotFlow { seatAllocationFormState.value }
@@ -149,22 +165,72 @@ class SeatAllocationEditViewModel @Inject constructor(
         return state.copy(
 
             isEnabled = isValid && isModified,
+            isDeleteEnabled = state.isForDelete()
 //                        usernameError = usernameError
         )
     }
 
 
-    fun loadStates() {
 
-        Timber.d("loadStates: ${uiState.seatAllocationId}")
+
+
+
+    private fun bindForm(seatAllocation: SeatAllocationRM) {
+
+        seatAllocationFormState.value = seatAllocationFormState.value.bind(seatAllocation)
+    }
+
+    fun bFormSubmit() {
         viewModelScope.launch {
-            // loadSeatAllocation()
+            var dto = seatAllocationFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
-            loadSeatAllocation()
 
-            uiState = uiState.copy(isInProgress = false)
+            var result: SeatAllocationRM? = null
+            if (uiState.seatAllocationId != null && dto != null) {
+                result = updateSeatAllocation(uiState.seatAllocationId!!, dto)
+            }
+            uiState = uiState.copy(
+                isInProgress = false,
+                seatAllocation = result ?: uiState.seatAllocation
+            )
+            result?.let {
+                seatAllocationFormState.value = formValidate(seatAllocationFormState.value, it)
+            }
+
+
         }
     }
+
+
+
+
+    private fun loadOfficeDetails() {
+        viewModelScope.launch {
+            loadAllocations()
+        }
+    }
+
+//    private fun onStudentSelected(student: StudentRM) {
+//
+//        if(seatAllocationFormState.value.studentId==student.id) {
+//        return;
+//        }
+//
+//        uiState = uiState.copy(
+//            seatAllocation = student.seatAllocation,
+//            seatAllocationId = student.seatAllocation?.seatAllocationId
+//        )
+//        bindForm(seatAllocation = student.seatAllocation)
+//
+//        viewModelScope.launch {
+//            loadAllocations()
+//        }
+//    }
+
+    /* ***********************************************************************8*
+     *              navigation
+     *
+     */
 
     fun onPopBackStack(entry: NavBackStackEntry?) {
         var resultArgs = if (uiState.isUpdated) {
@@ -205,39 +271,6 @@ class SeatAllocationEditViewModel @Inject constructor(
             )
         }
     }
-
-    private fun bindForm(seatAllocation: SeatAllocationRM) {
-
-        seatAllocationFormState.value = seatAllocationFormState.value.bind(seatAllocation)
-    }
-
-    fun bFormSubmit() {
-        viewModelScope.launch {
-            var dto = seatAllocationFormState.value.toDto()
-            uiState = uiState.copy(isInProgress = true)
-
-            var result: SeatAllocationRM? = null
-            if (uiState.seatAllocationId != null && dto != null) {
-                result = updateSeatAllocation(uiState.seatAllocationId!!, dto)
-            }
-            uiState = uiState.copy(
-                isInProgress = false,
-                seatAllocation = result ?: uiState.seatAllocation
-            )
-            result?.let {
-                seatAllocationFormState.value = formValidate(seatAllocationFormState.value, it)
-            }
-
-
-        }
-    }
-
-    private fun loadOfficeDetails() {
-        viewModelScope.launch {
-            loadAllocations()
-        }
-    }
-
     /* ********************************************************************
     *                              Domain
     */

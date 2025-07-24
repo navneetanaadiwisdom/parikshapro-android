@@ -33,6 +33,7 @@ import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
 import com.parikshapro.library.ui.sections.seats.box.SeatVisualState
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.CloseButtonWidget
 import timber.log.Timber
 
 
@@ -48,16 +49,21 @@ fun ShiftWithInputField(
     totalSeatsCount: Int = 0,
     onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
 ) {
-    val windowInfo = LocalWindowInfo.current
-    val containerWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
-    Timber.d("container Info 1: ${containerWidth} ")
 
-    var expandedState by remember { mutableStateOf(false) }
-    LaunchedEffect(initialValue, value) {
-        if (initialValue.isEmpty() && value.isEmpty()) {
-            expandedState = true
-        }
+
+    // Derived initial state (expanded if both lists are empty)
+    val shouldStartExpanded = remember(initialValue, value) {
+        initialValue.isEmpty() && value.isEmpty()
     }
+
+
+    var expandedState  by remember(shouldStartExpanded)  { mutableStateOf(false) }
+//    LaunchedEffect(initialValue, value) {
+//        if (initialValue.isEmpty() && value.isEmpty()) {
+//            expandedState = true
+//        }
+//    }
+
 
     OutlinedCard(
         modifier = Modifier
@@ -73,7 +79,20 @@ fun ShiftWithInputField(
                 totalSeatsCount = totalSeatsCount, selectedShiftWithSeats = value,
                 onSelectedShiftWithSeat = onValueChange,
                 availableShifts = shifts,
-                allocations = allocations
+                allocations = allocations,
+                showFilter = false,
+                leadingHeader = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        CloseButtonWidget(
+                            onClick = {
+                                expandedState = !expandedState
+
+                            }
+                        )
+                        Text("Select Seat")
+                    }
+                }
 
             )
 

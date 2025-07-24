@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.CloseButtonWidget
 
 
 /**
@@ -46,32 +49,48 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun SeatFilterToggleWidget(
     modifier: Modifier = Modifier,
 
+    showFilter: Boolean =  true,
     selectedFilter: SeatFilterOption,
     onFilterChanged: (SeatFilterOption) -> Unit ={},
     isUnifiedView: Boolean = false,
     onViewToggle: (Boolean) -> Unit = {},
+    leadingHeader: @Composable (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
+            .fillMaxWidth()
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        // Seat Filter Options (All, Available, Filled)
-        FlowRow (
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
-        ) {
-            FilterChip("All", selectedFilter == SeatFilterOption.ALL) {
-                onFilterChanged(SeatFilterOption.ALL)
+
+        leadingHeader?.let{
+            it()
+        }
+
+        if(showFilter) {
+            // Seat Filter Options (All, Available, Filled)
+            FlowRow(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
+            ) {
+                FilterChip("All", selectedFilter == SeatFilterOption.ALL) {
+                    onFilterChanged(SeatFilterOption.ALL)
+                }
+                FilterChip("Available", selectedFilter == SeatFilterOption.AVAILABLE) {
+                    onFilterChanged(SeatFilterOption.AVAILABLE)
+                }
+                FilterChip("Filled", selectedFilter == SeatFilterOption.ALLOCATED) {
+                    onFilterChanged(SeatFilterOption.ALLOCATED)
+                }
+
             }
-            FilterChip("Available", selectedFilter == SeatFilterOption.AVAILABLE) {
-                onFilterChanged(SeatFilterOption.AVAILABLE)
-            }
-            FilterChip("Filled", selectedFilter == SeatFilterOption.ALLOCATED) {
-                onFilterChanged(SeatFilterOption.ALLOCATED)
-            }
+        }else {
+
+            Spacer(modifier.width(2.dp))
+
+//            IconButton() {  }
 
         }
 
@@ -206,6 +225,11 @@ fun SeatFilterToggleWidgetPreview() {
 
             SeatFilterToggleWidget(
                 selectedFilter = SeatFilterOption.ALL
+            )
+
+            SeatFilterToggleWidget(
+                selectedFilter = SeatFilterOption.ALL,
+                showFilter = false
             )
 
         }

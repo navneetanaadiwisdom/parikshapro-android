@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.sections.seats
 
+import android.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +38,9 @@ fun SeatsSelectorWidget(
     modifier: Modifier = Modifier,
     totalSeatsCount: Int,
     allocations: List<SeatAllocationRM> = emptyList(),
+    showFilter: Boolean =  true,
+
+    leadingHeader: @Composable (() -> Unit)? = null,
 //    availableShiftIds: List<Int>  = emptyList(),
 
     availableShifts: List<ShiftRM> = emptyList(),
@@ -53,19 +57,23 @@ fun SeatsSelectorWidget(
 
 
     Column(modifier = modifier) {
+
+
         SeatFilterToggleWidget(
+            showFilter=showFilter,
+            leadingHeader=leadingHeader,
             selectedFilter = selectedFilter,
             onFilterChanged = { selectedFilter = it },
             isUnifiedView = isUnifiedView,
             onViewToggle = { isUnifiedView = it },
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+//        Spacer(modifier = Modifier.height(8.dp))
 
         SeatGridWidget(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp),
+                .padding( 12.dp),
             totalSeatsCount = totalSeatsCount,
             allocations = allocations,
             availableShifts = availableShifts,

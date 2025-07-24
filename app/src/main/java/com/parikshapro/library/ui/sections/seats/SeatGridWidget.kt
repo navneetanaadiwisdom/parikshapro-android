@@ -77,8 +77,17 @@ fun SeatGridWidget(
                 totalSeatsCount = totalSeatsCount,
                 selectedSeat = selectedShiftWithSeats.map { it.second }.toSet().toList()
                     .firstOrNull(),
-                onSeatSelected = {
-                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
+//                onSeatSelected = {
+//                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
+//                },
+                onSeatToggled = { it, isSelected ->
+
+                    if (isSelected) {
+                        onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
+                    } else {
+                        onSelectedShiftWithSeat(emptyList())
+                    }
+
                 },
                 filter = filter,
                 seatSize = seatSize,
@@ -100,14 +109,28 @@ fun SeatGridWidget(
                         selectedSeatRestriction.second
                     } else null,
                     selectedSeat = selectedShiftWithSeats.firstOrNull { it.first == shift.id }?.second,
-                    onSeatSelected = { it ->
+//                    onSeatSelected = { it ->
+//
+//                        onSelectedShiftWithSeat(
+//                            selectedShiftWithSeats
+//                                .filter { it1 -> it1.second == it } + (shift.id to it))
+//
+//                    },
+                    onSeatToggled = { it, isSelected ->
 
-                        onSelectedShiftWithSeat(
-                            selectedShiftWithSeats
-                                .filter { it1 -> it1.second == it } + (shift.id to it))
-//                        availableShifts.firstOrNull()?.let { shiftId ->
-//                            onSelectedShiftWithSeat(shiftId, it)
-//                        }
+                        if (isSelected) {
+
+                            Timber.d("onSeatToggled: ${it} ${isSelected} ${shift.id}")
+                            onSelectedShiftWithSeat(
+                                selectedShiftWithSeats
+                                    .filter { it1 ->  (it1.first != shift.id && it1.second == it) } + (shift.id to it))
+                        } else {
+
+                            onSelectedShiftWithSeat(
+                                selectedShiftWithSeats
+                                    .filter { it1 -> it1.first != shift.id })
+                      }
+
                     },
                     filter = filter,
                     seatSize = seatSize,
@@ -144,7 +167,8 @@ fun SingleShiftSeatGrid(
     totalSeatsCount: Int,
     selectedSeat: Int?,
     restrictForSelectedSeat: Int? = null,
-    onSeatSelected: (Int) -> Unit,
+    onSeatSelected: (Int) -> Unit = {},
+    onSeatToggled: (seat: Int, isSelected: Boolean) -> Unit = { seat, isSelected -> },
     filter: SeatFilterOption,
     seatSize: Dp,
     seatSpacing: Dp,
@@ -161,7 +185,6 @@ fun SingleShiftSeatGrid(
             .map { it.seatNumber }
             .toSet()
     }
-
 
 
     val seats = remember(filter, allocatedSeats, totalSeatsCount, restrictForSelectedSeat) {
@@ -183,7 +206,9 @@ fun SingleShiftSeatGrid(
         restrictForSelectedSeat,
         seatSize,
         seatSpacing,
-        onSeatSelected
+//        onSeatSelected,
+        onSeatToggled = onSeatToggled
+
     )
 
 }
@@ -197,7 +222,8 @@ fun NonLazySeatGrid(
     restrictForSelectedSeat: Int? = null,
     seatSize: Dp,
     seatSpacing: Dp,
-    onSeatSelected: (Int) -> Unit
+    onSeatSelected: (Int) -> Unit = {},
+    onSeatToggled: (seat: Int, isSelected: Boolean) -> Unit = { seat, isSelected -> }
 ) {
     var containerWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -207,48 +233,54 @@ fun NonLazySeatGrid(
     } else 0
 
     val actualSeatSize =
-    if(columns>0){
+        if (columns > 0) {
 
-        containerWidthDp.minus(seatSpacing.times(columns-1)).div(columns)
-
-
-    }else seatSize;
+            containerWidthDp.minus(seatSpacing.times(columns - 1)).div(columns)
 
 
-    val rows = if(columns>0) seats.chunked(columns) else emptyList()
+        } else seatSize;
+
+
+    val rows = if (columns > 0) seats.chunked(columns) else emptyList()
     Column(
-        modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
-            val widthPx = coordinates.size.width
-            containerWidthDp = with(density) { widthPx.toDp() }
-        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coordinates ->
+                val widthPx = coordinates.size.width
+                containerWidthDp = with(density) { widthPx.toDp() }
+            },
         verticalArrangement = Arrangement.spacedBy(seatSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-            rows.forEach { rowSeats ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(seatSpacing)
-                ) {
-                    rowSeats.forEach { seatNumber ->
-                        val state = when {
-                            selectedSeat == seatNumber -> SeatVisualState.SELECTED
-                            allocatedSeats.contains(seatNumber) -> SeatVisualState.ALLOCATED
-                            restrictForSelectedSeat != null && seatNumber != restrictForSelectedSeat -> SeatVisualState.DiSABLED
-                            else -> SeatVisualState.AVAILABLE
-                        }
-
-                        SeatBoxWidget(
-                            seatNumber = seatNumber,
-                            seatState = state,
-                            seatSize = actualSeatSize,
-                            onClick = {
-                                if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) onSeatSelected(seatNumber)
-                            }
-                        )
+        rows.forEach { rowSeats ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(seatSpacing)
+            ) {
+                rowSeats.forEach { seatNumber ->
+                    val state = when {
+                        selectedSeat == seatNumber -> SeatVisualState.SELECTED
+                        allocatedSeats.contains(seatNumber) -> SeatVisualState.ALLOCATED
+                        restrictForSelectedSeat != null && seatNumber != restrictForSelectedSeat -> SeatVisualState.DiSABLED
+                        else -> SeatVisualState.AVAILABLE
                     }
+
+                    SeatBoxWidget(
+                        seatNumber = seatNumber,
+                        seatState = state,
+                        seatSize = actualSeatSize,
+                        onClick = {
+
+                            if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) onSeatToggled(
+                                seatNumber,
+                                selectedSeat != seatNumber
+                            )
+                        }
+                    )
                 }
             }
+        }
 
     }
 }

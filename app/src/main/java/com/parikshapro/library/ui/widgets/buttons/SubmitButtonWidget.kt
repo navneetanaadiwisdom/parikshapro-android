@@ -25,9 +25,10 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 @Composable
 fun SubmitButtonWidget(
     isSubmitEnabled : Boolean = false,
+
     submitLabel: String = "Submit",
     onCancel: () -> Unit = {},
-    onSubmit: () -> Unit = {}
+    onSubmit: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -57,25 +58,29 @@ fun SubmitButtonWidget(
                 style = TdResTextStyles.button,)
         }
 
-        Button(
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = Color.White.copy(alpha = 0.9f),
-                disabledContentColor = Color.White.copy(alpha = 0.48f),
-                disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-            ),
-            modifier = Modifier
-                .height(TdResDimens.dp48)
-                .defaultMinSize(minWidth = TdResDimens.dp132),
-            shape = RoundedCornerShape(TdResDimens.dp20),
-            enabled = isSubmitEnabled,
 
-            onClick = onSubmit,
-        ) {
-            Text(submitLabel, color = Color.White,
+            Button(
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White.copy(alpha = 0.9f),
+                    disabledContentColor = Color.White.copy(alpha = 0.48f),
+                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
+                ),
+                modifier = Modifier
+                    .height(TdResDimens.dp48)
+                    .defaultMinSize(minWidth = TdResDimens.dp132),
+                shape = RoundedCornerShape(TdResDimens.dp20),
+                enabled = isSubmitEnabled,
 
-                style = TdResTextStyles.button,)
-        }
+                onClick = onSubmit,
+            ) {
+                Text(
+                    submitLabel, color = Color.White,
+
+                    style = TdResTextStyles.button,
+                )
+            }
+
     }
 
 }
