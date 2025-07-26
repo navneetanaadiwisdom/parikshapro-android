@@ -15,15 +15,12 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -34,14 +31,13 @@ import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
 import com.parikshapro.library.ui.sections.seats.box.SeatVisualState
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.CloseButtonWidget
-import timber.log.Timber
 
 
 /**
  * Created by Niraj on 23-07-2025
  */
 @Composable
-fun ShiftWithInputField(
+fun ShiftWithSeatInputField(
     shifts: List<ShiftRM> = emptyList(),
     allocations: List<SeatAllocationRM> = emptyList(),
     value: List<Pair<Int, Int>> = emptyList(),
@@ -137,7 +133,7 @@ fun ShiftWithInputField(
 
 @Preview()
 @Composable
-fun SeatInputFieldPreview() {
+fun ShiftWithSeatInputFieldPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -148,17 +144,17 @@ fun SeatInputFieldPreview() {
     ) {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
-            ShiftWithInputField(totalSeatsCount = 20)
-            ShiftWithInputField(
+            ShiftWithSeatInputField(totalSeatsCount = 20)
+            ShiftWithSeatInputField(
                 totalSeatsCount = 20,
                 value = listOf(Pair(204, 12))
             )
-            ShiftWithInputField(
+            ShiftWithSeatInputField(
                 totalSeatsCount = 20,
 
                 initialValue = listOf(Pair(204, 12))
             )
-            ShiftWithInputField(
+            ShiftWithSeatInputField(
                 totalSeatsCount = 20,
                 value = listOf(Pair(204, 12)),
 

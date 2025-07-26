@@ -19,4 +19,10 @@ data class SeatAllocationRM(
     val validTo: String?,// null,
     val validFrom: String?,// null,
     val isActive: Boolean,// true
-) : Parcelable
+) : Parcelable {
+    fun getShiftIds(): List<Int> {
+        return shiftId?.split(",")?.mapNotNull { id ->
+            id.toIntOrNull()
+        } ?: emptyList()
+    }
+}

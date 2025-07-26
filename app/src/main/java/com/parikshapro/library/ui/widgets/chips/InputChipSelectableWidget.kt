@@ -12,6 +12,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -29,13 +30,25 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun InputChipSelectableWidget(
+    modifier: Modifier= Modifier,
     selected: Boolean,
     onClick: () -> Unit = {},
     label: String? = "",
+    enabled: Boolean = true,
+    disableLabel: String = ""
 ) {
 
+    var extendedLabel = label ?: ""
+    if(!enabled && disableLabel.isNotEmpty()){
+        extendedLabel += " $disableLabel"
+
+    }
+
     FilterChip(
+        modifier =modifier,
+
         selected = selected,
+        enabled = enabled,
 //    leadingIcon = if(selected),
         onClick = onClick,
         colors = FilterChipDefaults.filterChipColors(
@@ -46,6 +59,7 @@ fun InputChipSelectableWidget(
             ),
             labelColor = MaterialTheme.colorScheme.onSurface,
             containerColor = Color.Transparent,
+            disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(0.1f)
 
             ),
 
@@ -64,12 +78,13 @@ fun InputChipSelectableWidget(
         shape = RoundedCornerShape(12.dp),
         border = FilterChipDefaults.filterChipBorder(
             selected = selected,
-            enabled = true,
+            enabled = enabled,
+
 
             borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
         ),
         label = {
-            Text(label ?: "", style = TdResTextStyles.h6Medium)
+            Text(extendedLabel, style = TdResTextStyles.h6Medium)
         },
 
         )
@@ -88,7 +103,8 @@ fun InputChipSelectableWidgetPreview() {
         dynamicColor = false,
     ) {
 
-        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12),
+            horizontalAlignment = Alignment.Start) {
             InputChipSelectableWidget(
                 selected = true,
                 label = "s"
@@ -97,7 +113,16 @@ fun InputChipSelectableWidgetPreview() {
 
             InputChipSelectableWidget(
                 selected = false,
+                label = "s",
+                enabled = false,
+                disableLabel = " Booked"
+
+            )
+
+            InputChipSelectableWidget(
+                selected = true,
                 label = "s"
+
 
             )
 

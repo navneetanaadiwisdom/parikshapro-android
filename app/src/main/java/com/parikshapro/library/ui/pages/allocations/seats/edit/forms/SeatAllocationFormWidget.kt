@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,8 @@ import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithInputField
+import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
+import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -132,27 +132,37 @@ fun SeatAllocationFormWidget(
         )
 
         // Shifts Selection
-        Text(
-            "Shift",
-            style = TdResTextStyles.h6,
-            color = MaterialTheme.colorScheme.onSurface
-        )
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            shifts.forEach { shift ->
-                val selected = formState.value.selectedShiftIds.contains(shift.id)
-                InputChipSelectableWidget(
-                    selected = selected,
-//                    leadingIcon = if(selected),
-                    onClick = {
-                        val updated = formState.value.selectedShiftIds.toMutableList()
-                        if (selected) updated.remove(shift.id) else updated.add(shift.id)
-                        formState.value = formState.value.copy(selectedShiftIds = updated)
-                    },
-                    label = shift.getTimeRange()
-                )
-            }
-        }
+        ShiftsInputField(
+            shifts = shifts,
+            allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
+            initialValue = formState.value.initialShiftToSeat,
+            value =formState.value.getShiftsWithSeatSelections(),
+            onValueChange =  {
+                formState.value = formState.value.setSelections(it)
+            },
+        )
+//        Text(
+//            "Shift",
+//            style = TdResTextStyles.h6,
+//            color = MaterialTheme.colorScheme.onSurface
+//        )
+//
+//        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+//            shifts.forEach { shift ->
+//                val selected = formState.value.selectedShiftIds.contains(shift.id)
+//                InputChipSelectableWidget(
+//                    selected = selected,
+////                    leadingIcon = if(selected),
+//                    onClick = {
+//                        val updated = formState.value.selectedShiftIds.toMutableList()
+//                        if (selected) updated.remove(shift.id) else updated.add(shift.id)
+//                        formState.value = formState.value.copy(selectedShiftIds = updated)
+//                    },
+//                    label = shift.getTimeRange()
+//                )
+//            }
+//        }
 
         // Seat
         Text(
@@ -161,7 +171,7 @@ fun SeatAllocationFormWidget(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        ShiftWithInputField(
+        ShiftWithSeatInputField(
 
             value = formState.value.getShiftsWithSeatSelections(),
             totalSeatsCount = office?.totalSeat?:0,
