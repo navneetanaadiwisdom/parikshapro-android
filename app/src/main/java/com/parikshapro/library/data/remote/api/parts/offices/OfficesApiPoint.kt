@@ -3,7 +3,9 @@ package com.parikshapro.library.data.remote.api.parts.offices
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
+import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.payments.PaymentRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -39,5 +41,14 @@ interface OfficesApiPoint {
         @Body body: Map<String,@JvmSuppressWildcards Any?>
 //        @Body() editDto: OfficeEditDto
     ): Response<OfficeRM>
+
+
+
+    @Authorized
+    @GET("library/office/payment/setting")
+    suspend fun getPaymentSetting(
+        @Query("officeId") officeId: Int,
+        @Query("paymentType") paymentType: String
+    ): Response<OfficePaymentSettingRM>
 
 }

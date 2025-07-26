@@ -34,6 +34,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
+import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -57,21 +58,21 @@ fun SeatAllocationFormWidget(
     onSeatRefresh: () -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
-    onDelete:  () -> Unit = {}
+    onDelete: () -> Unit = {}
 ) {
-    val showStudentSelector = remember { mutableStateOf(false) }
+//    val showStudentSelector = remember { mutableStateOf(false) }
 
     val student by rememberStudentById(formState.value.studentId)
     val office by rememberOfficeById(formState.value.officeId)
-    if (showStudentSelector.value) {
-        StudentSelectorModal(
-            student = student,
-            onDone = { selectedStudent ->
-                formState.value = formState.value.copy(studentId = selectedStudent?.id)
-                showStudentSelector.value = false
-            }
-        )
-    }
+//    if (showStudentSelector.value) {
+//        StudentSelectorModal(
+//            student = student,
+//            onDone = { selectedStudent ->
+//                formState.value = formState.value.copy(studentId = selectedStudent?.id)
+//                showStudentSelector.value = false
+//            }
+//        )
+//    }
 
     Column(
         modifier = modifier
@@ -80,46 +81,56 @@ fun SeatAllocationFormWidget(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         // Student Info
-        OutlinedCard(
-            modifier = Modifier.fillMaxWidth(),
-            RoundedCornerShape(16.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .padding(12.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
 
-                if (student != null) {
-                    StudentAvatarWidget(
-                        size = 40.dp,
-                        photoPath = student?.photoPath,
-                        name = student?.getFullName()
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = student?.getFirstAndLastName() ?: "Select Student",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    student?.let {
-                        Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-                if(formState.value.initialStudentId==null) {
-                    IconButton(onClick = {
-                        showStudentSelector.value = true
-                    }) {
-                        Icon(
-                            Icons.Default.KeyboardArrowDown,
-                            contentDescription = "Refresh Student"
-                        )
-                    }
-                }
+        StudentInputField(
+            value = student,
+            initialValueId = formState.value.initialStudentId,
+            onValueChange = {
+                formState.value = formState.value.copy(studentId = it?.id)
             }
-        }
+
+
+        )
+//        OutlinedCard(
+//            modifier = Modifier.fillMaxWidth(),
+//            RoundedCornerShape(16.dp)
+//        ) {
+//            Row(
+//                modifier = Modifier
+//                    .padding(12.dp)
+//                    .fillMaxWidth(),
+//                horizontalArrangement = Arrangement.spacedBy(12.dp),
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//
+//                if (student != null) {
+//                    StudentAvatarWidget(
+//                        size = 40.dp,
+//                        photoPath = student?.photoPath,
+//                        name = student?.getFullName()
+//                    )
+//                }
+//                Column(Modifier.weight(1f)) {
+//                    Text(
+//                        text = student?.getFirstAndLastName() ?: "Select Student",
+//                        style = MaterialTheme.typography.titleMedium
+//                    )
+//                    student?.let {
+//                        Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
+//                    }
+//                }
+//                if (formState.value.initialStudentId == null) {
+//                    IconButton(onClick = {
+//                        showStudentSelector.value = true
+//                    }) {
+//                        Icon(
+//                            Icons.Default.KeyboardArrowDown,
+//                            contentDescription = "Refresh Student"
+//                        )
+//                    }
+//                }
+//            }
+//        }
 
         // Office
         TdOutlinedTextField(
@@ -137,8 +148,8 @@ fun SeatAllocationFormWidget(
             shifts = shifts,
             allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
             initialValue = formState.value.initialShiftToSeat,
-            value =formState.value.getShiftsWithSeatSelections(),
-            onValueChange =  {
+            value = formState.value.getShiftsWithSeatSelections(),
+            onValueChange = {
                 formState.value = formState.value.setSelections(it)
             },
         )
@@ -174,7 +185,7 @@ fun SeatAllocationFormWidget(
         ShiftWithSeatInputField(
 
             value = formState.value.getShiftsWithSeatSelections(),
-            totalSeatsCount = office?.totalSeat?:0,
+            totalSeatsCount = office?.totalSeat ?: 0,
             shifts = shifts,
             allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
             initialValue = formState.value.initialShiftToSeat,
@@ -183,10 +194,7 @@ fun SeatAllocationFormWidget(
             },
 
 
-
-
-
-        )
+            )
 //        OutlinedCard(
 //            modifier = Modifier.fillMaxWidth(),
 //            RoundedCornerShape(16.dp)
@@ -211,14 +219,14 @@ fun SeatAllocationFormWidget(
 //            }
 //        }
 
-        if(formState.value.isDeleteEnabled){
+        if (formState.value.isDeleteEnabled) {
             DeleteButtonWidget(
                 submitLabel = "Delete",
                 isDeleteEnabled = formState.value.isDeleteEnabled,
                 onDelete = onDelete
 
             )
-        }else {
+        } else {
 
             SubmitButtonWidget(
                 submitLabel = "Save",

@@ -18,7 +18,7 @@ import java.util.Locale
 data class PaymentRM(
     val paymentId: Int,
     val transactionId: String,
-    val transactionAmount: Int,
+    val transactionAmount: Double,
     val paymentMode: String,
     val paymentDate: String,
     val studentId: Int,

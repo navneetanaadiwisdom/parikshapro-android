@@ -15,11 +15,13 @@ object DataConstants {
     object Pagination {
         const val PAGE_SIZE = 20
     }
+
     object Authorization {
         const val HEADER_X_AUTH_TOKEN = "X-Auth-Token" //Token.X_AUTH_TOKEN
         const val HEADER_X_LIBRARY_TENANT = "X-Library-Tenant"// Token.X_LIBRARY_TENANT
 
     }
+
     object TokenType {
         const val AUTH_IN_TENANT = "AUTH_IN_TENANT"
         const val ONLY_TENANT = "ONLY_TENANT"
@@ -29,6 +31,30 @@ object DataConstants {
         const val TYPE_PHOTO = "photo"
         const val TYPE_GOVT_ID = "govtId"
         const val TYPE_SIGNATURE = "signature"
+    }
+
+    object Payment {
+
+
+        const val MODE_CASH = "CASH"
+        const val MODE_UPI = "UPI"
+
+        const val TYPE_MONTHLY_FEE = "MONTHLY_FEE"
+        const val TYPE_LOCKER_FEE = "LOCKER_FEE"
+        const val TYPE_REGISTRATION_FEE = "REGISTRATION_FEE"
+
+
+
+        val MODE_LABELS = listOf(
+            MODE_CASH to "Cash",
+            MODE_UPI to "UPI"
+        )
+
+        val TYPE_LABELS = listOf(
+            TYPE_REGISTRATION_FEE to "Registration Fee",
+            TYPE_MONTHLY_FEE to "Monthly Fee",
+            TYPE_LOCKER_FEE to "Locker Fee",
+        )
     }
 
 
@@ -76,7 +102,6 @@ object DataConstants {
             "Puducherry"
         )
     }
-
 
 
 }

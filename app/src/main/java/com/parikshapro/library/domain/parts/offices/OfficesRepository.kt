@@ -13,6 +13,7 @@ import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAlloca
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -40,8 +41,6 @@ class OfficesRepository @Inject constructor(
         private set
 
 
-
-
     var mOfficeTotal = 0
 
     private val officeCache = mutableMapOf<Int, OfficeRM>()
@@ -50,7 +49,7 @@ class OfficesRepository @Inject constructor(
     suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<OfficeRM> {
         Timber.d("byId")
 
-        if(isLocalFirst){
+        if (isLocalFirst) {
             officeCache[id]?.let {
                 return DomainResult.Success(it)
             }
@@ -81,12 +80,14 @@ class OfficesRepository @Inject constructor(
     suspend fun update(id: Int, updateDto: OfficeEditDto): DomainResult<OfficeRM> {
 
         if (updateDto.exClearTotalLocker || updateDto.totalLocker != null) {
-           val lockerCheckResult = canChangeLockerAllocation(
+            val lockerCheckResult = canChangeLockerAllocation(
                 officeId = id,
-                dto = LockerAllocationCheckDto(if (updateDto.exClearTotalLocker) 0 else updateDto.totalLocker?:0)
+                dto = LockerAllocationCheckDto(
+                    if (updateDto.exClearTotalLocker) 0 else updateDto.totalLocker ?: 0
+                )
             )
 
-            if(lockerCheckResult is DomainResult.Failure){
+            if (lockerCheckResult is DomainResult.Failure) {
                 return DomainResult.Failure(
                     lockerCheckResult.throwable
                 )
@@ -96,10 +97,10 @@ class OfficesRepository @Inject constructor(
         if (updateDto.totalSeat != null) {
             val lockerCheckResult = canChangeSeatAllocation(
                 officeId = id,
-                dto = SeatAllocationCheckDto( updateDto.totalSeat)
+                dto = SeatAllocationCheckDto(updateDto.totalSeat)
             )
 
-            if(lockerCheckResult is DomainResult.Failure){
+            if (lockerCheckResult is DomainResult.Failure) {
                 return DomainResult.Failure(
                     lockerCheckResult.throwable
                 )
@@ -157,7 +158,32 @@ class OfficesRepository @Inject constructor(
 
     }
 
-    suspend fun canChangeSeatAllocation(
+    suspend fun getPaymentSetting(
+        officeId: Int,
+        paymentType: String
+    ): DomainResult<OfficePaymentSettingRM> {
+
+        val apiResult = officesApi.getPaymentSetting(officeId, paymentType)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+    private suspend fun canChangeSeatAllocation(
         officeId: Int,
         dto: SeatAllocationCheckDto
     ): DomainResult<Boolean> {
@@ -181,7 +207,7 @@ class OfficesRepository @Inject constructor(
     }
 
 
-    suspend fun canChangeLockerAllocation(
+    private suspend fun canChangeLockerAllocation(
         officeId: Int,
         dto: LockerAllocationCheckDto
     ): DomainResult<Boolean> {
