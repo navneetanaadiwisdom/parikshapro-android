@@ -37,16 +37,18 @@ fun PaymentModeInputField (
 
     ) {
     var expandedState by remember { mutableStateOf(false) }
-
+    val selectedLabel = remember(value) {
+        DataConstants.Payment.MODE_LABELS.find { it.first == value }?.second ?: value
+    }
     Box(modifier = modifier) {
         TdOutlinedTextField(
 //                    modifier = Modifier.weight(1f),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expandedState = true },
-            label = "Payment Type",
+            label = "Mode",
             disableClick = true,
-            value = value,
+            value = selectedLabel,
             onValueChange = {
 //                        formState.value =
 //                            formState.value.copy(state = it.trimStart().trimEnd())
@@ -65,7 +67,7 @@ fun PaymentModeInputField (
                 DropdownMenuItem(
                     text = { Text(option.second) },
                     onClick = {
-                        Timber.d("expandedGender ${expandedState}")
+//                        Timber.d(" ${expandedState}")
                         onValueChange.invoke( option.first)
                         expandedState = false
                     }

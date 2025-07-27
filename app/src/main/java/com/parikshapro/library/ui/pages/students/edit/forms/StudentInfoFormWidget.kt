@@ -73,18 +73,18 @@ fun StudentInfoFormWidget(
             .fillMaxWidth()
             .padding(24.dp)
     ) {
-        
+
         Text("Basic Info", style = TdResTextStyles.h4, color = MaterialTheme.colorScheme.onSurface)
 
         Spacer(Modifier.height(8.dp))
 
         ImagePickerWidget(
             size = TdResDimens.dp108,
-            imageUrl = if(formState.value.photoPath?.isNotBlank() ==  true) DataConstants.URLS.PHOTO + formState.value.photoPath else null,
+            imageUrl = if (formState.value.photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + formState.value.photoPath else null,
             imageUri = formState.value.avatarUri,
 
             onPicked = {
-                if(it!=null) {
+                if (it != null) {
                     Timber.d("Image Picked ${it.path}")
                     formState.value = formState.value.copy(
                         avatarUri = it,
@@ -199,7 +199,7 @@ fun StudentInfoFormWidget(
                             sameAsContact = it,
                             whatsAppContact = if (it) formState.value.contact else formState.value.whatsAppContactFromServer,
 
-                        )
+                            )
 
                 }
             )
@@ -321,10 +321,8 @@ fun StudentInfoFormWidget(
             onValueChange = {
                 formState.value =
                     formState.value.copy(registrationDate = it)
-
-            },
-
-            )
+            }
+        )
 
         Spacer(Modifier.height(16.dp))
 
@@ -396,7 +394,6 @@ fun StudentInfoFormWidget(
         // 🔘 Locker Switch
 
 
-
         SubmitButtonWidget(
             submitLabel = "Save",
             isSubmitEnabled = formState.value.isEnabled,
@@ -413,8 +410,10 @@ fun StudentInfoFormWidget(
     }
 }
 
-@Preview(showBackground = true,
-    heightDp = 1200)
+@Preview(
+    showBackground = true,
+    heightDp = 1200
+)
 @Composable
 fun StudentInfoFormWidgetPreview() {
     var state = remember {

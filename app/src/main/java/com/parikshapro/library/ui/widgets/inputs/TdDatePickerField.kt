@@ -55,9 +55,6 @@ fun TdDatePickerField (
 
 
                 },
-//                { _, selectedHour, selectedMinute ->
-//                    onValueChange(DateTimeEntity(selectedHour, selectedMinute))
-//                },
                 year,
                 month,
                 dayOfMonth

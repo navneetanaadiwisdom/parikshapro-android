@@ -20,6 +20,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,11 +30,15 @@ import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormWidget
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.payments.inputs.PaymentModeInputField
 import com.parikshapro.library.ui.sections.payments.inputs.PaymentTypeInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
+import com.parikshapro.library.ui.widgets.inputs.TdDateRangePickerField
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 
 
@@ -84,37 +89,58 @@ fun PaymentFormWidget(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
-        PaymentTypeInputField(
-            value = formState.value.paymentType,
-            onValueChange = {
-                formState.value = formState.value.copy(
-                    paymentType = it
-                )
-            }
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+        ) {
+            PaymentTypeInputField(modifier = Modifier.weight(3f),
+                value = formState.value.paymentType,
+                onValueChange = {
+                    formState.value = formState.value.copy(
+                        paymentType = it
+                    )
+                }
+
+            )
+
+            PaymentModeInputField(modifier = Modifier.weight(2f),
+                value = formState.value.paymentMode,
+                onValueChange = {
+                    formState.value = formState.value.copy(
+                        paymentMode = it
+                    )
+                }
+
+            )
+        }
+
+        TdDateRangePickerField(
+            modifier = Modifier.fillMaxWidth(),
+            label = "Payment Date",
+
+            startDate = formState.value.validFrom,
+            endDate = formState.value.validTo,
+            onDateRangeChange = {
+                    from, to ->
+                formState.value =
+                    formState.value.copy(validFrom = from, validTo = to)
+            }
         )
 
-//        ExposedDropdownMenuBoxWithOptions(
-//            label = "Mode",
-//            options = listOf("CASH", "UPI", "CARD"),
-//            selected = state.paymentMode,
-//            onSelected = {
-//                formState.value = state.copy(paymentMode = it)
-//            }
-//        )
 
-//
-//        Spacer(Modifier.height(16.dp))
-//
-//        // Mode
-//        ExposedDropdownMenuBoxWithOptions(
-//            label = "Mode",
-//            options = listOf("CASH", "UPI", "CARD"),
-//            selected = state.paymentMode,
-//            onSelected = {
-//                formState.value = state.copy(paymentMode = it)
-//            }
-//        )
+        TdDatePickerField(
+            modifier = Modifier.fillMaxWidth(),
+            label = "Payment Date",
+
+            value = formState.value.paymentDate,
+            onValueChange = {
+                formState.value =
+                    formState.value.copy(paymentDate = it)
+            }
+        )
+
 //
 //        Spacer(Modifier.height(16.dp))
 //

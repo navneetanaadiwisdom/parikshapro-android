@@ -36,7 +36,9 @@ fun PaymentTypeInputField(
 
     ) {
     var expandedState by remember { mutableStateOf(false) }
-
+    val selectedLabel = remember(value) {
+        DataConstants.Payment.TYPE_LABELS.find { it.first == value }?.second ?: value
+    }
     Box(modifier = modifier) {
         TdOutlinedTextField(
 //                    modifier = Modifier.weight(1f),
@@ -45,12 +47,9 @@ fun PaymentTypeInputField(
                 .clickable { expandedState = true },
             label = "Payment Type",
             disableClick = true,
-            value = value,
+            value = selectedLabel,
+
             onValueChange = {
-//                        formState.value =
-//                            formState.value.copy(state = it.trimStart().trimEnd())
-//                text = it
-//                it.toIntOrNull()?.let(onValueChange)
             },
             trailingIcon = {
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null)
@@ -64,7 +63,7 @@ fun PaymentTypeInputField(
                 DropdownMenuItem(
                     text = { Text(option.second) },
                     onClick = {
-                        Timber.d("expandedGender ${expandedState}")
+//                        Timber.d("expandedGender ${expandedState}")
                         onValueChange.invoke( option.first)
                         expandedState = false
                     }
