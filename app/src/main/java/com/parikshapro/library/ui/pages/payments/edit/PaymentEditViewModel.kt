@@ -1,0 +1,427 @@
+package com.parikshapro.library.ui.pages.payments.edit
+
+import android.content.Context
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.students.StudentsRepository
+import com.parikshapro.library.domain.parts.upload.UploadImageRepository
+import com.parikshapro.library.types.offices.OfficePaymentSettingRM
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
+import com.parikshapro.library.utils.getNonBlankOrNullString
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
+
+
+/**
+ * Created by Niraj on 28-07-2025
+ */
+
+
+data class PaymentEditUiState(
+    val state: Int = 0,
+    val paymentId: Int? = null,
+    val studentId: Int? = null,
+
+    val payment: PaymentRM? = null,
+    val student: StudentRM? = null,
+    val lastPayment: PaymentRM? = null,
+    val office: OfficeRM? = null,
+    val shifts: List<ShiftRM> = emptyList(),
+
+    val isInProgress: Boolean = false,
+    val isUpdated: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed()
+)
+
+@HiltViewModel
+class PaymentEditViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    @ApplicationContext var context: Context,
+    savedStateHandle: SavedStateHandle,
+    val paymentsRepository: PaymentsRepository,
+    val officesRepository: OfficesRepository,
+    val studentsRepository: StudentsRepository,
+    val sharedRepository: SharedRepository,
+) : ViewModel() {
+
+    var uiState by mutableStateOf(
+        PaymentEditUiState(
+            paymentId = savedStateHandle.getNonBlankOrNullString(
+                "id"
+            )?.toIntOrNull(),
+            studentId = savedStateHandle.getNonBlankOrNullString(
+                "studentId"
+            )?.toIntOrNull(),
+        )
+    )
+        private set
+
+
+    var paymentFormState = mutableStateOf(PaymentFormState())
+
+    init {
+        observeFormChanges()
+
+        viewModelScope.launch {
+            sharedRepository.selectedOfficeFlow.collect { result ->
+                uiState = uiState.copy(
+                    shifts = result?.shifts ?: emptyList(),
+                    office = result,
+
+//                    selectedOffice = result
+                )
+//                paymentFormState.value = paymentFormState.value.copy(officeId = result?.id)
+                result?.let { paymentFormState.value = paymentFormState.value.bindOffice(it) }
+
+                loadPaymentTypeSetting(paymentFormState.value.paymentType)
+
+//                if (result != null) {
+//                    loadOfficeDetails()
+//                }else {
+//                    uiState = uiState.copy(
+//                        allocations = emptyList()
+//                    )
+//
+//                }
+
+
+                Timber.d("Office 1: .......... $result")
+
+
+            }
+        }
+
+    }
+
+
+    fun loadStates() {
+
+//        Timber.d("loadStates: ${uiState.seatAllocationId}")
+        /*viewModelScope.launch {
+            // loadSeatAllocation()
+            uiState = uiState.copy(isInProgress = true)
+            loadSeatAllocation()
+
+            uiState = uiState.copy(isInProgress = false)
+        }*/
+
+        viewModelScope.launch {
+            // loadSeatAllocation()
+            uiState = uiState.copy(isInProgress = true)
+//            loadSeatAllocation()
+            paymentFormState.value = paymentFormState.value.copy(
+                uiState.studentId,
+                initialStudentId = uiState.studentId
+            )
+            loadStudent()
+            loadLastPayment()
+
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+
+    private fun observeFormChanges() {
+        viewModelScope.launch {
+            snapshotFlow { paymentFormState.value }
+                .map { state ->
+                    formValidate(state, uiState.payment)
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    paymentFormState.value = newState
+                    Timber.d("#101 observeFormChanges collect: ${newState}")
+
+//             TODO       loadPaymentTypeSetting(paymentFormState.value.paymentType)
+                }
+        }
+
+
+    }
+
+
+    fun formValidate(
+        state: PaymentFormState,
+        payment: PaymentRM?
+    ): PaymentFormState {
+
+        val isValid =
+            state.isValid()
+
+
+        val isModified = state.isModified(payment) // If creating new, it's considered modified
+
+        Timber.d("formValidate: ${isValid} , ${isModified}")
+        Timber.d("formValidate 2: ${state}")
+
+        return state.copy(
+
+            isEnabled = isValid && isModified,
+//            isDeleteEnabled = state.isForDelete()
+//                        usernameError = usernameError
+        )
+    }
+
+
+    private fun bindForm(payment: PaymentRM) {
+
+        paymentFormState.value = paymentFormState.value.bind(payment)
+    }
+
+    private fun bindForm(student: StudentRM) {
+
+        paymentFormState.value = paymentFormState.value.bindStudent(student)
+    }
+
+
+    fun bFormSubmit() {
+        viewModelScope.launch {
+            var dto = paymentFormState.value.toDto()
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: PaymentRM? = null
+            if (uiState.paymentId == null && dto != null) {
+                result = createPayment(dto)
+            }
+            uiState = uiState.copy(
+                isInProgress = false,
+                payment = result ?: uiState.payment
+            )
+            result?.let {
+                paymentFormState.value = formValidate(paymentFormState.value, it)
+            }
+        }
+    }
+
+
+    private fun addPaymentSetting(setting: OfficePaymentSettingRM) {
+        paymentFormState.value = paymentFormState.value.addPaymentSetting(setting)
+    }
+
+    fun onPaymentTypeChanged(paymentType: String) {
+        paymentFormState.value = paymentFormState.value.copy(paymentType = paymentType)
+        if (paymentFormState.value.paymentTypeSettings[paymentType] == null && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE) {
+            viewModelScope.launch { loadPaymentTypeSetting(paymentType) }
+        } else {
+            paymentFormState.value = paymentFormState.value.updateAmountForPaymentType(paymentType)
+        }
+    }
+
+    /* **************************************************************************************
+    *                                       navigation
+    */
+
+    fun onPopBackStack(entry: NavBackStackEntry?) {
+        var resultArgs = if (uiState.isUpdated) {
+
+            PaymentEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.payment,
+            )
+        } else {
+            PaymentEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.payment,
+            )
+        }
+
+        entry?.savedStateHandle?.set(PaymentEditResultArg.RESULT_KEY, resultArgs)
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(
+            result = getResultArgs(),
+            resultKey = PaymentEditResultArg.RESULT_KEY
+        )
+
+    }
+
+    fun getResultArgs(): PaymentEditResultArg {
+        return if (uiState.isUpdated) {
+
+            PaymentEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.payment,
+            )
+        } else {
+            PaymentEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
+                data = uiState.payment,
+            )
+        }
+    }
+
+    /* ********************************************************************
+   *                              Domain
+   */
+
+    private suspend fun loadPaymentTypeSetting(paymentType: String) {
+
+//        if (paymentType != null || uiState.office == null) return;
+
+        if(paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) return;
+
+        val result = officesRepository.getPaymentSetting(
+            uiState.office!!.id,
+            paymentType
+        )
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+            addPaymentSetting(result.value)
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+    private suspend fun loadLastPayment() {
+        if (uiState.studentId == null) return;
+        var result = paymentsRepository.lastByStudentIdPreferredType(
+            uiState.studentId!!,
+            paymentFormState.value.paymentType.ifBlank { null })
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+            uiState = uiState.copy(
+                lastPayment = result.value
+            )
+//            bindForm(payment = result.value)
+        } else {
+            if (result is DomainResult.Failure) {
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+    private suspend fun loadStudent() {
+        if (uiState.studentId == null) return;
+        var result = studentsRepository.byId(
+            uiState.studentId!!,
+            false
+        )
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+            uiState = uiState.copy(
+                student = result.value
+            )
+            bindForm(student = result.value)
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+    /* private suspend fun loadAllocations() {
+         var officeId = uiState.office?.id;
+         if (officeId == null) return;
+         var result = paymentsRepository.getAllocations(officeId)
+
+         if (result is DomainResult.Success) {
+             Timber.d("loadSeatAllocation: ${result.value}")
+
+             uiState = uiState.copy(
+                 allocations = result.value
+             )
+
+         } else {
+             if (result is DomainResult.Failure) {
+
+                 result.throwable?.printStackTrace()
+ //                uiState.eventSnackbar
+                 result.throwable?.message?.let { triggerEventSnackbar(it) }
+             }
+         }
+     }*/
+
+
+    private suspend fun createPayment(
+        dto: PaymentEditDto
+    ): PaymentRM? {
+
+        var result = paymentsRepository.create(dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadSeatAllocation: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+
+    /*  *********************************************************
+     *
+     */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
+
+
+}
+
+

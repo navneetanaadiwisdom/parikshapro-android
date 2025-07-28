@@ -2,10 +2,13 @@ package com.parikshapro.library.ui.pages.payments.edit.forms
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
+import com.parikshapro.library.types.offices.OfficePaymentSettingRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
-import java.time.LocalDate
+import timber.log.Timber
 import java.util.Date
 
 
@@ -19,15 +22,19 @@ data class PaymentFormState(
     val seatNumber: Int? = null,
     val lockerNumber: Int? = null,
 
+    val selectedShiftIds: List<Int> = emptyList(),
     val transactionAmount: Double? = null,
     val paymentMode: String = DataConstants.Payment.MODE_CASH,
     val paymentDate: Date? = null,
     val validFrom: Date? = null,
     val validTo: Date? = null,
     val paymentType: String = DataConstants.Payment.TYPE_MONTHLY_FEE,
+    val office: OfficeRM? = null,
+
+    val paymentTypeSettings: Map<String, OfficePaymentSettingRM> = mapOf(),
 
     val initialPaymentId: Int? = null,
-    val initialStudentId: Int? =  null,
+    val initialStudentId: Int? = null,
 
     val isEnabled: Boolean = false,
     val submissionSuccess: Boolean = false,
@@ -37,7 +44,8 @@ data class PaymentFormState(
     fun isValid(): Boolean {
         return studentId != null &&
                 officeId != null &&
-                shiftId != null &&
+                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE)
+                        || (paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE)) &&
                 transactionAmount != null &&
                 paymentDate != null &&
                 validFrom != null &&
@@ -48,7 +56,7 @@ data class PaymentFormState(
     fun isModified(payment: PaymentRM?): Boolean {
         return payment?.let {
             studentId != initialStudentId ||
-            studentId != it.studentId ||
+                    studentId != it.studentId ||
                     officeId != it.officeId ||
                     shiftId != it.shiftId ||
                     seatNumber != it.seatNumber ||
@@ -67,6 +75,7 @@ data class PaymentFormState(
             studentId = payment.studentId,
             officeId = payment.officeId,
             shiftId = payment.shiftId,
+            selectedShiftIds = payment.getShiftIds(),
             seatNumber = payment.seatNumber,
             lockerNumber = payment.lockerNumber,
             transactionAmount = payment.transactionAmount,
@@ -79,6 +88,38 @@ data class PaymentFormState(
         )
     }
 
+    fun bindStudent(student: StudentRM): PaymentFormState {
+        return copy(
+            studentId = student.id,
+            initialPaymentId = student.id,
+//            officeId = student.officeId,
+            shiftId = student.seatAllocation?.shiftId,
+            selectedShiftIds = student.seatAllocation?.getShiftIds() ?: emptyList(),
+            seatNumber = student.seatAllocation?.seatNumber,
+            lockerNumber = student.lockerAllocation?.lockerNumber,
+//            transactionAmount = transactionAmount.transactionAmount,
+//            paymentMode = payment.paymentMode,
+//            paymentDate = payment.paymentDate.fromIsoToDateOrNull(),
+//            validFrom = payment.validFrom.fromIsoToDateOrNull(),
+//            validTo = payment.validTo.fromIsoToDateOrNull(),
+//            paymentType = payment.paymentType,
+//            initialPaymentId = payment.paymentId
+        ).updateAmountForPaymentTypeInternal(
+            paymentType
+        )
+    }
+
+    fun bindOffice(office: OfficeRM): PaymentFormState {
+
+        var result = copy(office = office, officeId = office.id)
+            .updateAmountForPaymentTypeInternal(
+                paymentType
+            )
+        Timber.d("#101 bindOffice: ${result}")
+        return  result
+
+    }
+
     fun toDto(): PaymentEditDto {
         return PaymentEditDto(
             studentId = studentId!!,
@@ -86,12 +127,53 @@ data class PaymentFormState(
             shiftId = shiftId!!,
             seatNumber = seatNumber,
             lockerNumber = lockerNumber,
-            transactionAmount = transactionAmount?:0.0,
+            transactionAmount = transactionAmount ?: 0.0,
             paymentMode = paymentMode,
             paymentDate = paymentDate?.toIsoStringOrNull(),
             validFrom = validFrom?.toIsoStringOrNull(),
             validTo = validTo?.toIsoStringOrNull(),
             paymentType = paymentType
         )
+    }
+
+    fun addPaymentSetting(setting: OfficePaymentSettingRM): PaymentFormState {
+        var updated =
+            copy(paymentTypeSettings = paymentTypeSettings + (setting.paymentType!! to setting))
+
+        if (paymentType == setting.paymentType) {
+            return updated.updateAmountForPaymentTypeInternal(paymentType)
+        }
+        return updated
+
+    }
+
+
+    fun bindSettings(paymentTypeSettings: Map<String, OfficePaymentSettingRM>): PaymentFormState {
+        return copy(paymentTypeSettings = paymentTypeSettings).updateAmountForPaymentTypeInternal(
+            paymentType
+        )
+    }
+
+
+    fun updateAmountForPaymentType(paymentType: String): PaymentFormState {
+        return updateAmountForPaymentTypeInternal(paymentType)
+    }
+
+    private fun updateAmountForPaymentTypeInternal(paymentType: String): PaymentFormState {
+        Timber.d("#101 updateAmountForPaymentTypeInternal 1: ${paymentType}")
+        if (paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) {
+            var result = copy(
+                transactionAmount = selectedShiftIds.sumOf { shiftId ->
+                    office?.shifts?.firstOrNull { it.id == shiftId }?.amountPerMonth ?: 0.0
+                })
+
+            Timber.d("#101 updateAmountForPaymentTypeInternal 2: ${result.transactionAmount} ${office}")
+            return result;
+        }
+        val setting = paymentTypeSettings[paymentType]
+        if (setting != null) {
+            return copy( transactionAmount =  setting.amount)
+        }
+        return this
     }
 }

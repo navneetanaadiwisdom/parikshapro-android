@@ -43,7 +43,7 @@ object DummyDataStudent {
         bloodGroup = "A+",
         guardianEmergencyContact = "9876543210",
         status = "NEW",
-        officeId = 92,
+//        officeId = 92,
         seatAllocation = SeatAllocationRM(
             seatAllocationId = 753,
             studentId = 962,
@@ -90,7 +90,7 @@ object DummyDataStudent {
         bloodGroup = "A+",
         guardianEmergencyContact = "9876543210",
         status = "NEW",
-        officeId = 92,
+//        officeId = 92,
         seatAllocation = null,
         lockerAllocation = null
     )

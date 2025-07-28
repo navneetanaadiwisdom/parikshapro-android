@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.students.parts
+package com.parikshapro.library.ui.sections.students.parts
 
 
 import androidx.compose.foundation.background
@@ -49,6 +49,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun StudentSeatAllocationCard(
+    modifier: Modifier = Modifier,
     student: StudentRM,
     onAssignLibraryClick: () -> Unit = {},
 ) {
@@ -56,7 +57,7 @@ fun StudentSeatAllocationCard(
 
     if (student.seatAllocation != null) {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(TdResDimens.dp20))
                 .background(
@@ -132,7 +133,7 @@ fun StudentSeatAllocationCard(
                 ) {
                     shifts.forEach { shift ->
                         Text(
-                            text = "${shift.shiftName}",
+                            text = "${shift.shiftName} ${shift.getTimeRange()}",
 
 //                            text = "${shift.startTime} – ${shift.endTime}",
                             modifier = Modifier

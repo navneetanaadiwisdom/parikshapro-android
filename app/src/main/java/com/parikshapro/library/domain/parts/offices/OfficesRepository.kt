@@ -41,9 +41,12 @@ class OfficesRepository @Inject constructor(
         private set
 
 
+
     var mOfficeTotal = 0
 
     private val officeCache = mutableMapOf<Int, OfficeRM>()
+
+
 
 
     suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<OfficeRM> {

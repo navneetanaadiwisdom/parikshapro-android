@@ -60,7 +60,7 @@ data class SeatAllocationFormState(
             initialStudentId= seat.studentId,
             studentId= seat.studentId,
             officeId = seat.officeId,
-            selectedShiftIds = seat.shiftId?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList(),
+            selectedShiftIds = seat.getShiftIds(),
             seatNumber = seat.seatNumber,
             initialShiftToSeat = if (seat.shiftId != null && seat.seatNumber > 0)
                 seat.shiftId.split(",").mapNotNull { id ->

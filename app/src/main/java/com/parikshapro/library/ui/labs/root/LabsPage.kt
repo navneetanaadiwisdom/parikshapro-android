@@ -107,6 +107,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         },
         navigateToSeatAllocationEdit = {
             viewModel.navigateToSeatAllocationEdit()
+        },
+        navigateToPaymentEdit = {
+            viewModel.navigateToPaymentEdit()
         }
 
 
@@ -123,7 +126,8 @@ fun LabsScreen(
     navigateToShiftEdit: () -> Unit = {},
     navigateToStudentDetails: () -> Unit = {},
             navigateToStudentEdit: () -> Unit = {},
-    navigateToSeatAllocationEdit: () -> Unit = {}
+    navigateToSeatAllocationEdit: () -> Unit = {},
+    navigateToPaymentEdit:() -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -526,6 +530,20 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Payments")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+
+            Button(
+                onClick = {
+                    navigateToPaymentEdit()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Payment Edit 962")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

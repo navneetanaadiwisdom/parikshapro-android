@@ -73,6 +73,12 @@ data class PaymentRM(
     val amountFormatted: String
         get() = "₹${transactionAmount}"
 
+    fun getShiftIds(): List<Int> {
+        return shiftId?.split(",")?.mapNotNull { id ->
+            id.toIntOrNull()
+        } ?: emptyList()
+    }
+
     fun formatRange(): String {
         if (validFrom.isNullOrBlank() || validTo.isNullOrBlank()) return "N/A"
         return try {

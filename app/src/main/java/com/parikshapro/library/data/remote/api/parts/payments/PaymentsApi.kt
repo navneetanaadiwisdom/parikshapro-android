@@ -1,7 +1,9 @@
 package com.parikshapro.library.data.remote.api.parts.payments
 
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentGetAllQueryDto
+import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQueryDto
 import com.parikshapro.library.data.remote.base.handleApi
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +18,19 @@ class PaymentsApi @Inject constructor(
     val apiPoint: PaymentsApiPoint
 
 ) {
-    suspend fun  lastByStudentId( studentId: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.lastByStudentId(studentId)  }
+
+    suspend fun create(editDto: PaymentEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.create(editDto) }
+    }
+
+
+    suspend fun lastByStudentId(studentId: Int, paymentType: String?) = withContext(Dispatchers.IO) {
+
+        if(paymentType!=null) {
+            return@withContext handleApi { apiPoint.lastByStudentAndPaymentType(studentId, paymentType) }
+        }else {
+            return@withContext handleApi { apiPoint.lastByStudentId(studentId) }
+        }
     }
 
     suspend fun searchAll(
@@ -26,7 +39,8 @@ class PaymentsApi @Inject constructor(
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
-                PaymentGetAllQueryDto( size, page
+                PaymentGetAllQueryDto(
+                    size, page
                 )
             )
         }

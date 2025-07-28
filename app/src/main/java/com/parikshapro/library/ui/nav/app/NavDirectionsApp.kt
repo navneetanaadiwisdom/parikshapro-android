@@ -23,6 +23,7 @@ import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
+import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
@@ -52,6 +53,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Offices : NavDirectionsApp("offices")
     object OfficeEdit : NavDirectionsApp("office_edit/")
     object Payments : NavDirectionsApp("payments")
+    object PaymentEditForStudent : NavDirectionsApp("payments_edit_by_student/")
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
 
 }
@@ -161,6 +163,27 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             OfficeEditPage(hiltViewModel(it), id)
         }
         composable(NavDirectionsApp.Payments.route) { PaymentsPage() }
+
+        composable(
+            "${NavDirectionsApp.PaymentEditForStudent.route}{studentId}",
+
+            arguments = listOf(
+                navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+
+            var studentId = it.arguments?.getString("studentId")
+
+//            Timber.d("composable ${NavDirectionsApp.PaymentEditForStudent.route}: ${studentId}")
+
+            studentId = if (studentId?.isNotBlank() == true) studentId else null;
+//            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+            PaymentEditPage(hiltViewModel(it), null, studentId)
+        }
 
         composable(
             "${NavDirectionsApp.SeatAllocationEdit.route}{id}",

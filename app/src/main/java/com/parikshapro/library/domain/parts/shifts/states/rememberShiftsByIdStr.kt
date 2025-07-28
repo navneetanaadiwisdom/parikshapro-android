@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.di.entries.ShiftsRepositoryEntryPoint
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -52,6 +53,8 @@ fun  rememberShiftsByIdStr(shiftIdStr: String?, shifts: List<ShiftRM>): MutableS
 
             }
         }
+    }else {
+        shiftsState.value = DummyDataShift.SHIFTS
     }
 
     return shiftsState

@@ -4,9 +4,8 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApi
+import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
 import com.parikshapro.library.data.remote.api.parts.payments.paging.PaymentsPagingSource
-import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApi
-import com.parikshapro.library.data.remote.api.parts.students.paging.StudentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.payments.PaymentRM
@@ -25,16 +24,51 @@ class PaymentsRepository @Inject constructor(
 
     private val lastByStudentCache = mutableMapOf<Int, PaymentRM>()
 
-    suspend fun lastByStudentId(studentId: Int, isLocalFirst: Boolean = false): DomainResult<PaymentRM> {
+
+    suspend fun create( createDto: PaymentEditDto): DomainResult<PaymentRM> {
+        val apiResult = paymentsApi.create(createDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+    suspend fun lastByStudentIdPreferredType(studentId: Int, paymentType: String? = null, isLocalFirst: Boolean = false): DomainResult<PaymentRM> {
+        Timber.d("lastByStudentIdPreferredType")
+
+        val firstResult = lastByStudentId(studentId, paymentType, isLocalFirst)
+
+        if( firstResult is DomainResult.Success || paymentType ==null){
+           return  firstResult
+        }
+
+       return lastByStudentId(studentId, null, isLocalFirst)
+    }
+
+    suspend fun lastByStudentId(studentId: Int, paymentType: String? = null, isLocalFirst: Boolean = false): DomainResult<PaymentRM> {
         Timber.d("lastByStudentId")
 
-        if(isLocalFirst){
+        if(isLocalFirst && paymentType==null){
             lastByStudentCache[studentId]?.let {
                 return DomainResult.Success(it)
             }
         }
 
-        val apiResult = paymentsApi.lastByStudentId(studentId)
+        val apiResult = paymentsApi.lastByStudentId(studentId, paymentType)
         when (apiResult) {
             is ApiResult.Success -> {
                 val office = apiResult.data;

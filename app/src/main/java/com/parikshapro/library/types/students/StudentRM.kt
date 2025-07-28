@@ -37,7 +37,7 @@ data class StudentRM(
     val bloodGroup: String?,
     val guardianEmergencyContact: String?,
     val status: String,
-    val officeId: Int?,
+//    val officeId: Int?, // TODO always null
     val seatAllocation: SeatAllocationRM?,
     val lockerAllocation: LockerAllocationRM?
 ) : Parcelable {

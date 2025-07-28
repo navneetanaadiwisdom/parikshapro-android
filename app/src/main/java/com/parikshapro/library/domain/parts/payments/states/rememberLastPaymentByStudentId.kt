@@ -24,6 +24,7 @@ import timber.log.Timber
 @Composable
 fun rememberLastPaymentByStudentId(
     studentId: Int?,
+    paymentType: String? = null,
     initialPayment: PaymentRM? = null
 ): MutableState<PaymentRM?> {
 
@@ -42,7 +43,7 @@ fun rememberLastPaymentByStudentId(
 //
         LaunchedEffect(studentId) {
             if (studentId != null && paymentState.value == null) {
-                when (val result = paymentsRepository.lastByStudentId(studentId)) {
+                when (val result = paymentsRepository.lastByStudentIdPreferredType(studentId, paymentType)) {
                     is DomainResult.Success -> {
                         paymentState.value = result.value
                     }

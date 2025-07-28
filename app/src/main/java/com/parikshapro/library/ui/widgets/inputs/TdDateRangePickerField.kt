@@ -78,7 +78,7 @@ fun TdDateRangePickerField(
         readOnly = true,
         trailingIcon = {
             Icon(
-                painterResource(id = R.drawable.ic_if_calendar_2),
+                painterResource(id = R.drawable.ic_if_calendar),
                 contentDescription = null
             )
         },
