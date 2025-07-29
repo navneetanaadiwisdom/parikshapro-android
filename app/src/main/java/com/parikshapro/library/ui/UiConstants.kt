@@ -1,11 +1,15 @@
 package com.parikshapro.library.ui
 
-import android.util.SparseArray
 import com.parikshapro.library.R
-import com.parikshapro.library.ui.UiConstants.DashboardTabs.HOME
-import com.parikshapro.library.ui.UiConstants.DashboardTabs.PAYMENTS
-import com.parikshapro.library.ui.UiConstants.DashboardTabs.SEATS
-import com.parikshapro.library.ui.UiConstants.DashboardTabs.STUDENTS
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.CONFIGURE
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.HOME
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.OFFICES
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.PAYMENTS
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.SEATS
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.SHIFTS
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.STUDENTS
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 
 /**
  * Created by Niraj on 3-01-2025.
@@ -20,13 +24,25 @@ object UiConstants {
     }
 
     object DashboardRoutes {
+        const val HOME = "home"
+        const val SEATS = "seats"
+        const val STUDENTS = "students"
+        const val PAYMENTS = "payments"
+
+        const val SHIFTS = "shifts"
+        const val OFFICES = "offices"
+        const val CONFIGURE = "configure"
 
 
         val ROUTE_NAMES: Map<String, String> = mapOf(
             HOME to "Home",
             SEATS to "Seats",
             STUDENTS to "Students",
-            PAYMENTS to "Payments"
+            PAYMENTS to "Payments",
+
+            SHIFTS to "Shifts",
+            OFFICES to "Offices",
+            CONFIGURE to "Configure"
         )
 
 
@@ -34,22 +50,109 @@ object UiConstants {
             HOME to R.drawable.ic_if_home,
             SEATS to R.drawable.ic_if_seats,
             STUDENTS to R.drawable.ic_if_students,
-            PAYMENTS to R.drawable.ic_if_payments
-        )
+            PAYMENTS to R.drawable.ic_if_payments,
+            SHIFTS to R.drawable.ic_if_timer,
+            OFFICES to R.drawable.ic_if_book_saved,
+            CONFIGURE to R.drawable.ic_if_setting_2
 
-        val TABS = listOf(DashboardTabs.HOME, DashboardTabs.SEATS, DashboardTabs.STUDENTS, DashboardTabs.PAYMENTS)
+            )
+
+        /*val TABS = listOf(
+            DashboardTabs.HOME,
+            DashboardTabs.SEATS,
+            DashboardTabs.STUDENTS,
+            DashboardTabs.PAYMENTS
+        )*/
+
+
     }
 
     object DashboardTabs {
 
-        const val HOME = "home"
-        const val SEATS = "seats"
-        const val STUDENTS = "students"
+        /* const val HOME = "home"
+         const val SEATS = "seats"
+         const val STUDENTS = "students"
+         const val PAYMENTS = "payments"
+         */
 
-        const val PAYMENTS = "payments"
+        /*val ROUTE_NAMES: Map<String, String> = mapOf(
+            HOME to "Home",
+            SEATS to "Seats",
+            STUDENTS to "Students",
+            PAYMENTS to "Payments"
+        )*/
 
+        /*val TAB_ITEMS = listOf<DashboardTabItem>(
+            DashboardTabItem(
+                tabName = DashboardRoutes.ROUTE_NAMES.getOrDefault(HOME, ""),
+                inApp = true,
+                tabRoute = HOME
+            ),
+            DashboardTabItem(
+                tabName = DashboardRoutes.ROUTE_NAMES.getOrDefault(SEATS, ""),
+                inApp = true,
+                tabRoute = SEATS
+            ),
+            DashboardTabItem(
+                tabName = DashboardRoutes.ROUTE_NAMES.getOrDefault(STUDENTS, ""),
+                inApp = true,
+                tabRoute = STUDENTS
+            ),
+            DashboardTabItem(
+                tabName = DashboardRoutes.ROUTE_NAMES.getOrDefault(PAYMENTS, ""),
+                inApp = true,
+                tabRoute = PAYMENTS
+            ),
+        )*/
+
+        val TAB_ITEMS = listOf<DashboardNavigationItem>(
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(HOME, ""),
+                inApp = true,
+                route = HOME
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(SEATS, ""),
+                inApp = true,
+                route = SEATS
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(STUDENTS, ""),
+                inApp = true,
+                route = STUDENTS
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(PAYMENTS, ""),
+                inApp = true,
+                route = PAYMENTS
+            ),
+        )
 
     }
+
+    object DashboardDrawers {
+
+
+        val DRAWER_OTHERS = listOf<DashboardNavigationItem>(
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(SHIFTS, ""),
+                inApp = false,
+                route = SHIFTS
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(OFFICES, ""),
+                inApp = false,
+                route = OFFICES
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(CONFIGURE, ""),
+                inApp = false,
+                route = CONFIGURE
+            ),
+        )
+
+    }
+
 
     object NavigationResultArgs {
 //        final String argResultCode = 'resultCode';

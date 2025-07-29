@@ -9,7 +9,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
-import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
@@ -31,12 +31,8 @@ data class DashboardUiState(
     val currentRoute: String = NavDirectionsDashboard.Root.route,
     val activeTab: String? = null,
 
-    val navigationTabs: List<DashboardTabItem> = UiConstants.DashboardRoutes.TABS.map {
-        DashboardTabItem(
-            tabName = UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(it, ""),
-            inApp = true, tabRoute = it
-        )
-    },
+    val navigationTabs: List<DashboardNavigationItem> = UiConstants.DashboardTabs.TAB_ITEMS,
+    val drawerOtherRoutes: List<DashboardNavigationItem> = UiConstants.DashboardDrawers.DRAWER_OTHERS,
 
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 )
@@ -133,13 +129,40 @@ class DashboardViewModel @Inject constructor(
      */
 
 
-    fun onTabSelected(tab: DashboardTabItem) {
+    /*fun onTabSelected(tab: DashboardNavigationItem) {
 
         appNavigator.tryNavigateToInApp(
-            tab.tabRoute,
+            tab.route,
             popUpToRoute = uiState.activeTab, inclusive = true,
         )
+    }*/
+
+    fun onRouteSelected(route: DashboardNavigationItem) {
+
+        if(route.inApp){
+            appNavigator.tryNavigateToInApp(
+                route.route,
+                popUpToRoute = uiState.activeTab, inclusive = true,
+            )
+        }else {
+            appNavigator.tryNavigateToOtherApp(
+                route.route,
+                appRoute = UiConstants.AppRoute.ROOT,
+                startRoute = null,
+                inclusive = false
+            )
+        }
+
+        /*
+        *  if (item.inApp) item.route else item.appRoute ?: item.route
+        * */
+
+       /* appNavigator.tryNavigateToInApp(
+            tab.route,
+            popUpToRoute = uiState.activeTab, inclusive = true,
+        )*/
     }
+
 
 
 

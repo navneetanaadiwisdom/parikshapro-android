@@ -185,7 +185,7 @@ fun StudentEditScreen(
             TopAppBar(
                 title = { Text("Student") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

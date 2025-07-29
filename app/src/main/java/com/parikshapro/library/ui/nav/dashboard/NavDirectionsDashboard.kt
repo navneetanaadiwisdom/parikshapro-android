@@ -20,11 +20,11 @@ import timber.log.Timber
 sealed class NavDirectionsDashboard(val route: String) {
     object Root : NavDirectionsDashboard("dashboard-root")
 
-    object Home : NavDirectionsDashboard(UiConstants.DashboardTabs.HOME)
-    object Seats : NavDirectionsDashboard(UiConstants.DashboardTabs.SEATS)
-    object Students : NavDirectionsDashboard(UiConstants.DashboardTabs.STUDENTS)
+    object Home : NavDirectionsDashboard(UiConstants.DashboardRoutes.HOME)
+    object Seats : NavDirectionsDashboard(UiConstants.DashboardRoutes.SEATS)
+    object Students : NavDirectionsDashboard(UiConstants.DashboardRoutes.STUDENTS)
 
-    object Payments : NavDirectionsDashboard(UiConstants.DashboardTabs.PAYMENTS)
+    object Payments : NavDirectionsDashboard(UiConstants.DashboardRoutes.PAYMENTS)
 
     //
 

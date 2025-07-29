@@ -1,22 +1,13 @@
-package com.parikshapro.library.ui.pages.dashboard
+package com.parikshapro.library.ui.pages.dashboard.scaffold
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -27,16 +18,15 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastFirst
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import timber.log.Timber
 
 
@@ -50,18 +40,28 @@ fun DashboardScaffold(
     modifier: Modifier = Modifier,
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
     currentTabRoute: String? = null,
+    tabList: List<DashboardNavigationItem> =  listOf(),
+    otherList: List<DashboardNavigationItem> = listOf(),
 
-    onTabSelected: (tab: DashboardTabItem) -> Unit = {},
+    onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
+//    onTabSelected: (tab: DashboardNavigationItem) -> Unit = {},
     content: @Composable () -> Unit,
 
     ) {
 
     DashboardScaffoldLayout(drawerState, sideContent = {
-        DashboardScaffoldDrawer()
+        DashboardScaffoldDrawer(
+            tabList = tabList,
+            otherList= otherList,
+            onRouteSelected = onRouteSelected,
+            selectedRoute = currentTabRoute
+//            onRouteSelected =
+        )
     }) {
         DashboardScaffoldInner(
             currentTabRoute = currentTabRoute,
-            onTabSelected = onTabSelected
+            onTabSelected = onRouteSelected,
+            tabList = tabList
 
         ) {
             content()
@@ -70,76 +70,6 @@ fun DashboardScaffold(
 
 }
 
-@Composable
-fun DashboardScaffoldLayout(
-    drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
-    windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-    sideContent: @Composable () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val layoutTypeDrawer = NavigationSuiteScaffoldDefaults
-        .calculateFromAdaptiveInfoForPermanentDrawer(windowAdaptiveInfo)
-    val isNavigationDrawerPermanent = layoutTypeDrawer == NavigationSuiteType.NavigationDrawer
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = !isNavigationDrawerPermanent,
-        drawerContent = {
-            if (!isNavigationDrawerPermanent) sideContent()
-        },
-    ) {
-
-//    DashboardScaffoldDrawer
-        Layout({
-            // Wrap the navigation suite and content composables each in a Box to not propagate the
-            // parent's (Surface) min constraints to its children (see b/312664933).
-            Box(Modifier.layoutId(DashboardLayoutSideIdTag)) {
-
-                if (isNavigationDrawerPermanent) sideContent()
-            }
-            Box(Modifier.layoutId(DashboardLayoutContentIdTag)) { content() }
-        }) { measurables, constraints ->
-            val looseConstraints = constraints.copy(minWidth = 0, minHeight = 0)
-            // Find the navigation suite composable through it's layoutId tag
-            val navigationPlaceable =
-                measurables
-                    .fastFirst { it.layoutId == DashboardLayoutSideIdTag }
-                    .measure(looseConstraints)
-            val isNavigationDrawer = layoutTypeDrawer == NavigationSuiteType.NavigationDrawer
-            val layoutHeight = constraints.maxHeight
-            val layoutWidth = constraints.maxWidth
-            // Find the content composable through it's layoutId tag
-            val contentPlaceable =
-                measurables
-                    .fastFirst { it.layoutId == DashboardLayoutContentIdTag }
-                    .measure(
-                        if (isNavigationDrawer) {
-                            constraints.copy(
-                                minWidth = layoutWidth - navigationPlaceable.width,
-                                maxWidth = layoutWidth - navigationPlaceable.width
-                            )
-
-                        } else {
-                            constraints
-                        }
-                    )
-
-            layout(layoutWidth, layoutHeight) {
-                if (isNavigationDrawer) {
-                    // Place the navigation component at the start of the screen.
-                    navigationPlaceable.placeRelative(0, 0)
-                    // Place content to the side of the navigation component.
-                    contentPlaceable.placeRelative((navigationPlaceable.width), 0)
-                } else {
-                    // Place the navigation component at the start of the screen.
-                    navigationPlaceable.placeRelative(0, 0)
-                    // Place content to the side of the navigation component.
-                    contentPlaceable.placeRelative((navigationPlaceable.width), 0)
-                }
-            }
-        }
-    }
-
-}
 
 
 @Composable
@@ -149,8 +79,9 @@ fun DashboardScaffoldInner(
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
 
     currentTabRoute: String? = null,
+    tabList: List<DashboardNavigationItem> =  listOf(),
 
-    onTabSelected: (tab: DashboardTabItem) -> Unit = {},
+    onTabSelected: (tab: DashboardNavigationItem) -> Unit = {},
     content: @Composable () -> Unit,
 
     ) {
@@ -188,30 +119,32 @@ fun DashboardScaffoldInner(
         ),
     )
 
-    val navigation = UiConstants.DashboardRoutes.TABS.map {
-        DashboardTabItem(
-            tabName = UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(it, ""),
-            inApp = true, tabRoute = it
-        )
-    }
+//    val navigation = UiConstants.DashboardRoutes.TABS.map {
+//        DashboardTabItem(
+//            tabName = UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(it, ""),
+//            inApp = true, tabRoute = it
+//        )
+//    }
+
+//    val tabNavigation = UiConstants.DashboardRoutes.TAB_ITEMS
 
     NavigationSuiteScaffold(
 
 
         navigationSuiteItems = {
-            navigation.forEach {
+            tabList.forEach {
 
                 item(
-                    selected = currentTabRoute == it.tabRoute,
+                    selected = currentTabRoute == it.route,
                     icon = {
-                        UiConstants.DashboardRoutes.ROUTE_ICONS[it.tabRoute]?.let { icon ->
-                            Icon(painterResource(icon), contentDescription = it.tabName)
+                        UiConstants.DashboardRoutes.ROUTE_ICONS[it.route]?.let { icon ->
+                            Icon(painterResource(icon), contentDescription = it.label)
                         }
                     },
                     label = {
                         Text(
                             UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(
-                                key = it.tabRoute,
+                                key = it.route,
                                 defaultValue = ""
                             )
                         )
@@ -219,11 +152,8 @@ fun DashboardScaffoldInner(
                     },
                     onClick = {
                         onTabSelected(it)
-
                     }
-
                 )
-
             }
 
 
@@ -245,35 +175,7 @@ fun DashboardScaffoldInner(
 }
 
 
-@Composable
-fun DashboardScaffoldDrawer(
-) {
-    ModalDrawerSheet {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Drawer Title",
-                modifier = Modifier.padding(16.dp),
-                style = MaterialTheme.typography.titleLarge
-            )
-            HorizontalDivider()
 
-            Text(
-                "Section 1",
-                modifier = Modifier.padding(16.dp),
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Spacer(Modifier.height(12.dp))
-        }
-    }
-
-
-}
 
 
 fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForPermanentDrawer(adaptiveInfo: WindowAdaptiveInfo): NavigationSuiteType {
@@ -322,6 +224,19 @@ fun NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfoForTab(adaptiveInfo
 }
 
 
-private const val DashboardLayoutSideIdTag = "navigationSuite"
-private const val DashboardLayoutContentIdTag = "content"
+@Preview(showBackground = true, widthDp = 1500)
+@Composable
+fun DashboardScaffoldPreview() {
 
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = true)  {
+        DashboardScaffold(
+
+            tabList = UiConstants.DashboardTabs.TAB_ITEMS,
+            drawerState = drawerState
+        ) {
+
+        }
+    }
+}

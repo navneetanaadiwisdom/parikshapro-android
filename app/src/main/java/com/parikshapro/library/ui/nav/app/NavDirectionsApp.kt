@@ -21,6 +21,7 @@ import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
+import com.parikshapro.library.ui.pages.configure.ConfigurePage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
@@ -48,9 +49,10 @@ sealed class NavDirectionsApp(val route: String) {
     object Students : NavDirectionsApp("students")
     object StudentDetails : NavDirectionsApp("student_details/")
     object StudentEdits : NavDirectionsApp("student_edit/")
-    object Shifts : NavDirectionsApp("shifts")
+    object Shifts : NavDirectionsApp(UiConstants.DashboardRoutes.SHIFTS)
     object ShiftEdit : NavDirectionsApp("shift_edit/")
-    object Offices : NavDirectionsApp("offices")
+    object Offices : NavDirectionsApp(UiConstants.DashboardRoutes.OFFICES)
+    object Configure : NavDirectionsApp(UiConstants.DashboardRoutes.CONFIGURE)
     object OfficeEdit : NavDirectionsApp("office_edit/")
     object Payments : NavDirectionsApp("payments")
     object PaymentEditForStudent : NavDirectionsApp("payments_edit_by_student/")
@@ -91,6 +93,9 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         composable(NavDirectionsApp.Splash.route) { SplashPage() }
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage() }
+
+        composable(NavDirectionsApp.Configure.route) { ConfigurePage() }
+
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage() }
 
 

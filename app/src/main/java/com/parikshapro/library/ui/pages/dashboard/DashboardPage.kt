@@ -36,8 +36,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -49,8 +50,11 @@ import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.NavigationHelper
 import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.nav.dashboard.dashboardGraph
-import com.parikshapro.library.ui.pages.dashboard.tabs.DashboardTabItem
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardScaffold
+import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -70,8 +74,6 @@ fun DashboardPage(
 
     val navController = rememberNavController()
     LocalNavigationState.dashboardNavigation.setNavController(navController)
-
-    val context = LocalContext.current
 
 
     LaunchedEffect(navController) {
@@ -101,13 +103,6 @@ fun DashboardPage(
             Timber.d("dashboardNavigation BackStack: $routes")
         }
     }
-
-
-
-    /*
-        NavigationEffects(
-            navigationChannel = viewModel.navigationChannel,
-        )*/
     SideEffect {
         Timber.d(" DashboardPage LocalNavigationState: ${LocalNavigationState.dashboardNavigation.getStartDestination}")
     }
@@ -123,10 +118,9 @@ fun DashboardPage(
     }
 
     Box() {
-        DashboardScreen(snackbarHostState, viewModel.uiState,
-            onTabSelected = { viewModel.onTabSelected(it) },
-
-
+        DashboardScreen(
+            snackbarHostState, viewModel.uiState,
+            onRouteSelected = { viewModel.onRouteSelected(it) },
         )
 
         if (viewModel.uiState.isInProgress) {
@@ -145,7 +139,6 @@ fun DashboardPage(
         }
 
 
-
     }
 
 
@@ -158,7 +151,7 @@ fun DashboardScreen(
     uiSate: DashboardUiState,
     navController: NavHostController? = null,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
-    onTabSelected: (tab: DashboardTabItem)  -> Unit = {},
+    onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
 
     ) {
     val lazyListState = rememberLazyListState()
@@ -170,14 +163,25 @@ fun DashboardScreen(
     }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
+    val isInPreview = LocalInspectionMode.current
 
 
-
-
-
-    DashboardScaffold(drawerState= drawerState,
+    DashboardScaffold(
+        drawerState = drawerState,
         currentTabRoute = uiSate.activeTab,
-        onTabSelected = onTabSelected) {
+        tabList = uiSate.navigationTabs,
+        otherList = uiSate.drawerOtherRoutes,
+        onRouteSelected = {
+            if (drawerState.isOpen) {
+                scope
+                    .launch {
+                        drawerState.close()
+                    }
+            }
+
+            onRouteSelected.invoke(it)
+        }
+    ) {
         Scaffold(
             modifier = Modifier
                 .background(
@@ -210,10 +214,12 @@ fun DashboardScreen(
                             }
                         }) {
 
-                            Icon(painterResource(R.drawable.ic_if_drawer_menu), contentDescription = "Menu")
+                            Icon(
+                                painterResource(R.drawable.ic_if_drawer_menu),
+                                contentDescription = "Menu"
+                            )
                         }
-                    }
-                   ,
+                    },
                     title = {
 
                         Text("Top app bar")
@@ -222,43 +228,46 @@ fun DashboardScreen(
             },
         ) { innerPadding ->
 
+
+            if (!isInPreview) {
 //        val modifier = Modifier.padding(innerPadding)
-            NavHost(
-                modifier = Modifier
-                    .consumeWindowInsets(innerPadding)
-                    .imePadding()
-                    .fillMaxSize()
-                    .background(
-                        TdResDrawable.surfaceRadialGradient(colorScheme)
-                    )
-                    .padding(innerPadding),
-                navController = LocalNavigationState.dashboardNavigation.getNavController,
-                startDestination = UiConstants.AppRoute.DASHBOARD,
+                NavHost(
+                    modifier = Modifier
+                        .consumeWindowInsets(innerPadding)
+                        .imePadding()
+                        .fillMaxSize()
+                        .background(
+                            TdResDrawable.surfaceRadialGradient(colorScheme)
+                        )
+                        .padding(innerPadding),
+                    navController = LocalNavigationState.dashboardNavigation.getNavController,
+                    startDestination = UiConstants.AppRoute.DASHBOARD,
 //            route = UiConstants.AppRoute.ROOT
-            ) {
+                ) {
 //            composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
 
-                dashboardGraph(
-                    LocalNavigationState.dashboardNavigation,
-                    UiConstants.AppRoute.DASHBOARD,
-                    snackbarHostState,
-                    uiSate
-                )
+                    dashboardGraph(
+                        LocalNavigationState.dashboardNavigation,
+                        UiConstants.AppRoute.DASHBOARD,
+                        snackbarHostState,
+                        uiSate
+                    )
+                }
             }
 
         }
     }
 }
 
-//@Preview(showBackground = true)
-//@Composable
-//fun DashboardPreview() {
-//
-//    val snackbarHostState = remember { SnackbarHostState() }
-//    ParikshaProM3Theme  {
-//        DashboardScreen(snackbarHostState = snackbarHostState, DashboardUiState())
-//    }
-//}
+@Preview(showBackground = true)
+@Composable
+fun DashboardPreview() {
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = true) {
+        DashboardScreen(snackbarHostState = snackbarHostState, DashboardUiState())
+    }
+}
 
 
 @Composable

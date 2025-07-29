@@ -56,7 +56,9 @@ fun ShiftsPage(
     ShiftsScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,
-
+        navigateBack = {
+            viewModel.navigateBack()
+        },
         )
 }
 
@@ -64,6 +66,7 @@ fun ShiftsPage(
 @Composable
 fun ShiftsScreen(
     uiState: ShiftsUiState,
+    navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<ShiftRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
     onAdd: () -> Unit = {},
@@ -75,7 +78,7 @@ fun ShiftsScreen(
             TopAppBar(
                 title = { Text("Shifts") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

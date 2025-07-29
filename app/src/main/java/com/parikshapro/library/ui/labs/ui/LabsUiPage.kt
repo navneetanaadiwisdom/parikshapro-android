@@ -146,7 +146,7 @@ fun LabsUiPage(navController: NavController) {
             HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
-            Box(
+           /* Box(
                 Modifier
                     .fillMaxWidth()
                     .padding(24.dp)
@@ -174,7 +174,7 @@ fun LabsUiPage(navController: NavController) {
                         blur = 0.dp,
                     )
 //                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)) // Round top corners
-                    /*                  .innerShadow(
+                    *//*                  .innerShadow(
                                           shape = RoundedCornerShape(24.dp),
                                           color = Color.Yellow.copy(alpha = 0.76f),
                                           offsetY = (-20).dp,
@@ -183,7 +183,7 @@ fun LabsUiPage(navController: NavController) {
                                           blur = 6.dp,
 
                                           )
-                                          */
+                                          *//*
 
 
                     .padding(20.dp)
@@ -192,7 +192,7 @@ fun LabsUiPage(navController: NavController) {
                     modifier = Modifier.fillMaxWidth(),
                     text = "Inner Blur test", textAlign = TextAlign.Center
                 )
-            }
+            }*/
 
             Spacer(modifier = Modifier.height(TdResDimens.dp36))
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

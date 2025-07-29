@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.dp
 
@@ -14,10 +15,9 @@ import androidx.compose.ui.unit.dp
  * Created by Niraj on 3/07/2025
  */
 @Composable
-fun DottedLine(modifier: Modifier =  Modifier) {
+fun DottedLine(modifier: Modifier =  Modifier, lineColor: Color = MaterialTheme.colorScheme.onSurface) {
     val pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
 
-    val lineColor = MaterialTheme.colorScheme.onSurface
     Canvas( modifier
 //                    .padding(horizontal = 20.dp)
             .height(1.dp)

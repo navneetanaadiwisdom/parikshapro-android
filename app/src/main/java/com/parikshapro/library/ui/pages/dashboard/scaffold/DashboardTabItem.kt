@@ -1,5 +1,4 @@
-package com.parikshapro.library.ui.pages.dashboard.tabs
-
+package com.parikshapro.library.ui.pages.dashboard.scaffold
 
 /**
  * Created by Niraj on 7/01/2025
