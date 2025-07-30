@@ -40,6 +40,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.CloseButtonWidget
+import com.parikshapro.library.ui.widgets.checkbox.CheckboxMiniWidget
 
 
 /**
@@ -75,13 +76,13 @@ fun SeatFilterToggleWidget(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
             ) {
-                FilterChip("All", selectedFilter == SeatFilterOption.ALL) {
+                CheckboxMiniWidget("All", selectedFilter == SeatFilterOption.ALL) {
                     onFilterChanged(SeatFilterOption.ALL)
                 }
-                FilterChip("Available", selectedFilter == SeatFilterOption.AVAILABLE) {
+                CheckboxMiniWidget("Available", selectedFilter == SeatFilterOption.AVAILABLE) {
                     onFilterChanged(SeatFilterOption.AVAILABLE)
                 }
-                FilterChip("Filled", selectedFilter == SeatFilterOption.ALLOCATED) {
+                CheckboxMiniWidget("Filled", selectedFilter == SeatFilterOption.ALLOCATED) {
                     onFilterChanged(SeatFilterOption.ALLOCATED)
                 }
 
@@ -98,50 +99,6 @@ fun SeatFilterToggleWidget(
         ViewToggle(
             isUnified = isUnifiedView,
             onToggle = onViewToggle
-        )
-    }
-}
-
-@Composable
-fun FilterChip(
-
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(16.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(if (checked) Color(0xFFFF5C83) else Color.Transparent)
-                .let { if (!checked) it.border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(4.dp)) else it }
-//                .border(1.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(4.dp))
-            ,
-            contentAlignment = Alignment.Center
-        ) {
-            if (checked) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(12.dp)
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(6.dp))
-
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.onSurface,
-            style = TdResTextStyles.h6
         )
     }
 }

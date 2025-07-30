@@ -68,7 +68,7 @@ fun DonutChartWidgetRounded(
 
         Canvas(modifier = Modifier.fillMaxSize()) {
 
-            val strokeWidth = size.width / 4.5f
+            val strokeWidth = size.width / 3.5f
             val radius = size.width / 2f - borderRadiusPx/2f // - strokeWidth / 2
             val innerRadius = radius - strokeWidth
 

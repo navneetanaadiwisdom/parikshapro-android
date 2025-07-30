@@ -88,7 +88,7 @@ object TdThemeM3 {
         onPrimary =Color.White,
         primaryContainer =TdThemeBase.colorPrimary30,
         onPrimaryContainer =TdThemeBase.colorPrimary90,
-        secondary = TdThemeBase.colorSecondary50,
+        secondary = TdThemeBase.colorSecondary40,
         onSecondary = TdThemeBase.colorSecondary20,
         secondaryContainer = TdThemeBase.colorSecondary30,
         onSecondaryContainer = TdThemeBase.colorSecondary90,

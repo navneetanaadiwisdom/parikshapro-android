@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,10 +37,13 @@ import com.parikshapro.library.data.dummy.DummyDataShared
 import com.parikshapro.library.types.dashboard.DashboardRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.seats.filters.SeatFilterOption
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.charts.BarChartWidget
+import com.parikshapro.library.ui.widgets.charts.ChartLegendItem
 import com.parikshapro.library.ui.widgets.charts.DonutChartButtWidget
 import com.parikshapro.library.ui.widgets.charts.DonutChartWidgetRounded
+import com.parikshapro.library.ui.widgets.checkbox.CheckboxMiniWidget
 
 
 /**
@@ -61,37 +66,58 @@ fun SeatsOverviewWidget(
     val percentFilled = (allocated * 100f) / total
 
     val backgroundColor = MaterialTheme.colorScheme.secondary
-    val filledColor = MaterialTheme.colorScheme.surface
-    val vacantColor = MaterialTheme.colorScheme.surface.copy(0.5f)
+    val filledColor = Color.White
+    val vacantColor = Color.White.copy(0.4f)
+    val textColor = Color.White
 
-    Card(
-    modifier = modifier,
-    shape = RoundedCornerShape(20.dp),
-    colors = CardDefaults.cardColors(containerColor = backgroundColor)
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+//        shape = RoundedCornerShape(20.dp),
+//        colors = CardDefaults.cardColors(containerColor = backgroundColor)
     ) {
+
+        SectionHeadingWidget(
+            title = "Seats Overview",
+            subTitle = "Current availability of seats"
+        )
+
         Column(
             modifier = Modifier
+                .clip(RoundedCornerShape(20.dp))
+                .background(
+                    color = backgroundColor
+
+                )
                 .padding(16.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(1f),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
             ) {
-                FilterChip(
-                    selected = showPercent,
-                    onClick = { showPercent = true },
-                    label = { Text("Percent") }
-                )
-                Spacer(Modifier.width(8.dp))
-                FilterChip(
-                    selected = !showPercent,
-                    onClick = { showPercent = false },
-                    label = { Text("Number") }
-                )
+                CheckboxMiniWidget(
+                    "Percent",
+                    showPercent,
+                    textColor = textColor,
+                    checkedBoxColor = textColor,
+                    checkedColor = MaterialTheme.colorScheme.secondary
+                ) {
+                    showPercent = true
+                }
+                CheckboxMiniWidget(
+                    "Number", !showPercent,
+                    textColor = textColor,
+                    checkedBoxColor = textColor,
+                    checkedColor = MaterialTheme.colorScheme.secondary
+                ) {
+                    showPercent = false
+                }
             }
+
 
             Spacer(Modifier.height(12.dp))
 
@@ -101,8 +127,8 @@ fun SeatsOverviewWidget(
                     filledValue = allocated,
                     vacantValue = vacant,
                     filledColor = filledColor,
-                    borderColor =  TdResColors.blendColors(
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.1f),
+                    borderColor = TdResColors.blendColors(
+                        Color.White.copy(alpha = 0.2f),
                         MaterialTheme.colorScheme.secondary
                     ),
                     vacantColor = vacantColor
@@ -124,28 +150,21 @@ fun SeatsOverviewWidget(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LegendItem(color = vacantColor, label = if (showPercent) "${percentVacant.toInt()}% Vacate" else "$vacant Vacate")
-                LegendItem(color = filledColor, label = if (showPercent) "${percentFilled.toInt()}% Filled" else "$allocated Filled")
+                ChartLegendItem(
+                    color = vacantColor,
+                    textColor = textColor,
+                    label = if (showPercent) "${percentVacant.toInt()}% Vacate" else "$vacant Vacate"
+                )
+                ChartLegendItem(
+                    color = filledColor,
+                    textColor = textColor,
+                    label = if (showPercent) "${percentFilled.toInt()}% Filled" else "$allocated Filled"
+                )
             }
         }
     }
 }
 
-
-@Composable
-fun LegendItem(color: Color, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            Modifier
-                .size(16.dp)
-                .background(color = color, shape = CircleShape)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = MaterialTheme.colorScheme.surface, style = TdResTextStyles.h6)
-    }
-}
 
 @Preview(
 
@@ -163,7 +182,7 @@ fun SeatsOverviewWidgetPreview() {
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
         SeatsOverviewWidget(
-           dashboardRM = DummyDataShared.DASHBOARD
+            dashboardRM = DummyDataShared.DASHBOARD
         )
     }
 }

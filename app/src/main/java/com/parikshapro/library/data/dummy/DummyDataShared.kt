@@ -16,7 +16,7 @@ object DummyDataShared {
         vacantSeat = 18,
         allocatedSeat = 1,
         totalSeat = 20,
-        joiningStudents = 0,
-        leftStudents = 0
+        joiningStudents = 3,
+        leftStudents =2
     )
 }
