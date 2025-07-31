@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.nav.dashboard
 
 import android.net.Uri
 import androidx.compose.material3.SnackbarHostState
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
@@ -45,10 +46,10 @@ fun NavGraphBuilder.dashboardGraph(
     navigation(startDestination = appState.getStartDestination, route = route) {
         composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
 
-        composable(NavDirectionsDashboard.Home.route) { DashboardHomePage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Home.route) { DashboardHomePage(snackbarHostState, hiltViewModel(it)) }
         composable(NavDirectionsDashboard.Seats.route) { SeatsPage(snackbarHostState) }
-        composable(NavDirectionsDashboard.Students.route) { DashboardHomePage(snackbarHostState) }
-        composable(NavDirectionsDashboard.Payments.route) { DashboardHomePage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Students.route) { SeatsPage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Payments.route) { SeatsPage(snackbarHostState) }
 
     }
 }

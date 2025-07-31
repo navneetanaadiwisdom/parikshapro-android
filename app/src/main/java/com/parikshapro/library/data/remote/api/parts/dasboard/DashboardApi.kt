@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.parts.dasboard
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
+import com.parikshapro.library.data.remote.api.parts.dasboard.dto.DashboardQueryDto
 import com.parikshapro.library.data.remote.base.handleApi
 import com.parikshapro.library.data.remote.base.handleApiForHeaders
 import kotlinx.coroutines.Dispatchers
@@ -18,10 +19,10 @@ class DashboardApi @Inject constructor(
 ) {
 
 
-    suspend fun details() = withContext(Dispatchers.IO) {
+    suspend fun details( queryDto: DashboardQueryDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi(
 
-        ) { apiPoint.dashboardDetails() }
+        ) { apiPoint.dashboardDetails(queryDto) }
     }
 
 

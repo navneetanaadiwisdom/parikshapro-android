@@ -3,6 +3,7 @@ package com.parikshapro.library.domain.parts.shared
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
+import com.parikshapro.library.data.remote.api.parts.dasboard.dto.DashboardQueryDto
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
@@ -57,9 +58,9 @@ class SharedRepository @Inject constructor(
     }
 
 
-    suspend fun dashboardDetails(): DomainResult<DashboardRM> {
+    suspend fun dashboardDetails(queryDto: DashboardQueryDto): DomainResult<DashboardRM> {
 
-        val apiResult = dashboardApi.details()
+        val apiResult = dashboardApi.details(queryDto)
         if (apiResult is ApiResult.Success) {
             mDashboardDetails = apiResult.data
 

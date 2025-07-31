@@ -1,6 +1,8 @@
 package com.parikshapro.library.ui.shared.office
 
 import android.app.Application
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,9 +11,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.parikshapro.library.di.entries.SharedRepositoryEntryPoint
+import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.pickers.YearPickerWidget
 import dagger.hilt.android.EntryPointAccessors
 import timber.log.Timber
 
@@ -27,14 +34,14 @@ fun OfficeSelector(
 
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
 
+    val selectedOffice by rememberActiveOffice()
 
-    val context = LocalContext.current.applicationContext as Application
 
-    val repo = remember {
+   /* val repo = remember {
         EntryPointAccessors.fromApplication(
             context,
             SharedRepositoryEntryPoint::class.java
-        ).getRepo()
+        ).sharedRepository()
     }
 
     var selectedOffice by remember { mutableStateOf<OfficeRM?>(null) }
@@ -42,7 +49,7 @@ fun OfficeSelector(
         repo.selectedOfficeFlow.collect { office ->
             selectedOffice = office
         }
-    }
+    }*/
 
     if (showOfficeSelectorModal) {
         OfficeSelectorModal(
@@ -68,4 +75,19 @@ fun OfficeSelector(
         }
     )
 
+}
+
+
+
+@Preview()
+@Composable
+fun OfficeSelectorPreview() {
+
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = true) {
+        OfficeSelector(
+//            modifier = Modifier.height(300.dp),
+        )
+    }
 }

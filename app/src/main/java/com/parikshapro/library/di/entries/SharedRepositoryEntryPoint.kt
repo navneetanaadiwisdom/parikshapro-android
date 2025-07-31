@@ -14,5 +14,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface SharedRepositoryEntryPoint {
 
-    fun getRepo(): SharedRepository
+    fun sharedRepository(): SharedRepository
 }
