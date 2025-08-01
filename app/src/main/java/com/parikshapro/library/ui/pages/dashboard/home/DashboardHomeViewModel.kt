@@ -57,10 +57,6 @@ class DashboardHomeViewModel @Inject constructor(
      *                  Domain
      */
 
-    /* *
-     *    TODO
-     *     check for rankers
-     */
 
 
     /* *******************************************************************

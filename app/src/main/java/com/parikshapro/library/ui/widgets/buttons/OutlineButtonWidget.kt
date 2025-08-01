@@ -16,10 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.shared.office.OfficeSelectorButton
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import org.w3c.dom.Text
 
 
@@ -57,5 +60,14 @@ fun OutlineButtonWidget(
             tint = textColor,
             modifier = Modifier.size(16.dp)
         )
+    }
+}
+@Preview()
+@Composable
+fun OutlineButtonWidgetPreview() {
+
+
+    ParikshaProLibraryTheme(darkTheme = true) {
+        OutlineButtonWidget("test")
     }
 }

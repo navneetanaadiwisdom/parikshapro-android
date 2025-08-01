@@ -60,6 +60,21 @@ object DataConstants {
 
     object Common {
 
+        val MONTHS_LABELS = listOf(
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "nov",
+            "Dec"
+        )
+
         val INDIAN_STATES = listOf(
             // States
             "Andhra Pradesh",

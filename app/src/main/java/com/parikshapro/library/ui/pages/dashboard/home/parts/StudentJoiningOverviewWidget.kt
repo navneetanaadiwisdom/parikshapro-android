@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataShared
 import com.parikshapro.library.types.dashboard.DashboardRM
 import com.parikshapro.library.ui.resources.values.TdResColors
@@ -56,12 +57,14 @@ import com.parikshapro.library.ui.widgets.checkbox.CheckboxMiniWidget
  * Created by Niraj on 30-07-2025
  */
 @Composable
-fun StudentJoiningOverviewWidget (
+fun StudentJoiningOverviewWidget(
 
     dashboardRM: DashboardRM,
     modifier: Modifier = Modifier,
-    selectedYear: Int= 2025,
-    onClickYearPicker : ()-> Unit = {}
+    selectedYear: Int = 2025,
+    selectedMonth: Int? = null,
+    onClickYearPicker: () -> Unit = {},
+    onClickMonthPicker: () -> Unit = {}
 ) {
 
 //    var showPercent by rememberSaveable { mutableStateOf(true) }
@@ -71,15 +74,15 @@ fun StudentJoiningOverviewWidget (
 
 
     val backgroundColor = MaterialTheme.colorScheme.primary
-    val leftColor =  Color(0xFFFFB573)
+    val leftColor = Color(0xFFFFB573)
     val rightColor = Color(0xFFA5FFD2)
     val textColor = Color.White
 
 
 
     Column(
-    modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
 //        shape = RoundedCornerShape(20.dp),
 //        colors = CardDefaults.cardColors(containerColor = backgroundColor)
     ) {
@@ -110,6 +113,13 @@ fun StudentJoiningOverviewWidget (
                 OutlineButtonWidget(
                     onClick = onClickYearPicker,
                     label = selectedYear.toString(),
+                    textColor = Color.White
+                )
+                OutlineButtonWidget(
+                    onClick = onClickMonthPicker,
+                    label = if (selectedMonth != null) {
+                        DataConstants.Common.MONTHS_LABELS[selectedMonth - 1]
+                    } else "All Month",
                     textColor = Color.White
                 )
 
@@ -143,12 +153,14 @@ fun StudentJoiningOverviewWidget (
             Spacer(Modifier.height(12.dp))
 
             HorizontalBarChartWidget(
-                    modifier = Modifier.padding( 24.dp ).height(60.dp),
-                leftValue= leftValue,
-                rightValue= joinValue,
-                leftColor= leftColor,
-                rightColor= rightColor
-                )
+                modifier = Modifier
+                    .padding(24.dp)
+                    .height(60.dp),
+                leftValue = leftValue,
+                rightValue = joinValue,
+                leftColor = leftColor,
+                rightColor = rightColor
+            )
 
 
             Spacer(Modifier.height(16.dp))
@@ -161,18 +173,17 @@ fun StudentJoiningOverviewWidget (
                 ChartLegendItem(
                     color = leftColor,
                     textColor = textColor,
-                    label ="$leftValue Left"
+                    label = "$leftValue Left"
                 )
                 ChartLegendItem(
                     color = rightColor,
                     textColor = textColor,
-                    label =  "$joinValue Joined"
+                    label = "$joinValue Joined"
                 )
             }
         }
     }
 }
-
 
 
 @Preview(

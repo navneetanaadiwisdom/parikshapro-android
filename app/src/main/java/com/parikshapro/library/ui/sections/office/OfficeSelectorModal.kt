@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +48,7 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.pages.auth.login.AuthLoginScreen
 import com.parikshapro.library.ui.pages.auth.login.AuthLoginUiState
@@ -149,12 +151,19 @@ fun OfficeSelectorScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Select Office", style = MaterialTheme.typography.titleMedium)
+            Text("Select Office", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
             TextButton(onClick = {
                 onClickSubmit()
 //                scope.launch { sheetState.hide(); onDone() }
             }) {
-                Text("Done", color = Color(0xFF9C27B0))
+                Text(
+                    "Done",
+                    color = TdResColors.blendColors(
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                        MaterialTheme.colorScheme.primary
+                    ),
+                    style = TdResTextStyles.button
+                )
             }
         }
 
@@ -166,6 +175,10 @@ fun OfficeSelectorScreen(
                     .clip(RoundedCornerShape(8.dp)) // clip to shape
                     .background(Color.Black.copy(alpha = 0.02f))
                     .padding(horizontal = 0.dp, vertical = 0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
                 contentPadding = PaddingValues(0.dp),
             ) {
                 Icon(
@@ -300,6 +313,8 @@ fun OfficeSelectorScreenPreview() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        OfficeSelectorScreen(uiState = OfficeSelectorUiState())
+        OfficeSelectorScreen(uiState = OfficeSelectorUiState(
+            selectedOffice = DummyDataOffice.OFFICE
+        ))
     }
 }

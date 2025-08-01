@@ -59,7 +59,7 @@ fun SeatBoxWidget(
         Text(
             text = seatNumber.toString(),
             color =when (seatState) {
-                SeatVisualState.AVAILABLE -> MaterialTheme.colorScheme.onSurface
+                SeatVisualState.AVAILABLE -> Color.White
                 SeatVisualState.DiSABLED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 else -> MaterialTheme.colorScheme.onSurface
             },

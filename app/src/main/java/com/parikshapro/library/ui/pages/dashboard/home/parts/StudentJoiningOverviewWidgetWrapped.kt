@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.parikshapro.library.data.dummy.DummyDataShared
 import com.parikshapro.library.domain.parts.shared.states.rememberDashboardByQuery
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.pickers.MonthPickerBottomSheet
 import com.parikshapro.library.ui.widgets.pickers.YearPickerBottomSheet
 import timber.log.Timber
 import java.util.Calendar
@@ -28,12 +29,18 @@ fun StudentJoiningOverviewWidgetWrapped(
 
     var selectedYear by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.YEAR)) }
 
+    var selectedMonth by remember { mutableStateOf<Int?>(null) }
+
     var expandedYearPicker by remember { mutableStateOf(false) }
+
+
+
+    var expandedMonthPicker by remember { mutableStateOf(false) }
 
     val dashboardState = rememberDashboardByQuery(
         forShifts = false,
         year = selectedYear,
-        month = 7
+        month = selectedMonth
     )
 
 
@@ -54,13 +61,34 @@ fun StudentJoiningOverviewWidgetWrapped(
                 expandedYearPicker = false
             })
     }
+
+
+    if (expandedMonthPicker) {
+
+        MonthPickerBottomSheet(
+            selectedMonth = selectedMonth,
+
+            dismissTouchOutside = {
+                expandedMonthPicker = false
+            },
+
+            onSubmit = { newMonth ->
+                // set newYear
+                selectedMonth = newMonth
+                expandedMonthPicker = false
+            })
+    }
     if (dashboard != null) {
         StudentJoiningOverviewWidget(
             dashboardRM = dashboard,
             modifier = modifier,
             selectedYear = selectedYear,
+            selectedMonth = selectedMonth,
             onClickYearPicker = {
                 expandedYearPicker = true
+            },
+            onClickMonthPicker = {
+                expandedMonthPicker = true
             }
         )
     }

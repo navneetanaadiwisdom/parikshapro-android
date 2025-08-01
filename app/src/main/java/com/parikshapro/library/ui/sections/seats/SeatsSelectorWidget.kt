@@ -49,6 +49,8 @@ fun SeatsSelectorWidget(
     selectedShiftWithSeats: List<Pair<Int, Int>> = emptyList(),
     onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { },
 
+    onlyClick: Boolean = false,
+
 //    onSeatSelected: (Int) -> Unit = {},
 ) {
     var selectedFilter by remember { mutableStateOf(SeatFilterOption.ALL) }
@@ -79,6 +81,8 @@ fun SeatsSelectorWidget(
             availableShifts = availableShifts,
             selectedShiftWithSeats = selectedShiftWithSeats,
             onSelectedShiftWithSeat = onSelectedShiftWithSeat,
+
+            onlyClick = onlyClick,
             filter = selectedFilter,
             isUnifiedView = isUnifiedView,
         )
@@ -86,7 +90,7 @@ fun SeatsSelectorWidget(
 }
 
 @Preview(
-    heightDp = 600
+    heightDp = 1200
 )
 @Composable
 fun SeatsSelectorWidgetPreview() {
@@ -116,9 +120,10 @@ fun SeatsSelectorWidgetPreview() {
 
             SeatsSelectorWidget(
                 totalSeatsCount = 20,
+
                 availableShifts = DummyDataShift.SHIFTS,
                 allocations = listOf(DummyDataAllocation.ALLOCATION),
-                selectedShiftWithSeats = listOf(Pair(204, 2)),
+//                selectedShiftWithSeats = listOf(Pair(204, 2)),
 
 
                 )

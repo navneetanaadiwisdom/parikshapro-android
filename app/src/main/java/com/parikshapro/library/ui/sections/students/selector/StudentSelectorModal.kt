@@ -162,7 +162,14 @@ fun StudentSelectorScreen(
                 onClickSubmit()
 //                scope.launch { sheetState.hide(); onDone() }
             }) {
-                Text("Done", color = Color(0xFF9C27B0))
+                Text(
+                    "Done",
+                    color = TdResColors.blendColors(
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                        MaterialTheme.colorScheme.primary
+                    ),
+                    style = TdResTextStyles.button
+                )
             }
         }
 

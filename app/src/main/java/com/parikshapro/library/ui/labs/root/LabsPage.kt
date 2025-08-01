@@ -33,6 +33,7 @@ import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
+import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
@@ -233,7 +234,8 @@ fun LabsScreen(
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
                 onClick = {
-//                    LocalNavigationState.dashboardNavigation.setStartDestination(null)
+                    LocalNavigationState.dashboardNavigation.setStartDestination(
+                        NavDirectionsDashboard.Home.route)
                     LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsApp.Dashboard.route)
 //                    LocalNavigationState.dashboardNavigation.setStartDestination(
 //                        NavDirectionsDashboard.Root.route

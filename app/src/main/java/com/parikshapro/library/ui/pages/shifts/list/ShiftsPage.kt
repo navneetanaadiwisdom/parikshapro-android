@@ -97,7 +97,7 @@ fun ShiftsScreen(
 
 
             OfficeSelector(modifier = Modifier
-                .padding(horizontal = 20.dp))
+                .padding(horizontal = 20.dp), isSolid = false)
             Spacer(Modifier.height(8.dp))
             LazyColumn(modifier = Modifier
                 .padding(horizontal = 20.dp)

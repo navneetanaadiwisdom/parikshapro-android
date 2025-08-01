@@ -29,7 +29,7 @@ import timber.log.Timber
 @Composable
 fun OfficeSelector(
     modifier: Modifier = Modifier,
-    isSolid: Boolean =false
+    isSolid: Boolean =true
 ) {
 
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
@@ -69,6 +69,7 @@ fun OfficeSelector(
     OfficeSelectorButton(
         modifier = modifier,
         selectedOffice,
+        isSolid = isSolid,
         onClick = {
 
             showOfficeSelectorModal = true

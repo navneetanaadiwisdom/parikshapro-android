@@ -40,6 +40,7 @@ import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverv
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
@@ -132,6 +133,11 @@ fun DashboardHomeScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(1.dp))
+        }
+
+        item {
+            OfficeSelector(modifier = Modifier
+                .padding(horizontal = 20.dp))
         }
 
         item {

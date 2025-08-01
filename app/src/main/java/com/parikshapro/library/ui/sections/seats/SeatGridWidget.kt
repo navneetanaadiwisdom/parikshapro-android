@@ -53,6 +53,7 @@ fun SeatGridWidget(
 //    availableShiftIds: List<Int> = emptyList(),
     availableShifts: List<ShiftRM> = emptyList(),
 //    selectedSeat: Int? = null,
+    onlyClick: Boolean = false,
     selectedShiftWithSeats: List<Pair<Int, Int>> = emptyList(),
     onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { },
     filter: SeatFilterOption = SeatFilterOption.ALL,
@@ -80,7 +81,7 @@ fun SeatGridWidget(
 //                onSeatSelected = {
 //                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
 //                },
-                onSeatToggled = { it, isSelected ->
+                onSeatToggled = if(onlyClick) null else { it, isSelected ->
 
                     if (isSelected) {
                         onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
@@ -88,6 +89,9 @@ fun SeatGridWidget(
                         onSelectedShiftWithSeat(emptyList())
                     }
 
+                },
+                onSeatClicked = {
+                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
                 },
                 filter = filter,
                 seatSize = seatSize,
@@ -116,21 +120,25 @@ fun SeatGridWidget(
 //                                .filter { it1 -> it1.second == it } + (shift.id to it))
 //
 //                    },
-                    onSeatToggled = { it, isSelected ->
+                    onSeatToggled =if(onlyClick) null else { it, isSelected ->
 
                         if (isSelected) {
 
                             Timber.d("onSeatToggled: ${it} ${isSelected} ${shift.id}")
                             onSelectedShiftWithSeat(
                                 selectedShiftWithSeats
-                                    .filter { it1 ->  (it1.first != shift.id && it1.second == it) } + (shift.id to it))
+                                    .filter { it1 -> (it1.first != shift.id && it1.second == it) } + (shift.id to it))
                         } else {
 
                             onSelectedShiftWithSeat(
                                 selectedShiftWithSeats
                                     .filter { it1 -> it1.first != shift.id })
-                      }
+                        }
 
+                    },
+
+                    onSeatClicked = {
+                        onSelectedShiftWithSeat( listOf(Pair(shift.id, it)) )
                     },
                     filter = filter,
                     seatSize = seatSize,
@@ -167,8 +175,8 @@ fun SingleShiftSeatGrid(
     totalSeatsCount: Int,
     selectedSeat: Int?,
     restrictForSelectedSeat: Int? = null,
-    onSeatSelected: (Int) -> Unit = {},
-    onSeatToggled: (seat: Int, isSelected: Boolean) -> Unit = { seat, isSelected -> },
+    onSeatClicked: (Int) -> Unit = {},
+    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = { seat, isSelected -> },
     filter: SeatFilterOption,
     seatSize: Dp,
     seatSpacing: Dp,
@@ -207,6 +215,7 @@ fun SingleShiftSeatGrid(
         seatSize,
         seatSpacing,
 //        onSeatSelected,
+        onSeatClicked,
         onSeatToggled = onSeatToggled
 
     )
@@ -222,8 +231,8 @@ fun NonLazySeatGrid(
     restrictForSelectedSeat: Int? = null,
     seatSize: Dp,
     seatSpacing: Dp,
-    onSeatSelected: (Int) -> Unit = {},
-    onSeatToggled: (seat: Int, isSelected: Boolean) -> Unit = { seat, isSelected -> }
+    onSeatClicked: (Int) -> Unit = {},
+    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = { seat, isSelected -> }
 ) {
     var containerWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -271,11 +280,17 @@ fun NonLazySeatGrid(
                         seatState = state,
                         seatSize = actualSeatSize,
                         onClick = {
+                            if(onSeatToggled!=null) {
 
-                            if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) onSeatToggled(
-                                seatNumber,
-                                selectedSeat != seatNumber
-                            )
+                                if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) {
+                                    onSeatToggled.invoke(
+                                        seatNumber,
+                                        selectedSeat != seatNumber
+                                    )
+                                }
+                            }else {
+                                onSeatClicked.invoke(seatNumber)
+                            }
                         }
                     )
                 }

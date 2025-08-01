@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.parikshapro.library.R
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.office.OfficeSelectorScreen
@@ -55,19 +56,19 @@ import java.util.Calendar
  * Created by Niraj on 31-07-2025
  */
 @Composable
-fun YearPickerWidget (
-modifier: Modifier = Modifier,
+fun YearPickerWidget(
+    modifier: Modifier = Modifier,
     latestYear: Int? = null,
-                      oldestYear: Int? = null,
-                      selectedYear: Int? = null,
-                      onYearSelected: (Int) -> Unit = {}
+    oldestYear: Int? = null,
+    selectedYear: Int? = null,
+    onYearSelected: (Int) -> Unit = {}
 ) {
     val latestYearCalc = latestYear ?: Calendar.getInstance().get(Calendar.YEAR)
-    val oldestYearCalc = oldestYear ?:(latestYearCalc - 30)
+    val oldestYearCalc = oldestYear ?: (latestYearCalc - 30)
     val years = (latestYearCalc downTo oldestYearCalc).toList()
     val listState = rememberLazyListState()
 
-    var selectedYearCalc  by remember(selectedYear) {
+    var selectedYearCalc by remember(selectedYear) {
         mutableIntStateOf(selectedYear ?: Calendar.getInstance().get(Calendar.YEAR))
     }
 
@@ -81,16 +82,29 @@ modifier: Modifier = Modifier,
     ) {
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Select Year", style = TdResTextStyles.h5Medium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                "Select Year",
+                style = TdResTextStyles.h5Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             TextButton(onClick = {
                 onYearSelected(selectedYearCalc)
 //                scope.launch { sheetState.hide(); onDone() }
             }) {
-                Text("Done", color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Done",
+                    color = TdResColors.blendColors(
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                        MaterialTheme.colorScheme.primary
+                    ),
+                    style = TdResTextStyles.button
+                )
             }
         }
 
@@ -107,7 +121,7 @@ modifier: Modifier = Modifier,
             contentPadding = PaddingValues(vertical = 32.dp),
         ) {
             items(years) { year ->
-                val isSelected = year == selectedYear
+                val isSelected = year == selectedYearCalc
                 Text(
                     text = year.toString(),
                     fontSize = if (isSelected) 24.sp else 18.sp,
@@ -115,7 +129,7 @@ modifier: Modifier = Modifier,
                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onYearSelected(year) }
+                        .clickable { selectedYearCalc = year }
                         .padding(vertical = 8.dp),
                     textAlign = TextAlign.Center
                 )
