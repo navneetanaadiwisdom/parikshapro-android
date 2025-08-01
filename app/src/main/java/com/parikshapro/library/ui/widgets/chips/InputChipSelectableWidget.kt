@@ -35,7 +35,8 @@ fun InputChipSelectableWidget(
     onClick: () -> Unit = {},
     label: String? = "",
     enabled: Boolean = true,
-    disableLabel: String = ""
+    disableLabel: String = "",
+    colorPrimary: Color = MaterialTheme.colorScheme.primary
 ) {
 
     var extendedLabel = label ?: ""
@@ -52,12 +53,16 @@ fun InputChipSelectableWidget(
 //    leadingIcon = if(selected),
         onClick = onClick,
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+            selectedContainerColor = colorPrimary.copy(alpha = 0.2f),
             selectedLabelColor = TdResColors.blendColors(
                 MaterialTheme.colorScheme.onSurface.copy(0.8f),
-                MaterialTheme.colorScheme.primary
+                colorPrimary
             ),
-            labelColor = MaterialTheme.colorScheme.onSurface,
+            labelColor = TdResColors.blendColors(
+                MaterialTheme.colorScheme.onSurface.copy(0.8f),
+                colorPrimary
+            ),
+//            disabledLabelColor = MaterialTheme.colorScheme.onSurface,
             containerColor = Color.Transparent,
             disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(0.1f)
 
@@ -68,7 +73,7 @@ fun InputChipSelectableWidget(
                 painterResource(R.drawable.ic_if_selected),
                 tint = TdResColors.blendColors(
                     MaterialTheme.colorScheme.onSurface.copy(0.8f),
-                    MaterialTheme.colorScheme.primary
+                    colorPrimary
                 ),
 
                 modifier = Modifier.size(20.dp),
@@ -81,7 +86,7 @@ fun InputChipSelectableWidget(
             enabled = enabled,
 
 
-            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+            borderColor = colorPrimary.copy(alpha = 0.6f)
         ),
         label = {
             Text(extendedLabel, style = TdResTextStyles.h6Medium)

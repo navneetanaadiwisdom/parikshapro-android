@@ -22,7 +22,10 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  * Created by Niraj on 14/07/2025
  */
 @Composable
-fun InfoRow(label: String, value: String, labelMinWidth: Dp = TdResDimens.dp56) {
+fun InfoRow(label: String,
+            value: String,
+            labelMinWidth: Dp = TdResDimens.dp56,
+            ) {
     Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
         Text(
             label,

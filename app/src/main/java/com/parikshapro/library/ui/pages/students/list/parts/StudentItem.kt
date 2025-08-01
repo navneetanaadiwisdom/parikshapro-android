@@ -1,12 +1,12 @@
 package com.parikshapro.library.ui.pages.students.list.parts
 
-import android.R.attr.name
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,13 +45,15 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
+import com.parikshapro.library.domain.parts.shifts.states.rememberShiftsByIdStr
 import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
-import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.info.InfoRow
+import com.parikshapro.library.utils.orDash
 
 
 /**
@@ -68,20 +70,15 @@ fun StudentItem(
     onPaymentClick: () -> Unit = {}
 ) {
 
+    var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList())
     var office by rememberOfficeById(student.seatAllocation?.officeId, officeRM)
-    val name =
-        listOfNotNull(student.firstName, student.middleName, student.lastName).joinToString(" ")
-    val avatarUrl =
-        if (student.photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + student.photoPath else null
-    val phone = student.contact.orEmpty()
-    val email = student.emailId.orEmpty()
 
 //    val libraryName =
 //        student.officeId?.let { "Common Library" } // Replace with actual mapping if needed
     val seatNo = student.seatAllocation?.seatNumber
-    val shifts = student.seatAllocation?.shiftId
-        ?.split(",")
-        ?.map { shiftId -> shiftId.trim() } ?: emptyList()
+//    val shifts = student.seatAllocation?.shiftId
+//        ?.split(",")
+//        ?.map { shiftId -> shiftId.trim() } ?: emptyList()
     val lockerNo = student.lockerAllocation?.lockerNumber
 
     val hasAllocation = student.seatAllocation != null || student.lockerAllocation != null
@@ -105,42 +102,24 @@ fun StudentItem(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Avatar
-                if (!avatarUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = avatarUrl,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .border(1.dp, Color.Gray.copy(alpha = 0.2f), CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFECECEC)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = name.firstOrNull()?.uppercase() ?: "",
-                            style = TdResTextStyles.h5Medium.copy(fontWeight = FontWeight.Bold),
-                            color = Color.Black
-                        )
-                    }
-                }
+
+                StudentAvatarWidget(
+                    photoPath = student.photoPath,
+                    size = TdResDimens.dp48,
+                    name = student.getFirstAndLastName(),
+                    isCircular = true
+                )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        name,
+                        student.getFirstAndLastName(),
                         style = TdResTextStyles.h5Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        "$phone, $email",
+                        student.getContactInfo(),
                         style = TdResTextStyles.h6,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -209,33 +188,31 @@ fun StudentItem(
                         if (student.seatAllocation != null) {
 
 
-                            Row {
-                                Text(
-                                    "Seat No  : ",
-                                    style = TdResTextStyles.h6,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
-                                Text(
-                                    "$seatNo",
-                                    style = TdResTextStyles.h6,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
 
-                            }
+                            InfoRow(
+                                label = "Seat No",
+                                value = "$seatNo"
+                            )
 
-                            Row {
+                            InfoRow(
+                                label = "Shift",
+                                value = shifts.joinToString(", ") { shift -> "${shift.shiftName} ${shift.getTimeRange()}" }
+                            )
+
+/*                            Row {
                                 Text(
                                     "Shift     : ",
                                     style = TdResTextStyles.h6,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 )
+
                                 Text(
                                     shifts.joinToString(", "),
                                     style = TdResTextStyles.h6,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
 
-                            }
+                            }*/
                         }
 
 //                        if (student.lockerAllocation != null) {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,8 +32,19 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  * Created by Niraj on 11/07/2025
  */
 @Composable
-fun StudentAvatarWidget(photoPath: String? = null, name: String? =  null,  size: Dp = 56.dp) {
+fun StudentAvatarWidget(
+    photoPath: String? = null,
+    name: String? = null,
+    size: Dp = 56.dp,
+    isCircular: Boolean = false
+) {
 
+
+    val shape = if (isCircular) {
+        CircleShape
+    } else {
+        RoundedCornerShape(size.div(3))
+    }
     val avatarUrl =
         if (photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + photoPath else null
     if (!avatarUrl.isNullOrBlank()) {
@@ -41,15 +53,18 @@ fun StudentAvatarWidget(photoPath: String? = null, name: String? =  null,  size:
             contentDescription = null,
             modifier = Modifier
                 .size(size)
-                .clip( RoundedCornerShape(size.div(3)))
-                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), RoundedCornerShape(size.div(3))),
+                .clip(shape)
+                .border(
+                    1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                    shape
+                ),
             contentScale = ContentScale.Crop
         )
-    } else if(name!=null && name.isNotBlank()){
+    } else if (name != null && name.isNotBlank()) {
         Box(
             modifier = Modifier
                 .size(size)
-                .clip(RoundedCornerShape(size.div(3)))
+                .clip(shape)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
@@ -59,21 +74,19 @@ fun StudentAvatarWidget(photoPath: String? = null, name: String? =  null,  size:
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-    }else {
+    } else {
         AsyncImage(
             modifier = Modifier
                 .size(size)
-                .clip(RoundedCornerShape(size.div(3)))
+                .clip(shape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)),
 
             contentScale =
 
-                    ContentScale.FillBounds
-
-            ,
+                ContentScale.FillBounds,
             model =
 
-                    R.drawable.illustration_default_image,
+                R.drawable.illustration_default_image,
 
 //            placeholder = painterResource(id = R.drawable.ic_vuesax_close),
             contentDescription = "Avatar"
@@ -103,9 +116,14 @@ fun StudentAvatarWidgetPreview() {
             )
 
             StudentAvatarWidget(
-                name ="ankit"
+                name = "ankit"
             )
             StudentAvatarWidget(
+
+            )
+
+            StudentAvatarWidget(
+                isCircular =  true
 
             )
         }

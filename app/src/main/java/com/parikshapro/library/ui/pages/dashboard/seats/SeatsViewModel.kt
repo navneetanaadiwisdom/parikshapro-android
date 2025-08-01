@@ -29,6 +29,7 @@ data class SeatsUiState(
     val state: Int = 0,
     val office: OfficeRM? = null,
     val shifts: List<ShiftRM> = emptyList(),
+    val activeShifts: List<ShiftRM> = emptyList(),
 
     val allocations: List<SeatAllocationRM> = emptyList(),
     val isInProgress: Boolean = false,
@@ -66,6 +67,7 @@ class SeatsViewModel @Inject constructor(
             sharedRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
+                    activeShifts = result?.shifts ?: emptyList(),
                     office = result,
 
 //                    selectedOffice = result
@@ -88,6 +90,12 @@ class SeatsViewModel @Inject constructor(
         }
 
 
+    }
+
+    fun onActiveShiftsChanged(activeShifts:  List<ShiftRM>) {
+       uiState =  uiState.copy(
+           activeShifts = activeShifts
+       )
     }
 
 
@@ -154,7 +162,6 @@ class SeatsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
 
 
 

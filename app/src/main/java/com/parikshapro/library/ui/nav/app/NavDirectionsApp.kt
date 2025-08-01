@@ -31,7 +31,7 @@ import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
 import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
 import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
-import com.parikshapro.library.ui.pages.students.list.StudentsPage
+import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import timber.log.Timber
@@ -115,7 +115,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             Timber.d("composable 2: ${NavDirectionsApp.ShiftEdit.route}: ${id}")
             ShiftEditPage(hiltViewModel(it), id)
         }
-        composable(NavDirectionsApp.Students.route) { StudentsPage(
+        composable(NavDirectionsApp.Students.route) { StudentsListPage(
             hiltViewModel(it)
         ) }
         composable(

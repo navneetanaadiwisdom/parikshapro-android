@@ -28,7 +28,7 @@ import javax.inject.Inject
  */
 
 
-data class StudentsUiState(
+data class StudentsListUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
 
@@ -39,14 +39,14 @@ data class StudentsUiState(
 )
 
 @HiltViewModel
-class StudentsViewModel @Inject constructor(
+class StudentsListViewModel @Inject constructor(
     val sharedRepository: SharedRepository,
     val studentsRepository: StudentsRepository,
 
     @ApplicationContext var context: Context,
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(StudentsUiState())
+    var uiState by mutableStateOf(StudentsListUiState())
         private set
 
     private val _pagingDataState: MutableStateFlow<PagingData<StudentRM>> =

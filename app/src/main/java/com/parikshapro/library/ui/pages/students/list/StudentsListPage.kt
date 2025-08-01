@@ -43,8 +43,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * Created by Niraj on 9/07/2025
  */
 @Composable
-fun StudentsPage( viewModel: StudentsViewModel = hiltViewModel()) {
-    StudentsScreen(
+fun StudentsListPage(viewModel: StudentsListViewModel = hiltViewModel()) {
+    StudentsListScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,
 
@@ -53,8 +53,8 @@ fun StudentsPage( viewModel: StudentsViewModel = hiltViewModel()) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StudentsScreen(
-    uiState: StudentsUiState,
+fun StudentsListScreen(
+    uiState: StudentsListUiState,
     pagingStateFlow: MutableStateFlow<PagingData<StudentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
     onAdd: () -> Unit = {},
@@ -151,11 +151,11 @@ fun StudentsScreen(
 
 @Preview()
 @Composable
-fun StudentsScreenPreview() {
+fun StudentsListScreenPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        StudentsScreen(uiState = StudentsUiState())
+        StudentsListScreen(uiState = StudentsListUiState())
     }
 }
