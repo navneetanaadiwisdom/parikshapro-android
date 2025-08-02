@@ -42,18 +42,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * Created by Niraj on 14/07/2025
  */
 @Composable
-fun PaymentsPage ( viewModel: PaymentsViewModel = hiltViewModel()) {
-    PaymentsScreen(
-    uiState = viewModel.uiState,
-    pagingStateFlow = viewModel.pagingDataState,
+fun PaymentsListPage(viewModel: PaymentsListViewModel = hiltViewModel()) {
+    PaymentsListScreen(
+        uiState = viewModel.uiState,
+        pagingStateFlow = viewModel.pagingDataState,
 
-    )
+        )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentsScreen(
-    uiState: PaymentsUiState,
+fun PaymentsListScreen(
+    uiState: PaymentsListUiState,
     pagingStateFlow: MutableStateFlow<PagingData<PaymentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
     onAdd: () -> Unit = {},
@@ -77,12 +77,13 @@ fun PaymentsScreen(
 //            }
 //        }
     ) { padding ->
-        Column(modifier = Modifier
-            .padding(padding)
-            .fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
 //            SearchBar(uiState.searchQuery, onSearch)
             Spacer(Modifier.height(8.dp))
-
 
 
 //            StudentSelector(
@@ -90,9 +91,11 @@ fun PaymentsScreen(
 //                    .padding(horizontal = 20.dp)
 //            )
 
-            Row( modifier = Modifier
-                .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
+            ) {
                 SearchInputWidget(Modifier.weight(1f))
 //                AddButtonWidget()
             }
@@ -104,7 +107,7 @@ fun PaymentsScreen(
             ) {
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { entity ->
-                        PaymentItemCard(payment = entity, )
+                        PaymentItemCard(payment = entity)
                         Spacer(Modifier.height(12.dp))
                     }
                 }
@@ -150,11 +153,11 @@ fun PaymentsScreen(
 
 @Preview()
 @Composable
-fun PaymentsScreenPreview() {
+fun PaymentsListScreenPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        PaymentsScreen(uiState = PaymentsUiState())
+        PaymentsListScreen(uiState = PaymentsListUiState())
     }
 }

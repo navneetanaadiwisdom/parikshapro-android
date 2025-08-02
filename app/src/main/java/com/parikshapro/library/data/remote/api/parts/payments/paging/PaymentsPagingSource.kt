@@ -15,6 +15,8 @@ import com.parikshapro.library.types.payments.PaymentRM
  */
 class PaymentsPagingSource (
     private val paymentsApi: PaymentsApi,
+
+    private val onTotalAmountExtracted: ((Int?) -> Unit)? =  null
 ) : PagingSource<Int, PaymentRM>() {
 
     companion object {
@@ -34,21 +36,17 @@ class PaymentsPagingSource (
 //                    for (i in dataList.indices){
 //                        dataList[i].rank = (i+ 1)+ (params.key?:0)
 //                    }
-                    return if (dataList.size == PAGE_SIZE) {
 
-                        LoadResult.Page(
-                            data = dataList,
-
-                            nextKey = page + 1,
-                            prevKey = null
-                        )
-                    } else {
-                        LoadResult.Page(
-                            data = dataList,
-                            prevKey = if (page == 0) null else page - 1,
-                            nextKey = null
-                        )
+                    if (page == 0) {
+                        val totalTransactionAmount = dataList.firstOrNull()?.totalTransactionAmount
+                        onTotalAmountExtracted?.invoke(totalTransactionAmount)
                     }
+                    LoadResult.Page(
+                        data = dataList,
+                        nextKey = if (dataList.size == PAGE_SIZE) page + 1 else null,
+                        prevKey = if (page == 0) null else page - 1
+                    )
+
                 }
 
                 is ApiResult.Exception -> {

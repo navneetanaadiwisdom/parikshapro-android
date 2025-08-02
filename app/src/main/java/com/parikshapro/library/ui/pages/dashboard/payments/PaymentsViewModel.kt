@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.list
+package com.parikshapro.library.ui.pages.dashboard.payments
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -10,7 +10,6 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.types.payments.PaymentRM
-import com.parikshapro.library.ui.pages.shifts.list.ShiftsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -24,7 +23,7 @@ import javax.inject.Inject
 
 
 /**
- * Created by Niraj on 14/07/2025
+ * Created by Niraj on 02-08-2025
  */
 
 data class PaymentsUiState(
@@ -33,13 +32,15 @@ data class PaymentsUiState(
 
 //    val search: String = "",
     val isEnabled: Boolean = true,
+
+    val totalTransactionAmount: Int? =  null,
 //    val selectedOffice: OfficeRM? = null,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
 )
 
 @HiltViewModel
-class PaymentsViewModel  @Inject constructor(
+class PaymentsViewModel @Inject constructor(
     val paymentsRepository: PaymentsRepository,
 
     @ApplicationContext var context: Context,
@@ -90,7 +91,9 @@ class PaymentsViewModel  @Inject constructor(
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            var result = paymentsRepository.searchAllPager()
+            val result = paymentsRepository.searchAllPager(){
+               uiState = uiState.copy(totalTransactionAmount= it)
+            }
             result.cachedIn(viewModelScope).collect {
                 _pagingDataState.value = it
             }
@@ -109,6 +112,5 @@ class PaymentsViewModel  @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
 
 }

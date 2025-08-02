@@ -26,6 +26,7 @@ import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.line.DottedLine
 import com.parikshapro.library.utils.orDash
 
 
@@ -78,8 +79,15 @@ fun PaymentItemCard(payment: PaymentRM) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
+            DottedLine(
+                Modifier
+                    .fillMaxWidth()
 
-            Spacer(Modifier.height(12.dp))
+                    .padding(vertical = TdResDimens.dp12),
+                dash = 6f,
+                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+            )
+//            Spacer(Modifier.height(12.dp))
 
             Row(
                 Modifier.fillMaxWidth(),

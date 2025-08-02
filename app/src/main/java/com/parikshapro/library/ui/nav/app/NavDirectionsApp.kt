@@ -25,7 +25,7 @@ import com.parikshapro.library.ui.pages.configure.ConfigurePage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
-import com.parikshapro.library.ui.pages.payments.list.PaymentsPage
+import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
@@ -167,7 +167,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${id}")
             OfficeEditPage(hiltViewModel(it), id)
         }
-        composable(NavDirectionsApp.Payments.route) { PaymentsPage() }
+        composable(NavDirectionsApp.Payments.route) { PaymentsListPage() }
 
         composable(
             "${NavDirectionsApp.PaymentEditForStudent.route}{studentId}",

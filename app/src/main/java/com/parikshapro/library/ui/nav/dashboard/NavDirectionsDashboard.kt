@@ -10,6 +10,7 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.MultiNavigationAppState
 import com.parikshapro.library.ui.pages.dashboard.DashboardUiState
 import com.parikshapro.library.ui.pages.dashboard.home.DashboardHomePage
+import com.parikshapro.library.ui.pages.dashboard.payments.PaymentsPage
 import com.parikshapro.library.ui.pages.dashboard.root.DashboardRootPage
 import com.parikshapro.library.ui.pages.dashboard.seats.SeatsPage
 import com.parikshapro.library.ui.pages.dashboard.students.StudentsPage
@@ -31,7 +32,6 @@ sealed class NavDirectionsDashboard(val route: String) {
     //
 
 
-
 }
 
 
@@ -47,10 +47,30 @@ fun NavGraphBuilder.dashboardGraph(
     navigation(startDestination = appState.getStartDestination, route = route) {
         composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
 
-        composable(NavDirectionsDashboard.Home.route) { DashboardHomePage(snackbarHostState, hiltViewModel(it)) }
-        composable(NavDirectionsDashboard.Seats.route) { SeatsPage(snackbarHostState) }
-        composable(NavDirectionsDashboard.Students.route) { StudentsPage(snackbarHostState, hiltViewModel(it)) }
-        composable(NavDirectionsDashboard.Payments.route) { SeatsPage(snackbarHostState) }
+        composable(NavDirectionsDashboard.Home.route) {
+            DashboardHomePage(
+                snackbarHostState,
+                hiltViewModel(it)
+            )
+        }
+        composable(NavDirectionsDashboard.Seats.route) {
+            SeatsPage(
+                snackbarHostState,
+                hiltViewModel(it)
+            )
+        }
+        composable(NavDirectionsDashboard.Students.route) {
+            StudentsPage(
+                snackbarHostState,
+                hiltViewModel(it)
+            )
+        }
+        composable(NavDirectionsDashboard.Payments.route) {
+            PaymentsPage(
+                snackbarHostState,
+                hiltViewModel(it)
+            )
+        }
 
     }
 }

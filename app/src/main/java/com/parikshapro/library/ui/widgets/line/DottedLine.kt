@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
  * Created by Niraj on 3/07/2025
  */
 @Composable
-fun DottedLine(modifier: Modifier =  Modifier, lineColor: Color = MaterialTheme.colorScheme.onSurface) {
-    val pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+fun DottedLine(modifier: Modifier =  Modifier, lineColor: Color = MaterialTheme.colorScheme.onSurface, dash: Float = 10f) {
+    val pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), 0f)
 
     Canvas( modifier
 //                    .padding(horizontal = 20.dp)
