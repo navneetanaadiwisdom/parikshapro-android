@@ -27,7 +27,7 @@ object DummyDataOffice {
         shifts = listOf(
             ShiftRM(
                 id = 204,
-                officeId = null,
+//                officeId = null,
                 shiftName = "dsds",
                 startTime = "09:53",
                 endTime = "04:53",
@@ -36,7 +36,7 @@ object DummyDataOffice {
             ),
             ShiftRM(
                 id = 205,
-                officeId = null,
+//                officeId = null,
                 shiftName = "ewd",
                 startTime = "23:25",
                 endTime = "17:25",
@@ -71,7 +71,7 @@ object DummyDataOffice {
         shifts = listOf(
             ShiftRM(
                 id = 204,
-                officeId = null,
+//                officeId = null,
                 shiftName = "Morning",
                 startTime = "08:00",
                 endTime = "10:00",
@@ -80,7 +80,7 @@ object DummyDataOffice {
             ),
             ShiftRM(
                 id = 205,
-                officeId = null,
+//                officeId = null,
                 shiftName = "Evening",
                 startTime = "18:00",
                 endTime = "23:00",

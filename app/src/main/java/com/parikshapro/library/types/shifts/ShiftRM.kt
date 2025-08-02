@@ -12,7 +12,7 @@ import kotlinx.parcelize.Parcelize
 @JsonClass(generateAdapter = true)
 data class ShiftRM(
     val id: Int,// 204,
-    val officeId: Int?,// null,
+//    val officeId: Int?,// null,
     val shiftName: String?,// "dsds",
     val startTime: String?,// "09:53",
     val endTime: String?,// "04:53",

@@ -10,6 +10,8 @@ import com.parikshapro.library.data.remote.base.handleApi
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
+import retrofit2.http.Query
 import javax.inject.Inject
 
 
@@ -22,33 +24,47 @@ class SeatAllocationsApi @Inject constructor(
 
 ) {
 
-    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.byId(id)  }
+    suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.byId(id) }
     }
 
-    suspend fun  create( editDto: SeatAllocationEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.create( editDto)  }
-    }
-    suspend fun  update( id: Int,  editDto: SeatAllocationEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.update(id, editDto)  }
+    suspend fun create(editDto: SeatAllocationEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.create(editDto) }
     }
 
+    suspend fun update(id: Int, editDto: SeatAllocationEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(id, editDto) }
+    }
 
 
-    suspend fun  delete( id: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.delete(id)  }
+    suspend fun delete(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.delete(id) }
     }
 
     suspend fun getAllocations() = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.getAllocations() }
     }
 
-    suspend fun  check( officeId: Int, editDto: SeatAllocationCheckDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.check(officeId, editDto.toJsonMap(moshi)?:mapOf())  }
+    suspend fun check(officeId: Int, editDto: SeatAllocationCheckDto) =
+        withContext(Dispatchers.IO) {
+            return@withContext handleApi {
+                apiPoint.check(
+                    officeId,
+                    editDto.toJsonMap(moshi) ?: mapOf()
+                )
+            }
+        }
+
+    suspend fun checkAvailability(reqDto: SeatAvailabilityReqDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.checkAvailability(reqDto) }
     }
 
-    suspend fun  checkAvailability( reqDto: SeatAvailabilityReqDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.checkAvailability(reqDto)  }
+    suspend fun isAssigned(
+        officeId: Int, shiftId: Int,
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.isAssigned(officeId, shiftId)
+        }
     }
-
 }
+

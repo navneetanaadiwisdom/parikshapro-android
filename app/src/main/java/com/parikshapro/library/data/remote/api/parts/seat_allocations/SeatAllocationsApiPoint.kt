@@ -15,6 +15,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 /**
@@ -67,5 +68,13 @@ interface SeatAllocationsApiPoint {
     suspend fun checkAvailability(
         @Body editDto: SeatAvailabilityReqDto
     ): Response<SeatAvailabilityResDto>
+
+    @Authorized
+    @GET("library/seat/allocation/assign")
+    suspend fun isAssigned(
+        @Query("officeId") officeId: Int,
+        @Query("shiftId") shiftId: Int,
+        ): Response<Boolean>
+
 
 }

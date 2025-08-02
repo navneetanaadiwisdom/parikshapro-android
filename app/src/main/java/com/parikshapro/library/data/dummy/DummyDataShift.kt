@@ -25,7 +25,7 @@ object DummyDataShift {
     val SHIFTS = listOf(
         ShiftRM(
             id = 204,
-            officeId = null,
+//            officeId = null,
             shiftName = "dsds",
             startTime = "06:53",
             endTime = "10:53",
@@ -34,7 +34,7 @@ object DummyDataShift {
         ),
         ShiftRM(
             id = 205,
-            officeId = null,
+//            officeId = null,
             shiftName = "ewd",
             startTime = "23:25",
             endTime = "17:25",

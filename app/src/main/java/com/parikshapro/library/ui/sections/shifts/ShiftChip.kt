@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsScreen
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsUiState
@@ -75,15 +76,7 @@ fun ShiftsScreenPreview() {
 
 
 
-    var shift =   ShiftRM(
-        id = 204,
-        officeId = null,
-        shiftName = "dsds",
-        startTime = "09:53",
-        endTime = "04:53",
-        amountPerMonth = 500.00,
-        isActive = true
-    )
+    var shift = DummyDataShift.SHIFTS.first()
     ParikshaProLibraryTheme(darkTheme = true) {
         ShiftChip( shift = shift)
     }

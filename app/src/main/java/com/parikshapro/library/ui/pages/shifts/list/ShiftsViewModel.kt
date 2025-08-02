@@ -11,6 +11,7 @@ import androidx.paging.cachedIn
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.offices.OfficeRM
@@ -51,6 +52,7 @@ class ShiftsViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     val sharedRepository: SharedRepository,
     val shiftsRepository: ShiftsRepository,
+    val seatAllocationsRepository: SeatAllocationsRepository,
 
     @ApplicationContext var context: Context,
 ) : ViewModel() {
@@ -122,6 +124,19 @@ class ShiftsViewModel @Inject constructor(
                 _pagingDataState.value = it
             }
         }
+    }
+
+    private suspend fun removeShift(shift: ShiftRM){
+        var officeId = uiState.selectedOffice?.id?:return;
+        var isAssignedResult = seatAllocationsRepository.isAssigned(officeId, shift.id)
+        if(isAssignedResult is DomainResult.Success && isAssignedResult.value){
+            triggerEventSnackbar("${shift.shiftName?:""} shift already assigned to student, so first unassign the shift !")
+            return;
+        }
+
+//        shiftsRepository.
+
+
     }
 
 

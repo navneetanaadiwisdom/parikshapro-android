@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.shifts.list.item
+package com.parikshapro.library.ui.pages.shifts.list.parts
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -7,21 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.PathEffect
@@ -41,9 +31,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.ui.pages.shifts.list.ShiftsScreen
-import com.parikshapro.library.ui.pages.shifts.list.ShiftsUiState
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -180,14 +169,7 @@ fun ShiftsScreenPreview() {
         dynamicColor = false,
     ) {
         ShiftItem(
-            shift = ShiftRM(
-                1, shiftName = "We",
-                officeId = null,
-                startTime = "4:60",
-                endTime = "9:10",
-                amountPerMonth = 400.0,
-                isActive = false
-            )
+            shift = DummyDataShift.SHIFTS.first()
         )
     }
 }

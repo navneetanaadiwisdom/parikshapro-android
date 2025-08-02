@@ -220,5 +220,28 @@ class SeatAllocationsRepository  @Inject constructor(
     }
 
 
+    suspend fun isAssigned(officeId: Int, shiftId: Int): DomainResult<Boolean> {
+
+        val apiResult = seatAllocationsApi.isAssigned(officeId, shiftId)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+    }
+
+
+
 
 }
