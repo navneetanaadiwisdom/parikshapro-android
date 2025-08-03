@@ -54,7 +54,7 @@ fun AlertOkButton(
             Text(
                 label,
 
-                style = TdResTextStyles.button,
+                style = TdResTextStyles.buttonSmall,
             )
         }
 

@@ -4,6 +4,7 @@ import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.types.datetime.DateTimeEntity
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.utils.isEqualTo
+import timber.log.Timber
 
 
 /**
@@ -15,6 +16,7 @@ data class ShiftFormState(
     val startTime: DateTimeEntity? =null,
     val endTime: DateTimeEntity? =null,
     val shift: ShiftRM? = null,
+    val otherShiftTimings: List<Pair<DateTimeEntity, DateTimeEntity>> = emptyList(),
 
     val usernameError: String? = null,
     val isEnabled: Boolean = false,
@@ -32,6 +34,8 @@ data class ShiftFormState(
     }
 
     fun isModified(shift: ShiftRM?): Boolean {
+
+        Timber.d("isModified endTime: ${startTime?.toFormattedDtoTime()},  ${shift?.startTime} ")
 
         return shift?.let { it ->
             shiftName != (it.shiftName ?: "") ||
@@ -55,6 +59,59 @@ data class ShiftFormState(
         )
     }
 
+    fun bindOtherShifts(shifts: List<ShiftRM>): ShiftFormState {
+        val otherShifts = shifts
+            .filter { it.id != shift?.id } // exclude the current shift
+            .mapNotNull { s ->
+                val start = DateTimeEntity.fromDto(s.startTime)
+                val end = DateTimeEntity.fromDto(s.endTime)
+                if (start != null && end != null) start to end else null
+            }
+
+        return copy(otherShiftTimings = otherShifts)
+    }
+
+    fun canSetTime(time: DateTimeEntity):  Boolean{
+
+        // TODO return true if time is not between the timing of any other shift
+        return otherShiftTimings.none { (start, end) ->
+            // Handle overnight shifts (e.g. start=22:00, end=06:00)
+            if (start < end) {
+                // Normal range: time must not lie between start and end
+                time >= start && time < end
+            } else {
+                // Overnight range: valid if time is NOT between start–24 or 0–end
+                time >= start || time < end
+            }
+        }
+
+    }
+
+    fun canSetTime(startTime: DateTimeEntity?, endTime: DateTimeEntity?): Boolean {
+
+        if (startTime == null && endTime == null) return true
+
+        return otherShiftTimings.none { (otherStart, otherEnd) ->
+            when {
+                startTime != null && endTime != null -> {
+                    shiftsOverlap(startTime, endTime, otherStart, otherEnd)
+                }
+                startTime != null -> {
+                    isTimeInShift(startTime, otherStart, otherEnd)
+                }
+                endTime != null -> {
+                    isTimeInShift(endTime, otherStart, otherEnd)
+                }
+                else -> false
+            }
+//            shiftsOverlap(startTime, endTime, otherStart, otherEnd)
+        }
+    }
+
+
+
+
+
     fun toDto(): ShiftEditDto {
 
         return ShiftEditDto(
@@ -63,5 +120,35 @@ data class ShiftFormState(
             startTime = startTime?.toFormattedDtoTime(),
             endTime = endTime?.toFormattedDtoTime()
         )
+    }
+
+    private fun shiftsOverlap(
+        start1: DateTimeEntity, end1: DateTimeEntity,
+        start2: DateTimeEntity, end2: DateTimeEntity
+    ): Boolean {
+        val (s1, e1) = normalizeShift(start1, end1)
+        val (s2, e2) = normalizeShift(start2, end2)
+
+        return s1 < e2 && s2 < e1
+    }
+
+    private fun isTimeInShift(time: DateTimeEntity, shiftStart: DateTimeEntity, shiftEnd: DateTimeEntity): Boolean {
+        val t = time.toSeconds()
+        val s = shiftStart.toSeconds()
+        val e = shiftEnd.toSeconds()
+
+        return if (s < e) {
+            t in s until e
+        } else {
+            t >= s || t < e // overnight
+        }
+    }
+
+    private fun normalizeShift(start: DateTimeEntity, end: DateTimeEntity): Pair<Int, Int> {
+        val startSec = start.toSeconds()
+        var endSec = end.toSeconds()
+        if (endSec <= startSec) endSec += 24 * 3600 // Overnight shift
+
+        return startSec to endSec
     }
 }

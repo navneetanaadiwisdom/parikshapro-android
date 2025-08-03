@@ -43,7 +43,8 @@ fun ShiftFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<ShiftFormState>,
     onCancel: () -> Unit = {},
-    onSubmit: () -> Unit = {}
+    onSubmit: () -> Unit = {},
+    onSnackBarMessage: (String) -> Unit = {}
 ) {
 
     Column(
@@ -105,7 +106,8 @@ fun ShiftFormWidget(
         Spacer(modifier = Modifier.height(16.dp))
         if (startTime != null && endTime != null) {
             TimeRangeVisualWidget(
-                start = startTime, end = endTime
+                start = startTime, end = endTime,
+                others = formState.value.otherShiftTimings
             )
         }
 
@@ -122,8 +124,13 @@ fun ShiftFormWidget(
 
                 value = formState.value.startTime,
                 onValueChange = {
-                    formState.value =
-                        formState.value.copy(startTime = it)
+                   if( formState.value.canSetTime(startTime =  it, endTime= formState.value.endTime )){
+                       formState.value =
+                           formState.value.copy(startTime = it)
+                   }else {
+                       onSnackBarMessage.invoke("Shift is overlapping. Check shift timing.")
+                   }
+
 
                 },
 
@@ -134,9 +141,14 @@ fun ShiftFormWidget(
 
                 value = formState.value.endTime,
                 onValueChange = {
-                    formState.value =
-                        formState.value.copy(endTime = it)
 
+                    if( formState.value.canSetTime(startTime = formState.value.startTime, endTime =it)){
+
+                        formState.value =
+                        formState.value.copy(endTime = it)
+                    }else {
+                        onSnackBarMessage.invoke("Shift is overlapping. Check shift timing.")
+                    }
                 },
 
                 )

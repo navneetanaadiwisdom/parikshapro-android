@@ -1,6 +1,8 @@
 package com.parikshapro.library.ui.pages.shifts.list
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -27,11 +29,13 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.pages.shifts.list.parts.ShiftItem
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 
 
@@ -50,7 +54,12 @@ fun ShiftsPage(
         navigateBack = {
             viewModel.navigateBack()
         },
-        )
+        onAdd = {
+            viewModel.navigateToEdit(null)
+        }, onEdit = {
+            viewModel.navigateToEdit(it)
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,9 +68,9 @@ fun ShiftsScreen(
     uiState: ShiftsUiState,
     navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<ShiftRM>> = MutableStateFlow(value = PagingData.empty()),
-    onSearch: (String) -> Unit = {},
+
     onAdd: () -> Unit = {},
-//    onEdit: (Shift) -> Unit
+    onEdit: (ShiftRM) -> Unit = {}
 ) {
     val pagingItems: LazyPagingItems<ShiftRM> = pagingStateFlow.collectAsLazyPagingItems()
     Scaffold(
@@ -81,22 +90,36 @@ fun ShiftsScreen(
 //            }
 //        }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+        Column(modifier = Modifier
+            .padding(padding)
+            .fillMaxSize()) {
 //            SearchBar(uiState.searchQuery, onSearch)
             Spacer(Modifier.height(8.dp))
 
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
+            ) {
+//                SearchInputWidget(Modifier.weight(1f))
+                OfficeSelector(modifier = Modifier.weight(1f), isSolid = false)
+                AddButtonWidget(
+                    onClick = onAdd
+                )
+            }
 
 
-            OfficeSelector(modifier = Modifier
-                .padding(horizontal = 20.dp), isSolid = false)
             Spacer(Modifier.height(8.dp))
-            LazyColumn(modifier = Modifier
-                .padding(horizontal = 20.dp)
+            LazyColumn(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
 
             ) {
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { shift ->
-                        ShiftItem(shift = shift, onEdit = { })
+                        ShiftItem(shift = shift,
+                            office = uiState.selectedOffice,
+                            onEdit = { onEdit.invoke(shift) })
                         Spacer(Modifier.height(12.dp))
                     }
                 }

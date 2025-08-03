@@ -13,13 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -42,9 +48,26 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  * Created by Niraj on 26/06/2025
  */
 @Composable
-fun ShiftItem(shift: ShiftRM, onEdit: () -> Unit = {}) {
+fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {}, onDelete: () -> Unit = {}) {
 
+    val controller = rememberShiftItemController(
+        shift = shift,
+        office = office,
+        onDelete = { onDelete() }
+    )
+
+// --- Alert Dialogs ---
+    ShiftItemAlerts(
+        shift = shift,
+        forDelete = controller.forDeleteDialog.value,
+        cantDelete = controller.cantDeleteDialog.value,
+        onClickDelete = controller.confirmDelete,
+        onClickCancel = controller.cancel
+    )
+
+    var expandedMenu by remember { mutableStateOf(false) }
     val pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -69,6 +92,44 @@ fun ShiftItem(shift: ShiftRM, onEdit: () -> Unit = {}) {
                     shift.shiftName.toString(),
                     style = TdResTextStyles.h5Medium.copy(color = MaterialTheme.colorScheme.onSurface)
                 )
+
+                Box {
+                    IconButton(
+                        modifier =  Modifier
+                            .size(32.dp)
+                            .padding(all = 0.dp),
+
+                        onClick = { expandedMenu = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_if_more_circle),
+                            contentDescription = "More",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = expandedMenu,
+                        onDismissRequest = { expandedMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Update") },
+                            onClick = {
+                                expandedMenu = false
+                                onEdit.invoke()
+//                                onUpdateClick()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete") },
+                            onClick = {
+                                expandedMenu = false
+                                controller.tryCheckDelete()
+//                                onDeleteClick()
+                            }
+                        )
+                    }
+                }
+
+                /*
                 IconButton(
                     modifier = Modifier
                         .size(32.dp) // adjust size as needed
@@ -91,6 +152,7 @@ fun ShiftItem(shift: ShiftRM, onEdit: () -> Unit = {}) {
                         contentDescription = null, tint = Color(0xFFB084F7)
                     )
                 }
+                */
             }
 //            HorizontalDivider(
 //

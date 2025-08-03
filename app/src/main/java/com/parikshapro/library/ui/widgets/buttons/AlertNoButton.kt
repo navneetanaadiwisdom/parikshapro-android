@@ -49,7 +49,7 @@ fun AlertNoButton(
         ) {
             Text(label,
 
-                style = TdResTextStyles.button,)
+                style = TdResTextStyles.buttonSmall,)
         }
 
 

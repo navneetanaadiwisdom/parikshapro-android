@@ -13,7 +13,9 @@ import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -42,6 +44,7 @@ data class ShiftEditUiState(
     val shiftId: Int? = null,
 
     val shift: ShiftRM? = null,
+    val office: OfficeRM? = null,
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -60,6 +63,7 @@ class ShiftEditViewModel  @Inject constructor(
 
     savedStateHandle: SavedStateHandle,
     val shiftsRepository: ShiftsRepository,
+    val sharedRepository: SharedRepository,
 
     ) : ViewModel() {
 
@@ -80,9 +84,23 @@ class ShiftEditViewModel  @Inject constructor(
 //    val id: String? = savedStateHandle["id"]
 
     init {
+        viewModelScope.launch {
+            sharedRepository.selectedOfficeFlow.collect { result ->
+                uiState = uiState.copy(
+                    office = result
+                )
+
+                shiftFormState.value = shiftFormState.value.bindOtherShifts(
+                    result?.shifts?.filter { it.id!=uiState.shiftId }?:emptyList()
+                )
+
+            }
+        }
         observeFormChanges()
 
     }
+
+
 
     private fun observeFormChanges() {
         viewModelScope.launch {
@@ -102,13 +120,14 @@ class ShiftEditViewModel  @Inject constructor(
 
     }
 
-    fun formValidate(state: ShiftFormState, office: ShiftRM?): ShiftFormState {
+    fun formValidate(state: ShiftFormState, shift: ShiftRM?): ShiftFormState {
 
         val isValid =
             state.isValid()
 
-        val isModified = state.isModified(office) // If creating new, it's considered modified
+        val isModified = state.isModified(shift) // If creating new, it's considered modified
 
+        Timber.d("formValidate: ${isValid} ${isModified}")
         return state.copy(
 
             isEnabled = isValid && isModified,
@@ -131,7 +150,9 @@ class ShiftEditViewModel  @Inject constructor(
     }
 
     fun onPopBackStack(entry: NavBackStackEntry?) {
-        var resultArgs = if (uiState.isUpdated) {
+        val resultArgs =getResultArgs()
+
+           /* if (uiState.isUpdated) {
 
             ShiftEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
@@ -142,7 +163,7 @@ class ShiftEditViewModel  @Inject constructor(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
                 data = uiState.shift,
             )
-        }
+        }*/
 
         entry?.savedStateHandle?.set(ShiftEditResultArg.RESULT_KEY, resultArgs)
     }
@@ -183,10 +204,18 @@ class ShiftEditViewModel  @Inject constructor(
             var result: ShiftRM? = null
             if (uiState.shiftId != null) {
                 result = updateShift(uiState.shiftId!!, dto)
+            }else {
+                result = createShift(dto)
             }
-            uiState = uiState.copy(isInProgress = false, shift = result ?: uiState.shift)
+            uiState = uiState.copy( shift = result ?: uiState.shift, isUpdated = result!=null)
+            if(result!=null){
+                sharedRepository.reloadOffice()
+            }
+            uiState = uiState.copy(isInProgress = false)
+
             result?.let {
                 shiftFormState.value = formValidate(shiftFormState.value, it)
+                navigateBack()
             }
 
 
@@ -219,6 +248,32 @@ class ShiftEditViewModel  @Inject constructor(
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
+    }
+
+    private suspend fun createShift( dto: ShiftEditDto): ShiftRM? {
+
+        var result = shiftsRepository.create( dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadShift: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
     }
 
 

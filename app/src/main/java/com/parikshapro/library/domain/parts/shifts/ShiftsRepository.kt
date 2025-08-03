@@ -61,6 +61,28 @@ class ShiftsRepository @Inject constructor(
 
     }
 
+    suspend fun create(editDto: ShiftEditDto): DomainResult<ShiftRM> {
+
+        val apiResult = shiftsApi.create(editDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return byId(apiResult.data.id)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
 
     suspend fun update(id: Int, updateDto: ShiftEditDto): DomainResult<ShiftRM> {
 
@@ -69,6 +91,34 @@ class ShiftsRepository @Inject constructor(
         when (apiResult) {
             is ApiResult.Success -> {
                 return byId(id)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+    suspend fun delete(id: Int, officeId: Int): DomainResult<Boolean> {
+
+        val apiResult = shiftsApi.delete(id, officeId)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                if(apiResult.data) {
+                    shiftCache?.remove(id)
+
+                }
+                return DomainResult.Success(apiResult.data)
+
             }
 
             is ApiResult.Exception -> {

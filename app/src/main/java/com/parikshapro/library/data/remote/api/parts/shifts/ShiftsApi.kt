@@ -29,8 +29,17 @@ class ShiftsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getAll(officeId, size, page ) }
     }
 
+    suspend fun  create(  editDto: ShiftEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.create(editDto)  }
+    }
+
     suspend fun  update( id: Int, editDto: ShiftEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.update(id, editDto)  }
     }
+
+    suspend fun  delete( id: Int, officeId: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.delete(id, officeId)  }
+    }
+
 
 }

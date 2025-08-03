@@ -67,7 +67,7 @@ fun OfficesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Shifts") },
+                title = { Text("Offices") },
                 navigationIcon = {
                     IconButton(onClick = { /* Back */ }) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -97,8 +97,11 @@ fun OfficesScreen(
             Row( modifier = Modifier
                 .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
-                SearchInputWidget(Modifier.weight(1f))
-                AddButtonWidget()
+//                SearchInputWidget(Modifier.weight(1f))
+                AddButtonWidget(
+                    Modifier.weight(1f),
+                    label = "Add Office"
+                )
             }
             Spacer(Modifier.height(8.dp))
             LazyColumn(

@@ -16,6 +16,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
 import com.parikshapro.library.ui.sections.office.OfficeSelectorUiState
@@ -105,6 +106,15 @@ class ShiftsViewModel @Inject constructor(
         appNavigator.tryNavigateBack<Any>(
 //            result = getResultArgs(),
 //            resultKey = StudentEditResultArg.RESULT_KEY
+        )
+
+    }
+
+    fun navigateToEdit(shift: ShiftRM?) {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.ShiftEdit.route}${shift?.id ?: ""}",
+            popUpToRoute = null,
+            inclusive = false
         )
 
     }

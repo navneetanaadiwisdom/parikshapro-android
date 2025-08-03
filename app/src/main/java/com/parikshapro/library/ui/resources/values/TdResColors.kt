@@ -50,8 +50,8 @@ object TdResColors {
     val ParikshaProPurple20 = Color(0xFF2A1A5C)
     val ParikshaProPurple30 = Color(0xFF5221B5)
     val ParikshaProPurple40 = Color(0xFF521BBB)
-    val ParikshaProPurple50 = Color(0xFF672EE3)
-    val ParikshaProPurple60 = Color(0xFF7B3DF6)
+    val ParikshaProPurple50 = Color(0xFF7032F1)
+    val ParikshaProPurple60 = Color(0xFF8B4EFA)
 
     val ParikshaProPurple70 = Color(0xFF997EF6)
     val ParikshaProPurple80 = Color(0xFFAA93FA)

@@ -95,4 +95,19 @@ class SharedRepository @Inject constructor(
         }
 
     }
+
+     suspend fun reloadOffice() {
+        var officeId = mPreferenceStorage.officeId.first()
+        Timber.d("loadOffice")
+        if (officeId == null) {
+            return;
+
+        }
+        val apiResult = officesApi.getById(officeId)
+        if (apiResult is ApiResult.Success) {
+
+            setOfficeSelected(office = apiResult.data)
+
+        }
+    }
 }

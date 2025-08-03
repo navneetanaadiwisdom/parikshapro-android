@@ -70,7 +70,7 @@ interface SeatAllocationsApiPoint {
     ): Response<SeatAvailabilityResDto>
 
     @Authorized
-    @GET("library/seat/allocation/assign")
+    @GET("library/seat/allocation/asign")
     suspend fun isAssigned(
         @Query("officeId") officeId: Int,
         @Query("shiftId") shiftId: Int,
