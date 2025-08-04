@@ -42,6 +42,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.line.DottedLine
 
 
 /**
@@ -157,30 +158,17 @@ fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {},
 //            HorizontalDivider(
 //
 //            )
-            val lineColor = MaterialTheme.colorScheme.onSurface
-            Canvas(
+
+
+            DottedLine(
                 Modifier
                     .fillMaxWidth()
-//                    .padding(horizontal = 20.dp)
-                    .height(1.dp)
-            ) {
 
-                drawLine(
-                    color = lineColor,
+                    .padding(vertical = TdResDimens.dp6),
+                dash = 8f,
+                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+            )
 
-
-//                        brush = Brush.linearGradient(
-//                        Pair(0f, Color.White.copy(alpha = 0f)),
-//                        Pair(0.5f, Color.White.copy(alpha = 1f)),
-//                        Pair(1f, Color.White.copy(alpha = 0f))
-//                    ),
-                    strokeWidth = size.height,
-//                    color = Color.White,
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width, 0f),
-                    pathEffect = pathEffect
-                )
-            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

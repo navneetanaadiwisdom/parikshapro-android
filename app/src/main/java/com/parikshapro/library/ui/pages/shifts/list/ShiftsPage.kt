@@ -56,8 +56,12 @@ fun ShiftsPage(
         },
         onAdd = {
             viewModel.navigateToEdit(null)
-        }, onEdit = {
+        },
+        onEdit = {
             viewModel.navigateToEdit(it)
+        },
+        onDelete = {
+            viewModel.delete(it)
         }
     )
 }
@@ -70,7 +74,8 @@ fun ShiftsScreen(
     pagingStateFlow: MutableStateFlow<PagingData<ShiftRM>> = MutableStateFlow(value = PagingData.empty()),
 
     onAdd: () -> Unit = {},
-    onEdit: (ShiftRM) -> Unit = {}
+    onEdit: (ShiftRM) -> Unit = {},
+    onDelete: (ShiftRM) -> Unit = {}
 ) {
     val pagingItems: LazyPagingItems<ShiftRM> = pagingStateFlow.collectAsLazyPagingItems()
     Scaffold(
@@ -90,9 +95,11 @@ fun ShiftsScreen(
 //            }
 //        }
     ) { padding ->
-        Column(modifier = Modifier
-            .padding(padding)
-            .fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
 //            SearchBar(uiState.searchQuery, onSearch)
             Spacer(Modifier.height(8.dp))
 
@@ -117,9 +124,11 @@ fun ShiftsScreen(
             ) {
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { shift ->
-                        ShiftItem(shift = shift,
+                        ShiftItem(
+                            shift = shift,
                             office = uiState.selectedOffice,
-                            onEdit = { onEdit.invoke(shift) })
+                            onEdit = { onEdit.invoke(shift) },
+                            onDelete = { onDelete.invoke(shift) })
                         Spacer(Modifier.height(12.dp))
                     }
                 }

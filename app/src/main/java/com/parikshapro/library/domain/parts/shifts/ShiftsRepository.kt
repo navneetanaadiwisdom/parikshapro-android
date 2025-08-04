@@ -114,7 +114,7 @@ class ShiftsRepository @Inject constructor(
         when (apiResult) {
             is ApiResult.Success -> {
                 if(apiResult.data) {
-                    shiftCache?.remove(id)
+                    shiftCache.remove(id)
 
                 }
                 return DomainResult.Success(apiResult.data)

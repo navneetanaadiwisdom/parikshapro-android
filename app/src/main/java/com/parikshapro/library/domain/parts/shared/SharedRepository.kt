@@ -29,7 +29,7 @@ class SharedRepository @Inject constructor(
     private val mPreferenceStorage: PreferenceStorage,
     private val appScope: CoroutineScope // injected scope
 
-    ) {
+) {
 
 
     var mDashboardDetails: DashboardRM? = null
@@ -38,7 +38,6 @@ class SharedRepository @Inject constructor(
 
     private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>(replay = 1)
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
-
 
 
     init {
@@ -96,7 +95,7 @@ class SharedRepository @Inject constructor(
 
     }
 
-     suspend fun reloadOffice() {
+    suspend fun reloadOffice() {
         var officeId = mPreferenceStorage.officeId.first()
         Timber.d("loadOffice")
         if (officeId == null) {
@@ -109,5 +108,15 @@ class SharedRepository @Inject constructor(
             setOfficeSelected(office = apiResult.data)
 
         }
+    }
+
+    suspend fun assignAlternativeOnRemove(offices: List<OfficeRM>, removedId: Int) {
+        var officeId = mPreferenceStorage.officeId.first()
+        Timber.d("loadOffice")
+        if (officeId != removedId) {
+            return;
+        }
+
+        setOfficeSelected(office = offices.firstOrNull())
     }
 }

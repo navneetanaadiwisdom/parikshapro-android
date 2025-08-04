@@ -8,9 +8,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -21,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Named
 
 
 /**
@@ -40,6 +46,7 @@ data class OfficesUiState(
 
 @HiltViewModel
 class OfficesViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     val sharedRepository: SharedRepository,
     val officesRepository: OfficesRepository,
 
@@ -77,7 +84,27 @@ class OfficesViewModel @Inject constructor(
 
 
 
+    fun navigateToEdit(office: OfficeRM?) {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.OfficeEdit.route}${office?.id ?: ""}",
+            popUpToRoute = null,
+            inclusive = false
+        )
 
+    }
+    fun delete(office: OfficeRM) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+
+            var result = removeOffice(office)
+//            uiState = uiState.copy(  isUpdated = result!=null)
+            if(result){
+                sharedRepository.assignAlternativeOnRemove(officesRepository.getAvailableOffices(), office.id)
+            }
+            uiState = uiState.copy(isInProgress = false)
+
+        }
+    }
     /* ********************************************************************
      *                              Domain
      */
@@ -91,6 +118,23 @@ class OfficesViewModel @Inject constructor(
                 _pagingDataState.value = it
             }
         }
+    }
+
+    private suspend fun removeOffice(office: OfficeRM):  Boolean {
+
+        val result = officesRepository.delete(office.id)
+        if (result is DomainResult.Success && result.value) {
+            return true;
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
     }
 
 

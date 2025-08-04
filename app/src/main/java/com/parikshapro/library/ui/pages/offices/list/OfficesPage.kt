@@ -28,6 +28,7 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
@@ -50,6 +51,15 @@ fun OfficesPage(
     OfficesScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,
+        onAdd = {
+            viewModel.navigateToEdit(null)
+        },
+        onEdit = {
+            viewModel.navigateToEdit(it)
+        },
+        onDelete = {
+//            viewModel.delete(it)
+        }
 
         )
 }
@@ -59,9 +69,9 @@ fun OfficesPage(
 fun OfficesScreen(
     uiState: OfficesUiState,
     pagingStateFlow: MutableStateFlow<PagingData<OfficeRM>> = MutableStateFlow(value = PagingData.empty()),
-    onSearch: (String) -> Unit = {},
-    onAdd: () -> Unit = {},
-//    onEdit: (Shift) -> Unit
+   onAdd: () -> Unit = {},
+    onEdit: (OfficeRM) -> Unit = {},
+    onDelete: (OfficeRM) -> Unit = {}
 ) {
     val pagingItems: LazyPagingItems<OfficeRM> = pagingStateFlow.collectAsLazyPagingItems()
     Scaffold(
@@ -81,12 +91,13 @@ fun OfficesScreen(
 //            }
 //        }
     ) { padding ->
-        Column(modifier = Modifier
-            .padding(padding)
-            .fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
 //            SearchBar(uiState.searchQuery, onSearch)
             Spacer(Modifier.height(8.dp))
-
 
 
 //            OfficeSelector(
@@ -94,13 +105,16 @@ fun OfficesScreen(
 //                    .padding(horizontal = 20.dp)
 //            )
 
-            Row( modifier = Modifier
-                .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
+            ) {
 //                SearchInputWidget(Modifier.weight(1f))
                 AddButtonWidget(
                     Modifier.weight(1f),
-                    label = "Add Office"
+                    label = "Add Office",
+                    onClick = onAdd
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -111,7 +125,14 @@ fun OfficesScreen(
             ) {
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { entity ->
-                        OfficeItem(office = entity, onEdit = { })
+                        OfficeItem(
+                            office = entity,
+                            onEdit = { onEdit.invoke(entity) },
+                            onDelete = {
+
+                                onDelete.invoke(entity)
+                            }
+                        )
                         Spacer(Modifier.height(12.dp))
                     }
                 }

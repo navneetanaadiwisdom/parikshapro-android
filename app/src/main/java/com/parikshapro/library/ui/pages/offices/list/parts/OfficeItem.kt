@@ -35,9 +35,12 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.ui.pages.shifts.list.parts.ShiftItemAlerts
+import com.parikshapro.library.ui.pages.shifts.list.parts.rememberShiftItemController
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.line.DottedLine
 
 
 /**
@@ -47,11 +50,26 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun OfficeItem(
     office: OfficeRM,
     onEdit: () -> Unit = {},
-            onDelete: () -> Unit = {}
+    onDelete: () -> Unit = {}
 ) {
 
-    var expanded by remember { mutableStateOf(false) }
+//    var expanded by remember { mutableStateOf(false) }
 
+    val controller = rememberOfficeItemController(
+        office = office,
+        onDelete = { onDelete() }
+    )
+
+// --- Alert Dialogs ---
+    OfficeItemAlerts(
+        office = office,
+        forDelete = controller.forDeleteDialog.value,
+        cantDelete = controller.cantDeleteDialog.value,
+        onClickDelete = controller.confirmDelete,
+        onClickCancel = controller.cancel
+    )
+
+    var expandedMenu by remember { mutableStateOf(false) }
 
 
     Box(
@@ -94,45 +112,57 @@ fun OfficeItem(
                 }
                 Box {
                     IconButton(
-                        modifier =  Modifier
+                        modifier = Modifier
                             .size(32.dp)
                             .padding(all = 0.dp),
 
-                                onClick = { expanded = true }) {
+                        onClick = { expandedMenu = true }) {
                         Icon(
                             painterResource(R.drawable.ic_if_more_circle),
                             contentDescription = "More",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
+
                     DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        expanded = expandedMenu,
+                        onDismissRequest = { expandedMenu = false }
                     ) {
                         DropdownMenuItem(
                             text = { Text("Update") },
                             onClick = {
-                                expanded = false
+                                expandedMenu = false
+                                onEdit.invoke()
 //                                onUpdateClick()
                             }
                         )
                         DropdownMenuItem(
                             text = { Text("Delete") },
                             onClick = {
-                                expanded = false
+                                expandedMenu = false
+                                controller.tryCheckDelete()
 //                                onDeleteClick()
                             }
                         )
                     }
+
                 }
             }
 
 
+            val lineColor = MaterialTheme.colorScheme.onSurface
 
-            Spacer(modifier = Modifier.height(TdResDimens.dp8))
+            DottedLine(
+                Modifier
+                    .fillMaxWidth()
+
+                    .padding(vertical = TdResDimens.dp6),
+                dash = 8f,
+                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+            )
 
             // Shifts
-            if (office.shifts?.isNotEmpty()==true) {
+            if (office.shifts?.isNotEmpty() == true) {
                 Text(
                     "Shift",
                     style = TdResTextStyles.h6,

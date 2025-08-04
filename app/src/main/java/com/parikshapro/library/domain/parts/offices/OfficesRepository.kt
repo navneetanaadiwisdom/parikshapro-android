@@ -11,12 +11,16 @@ import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.api.parts.offices.paging.OfficePagingSource
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApi
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
+import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -32,38 +36,40 @@ class OfficesRepository @Inject constructor(
 //    private val mPreferenceStorage: PreferenceStorage,
 
     private val lockerAllocationsApi: LockerAllocationsApi,
-    private val seatAllocationsApi: SeatAllocationsApi
+    private val seatAllocationsApi: SeatAllocationsApi,
+    private val appScope: CoroutineScope
 
 ) {
 
 
-    var mOffices: List<OfficeRM> = listOf()
+    var mOffices: MutableList<OfficeRM> = mutableListOf()
         private set
-
 
 
     var mOfficeTotal = 0
 
     private val officeCache = mutableMapOf<Int, OfficeRM>()
 
+    init {
 
-
-
-    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<OfficeRM> {
-        Timber.d("byId")
-
-        if (isLocalFirst) {
-            officeCache[id]?.let {
-                return DomainResult.Success(it)
-            }
+        appScope.launch {
+            getPreloadedList()
         }
 
-        val apiResult = officesApi.getById(id)
+    }
+
+    fun getAvailableOffices(): List<OfficeRM> {
+        return mOffices
+    }
+
+
+    suspend fun create(editDto: OfficeEditDto): DomainResult<OfficeRM> {
+
+        val apiResult = officesApi.create(editDto)
+
         when (apiResult) {
             is ApiResult.Success -> {
-                val office = apiResult.data;
-                officeCache[id] = office
-                return DomainResult.Success(office)
+                return byId(apiResult.data.id)
             }
 
             is ApiResult.Exception -> {
@@ -76,6 +82,7 @@ class OfficesRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
 
     }
 
@@ -134,6 +141,74 @@ class OfficesRepository @Inject constructor(
 
     }
 
+    suspend fun delete(id: Int): DomainResult<Boolean> {
+
+        val apiResult = officesApi.delete(id)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                if (apiResult.data) {
+                    officeCache.remove(id)
+                    if (mOffices.isNotEmpty()) {
+                        mOffices.retainAll { it.id != id }
+                        mOfficeTotal = mOffices.size
+                    }
+
+                }
+                return DomainResult.Success(apiResult.data)
+
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+
+    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<OfficeRM> {
+        Timber.d("byId")
+
+        if (isLocalFirst) {
+            officeCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
+
+        val apiResult = officesApi.getById(id)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                val office = apiResult.data;
+                officeCache[id] = office
+                if (mOffices.find { it.id == office.id } == null) {
+                    mOffices.add(office)
+                    mOfficeTotal = mOffices.size
+                }
+                return DomainResult.Success(office)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
     fun findAllPager(): Flow<PagingData<OfficeRM>> {
         return Pager(
             config = PagingConfig(
@@ -147,7 +222,7 @@ class OfficesRepository @Inject constructor(
 
         val apiResult = officesApi.getAll()
         if (apiResult is ApiResult.Success) {
-            mOffices = apiResult.data.data;
+            mOffices.addAll(apiResult.data.data);
             mOfficeTotal = mOffices.size
 
             return DomainResult.Success(apiResult.data)
@@ -232,4 +307,6 @@ class OfficesRepository @Inject constructor(
         return DomainResult.Failure(Throwable("something went wrong"))
 
     }
+
+
 }

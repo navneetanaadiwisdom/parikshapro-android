@@ -118,7 +118,19 @@ class ShiftsViewModel @Inject constructor(
         )
 
     }
+    fun delete(shift: ShiftRM) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
 
+            var result = removeShift(shift)
+//            uiState = uiState.copy(  isUpdated = result!=null)
+            if(result){
+                sharedRepository.reloadOffice()
+            }
+            uiState = uiState.copy(isInProgress = false)
+
+        }
+    }
 
     /* ********************************************************************
      *                              Domain
@@ -136,13 +148,22 @@ class ShiftsViewModel @Inject constructor(
         }
     }
 
-    private suspend fun removeShift(shift: ShiftRM){
-        var officeId = uiState.selectedOffice?.id?:return;
-        var isAssignedResult = seatAllocationsRepository.isAssigned(officeId, shift.id)
-        if(isAssignedResult is DomainResult.Success && isAssignedResult.value){
-            triggerEventSnackbar("${shift.shiftName?:""} shift already assigned to student, so first unassign the shift !")
-            return;
+    private suspend fun removeShift(shift: ShiftRM):  Boolean{
+        var officeId = uiState.selectedOffice?.id?:return false;
+
+        var result = shiftsRepository.delete(shift.id, officeId )
+        if(result is DomainResult.Success && result.value){
+            return true;
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
         }
+
+        return false
 
 //        shiftsRepository.
 
@@ -161,6 +182,8 @@ class ShiftsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

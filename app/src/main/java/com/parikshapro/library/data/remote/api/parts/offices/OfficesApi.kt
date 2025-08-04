@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.parts.offices
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
+import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.base.handleApi
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.squareup.moshi.Moshi
@@ -21,13 +22,20 @@ class OfficesApi @Inject constructor(
 
 ) {
 
-
-    suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.byId(id) }
+    suspend fun  create(  editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.create(editDto)  }
     }
 
     suspend fun update(id: Int, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
+    }
+
+    suspend fun  delete( id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.delete(id)  }
+    }
+
+    suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.byId(id) }
     }
 
     suspend fun getAll(size: Int = DataConstants.Pagination.PAGE_SIZE, page: Int = 0) =
