@@ -156,7 +156,7 @@ fun OfficeEditScreen(
             TopAppBar(
                 title = { Text("Office") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }
@@ -179,7 +179,7 @@ fun OfficeEditScreen(
                 .consumeWindowInsets(it)
 //                .imePadding()
                 ,
-            verticalArrangement = Arrangement.SpaceBetween,
+//            verticalArrangement = Arrangement.SpaceBetween,
             contentPadding = it,
             state = lazyListState
         ) {
@@ -222,41 +222,46 @@ fun OfficeEditScreen(
 
             }
 
-            item {
+            if(uiState.office!=null) {
+
+                item {
 
 
-                DottedLine(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp20)
-                )
-            }
-            item {
-
-                Box {
-                    OfficeAddressFormWidget(
-                        modifier = Modifier.alpha(if (uiState.isRestrictedAddress) 0.4f else 1.0f),
-                        formState = officeAddressFormState,
-                        onSubmit = onSubmitAddress
+                    DottedLine(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = TdResDimens.dp20)
                     )
-
-                    if (uiState.isRestrictedAddress) {
-                        Box(
-                            Modifier
-                                .matchParentSize()
-                                .background(Color.Transparent)
-                                .clickable(enabled = true) { }
-                        )
-                    }
                 }
+                item {
+
+                    Box {
+                        OfficeAddressFormWidget(
+                            modifier = Modifier.alpha(if (uiState.isRestrictedAddress) 0.4f else 1.0f),
+                            formState = officeAddressFormState,
+                            onSubmit = onSubmitAddress
+                        )
+
+                        if (uiState.isRestrictedAddress) {
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .background(Color.Transparent)
+                                    .clickable(enabled = true) { }
+                            )
+                        }
+                    }
 
 
+                }
             }
 
             item {
                 Spacer(Modifier.height(8.dp))
             }
-            item {
+
+
+            /*item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -287,10 +292,8 @@ fun OfficeEditScreen(
                             style = TdResTextStyles.button,
                         )
                     }
-
-
                 }
-            }
+            }*/
         }
     }
 }
@@ -311,7 +314,9 @@ fun OfficeEditScreenPreview() {
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
         OfficeEditScreen(
-            uiState = OfficeEditUiState(),
+            uiState = OfficeEditUiState(
+                office = DummyDataOffice.OFFICE
+            ),
             snackbarHostState = snackbarHostState,
             formStateInfo,
             formStateAddress

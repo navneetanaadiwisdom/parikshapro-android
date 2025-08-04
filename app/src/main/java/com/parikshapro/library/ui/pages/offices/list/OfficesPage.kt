@@ -18,17 +18,22 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
@@ -38,6 +43,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
 import kotlinx.coroutines.flow.MutableStateFlow
+import timber.log.Timber
 
 
 /**
@@ -45,8 +51,33 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 @Composable
 fun OfficesPage(
-    viewModel: OfficesViewModel = hiltViewModel()
+    viewModel: OfficesViewModel = hiltViewModel(), entry: NavBackStackEntry
 ) {
+
+
+    val result =
+        entry.savedStateHandle.getLiveData<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("OfficesPage rememberNavigationResult 1: ")
+        val observer = Observer<OfficeEditResultArg?> { office ->
+            if (office != null) {
+                Timber.d("Received Office: ${office.resultArg}")
+                Timber.d("Received Office: $office")
+                entry.savedStateHandle.remove<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
+
+                if(office.resultArg ==  UiConstants.NavigationResultArgs.resultSuccess){
+                    viewModel.loadStates()
+                }
+
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+            Timber.d("OfficesPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
+    }
 
     OfficesScreen(
         uiState = viewModel.uiState,

@@ -37,7 +37,7 @@ data class OfficeAddressFormState(
 
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()
-        } ?: true
+        } ?: false
     }
 
     fun bind(office: OfficeRM): OfficeAddressFormState {
@@ -53,11 +53,11 @@ data class OfficeAddressFormState(
     fun toDto(): OfficeEditDto {
 
         return OfficeEditDto(
-            address = address,
-            city = city,
-            state = state,
+            address = address.ifBlank { null },
+            city = city.ifBlank { null },
+            state = state.ifBlank { null },
             country = country,
-            zipcode = zipcode
+            zipcode = zipcode.ifBlank { null }
         )
     }
 }

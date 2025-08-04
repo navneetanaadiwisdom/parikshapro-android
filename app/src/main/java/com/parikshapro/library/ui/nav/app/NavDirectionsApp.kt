@@ -146,7 +146,9 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             id = if (id?.isNotBlank() == true) id else null;
             StudentEditPage(hiltViewModel(it), id)
         }
-        composable(NavDirectionsApp.Offices.route) { OfficesPage() }
+        composable(NavDirectionsApp.Offices.route) { OfficesPage(
+            hiltViewModel(it), it
+        ) }
         composable(
             "${NavDirectionsApp.OfficeEdit.route}{id}",
 

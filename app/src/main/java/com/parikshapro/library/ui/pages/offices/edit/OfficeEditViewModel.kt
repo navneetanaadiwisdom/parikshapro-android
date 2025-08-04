@@ -118,10 +118,11 @@ class OfficeEditViewModel @Inject constructor(
             state.isValid()
 
         val isModified = state.isModified(office) // If creating new, it's considered modified
-
+        Timber.d("#100 formValidateInfo ${isValid} ${isModified}")
         uiState = uiState.copy(
             isRestrictedAddress = isModified
         )
+        Timber.d("#100 formValidateInfo ${uiState}")
         return state.copy(
 
             isEnabled = isValid && isModified,
@@ -142,6 +143,7 @@ class OfficeEditViewModel @Inject constructor(
         uiState = uiState.copy(
             isRestrictedInfo = isModified
         )
+        Timber.d("#100 formValidateAddress ${uiState}")
 
         return state.copy(
             isEnabled = isValid && isModified,
@@ -160,18 +162,7 @@ class OfficeEditViewModel @Inject constructor(
     }
 
     fun onPopBackStack(entry: NavBackStackEntry?) {
-        var resultArgs = if (uiState.isUpdated) {
-
-            OfficeEditResultArg(
-                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
-                data = uiState.office,
-            )
-        } else {
-            OfficeEditResultArg(
-                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
-                data = uiState.office,
-            )
-        }
+        var resultArgs = getResultArgs()
 
         entry?.savedStateHandle?.set(OfficeEditResultArg.RESULT_KEY, resultArgs)
     }
@@ -210,11 +201,22 @@ class OfficeEditViewModel @Inject constructor(
             var dto = officeInfoFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
-            var result: OfficeRM? = null
-            if (uiState.officeId != null) {
-                result = updateOffice(uiState.officeId!!, dto)
+            val result: OfficeRM?  = if (uiState.officeId != null) {
+                updateOffice(uiState.officeId!!, dto)
+            }else {
+                createOffice(dto)
             }
-            uiState = uiState.copy(isInProgress = false, office = result ?: uiState.office)
+            uiState = uiState.copy(
+                office = result ?: uiState.office,
+                isUpdated = if (!uiState.isUpdated) {
+                    result != null
+                } else {
+                    uiState.isUpdated
+                }
+            )
+
+
+            uiState = uiState.copy(isInProgress = false)
             result?.let {
                 officeInfoFormState.value = formValidateInfo(officeInfoFormState.value, it)
             }
@@ -225,14 +227,24 @@ class OfficeEditViewModel @Inject constructor(
 
     fun bFormSubmitAddress() {
         viewModelScope.launch {
+
+            if (uiState.officeId == null) return@launch;
             var dto = officeAddressFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
-            var result: OfficeRM? = null
-            if (uiState.officeId != null) {
-                result = updateOffice(uiState.officeId!!, dto)
-            }
-            uiState = uiState.copy(isInProgress = false, office = result ?: uiState.office)
+            val result: OfficeRM?  = updateOffice(uiState.officeId!!, dto)
+
+            uiState = uiState.copy(
+                isInProgress = false, office = result ?: uiState.office,
+                isUpdated = if (!uiState.isUpdated) {
+                    result != null
+                } else {
+                    uiState.isUpdated
+                }
+            )
+
+
+            uiState = uiState.copy(isInProgress = false)
             result?.let {
                 officeAddressFormState.value = formValidateAddress(officeAddressFormState.value, it)
             }
@@ -266,6 +278,32 @@ class OfficeEditViewModel @Inject constructor(
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
+    }
+
+    private suspend fun createOffice(dto: OfficeEditDto): OfficeRM? {
+
+        var result = officesRepository.create(dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadOffice: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
     }
 
 

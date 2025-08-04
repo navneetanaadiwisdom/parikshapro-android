@@ -232,7 +232,7 @@ fun OfficeItem(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
                     Text(
-                        office.totalLocker.toString(),
+                        "${office.totalLocker?:0}",
                         style = TdResTextStyles.h5,
 
                         color = MaterialTheme.colorScheme.onSurface
