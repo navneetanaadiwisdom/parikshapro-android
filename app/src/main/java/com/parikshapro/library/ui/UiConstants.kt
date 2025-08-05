@@ -144,11 +144,11 @@ object UiConstants {
                 inApp = false,
                 route = OFFICES
             ),
-            DashboardNavigationItem(
+            /*DashboardNavigationItem(
                 label = DashboardRoutes.ROUTE_NAMES.getOrDefault(CONFIGURE, ""),
                 inApp = false,
                 route = CONFIGURE
-            ),
+            ),*/
         )
 
     }

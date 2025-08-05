@@ -107,7 +107,7 @@ fun OfficeItemAlerts (office: OfficeRM,
 //                )
 //            },
                 title = { Text("Can't Delete") },
-                text = { Text("${office.name?:""} Tyt1 Office have Assigned Shift. Please Delete Shift First.") }
+                text = { Text("${office.name?:""} Office have Assigned Shift. Please Delete Shift First.") }
             )
         }
     }

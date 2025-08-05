@@ -48,6 +48,8 @@ import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftsByIdStr
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItemAlerts
+import com.parikshapro.library.ui.pages.offices.list.parts.rememberOfficeItemController
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
@@ -70,6 +72,24 @@ fun StudentItem(
     onPaymentClick: () -> Unit = {}
 ) {
 
+    val controller = rememberStudentItemController(
+        student = student,
+        onDelete = { onDelete() }
+    )
+
+// --- Alert Dialogs ---
+    StudentItemAlerts(
+        student = student,
+        forDelete = controller.forDeleteDialog.value,
+        warnForAllocationDelete = controller.warnForAllocationDeleteDialog.value,
+        onClickDelete = controller.confirmDelete,
+        onClickCancel = controller.cancel
+    )
+
+    var expandedMenu by remember { mutableStateOf(false) }
+
+
+
     var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList())
     var office by rememberOfficeById(student.seatAllocation?.officeId, officeRM)
 
@@ -79,11 +99,11 @@ fun StudentItem(
 //    val shifts = student.seatAllocation?.shiftId
 //        ?.split(",")
 //        ?.map { shiftId -> shiftId.trim() } ?: emptyList()
-    val lockerNo = student.lockerAllocation?.lockerNumber
+//    val lockerNo = student.lockerAllocation?.lockerNumber
 
     val hasAllocation = student.seatAllocation != null || student.lockerAllocation != null
 
-    var expanded by remember { mutableStateOf(false) }
+
 
     Box(
         modifier = Modifier
@@ -131,7 +151,7 @@ fun StudentItem(
                             .size(32.dp)
                             .padding(all = 0.dp),
 
-                        onClick = { expanded = true }) {
+                        onClick = { expandedMenu = true }) {
                         Icon(
                             painterResource(R.drawable.ic_if_more_circle),
                             contentDescription = "More",
@@ -139,20 +159,22 @@ fun StudentItem(
                         )
                     }
                     DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        expanded = expandedMenu,
+                        onDismissRequest = { expandedMenu = false }
                     ) {
                         DropdownMenuItem(
                             text = { Text("Update") },
                             onClick = {
-                                expanded = false
+                                expandedMenu = false
+                                onEdit.invoke()
 //                                onUpdateClick()
                             }
                         )
                         DropdownMenuItem(
                             text = { Text("Delete") },
                             onClick = {
-                                expanded = false
+                                expandedMenu = false
+                                controller.tryCheckDelete()
 //                                onDeleteClick()
                             }
                         )

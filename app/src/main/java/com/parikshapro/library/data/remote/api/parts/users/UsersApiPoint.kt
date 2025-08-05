@@ -14,7 +14,7 @@ interface UsersApiPoint {
 
     @Authorized
     @GET("users/{detailId}")
-    suspend fun byDetailId(@Path("detailId") detailId: String
+    suspend fun byDetailId(@Path("detailId") detailId: Int
     ): Response<UserDetailRM>
 
 }

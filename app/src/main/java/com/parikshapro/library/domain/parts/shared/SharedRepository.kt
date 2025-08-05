@@ -50,6 +50,11 @@ class SharedRepository @Inject constructor(
 
     }
 
+    suspend fun getTenantId(): String? {
+      return  mPreferenceStorage.tenantId.first()
+
+    }
+
 
     suspend fun setOfficeSelected(office: OfficeRM?) {
         mPreferenceStorage.setDefaultOfficeId(office?.id)

@@ -19,4 +19,6 @@ object DummyDataShared {
         joiningStudents = 3,
         leftStudents =2
     )
+
+    val TENANT_ID = "lib123"
 }
