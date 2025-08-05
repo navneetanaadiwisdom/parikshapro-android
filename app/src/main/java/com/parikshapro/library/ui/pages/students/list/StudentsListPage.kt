@@ -27,6 +27,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.students.list.parts.StudentItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -47,17 +48,32 @@ fun StudentsListPage(viewModel: StudentsListViewModel = hiltViewModel()) {
     StudentsListScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,
-
-        )
+        navigateBack = {
+            viewModel.navigateBack()
+        },
+        onAdd = {
+            viewModel.navigateToEdit(null)
+        },
+        onEdit = {
+            viewModel.navigateToEdit(it)
+        },
+        onDelete = {
+//            viewModel.delete(it)
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentsListScreen(
     uiState: StudentsListUiState,
+    navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<StudentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
+
     onAdd: () -> Unit = {},
+    onEdit: (StudentRM) -> Unit = {},
+    onDelete: (StudentRM) -> Unit = {}
 //    onEdit: (Shift) -> Unit
 ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
@@ -66,7 +82,7 @@ fun StudentsListScreen(
             TopAppBar(
                 title = { Text("Students") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }
@@ -78,12 +94,13 @@ fun StudentsListScreen(
 //            }
 //        }
     ) { padding ->
-        Column(modifier = Modifier
-            .padding(padding)
-            .fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize()
+        ) {
 //            SearchBar(uiState.searchQuery, onSearch)
             Spacer(Modifier.height(8.dp))
-
 
 
 //            StudentSelector(
@@ -91,11 +108,13 @@ fun StudentsListScreen(
 //                    .padding(horizontal = 20.dp)
 //            )
 
-            Row( modifier = Modifier
-                .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
+            ) {
                 SearchInputWidget(Modifier.weight(1f))
-                AddButtonWidget()
+                AddButtonWidget(onClick = onAdd)
             }
             Spacer(Modifier.height(8.dp))
             LazyColumn(
@@ -105,7 +124,11 @@ fun StudentsListScreen(
             ) {
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { entity ->
-                        StudentItem(student = entity, onEdit = { })
+                        StudentItem(
+                            student = entity,
+                            onEdit = { onEdit.invoke(entity) },
+                            onDelete = {onDelete.invoke(entity)}
+                        )
                         Spacer(Modifier.height(12.dp))
                     }
                 }

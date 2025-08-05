@@ -3,6 +3,7 @@ package com.parikshapro.library.ui.pages.offices.edit.forms
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import timber.log.Timber
 
 
 /**
@@ -22,6 +23,7 @@ data class OfficeAddressFormState(
 ) {
 
     fun isValid(): Boolean {
+//        Timber.d("isValid: ${address.isNotBlank()} ${city.isNotBlank()} ${zipcode.isNotBlank()} ${zipcode.matches(Regex("^[1-9][0-9]{5}$"))}")
         return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
                 zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }

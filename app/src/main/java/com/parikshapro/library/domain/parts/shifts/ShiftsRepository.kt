@@ -32,34 +32,7 @@ class ShiftsRepository @Inject constructor(
 ) {
     private val shiftCache = mutableMapOf<Int, ShiftRM>()
 
-    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<ShiftRM> {
-        if(isLocalFirst){
-            shiftCache[id]?.let {
-                return DomainResult.Success(it)
-            }
-        }
-        Timber.d("byId")
-        val apiResult = shiftsApi.getById(id)
-        when (apiResult) {
-            is ApiResult.Success -> {
-                val shift = apiResult.data;
-                shiftCache[shift.id] = shift
-                return DomainResult.Success(shift)
 
-            }
-
-            is ApiResult.Exception -> {
-                apiResult.throwable.printStackTrace()
-            }
-
-            is ApiResult.Message -> {
-                return DomainResult.Failure(Throwable("${apiResult.message}"))
-            }
-        }
-
-        return DomainResult.Failure(Throwable("some"))
-
-    }
 
     suspend fun create(editDto: ShiftEditDto): DomainResult<ShiftRM> {
 
@@ -132,6 +105,36 @@ class ShiftsRepository @Inject constructor(
 
         return DomainResult.Failure(Throwable("some"))
 
+
+    }
+
+
+    suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<ShiftRM> {
+        if(isLocalFirst){
+            shiftCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
+        Timber.d("byId")
+        val apiResult = shiftsApi.getById(id)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                val shift = apiResult.data;
+                shiftCache[shift.id] = shift
+                return DomainResult.Success(shift)
+
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
 
     }
 

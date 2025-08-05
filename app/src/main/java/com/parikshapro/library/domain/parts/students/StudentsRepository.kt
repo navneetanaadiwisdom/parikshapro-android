@@ -6,12 +6,14 @@ import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
+import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApi
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.data.remote.api.parts.students.paging.StudentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
@@ -32,6 +34,76 @@ class StudentsRepository @Inject constructor(
 
 
     private val studentCache = mutableMapOf<Int, StudentRM>()
+
+    suspend fun create(editDto: StudentEditDto): DomainResult<StudentRM> {
+
+        val apiResult = studentsApi.create(editDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return byId(apiResult.data.id)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+    suspend fun update(id: Int, updateDto: StudentEditDto): DomainResult<StudentRM> {
+        val apiResult = studentsApi.update(id, updateDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return byId(id)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
+
+    suspend fun delete(id: Int): DomainResult<Boolean> {
+
+        val apiResult = studentsApi.delete(id)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                if(apiResult.data) {
+                    studentCache.remove(id)
+                }
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
 
     suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<StudentRM> {
         Timber.d("byId")
@@ -63,36 +135,15 @@ class StudentsRepository @Inject constructor(
 
     }
 
-    suspend fun update(id: Int, updateDto: StudentEditDto): DomainResult<StudentRM> {
-        val apiResult = studentsApi.update(id, updateDto)
-
-        when (apiResult) {
-            is ApiResult.Success -> {
-                return byId(id)
-            }
-
-            is ApiResult.Exception -> {
-                apiResult.throwable.printStackTrace()
-            }
-
-            is ApiResult.Message -> {
-                return DomainResult.Failure(Throwable("${apiResult.message}"))
-            }
-        }
-
-        return DomainResult.Failure(Throwable("some"))
-
-
-    }
 
 //    suspend fun
 
-    fun searchAllPager(): Flow<PagingData<StudentRM>> {
+    fun searchAllPager(searchTerm: String? = null): Flow<PagingData<StudentRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = StudentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { StudentsPagingSource(studentsApi) }
+            pagingSourceFactory = { StudentsPagingSource(studentsApi, searchTerm= searchTerm) }
         ).flow
     }
 

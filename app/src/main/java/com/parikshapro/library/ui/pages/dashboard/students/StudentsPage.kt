@@ -77,6 +77,18 @@ fun StudentsPage(
         StudentsScreen(
             uiState = viewModel.uiState,
             pagingStateFlow = viewModel.pagingDataState,
+            onAdd = {
+                viewModel.navigateToEdit(null)
+            },
+            onEdit = {
+                viewModel.navigateToEdit(it)
+            },
+            onDelete = {
+//                viewModel.delete(it)
+            },
+            onSearch = {
+                viewModel.onSearchQueryChanged(it)
+            }
 
 
             )
@@ -115,7 +127,10 @@ fun StudentsScreen(
     ),
     pagingStateFlow: MutableStateFlow<PagingData<StudentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
+
     onAdd: () -> Unit = {},
+    onEdit: (StudentRM) -> Unit = {},
+    onDelete: (StudentRM) -> Unit = {}
 
     ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
@@ -126,22 +141,17 @@ fun StudentsScreen(
             .padding(paddingValues)
             .fillMaxSize()
     ) {
-//            SearchBar(uiState.searchQuery, onSearch)
         Spacer(Modifier.height(8.dp))
 
 
-//            StudentSelector(
-//                modifier = Modifier
-//                    .padding(horizontal = 20.dp)
-//            )
 
         Row(
             modifier = Modifier
                 .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
         ) {
-            SearchInputWidget(Modifier.weight(1f))
-            AddButtonWidget()
+            SearchInputWidget(Modifier.weight(1f), onQueryChange = onSearch, query = uiState.searchQuery)
+            AddButtonWidget(onClick = onAdd)
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(
@@ -161,7 +171,9 @@ fun StudentsScreen(
         ) {
             items(pagingItems.itemCount) { index ->
                 pagingItems[index]?.let { entity ->
-                    StudentItem(student = entity, onEdit = { })
+                    StudentItem(student = entity,
+                        onEdit = { onEdit.invoke(entity) },
+                        onDelete = {onDelete.invoke(entity)})
 //                    Spacer(Modifier.height(12.dp))
                 }
             }

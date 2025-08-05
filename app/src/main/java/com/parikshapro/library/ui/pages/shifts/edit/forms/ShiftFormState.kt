@@ -115,7 +115,7 @@ data class ShiftFormState(
     fun toDto(): ShiftEditDto {
 
         return ShiftEditDto(
-            shiftName = shiftName,
+            shiftName = shiftName.trimEnd(),
             amountPerMonth = amountPerMonth,
             startTime = startTime?.toFormattedDtoTime(),
             endTime = endTime?.toFormattedDtoTime()

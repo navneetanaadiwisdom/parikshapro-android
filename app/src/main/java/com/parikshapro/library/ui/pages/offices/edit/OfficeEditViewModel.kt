@@ -143,7 +143,9 @@ class OfficeEditViewModel @Inject constructor(
         uiState = uiState.copy(
             isRestrictedInfo = isModified
         )
-        Timber.d("#100 formValidateAddress ${uiState}")
+//        Timber.d("#100 formValidateAddress: ${isValid} ${isModified}")
+
+//        Timber.d("#100 formValidateAddress ${uiState}")
 
         return state.copy(
             isEnabled = isValid && isModified,
@@ -153,7 +155,7 @@ class OfficeEditViewModel @Inject constructor(
 
     fun loadStates() {
 
-        Timber.d("loadStates: ${uiState.officeId}")
+//        Timber.d("loadStates: ${uiState.officeId}")
         viewModelScope.launch {
             // loadOffice()
             loadOffice()

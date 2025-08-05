@@ -65,10 +65,10 @@ data class OfficeInfoFormState(
     fun toDto(): OfficeEditDto {
 
         return OfficeEditDto(
-            name = name.ifBlank { null },
+            name = name.trimEnd().ifBlank { null },
             totalSeat = totalSeats,
             registrationFee = registrationFee,
-            officeManager = officeManager.ifBlank { null },
+            officeManager = officeManager.trimEnd().ifBlank { null },
             exClearTotalLocker = !lockerEnabled,
             totalLocker = totalLocker,
             lockerFee = lockerFee,

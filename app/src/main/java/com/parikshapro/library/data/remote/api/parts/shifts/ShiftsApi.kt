@@ -18,16 +18,7 @@ class ShiftsApi @Inject constructor(
 
 ) {
 
-    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.byId(id)  }
-    }
-    suspend fun getAll(
-        officeId: Int,
-        size: Int = DataConstants.Pagination.PAGE_SIZE,
-        page: Int = 0
-    ) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.getAll(officeId, size, page ) }
-    }
+
 
     suspend fun  create(  editDto: ShiftEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.create(editDto)  }
@@ -41,5 +32,15 @@ class ShiftsApi @Inject constructor(
         return@withContext handleApi {  apiPoint.delete(id, officeId)  }
     }
 
+    suspend fun  getById( id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.byId(id)  }
+    }
+    suspend fun getAll(
+        officeId: Int,
+        size: Int = DataConstants.Pagination.PAGE_SIZE,
+        page: Int = 0
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getAll(officeId, size, page ) }
+    }
 
 }

@@ -20,6 +20,19 @@ class StudentsApi @Inject constructor(
     private val moshi: Moshi
 
 ) {
+
+    suspend fun  create(  editDto: StudentEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.create(editDto)  }
+    }
+
+    suspend fun update(id: Int, editDto: StudentEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
+    }
+
+    suspend fun  delete( id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {  apiPoint.delete(id)  }
+    }
+
     suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.byId(id) }
     }
@@ -27,19 +40,16 @@ class StudentsApi @Inject constructor(
     suspend fun searchAll(
         status: String = "ACTIVE",
         size: Int = DataConstants.Pagination.PAGE_SIZE,
-        page: Int = 0
+        page: Int = 0,
+        searchTerm:  String? =  null
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
                 StudentGetAllQueryDto(
-                    status = "ACTIVE", size, page
+                    status = "ACTIVE", size, page, searchTerm
                 )
             )
         }
-    }
-
-    suspend fun update(id: Int, editDto: StudentEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
     }
 
     suspend fun getUnallocated() = withContext(Dispatchers.IO) {

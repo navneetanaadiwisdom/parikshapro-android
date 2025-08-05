@@ -1,13 +1,17 @@
 package com.parikshapro.library.data.remote.api.parts.students
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
+import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftGetAllDto
+import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQueryDto
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -19,6 +23,30 @@ import retrofit2.http.Query
  * Created by Niraj on 8/07/2025
  */
 interface StudentsApiPoint {
+
+
+
+    @Authorized
+    @POST("students")
+    suspend fun create(
+        @Body() editDto: StudentEditDto
+    ): Response<StudentRM>
+
+    @Authorized
+    @PUT("students/{id}")
+    suspend fun update(
+        @Path("id") id: Int,
+        @Body body: Map<String,@JvmSuppressWildcards Any?>
+//        @Body() editDto: StudentsEditDto
+    ): Response<StudentRM>
+
+
+    @Authorized
+    @DELETE("students/{id}")
+    suspend fun delete(
+        @Path("id") id: Int,
+    ): Response<Boolean>
+
 
     @Authorized
     @GET("students/{id}")
@@ -33,18 +61,7 @@ interface StudentsApiPoint {
 
         @Body() body: StudentGetAllQueryDto,
 
-    ): Response<StudentGetAllDto>
-
-
-
-
-    @Authorized
-    @PUT("students/{id}")
-    suspend fun update(
-        @Path("id") id: Int,
-        @Body body: Map<String,@JvmSuppressWildcards Any?>
-//        @Body() editDto: StudentsEditDto
-    ): Response<StudentRM>
+        ): Response<StudentGetAllDto>
 
     @Authorized
     @GET("students/unallocated")

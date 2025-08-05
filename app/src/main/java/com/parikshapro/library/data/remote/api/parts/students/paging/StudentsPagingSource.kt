@@ -13,7 +13,9 @@ import com.parikshapro.library.types.students.StudentRM
 */
 class StudentsPagingSource(
     private val studentsApi: StudentsApi,
-    private val status: String = "ACTIVE"
+    private val status: String = "ACTIVE",
+
+    var searchTerm: String? = null
 ) : PagingSource<Int, StudentRM>() {
 
     companion object{
@@ -24,7 +26,7 @@ class StudentsPagingSource(
         return try {
             val page = params.key ?: 0
 //            val pageSize = params.loadSize
-            val apiResult = studentsApi.searchAll( status = status, PAGE_SIZE, page )
+            val apiResult = studentsApi.searchAll( status = status, PAGE_SIZE, page , searchTerm = searchTerm)
 
             when (apiResult) {
                 is ApiResult.Success -> {

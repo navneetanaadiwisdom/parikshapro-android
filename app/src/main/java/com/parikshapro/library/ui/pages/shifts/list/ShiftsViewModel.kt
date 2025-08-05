@@ -40,8 +40,6 @@ import javax.inject.Named
 data class ShiftsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
-
-//    val search: String = "",
     val isEnabled: Boolean = true,
     val selectedOffice: OfficeRM? = null,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -116,8 +114,8 @@ class ShiftsViewModel @Inject constructor(
             popUpToRoute = null,
             inclusive = false
         )
-
     }
+
     fun delete(shift: ShiftRM) {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)

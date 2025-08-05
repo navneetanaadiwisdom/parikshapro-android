@@ -82,6 +82,11 @@ class OfficesViewModel @Inject constructor(
         }
     }
 
+    fun navigateBack() {
+        appNavigator.tryNavigateBack<Any>(
+        )
+
+    }
 
 
     fun navigateToEdit(office: OfficeRM?) {

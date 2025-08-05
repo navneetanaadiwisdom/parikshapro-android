@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,11 +53,15 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Name",
+            label = "Name*",
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             value = formState.value.name,
             onValueChange = {
                 formState.value =
-                    formState.value.copy(name = it.trimStart().trimEnd())
+                    formState.value.copy(name = it.trimStart())
                 },
         )
 
@@ -65,11 +70,16 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
         // Manager Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Manager",
+            label = "Manager*",
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             value = formState.value.officeManager,
+
             onValueChange = {
                 formState.value =
-                    formState.value.copy(officeManager = it.trimStart().trimEnd()) },
+                    formState.value.copy(officeManager = it.trimStart()) },
         )
 
         Spacer(Modifier.height(16.dp))
@@ -82,7 +92,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
             // Total Shift Field
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                label = "Total Shift",
+                label = "Total Seats*",
                 value = formState.value.totalSeats?.toString() ?: "",
                 onValueChange = {
                     formState.value =
@@ -95,7 +105,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
 
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                label = "Registration Fee",
+                label = "Registration Fee*",
                 value = formState.value.registrationFee?.toString() ?: "",
                 onValueChange = {
                     formState.value =

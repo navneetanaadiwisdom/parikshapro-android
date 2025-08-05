@@ -82,6 +82,9 @@ fun OfficesPage(
     OfficesScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,
+        navigateBack = {
+            viewModel.navigateBack()
+        },
         onAdd = {
             viewModel.navigateToEdit(null)
         },
@@ -99,6 +102,7 @@ fun OfficesPage(
 @Composable
 fun OfficesScreen(
     uiState: OfficesUiState,
+    navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<OfficeRM>> = MutableStateFlow(value = PagingData.empty()),
    onAdd: () -> Unit = {},
     onEdit: (OfficeRM) -> Unit = {},
@@ -110,7 +114,7 @@ fun OfficesScreen(
             TopAppBar(
                 title = { Text("Offices") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick =navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

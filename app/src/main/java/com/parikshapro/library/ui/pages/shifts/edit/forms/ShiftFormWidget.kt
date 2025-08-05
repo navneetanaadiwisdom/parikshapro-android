@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,10 +60,14 @@ fun ShiftFormWidget(
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = "Name",
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             value = formState.value.shiftName,
             onValueChange = {
                 formState.value =
-                    formState.value.copy(shiftName = it.trimStart().trimEnd())
+                    formState.value.copy(shiftName = it.trimStart())
             },
         )
 

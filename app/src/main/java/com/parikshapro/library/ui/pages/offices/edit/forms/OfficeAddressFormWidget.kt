@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,11 +49,15 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Name",
+            label = "Address Line",
             value = formState.value.address,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             onValueChange = {
                 formState.value =
-                    formState.value.copy(address = it.trimStart().trimEnd())
+                    formState.value.copy(address = it.trimStart())
             },
             singleLine = false,
         )
@@ -69,10 +74,14 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
                 label = "City",
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                    keyboardType = KeyboardType.Text
+                ),
                 value = formState.value.city,
                 onValueChange = {
                     formState.value =
-                        formState.value.copy(city = it.trimStart().trimEnd())
+                        formState.value.copy(city = it.trimStart())
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
@@ -81,10 +90,14 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
                 label = "State",
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                    keyboardType = KeyboardType.Text
+                ),
                 value = formState.value.state,
                 onValueChange = {
                     formState.value =
-                        formState.value.copy(state = it.trimStart().trimEnd())
+                        formState.value.copy(state = it.trimStart())
 //                text = it
 //                it.toIntOrNull()?.let(onValueChange)
                 },
