@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
 import com.parikshapro.library.domain.parts.auth.states.rememberLibraryId
+import com.parikshapro.library.domain.parts.users.states.rememberActiveUserDetails
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -62,6 +63,8 @@ fun DashboardScaffoldDrawer(
 ) {
 
    var tenantId by rememberLibraryId()
+
+    var userDetails by rememberActiveUserDetails()
     ModalDrawerSheet {
 
         Column(
@@ -102,8 +105,9 @@ fun DashboardScaffoldDrawer(
                     )
                     Spacer(Modifier.width(12.dp))
                     Column {
+
                         Text(
-                            "Pariksha Pro", style = TdResTextStyles.h5,
+                            userDetails?.getFirstAndLastName()?:"", style = TdResTextStyles.h5,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(

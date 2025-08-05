@@ -15,4 +15,9 @@ data class UserDetailRM( val id: Int,
                          val contact: String? = null,
                          val whatsAppContact: String? = null,
                          val emailId: String? = null,
-                         val role: String? = null,)
+                         val role: String? = null,) {
+    fun getFirstAndLastName(): String {
+        return listOfNotNull(firstName, lastName?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
+}

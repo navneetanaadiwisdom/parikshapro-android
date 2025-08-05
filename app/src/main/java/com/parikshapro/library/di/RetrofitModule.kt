@@ -17,6 +17,7 @@ import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAlloca
 import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApiPoint
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
+import com.parikshapro.library.data.remote.api.parts.users.UsersApiPoint
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -248,5 +249,10 @@ object RetrofitModule {
     @Provides
     fun provideApiImageUpload(@Named(RETROFIT_API) retrofit: Retrofit): ImageUploadApiPoint = retrofit.create(
         ImageUploadApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointUsers(@Named(RETROFIT_API) retrofit: Retrofit): UsersApiPoint = retrofit.create(
+        UsersApiPoint::class.java)
 
 }
