@@ -186,6 +186,10 @@ class DashboardViewModel @Inject constructor(
     *                                       Domain
     */
 
+    private fun loadInitial() {
+
+    }
+
     /* *************************************************************************************
      *                                        Firebase Dynamic Link
      */

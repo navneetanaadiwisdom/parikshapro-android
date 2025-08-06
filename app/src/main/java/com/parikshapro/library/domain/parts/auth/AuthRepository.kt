@@ -8,6 +8,7 @@ import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthUserRM
+import kotlinx.coroutines.flow.first
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -105,6 +106,41 @@ class AuthRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    suspend fun hasAccount(
+    ): Boolean {
+        val accessToken = mPreferenceStorage.accessToken.first()
+        val password = mPreferenceStorage.password.first()
+
+
+//        Timber.d("hasAccount refreshToken: $refreshToken")
+        return accessToken!=null && password!=null
+
+
+    }
+
+    suspend fun logout(
+    ): Boolean {
+//        box.removeAllObjects()
+        mPreferenceStorage.clearAll()
+//        App.instance?.storage?.clearPreferences()
+
+        mTenant = null
+        mUser= null
+        return true
+
+    }
+
+    suspend fun getTenantId(
+    ): String? {
+        val tenantId = mPreferenceStorage.tenantId.first()
+
+
+//        Timber.d("hasAccount refreshToken: $refreshToken")
+        return tenantId
+
 
     }
 

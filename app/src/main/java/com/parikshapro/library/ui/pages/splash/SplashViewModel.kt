@@ -10,8 +10,10 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -51,11 +53,17 @@ class SplashViewModel @Inject constructor(
 
     fun checkAuth(){
         viewModelScope.launch {
-            validateTenant()
+            if(validateLoggedIn()){
+                return@launch
+            }
+            if(validateTenant()){
+                return@launch
+            }
 
             delay(timeMillis = 1000)
 
-            navigateToHome()
+
+            navigateToAuthTenant()
         }
     }
     /* ************************************************************************
@@ -64,14 +72,33 @@ class SplashViewModel @Inject constructor(
 
 
      fun navigateToHome() {
-
+         /*LocalNavigationState.dashboardNavigation.setStartDestination(
+             NavDirectionsDashboard.Home.route)*/
         appNavigator.tryNavigateToOtherApp(
             route = null,
-            startRoute = NavDirectionsDashboard.Root.route,
+            startRoute =  NavDirectionsDashboard.Home.route,
             appRoute = UiConstants.AppRoute.DASHBOARD,
             popUpToRoute = NavDirectionsApp.Splash.route,
             inclusive = true
         )
+    }
+
+    private fun navigateToLogin() {
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsAuth.Login.route,
+            popUpToRoute = NavDirectionsApp.Splash.route,
+            inclusive = true
+        )
+    }
+
+    private fun navigateToAuthTenant(){
+
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsAuth.Tenant.route,
+            popUpToRoute = NavDirectionsApp.Splash.route,
+            inclusive = true
+        )
+
     }
 
 
@@ -92,7 +119,69 @@ class SplashViewModel @Inject constructor(
      *                              load
      */
 
-    private suspend fun validateTenant() {
+    private suspend fun validateLoggedIn(): Boolean {
+        if(authRepository.hasAccount()){
+            navigateToHome()
+            return true
+
+        }
+        authRepository.logout()
+        return false
+
+    }
+
+    private suspend fun validateTenant(): Boolean {
+
+       val tenantId = authRepository.getTenantId()
+
+       if(tenantId.isNullOrEmpty()) {
+           return false;
+       }
+        var result =  authRepository.validateTenant(tenantId)
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            navigateToLogin()
+            return true
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+            authRepository.logout()
+        }
+
+        return false;
+
+
+       /* var result =  authRepository.validateTenant("lib123")
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+
+//            formOtpState.value = formOtpState.value.copy(requestToken = result.value.token)
+//            return true
+            *//*            var message = result.value.keywords.joinToString(separator = ", ")
+                        bScanMessage.postValue(message)
+                        navigateToResult(result.value.keywords.toTypedArray())
+                        Log.d("ScanViewModel", "identify: ${result.value}")*//*
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }*/
+    }
+
+
+
+
+    private suspend fun validateTenantTest() {
         var result =  authRepository.validateTenant("lib123")
 
         if (result is DomainResult.Success) {

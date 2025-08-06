@@ -7,12 +7,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
@@ -34,6 +37,7 @@ class LabsViewModel @Inject constructor(
 
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     val sharedRepository: SharedRepository,
+    val authRepository: AuthRepository,
 
    var savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -59,6 +63,13 @@ class LabsViewModel @Inject constructor(
 //
 //            Timber.d("OfficeEditResultArg 1: ${it}")
 //        }
+    }
+
+    fun logout(){
+        viewModelScope.launch {
+            authRepository.logout()
+        }
+
     }
 
     fun navigateToOfficeEdit(){

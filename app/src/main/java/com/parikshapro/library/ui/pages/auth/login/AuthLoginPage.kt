@@ -155,7 +155,9 @@ fun AuthLoginScreen(
 //    Timber.d("imeVisible: ${imeVisible}")
 
     Scaffold(
-        modifier = Modifier,
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(

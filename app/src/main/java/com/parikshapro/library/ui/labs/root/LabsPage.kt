@@ -93,6 +93,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
      */
     LabsScreen(
         uiState = viewModel.uiState,
+        onLogout =  {
+            viewModel.logout()
+        },
         navigateToOffice = {
             viewModel.navigateToOfficeEdit()
         },
@@ -123,6 +126,7 @@ fun LabsScreen(
 
     modifier: Modifier = Modifier,
     uiState: LabsUiState,
+    onLogout:() ->  Unit = {},
     navigateToOffice: () -> Unit = {},
     navigateToShiftEdit: () -> Unit = {},
     navigateToStudentDetails: () -> Unit = {},
@@ -354,6 +358,18 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Login")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    //
+                    onLogout()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Logout")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

@@ -180,6 +180,24 @@ class StudentEditViewModel @Inject constructor(
         uiState = state
     }
 
+    private fun releaseInfoEdit(){
+        uiState = uiState.copy(isEditingInfo = false,
+            isRestrictedAddress =  false,
+            isRestrictedDocument = false)
+    }
+
+    private fun releaseAddressEdit(){
+        uiState = uiState.copy(isEditingAddress = false,
+            isRestrictedInfo = false,
+            isRestrictedDocument = false)
+    }
+
+    private fun releaseDocumentEdit(){
+        uiState = uiState.copy(isEditingDocument = false,
+            isRestrictedInfo = false,
+            isRestrictedAddress = false)
+    }
+
     fun formCancelInfo() {
 
         if (uiState.student != null) {
@@ -187,7 +205,7 @@ class StudentEditViewModel @Inject constructor(
         } else {
             studentInfoFormState.value = StudentInfoFormState()
         }
-        uiState = uiState.copy(isEditingInfo = false, isRestrictedAddress =  false, isRestrictedDocument = false)
+        releaseInfoEdit()
     }
 
     fun formCancelAddress() {
@@ -197,7 +215,7 @@ class StudentEditViewModel @Inject constructor(
         } else {
             studentAddressFormState.value = StudentAddressFormState()
         }
-        uiState = uiState.copy(isEditingAddress = false, isRestrictedInfo = false, isRestrictedDocument = false)
+        releaseAddressEdit()
     }
 
     fun formCancelDocument() {
@@ -207,7 +225,7 @@ class StudentEditViewModel @Inject constructor(
         } else {
             studentDocumentFormState.value = StudentDocumentFormState()
         }
-        uiState = uiState.copy(isEditingDocument = false, isRestrictedInfo = false, isRestrictedAddress = false)
+        releaseDocumentEdit()
     }
 
 
@@ -317,8 +335,10 @@ class StudentEditViewModel @Inject constructor(
 
 
             uiState = uiState.copy(isInProgress = false)
+
             result?.let {
                 studentInfoFormState.value = formValidateInfo(studentInfoFormState.value, it)
+                releaseInfoEdit()
             }
 
 
@@ -335,11 +355,19 @@ class StudentEditViewModel @Inject constructor(
             if (uiState.studentId != null) {
                 result = updateStudent(uiState.studentId!!, dto)
             }
-            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student,
+            uiState = uiState.copy(isInProgress = false,
+                student = result ?: uiState.student,
                 isUpdated = uiState.isUpdated || result != null)
+
+
+
+            uiState = uiState.copy(
+                isInProgress = false)
+
             result?.let {
                 studentAddressFormState.value =
                     formValidateAddress(studentAddressFormState.value, it)
+                releaseAddressEdit()
             }
 
 
@@ -385,9 +413,15 @@ class StudentEditViewModel @Inject constructor(
 
                 result = updateStudent(uiState.studentId!!, dto)
 
-            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student,isUpdated = uiState.isUpdated || result != null)
+            uiState = uiState.copy(
+                student = result ?: uiState.student,
+                isUpdated = uiState.isUpdated || result != null)
+
+            uiState = uiState.copy(
+                isInProgress = false)
             result?.let {
                 studentDocumentFormState.value = formValidateDocument(studentDocumentFormState.value, it)
+                releaseDocumentEdit()
             }
 
 
