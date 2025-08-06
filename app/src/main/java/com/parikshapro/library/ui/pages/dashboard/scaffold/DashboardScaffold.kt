@@ -1,5 +1,9 @@
 package com.parikshapro.library.ui.pages.dashboard.scaffold
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -59,6 +63,9 @@ fun DashboardScaffold(
         )
     }) {
         DashboardScaffoldInner(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.ime),
             currentTabRoute = currentTabRoute,
             onTabSelected = onRouteSelected,
             tabList = tabList

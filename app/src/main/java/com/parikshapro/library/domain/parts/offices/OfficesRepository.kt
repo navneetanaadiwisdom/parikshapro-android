@@ -1,5 +1,6 @@
 package com.parikshapro.library.domain.parts.offices
 
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -218,14 +219,18 @@ class OfficesRepository @Inject constructor(
         ).flow
     }
 
-    suspend fun getPreloadedList(): DomainResult<OfficeGetAllDto> {
+    suspend fun getPreloadedList(isLocalFirst: Boolean = false): DomainResult<List<OfficeRM>> {
 
+
+        if(isLocalFirst && mOffices.isNotEmpty()){
+            return DomainResult.Success(mOffices)
+        }
         val apiResult = officesApi.getAll()
         if (apiResult is ApiResult.Success) {
             mOffices.addAll(apiResult.data.data);
             mOfficeTotal = mOffices.size
 
-            return DomainResult.Success(apiResult.data)
+            return DomainResult.Success(apiResult.data.data)
         } else if (apiResult is ApiResult.Exception) {
             apiResult.throwable.printStackTrace()
         } else if (apiResult is ApiResult.Message) {

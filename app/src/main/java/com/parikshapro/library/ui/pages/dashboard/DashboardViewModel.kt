@@ -6,6 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
@@ -40,6 +43,8 @@ data class DashboardUiState(
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    var mSharedRepository: SharedRepository,
+    var mOfficesRepository: OfficesRepository
 
 
     ) : ViewModel() {
@@ -54,6 +59,7 @@ class DashboardViewModel @Inject constructor(
         Timber.tag("gjkf").d("init DashboardViewModel $uiState")
         uiState = uiState.copy(state = 1)
         Timber.d("init DashboardViewModel  : : $uiState")
+        loadInitial()
     }
 
 
@@ -187,6 +193,23 @@ class DashboardViewModel @Inject constructor(
     */
 
     private fun loadInitial() {
+
+        viewModelScope.launch {
+            var officeId = mSharedRepository.getOfficeId()
+            if(officeId!=null){
+                return@launch
+
+            }
+            var officesResult = mOfficesRepository.getPreloadedList(true)
+            if(officesResult is DomainResult.Success){
+                officesResult.value.firstOrNull()?.let {
+                    mSharedRepository.setOfficeSelected(it)
+                }
+            }
+
+        }
+
+
 
     }
 

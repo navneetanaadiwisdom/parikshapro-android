@@ -35,12 +35,13 @@ class PaymentsApi @Inject constructor(
 
     suspend fun searchAll(
         size: Int = DataConstants.Pagination.PAGE_SIZE,
-        page: Int = 0
+        page: Int = 0,
+        searchTerm:  String? =  null
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
                 PaymentGetAllQueryDto(
-                    size, page
+                    size, page,searchTerm
                 )
             )
         }

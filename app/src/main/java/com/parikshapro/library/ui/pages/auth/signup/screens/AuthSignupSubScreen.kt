@@ -93,13 +93,12 @@ fun AuthSignupSubScreen(
 
                 ) {
                     Text(
-                        text = "Login to your account",
+                        text = "Signup to your library ",
                         modifier = Modifier
                             .padding(0.dp),
 
-                        style = TdResTextStyles.h3SemiBold.copy(
-
-                        ),
+                        style = TdResTextStyles.h3SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
 
@@ -203,11 +202,7 @@ fun AuthSignupSubScreen(
 
             }
 
-            item {
 
-
-
-            }
 
             item {
                 Row(

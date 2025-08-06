@@ -119,7 +119,7 @@ class OfficeSelectorViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
-            updateOffices(offices = result.value.data)
+            updateOffices(offices = result.value)
 //            return true
 
         } else {

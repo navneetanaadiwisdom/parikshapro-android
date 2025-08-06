@@ -94,7 +94,7 @@ fun AuthSignupFormWidget (
                     authSignupFormState.value.copy(username = it.trimStart().trimEnd())
             },
 
-            textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
+            textStyle = TdResTextStyles.h4,
 
             /*...*/
         )
@@ -137,7 +137,7 @@ fun AuthSignupFormWidget (
                     authSignupFormState.value.copy(email = it.trimStart().trimEnd())
             },
 
-            textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
+            textStyle = TdResTextStyles.h4,
 
             /*...*/
         )
@@ -177,7 +177,7 @@ fun AuthSignupFormWidget (
                 authSignupFormState.value =
                     authSignupFormState.value.copy(password = it.trimStart().trimEnd())
             },
-            textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
+            textStyle = TdResTextStyles.h4,
         )
     }
 }

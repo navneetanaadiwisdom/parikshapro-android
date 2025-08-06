@@ -8,11 +8,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
@@ -184,6 +189,7 @@ fun DashboardScreen(
     ) {
         Scaffold(
             modifier = Modifier
+//                .imePadding()
                 .background(
                     TdResDrawable.surfaceRadialGradient(colorScheme)
                 ),
@@ -229,17 +235,30 @@ fun DashboardScreen(
         ) { innerPadding ->
 
 
-            if (!isInPreview) {
 //        val modifier = Modifier.padding(innerPadding)
+
+
+            if (!isInPreview) {
                 NavHost(
                     modifier = Modifier
-                        .consumeWindowInsets(innerPadding)
-                        .imePadding()
                         .fillMaxSize()
+//                            .windowInsetsPadding(WindowInsets.ime.only(WindowInsetsSides.Bottom))
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
+//                            .imePadding()
+//                            .consumeWindowInsets(innerPadding) // Prevent inset duplication
+//                            .windowInsetsPadding(
+//                                // Only apply IME (keyboard) bottom inset, not status/nav bar
+//                                WindowInsets.ime.only(WindowInsetsSides.Bottom)
+//                            )
+//                        .fillMaxSize()
                         .background(
                             TdResDrawable.surfaceRadialGradient(colorScheme)
-                        )
-                        .padding(innerPadding),
+                        ),
+
+//                        .padding(innerPadding)
+
+
                     navController = LocalNavigationState.dashboardNavigation.getNavController,
                     startDestination = UiConstants.AppRoute.DASHBOARD,
 //            route = UiConstants.AppRoute.ROOT
@@ -250,9 +269,10 @@ fun DashboardScreen(
                         LocalNavigationState.dashboardNavigation,
                         UiConstants.AppRoute.DASHBOARD,
                         snackbarHostState,
-                        uiSate
+                        uiSate,
                     )
                 }
+
             }
 
         }

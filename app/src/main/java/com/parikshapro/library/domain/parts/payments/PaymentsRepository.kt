@@ -89,12 +89,12 @@ class PaymentsRepository @Inject constructor(
 
     }
 
-    fun searchAllPager( onTotalAmountExtracted: ((Int?) -> Unit)? =  null): Flow<PagingData<PaymentRM>> {
+    fun searchAllPager(searchTerm: String? = null, onTotalAmountExtracted: ((Int?) -> Unit)? =  null): Flow<PagingData<PaymentRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = PaymentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { PaymentsPagingSource(paymentsApi, onTotalAmountExtracted) }
+            pagingSourceFactory = { PaymentsPagingSource(paymentsApi, searchTerm= searchTerm, onTotalAmountExtracted) }
         ).flow
     }
 }

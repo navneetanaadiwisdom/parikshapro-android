@@ -49,7 +49,7 @@ data class AuthSignupUiState(
 )
 
 @HiltViewModel
-class AuthSignupViewModel  @Inject constructor(
+class AuthSignupViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     private var authRepository: AuthRepository,
@@ -62,6 +62,7 @@ class AuthSignupViewModel  @Inject constructor(
     var signupEditFormState = mutableStateOf(AuthSignupFormState())
 
     var otpVerifyFormState = mutableStateOf(AuthOtpVerifyFormState())
+
     init {
         Timber.tag("gjkf").d("init DetailViewModel $uiState")
         uiState = uiState.copy(state = 1)
@@ -135,6 +136,21 @@ class AuthSignupViewModel  @Inject constructor(
         submitSignup()
     }
 
+    fun bCancelOtp() {
+        viewModelScope.launch {
+
+
+            uiState = uiState.copy(isOtpVerifyActive = false)
+            otpVerifyFormState.value = otpVerifyFormState.value.copy(otpCode = "")
+
+        }
+    }
+
+    fun bSubmitOtp() {
+
+        submitOtp()
+    }
+
     private fun activateOtpVerify() {
 
 
@@ -144,9 +160,6 @@ class AuthSignupViewModel  @Inject constructor(
     private fun submitSignup() {
 
         viewModelScope.launch {
-
-
-
 
 
             uiState = uiState.copy(isInProgress = true)
@@ -166,6 +179,26 @@ class AuthSignupViewModel  @Inject constructor(
         }
     }
 
+    private fun submitOtp() {
+        viewModelScope.launch {
+
+
+            uiState = uiState.copy(isInProgress = true)
+
+            val isSubmitted = verifyOtp(otpVerifyFormState.value.otpCode)
+
+            uiState = uiState.copy(isInProgress = false)
+            if (isSubmitted) {
+
+//                    navigateToSignup()
+                navigateToHome()
+//                activateOtpVerify()
+
+            }
+
+
+        }
+    }
 
 
     /* ******************************************************
@@ -176,6 +209,26 @@ class AuthSignupViewModel  @Inject constructor(
         var result = authRepository.signup(dto)
 
         if (result is DomainResult.Success && result.value) {
+//            Timber.d("validateTenant: ${result.value}")
+
+            return true
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
+    }
+
+    private suspend fun verifyOtp(otpCode: String): Boolean {
+        var result = authRepository.userActivateAndLogin(otpCode)
+
+        if (result is DomainResult.Success) {
 //            Timber.d("validateTenant: ${result.value}")
 
             return true
@@ -204,8 +257,6 @@ class AuthSignupViewModel  @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
-
 
 
 }

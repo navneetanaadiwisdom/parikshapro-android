@@ -32,6 +32,9 @@ class AuthRepository @Inject constructor(
         private set
 
 
+    var mSignupDto: UserSignupDto? = null
+        private set
+
     suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
 
         val apiResult = authApi.validateTenant(
@@ -98,6 +101,7 @@ class AuthRepository @Inject constructor(
                 Timber.d("login: ${authToken}")
             }
             mUser = apiResult.data
+            mSignupDto = null
 
             return DomainResult.Success(apiResult.data)
         } else if (apiResult is ApiResult.Exception) {
@@ -119,7 +123,36 @@ class AuthRepository @Inject constructor(
             is ApiResult.Success -> {
                 Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
 
-    //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+                //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+                mSignupDto = reqDto
+
+
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    suspend fun userActivate(otpCode: String): DomainResult<Boolean> {
+
+        val apiResult = authApi.userActivate(
+            otpCode
+        )
+        when (apiResult) {
+            is ApiResult.Success -> {
+                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+                //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
 
 
                 return DomainResult.Success(apiResult.data)
@@ -139,6 +172,33 @@ class AuthRepository @Inject constructor(
     }
 
 
+    suspend fun userActivateAndLogin(otpCode: String): DomainResult<AuthUserRM> {
+
+        val activateResult = userActivate(otpCode)
+
+//        if(activateResult is DomainResult.Success && )
+
+        if (activateResult is DomainResult.Failure) {
+            return DomainResult.Failure(
+                activateResult.throwable
+            )
+        }
+
+        if(activateResult is DomainResult.Success  && !activateResult.value){
+            return DomainResult.Failure(Throwable("Code not verified"))
+        }
+
+        val signupDto = mSignupDto
+        if(signupDto==null || signupDto.username==null || signupDto.password == null){
+            return DomainResult.Failure(Throwable("unable to login"))
+        }
+
+        return login(username = signupDto.username, password = signupDto.password)
+
+//        return DomainResult.Failure(Throwable("some"))
+
+    }
+
 
     suspend fun hasAccount(
     ): Boolean {
@@ -147,7 +207,7 @@ class AuthRepository @Inject constructor(
 
 
 //        Timber.d("hasAccount refreshToken: $refreshToken")
-        return accessToken!=null && password!=null
+        return accessToken != null && password != null
 
 
     }
@@ -159,7 +219,7 @@ class AuthRepository @Inject constructor(
 //        App.instance?.storage?.clearPreferences()
 
         mTenant = null
-        mUser= null
+        mUser = null
         return true
 
     }

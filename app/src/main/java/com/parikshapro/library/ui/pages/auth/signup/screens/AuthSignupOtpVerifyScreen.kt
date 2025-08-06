@@ -60,7 +60,7 @@ import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AuthSignupOtpVerifyScreen(
-    paddingValues: PaddingValues =  PaddingValues(),
+    paddingValues: PaddingValues = PaddingValues(),
     editFormState: MutableState<AuthOtpVerifyFormState>,
     snackbarHostState: SnackbarHostState,
     onBackPress: () -> Unit = {},
@@ -75,48 +75,47 @@ fun AuthSignupOtpVerifyScreen(
 
 
 
-        LazyColumn(
+    LazyColumn(
 
-            modifier = Modifier
-                .fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
 
-                .consumeWindowInsets(paddingValues)
-            ,
+            .consumeWindowInsets(paddingValues),
 //            verticalArrangement = Arrangement.sp,
-            contentPadding = paddingValues,
+        contentPadding = paddingValues,
 
-            verticalArrangement = Arrangement.SpaceBetween,
-            state = lazyListState
-        ) {
+        verticalArrangement = Arrangement.SpaceBetween,
+        state = lazyListState
+    ) {
 
-            item {
-                Column(
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp24)
+
+            ) {
+                Text(
+                    text = "Verify you account",
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp24)
+                        .padding(0.dp),
 
-                ) {
-                    Text(
-                        text = "Verify you account",
-                        modifier = Modifier
-                            .padding(0.dp),
+                    style = TdResTextStyles.h3SemiBold.copy(
 
-                        style = TdResTextStyles.h3SemiBold.copy(
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
 
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-
-                }
 
             }
 
-            item {
+        }
+
+        item {
 //                Spacer(modifier = Modifier.weight(1f))
 
-                Spacer(modifier = Modifier.height(0.dp))
-            }
+            Spacer(modifier = Modifier.height(0.dp))
+        }
 //            if (!imeVisible) {
 //            item {
 //                AnimatedVisibility(
@@ -138,142 +137,63 @@ fun AuthSignupOtpVerifyScreen(
 //            }
 
 
+        item {
 
-            item {
+            Column(
+                modifier = Modifier
 
-                Column(
-                    modifier = Modifier
-
-                        .fillMaxWidth()
-                        .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
-                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
+                verticalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
 //        horizontalAlignment =
-                ) {
-                    AuthOtpVerifyFormWidget(
-                        editFormState,
+            ) {
+                AuthOtpVerifyFormWidget(
+                    editFormState,
 
-                        modifier = Modifier,
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = TdResDimens.dp24),
-                        horizontalArrangement = Arrangement.spacedBy(
-                            TdResDimens.dp8,
-                            Alignment.End
-                        ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "Didn't receive code?",
-//                            modifier = Modifier.weight(1f),
-                            style = TdResTextStyles.h6.copy(
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f)
-                            )
-                        )
-
-                        TextButton(
-                            colors = ButtonDefaults.textButtonColors(
-
-//                            containerColor = MaterialTheme.colorScheme.primary,
-//                            contentColor = Color.White.copy(alpha = 0.9f),
-
-                                contentColor = MaterialTheme.colorScheme.error,
-                                disabledContentColor = Color.White.copy(alpha = 0.48f),
-//                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-                            ),
-                            contentPadding = PaddingValues(0.dp),
-
-                            modifier = Modifier
-                                .height(TdResDimens.dp28),
-
-                            shape = RoundedCornerShape(TdResDimens.dp20),
-
-                            onClick = {
-                            }) {
-                            Text(
-                                modifier = Modifier.padding(bottom = 0.dp),
-//                            color = Color.White.copy(alpha = 0.9f),
-                                text = "Resend Now",
-//                text = "Ds",
-                                textAlign = TextAlign.Center,
-                                style = TdResTextStyles.buttonSmall,
-                            )
-                        }
-
-
-                    }
-                }
-
-            }
-
-            /*item {
-
-
-            }*/
-
-            item {
-
-                SubmitButtonWidget(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    isSubmitEnabled = editFormState.value.isEnabled,
-                    onSubmit = {
-                        onClickSubmit()
-                    },
-                    onCancel = {onClickCancel()}
+                    modifier = Modifier,
                 )
-
-
-
-            }
-
-
-            item {
-
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .wrapContentWidth(Alignment.CenterHorizontally)
                         .padding(horizontal = TdResDimens.dp24),
                     horizontalArrangement = Arrangement.spacedBy(
                         TdResDimens.dp8,
-                        Alignment.CenterHorizontally
+                        Alignment.End
                     ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Already have an account?",
+                        "Didn't receive code?",
+//                            modifier = Modifier.weight(1f),
                         style = TdResTextStyles.h6.copy(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f)
                         )
                     )
 
-
                     TextButton(
                         colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
+
+//                            containerColor = MaterialTheme.colorScheme.primary,
+//                            contentColor = Color.White.copy(alpha = 0.9f),
+
+                            contentColor = MaterialTheme.colorScheme.error,
                             disabledContentColor = Color.White.copy(alpha = 0.48f),
+//                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
                         ),
+                        contentPadding = PaddingValues(0.dp),
 
                         modifier = Modifier
                             .height(TdResDimens.dp28),
 
-                        contentPadding = PaddingValues(0.dp),
-
                         shape = RoundedCornerShape(TdResDimens.dp20),
 
                         onClick = {
-                            onClickLogin()
-
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),
 //                            color = Color.White.copy(alpha = 0.9f),
-                            text = "Login",
+                            text = "Resend Now",
 //                text = "Ds",
                             textAlign = TextAlign.Center,
                             style = TdResTextStyles.buttonSmall,
@@ -282,14 +202,91 @@ fun AuthSignupOtpVerifyScreen(
 
 
                 }
-
-
             }
 
-            item {
-                Spacer(modifier = Modifier.height(0.dp))
-            }
         }
+
+        /*item {
+
+
+        }*/
+
+        item {
+
+            SubmitButtonWidget(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                isSubmitEnabled = editFormState.value.isEnabled,
+                onSubmit = {
+                    onClickSubmit()
+                },
+                onCancel = { onClickCancel() }
+            )
+
+
+        }
+
+
+        item {
+
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .padding(horizontal = TdResDimens.dp24),
+                horizontalArrangement = Arrangement.spacedBy(
+                    TdResDimens.dp8,
+                    Alignment.CenterHorizontally
+                ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Already have an account?",
+                    style = TdResTextStyles.h6.copy(
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f)
+                    )
+                )
+
+
+                TextButton(
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        disabledContentColor = Color.White.copy(alpha = 0.48f),
+                    ),
+
+                    modifier = Modifier
+                        .height(TdResDimens.dp28),
+
+                    contentPadding = PaddingValues(0.dp),
+
+                    shape = RoundedCornerShape(TdResDimens.dp20),
+
+                    onClick = {
+                        onClickLogin()
+
+                    }) {
+                    Text(
+                        modifier = Modifier.padding(bottom = 0.dp),
+//                            color = Color.White.copy(alpha = 0.9f),
+                        text = "Login",
+//                text = "Ds",
+                        textAlign = TextAlign.Center,
+                        style = TdResTextStyles.buttonSmall,
+                    )
+                }
+
+
+            }
+
+
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(0.dp))
+        }
+    }
 
 
 }
@@ -303,7 +300,9 @@ fun AuthSignupOtpVerifyScreenPreview() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        AuthSignupOtpVerifyScreen( paddingValues = PaddingValues(),
-            formState, snackbarHostState)
+        AuthSignupOtpVerifyScreen(
+            paddingValues = PaddingValues(),
+            formState, snackbarHostState
+        )
     }
 }

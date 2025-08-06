@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.nav.dashboard
 
 import android.net.Uri
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.SnackbarHostState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -40,7 +41,7 @@ fun NavGraphBuilder.dashboardGraph(
     appState: MultiNavigationAppState, route: String,
     snackbarHostState: SnackbarHostState,
     uiSate: DashboardUiState = DashboardUiState(),
-) {
+    paddingValues: PaddingValues = PaddingValues()) {
     var parsedParams = Uri.parse(appState.getStartDestination)
 
     Timber.d("dashboardGraph : ${appState.getStartDestination}")
@@ -69,7 +70,8 @@ fun NavGraphBuilder.dashboardGraph(
         composable(NavDirectionsDashboard.Payments.route) {
             PaymentsPage(
                 snackbarHostState,
-                hiltViewModel(it)
+                hiltViewModel(it),
+                paddingValues
             )
         }
 

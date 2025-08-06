@@ -15,5 +15,6 @@ data class PaymentGetAllQueryDto(
 //    val status: String,
     val size: Int,
     val page: Int,
+    val text: String? = null
 ) {
 }

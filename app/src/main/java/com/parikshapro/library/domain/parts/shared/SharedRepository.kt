@@ -50,10 +50,14 @@ class SharedRepository @Inject constructor(
 
     }
 
+    suspend fun getOfficeId(): Int? {
+        return  mPreferenceStorage.officeId.first()
+    }
+
     suspend fun getTenantId(): String? {
       return  mPreferenceStorage.tenantId.first()
-
     }
+
     suspend fun getUserDetailId(): Int? {
         return  mPreferenceStorage.userDetailId.first()
     }

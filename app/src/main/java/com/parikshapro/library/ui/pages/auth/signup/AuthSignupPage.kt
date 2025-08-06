@@ -95,11 +95,14 @@ fun AuthSignupPage(
             viewModel.signupEditFormState,
             otpVerifyFormState = viewModel.otpVerifyFormState,
             onBackPress = { viewModel.onBackPress() },
-            onClickSubmit = {
+            onClickSubmitSignup = {
                 viewModel.bSubmitSignup()
-
-//                viewModel.bSubmit()
-
+            },
+            onClickCancelOtp ={
+                viewModel.bCancelOtp()
+            },
+            onClickSubmitOtp = {
+                viewModel.bSubmitOtp()
             },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
@@ -139,7 +142,10 @@ fun AuthSignupScreen(
     otpVerifyFormState: MutableState<AuthOtpVerifyFormState>,
     onBackPress: () -> Unit = {},
 
-    onClickSubmit: () -> Unit = {},
+    onClickSubmitSignup: () -> Unit = {},
+    onClickSubmitOtp: () -> Unit = {},
+
+    onClickCancelOtp: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -187,8 +193,8 @@ fun AuthSignupScreen(
                 snackbarHostState = snackbarHostState,
                 onBackPress = {},
 
-                onClickSubmit = {},
-                onClickCancel = {},
+                onClickSubmit = {onClickSubmitSignup()},
+                onClickCancel = {onClickCancelOtp()},
                 onClickLogin = {},
                 onSnackbar = {}
             )
@@ -200,7 +206,7 @@ fun AuthSignupScreen(
                 snackbarHostState = snackbarHostState,
                 onBackPress = {},
 
-                onClickSubmit = {},
+                onClickSubmit = {onClickSubmitOtp()},
                 onSnackbar = {}
             )
         }
@@ -224,7 +230,7 @@ fun AuthSignupScreenPreview() {
     ParikshaProLibraryTheme(darkTheme = true) {
         AuthSignupScreen(
             AuthSignupUiState(
-                isOtpVerifyActive = true
+                isOtpVerifyActive = false
             ),
             snackbarHostState,
             signupFormState,

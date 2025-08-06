@@ -30,6 +30,7 @@ data class PaymentsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
 
+    val searchQuery: String = "",
 //    val search: String = "",
     val isEnabled: Boolean = true,
 
@@ -79,7 +80,10 @@ class PaymentsViewModel @Inject constructor(
         }
     }
 
-
+    fun onSearchQueryChanged(searchQuery: String) {
+        uiState = uiState.copy(searchQuery = searchQuery)
+        loadPager() // refresh list
+    }
 
 
     /* ********************************************************************
@@ -91,7 +95,7 @@ class PaymentsViewModel @Inject constructor(
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            val result = paymentsRepository.searchAllPager(){
+            val result = paymentsRepository.searchAllPager(uiState.searchQuery.ifBlank { null }){
                uiState = uiState.copy(totalTransactionAmount= it)
             }
             result.cachedIn(viewModelScope).collect {

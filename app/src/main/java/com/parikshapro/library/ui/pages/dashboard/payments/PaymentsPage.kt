@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,7 +71,8 @@ import timber.log.Timber
 fun PaymentsPage (
     snackbarHostState: SnackbarHostState,
 
-    viewModel: PaymentsViewModel = hiltViewModel()
+    viewModel: PaymentsViewModel = hiltViewModel(),
+    paddingValues: PaddingValues = PaddingValues()
 
 ) {
 
@@ -81,11 +83,17 @@ fun PaymentsPage (
         snackbarHostState.showSnackbar(it)
     }
 
-    Box() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(color = Color.Blue.copy(0.2f))
+    ) {
 
         PaymentsScreen(
             uiState = viewModel.uiState,
-            pagingStateFlow = viewModel.pagingDataState )
+            pagingStateFlow = viewModel.pagingDataState ,
+            paddingValues = paddingValues,
+            onSearch = {
+                viewModel.onSearchQueryChanged(it)
+            })
 
         if (viewModel.uiState.isInProgress) {
             Column(Modifier
@@ -132,7 +140,7 @@ fun PaymentsScreen(
 
 
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(color = Color.Red.copy(0.2f))) {
         LazyColumn(
             state = lazyListState,
             contentPadding = PaddingValues(top = 160.dp), // header + search bar height
@@ -217,7 +225,9 @@ fun PaymentsScreen(
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
                 ) {
-                    SearchInputWidget(Modifier.weight(1f))
+                    SearchInputWidget(Modifier.weight(1f),
+                            onQueryChange = onSearch,
+                        query = uiState.searchQuery)
                 }
             }
         }

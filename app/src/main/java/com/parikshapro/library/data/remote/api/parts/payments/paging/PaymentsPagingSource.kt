@@ -16,6 +16,7 @@ import com.parikshapro.library.types.payments.PaymentRM
 class PaymentsPagingSource (
     private val paymentsApi: PaymentsApi,
 
+    var searchTerm: String? = null,
     private val onTotalAmountExtracted: ((Int?) -> Unit)? =  null
 ) : PagingSource<Int, PaymentRM>() {
 
@@ -27,7 +28,7 @@ class PaymentsPagingSource (
         return try {
             val page = params.key ?: 0
 //            val pageSize = params.loadSize
-            val apiResult = paymentsApi.searchAll( PAGE_SIZE, page)
+            val apiResult = paymentsApi.searchAll( PAGE_SIZE, page, searchTerm = searchTerm)
 
             when (apiResult) {
                 is ApiResult.Success -> {
