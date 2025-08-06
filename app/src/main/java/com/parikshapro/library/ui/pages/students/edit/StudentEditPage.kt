@@ -208,7 +208,6 @@ fun StudentEditScreen(
                 .consumeWindowInsets(it)
 //                .imePadding()
             ,
-            verticalArrangement = Arrangement.SpaceBetween,
             contentPadding = it,
             state = lazyListState
         ) {
@@ -273,56 +272,58 @@ fun StudentEditScreen(
 
             }
 
-            item {
+            if(uiState.studentId!=null) {
+
+                item {
 
 
-                DottedLine(
-                    Modifier
-                        .fillMaxWidth()
+                    DottedLine(
+                        Modifier
+                            .fillMaxWidth()
 
-                        .padding(horizontal = TdResDimens.dp20)
-                )
-            }
-            item {
+                            .padding(horizontal = TdResDimens.dp20)
+                    )
+                }
+                item {
 
-                Box {
+                    Box {
 //                    StudentAddressFormWidget(
 //                        modifier = Modifier.alpha(if (uiState.isRestrictedAddress) 0.4f else 1.0f),
 //                        formState = studentAddressFormState,
 //                        onSubmit = onSubmitAddress
 //                    )
 
-                    if (uiState.studentId != null && !uiState.isEditingAddress) {
+                        if (uiState.studentId != null && !uiState.isEditingAddress) {
 //                        Box(
 //                            Modifier
 //                                .matchParentSize()
 //                                .background(Color.Transparent)
 //                                .clickable(enabled = true) { }
 //                        )
-                        StudentAddressCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding( TdResDimens.dp20),
-                            student = uiState.student,
-                            isForEdit = !uiState.isRestrictedAddress,
-                            onEdit = {
-                                onUpdateUiState.invoke(
-                                    uiState.copy(
-                                        isEditingAddress = true,
-                                        isRestrictedInfo = true,
-                                        isRestrictedDocument = true
+                            StudentAddressCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(TdResDimens.dp20),
+                                student = uiState.student,
+                                isForEdit = !uiState.isRestrictedAddress,
+                                onEdit = {
+                                    onUpdateUiState.invoke(
+                                        uiState.copy(
+                                            isEditingAddress = true,
+                                            isRestrictedInfo = true,
+                                            isRestrictedDocument = true
+                                        )
                                     )
-                                )
-                            }
-                        )
-                    } else {
-                        StudentAddressFormWidget(
-                            formState = studentAddressFormState,
-                            onSubmit = onSubmitAddress,
-                            onCancel = onCancelAddress
+                                }
+                            )
+                        } else {
+                            StudentAddressFormWidget(
+                                formState = studentAddressFormState,
+                                onSubmit = onSubmitAddress,
+                                onCancel = onCancelAddress
 
-                        )
-                    }
+                            )
+                        }
 //
 //                    if (uiState.isRestrictedAddress) {
 //                        Box(
@@ -332,69 +333,69 @@ fun StudentEditScreen(
 //                                .clickable(enabled = true) { }
 //                        )
 //                    }
+                    }
+
+
                 }
 
-
-            }
-
-            item {
+                item {
 
 
-                DottedLine(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp20)
-                )
-            }
+                    DottedLine(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = TdResDimens.dp20)
+                    )
+                }
 
-            item {
+                item {
 
-                Box {
+                    Box {
 //                    StudentInfoFormWidget(
 //                        modifier = Modifier.alpha(if (uiState.isRestrictedInfo) 0.4f else 1.0f),
 //                        formState = officeInfoFormState,
 //                        onSubmit = onSubmitInfo
 //                    )
-                    if (uiState.studentId != null && !uiState.isEditingDocument) {
+                        if (uiState.studentId != null && !uiState.isEditingDocument) {
 //                        Box(
 //                            Modifier
 //                                .matchParentSize()
 //                                .background(Color.Transparent)
 //                                .clickable(enabled = true) { }
 //                        )
-                        StudentDocumentsCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp)
-                                ,
-                            student = uiState.student,
-                            isForEdit = !uiState.isRestrictedDocument,
-                            onEdit = {
-                                onUpdateUiState.invoke(
-                                    uiState.copy(
-                                        isEditingDocument = true,
-                                        isRestrictedInfo = true,
-                                        isRestrictedAddress = true
+                            StudentDocumentsCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(20.dp),
+                                student = uiState.student,
+                                isForEdit = !uiState.isRestrictedDocument,
+                                onEdit = {
+                                    onUpdateUiState.invoke(
+                                        uiState.copy(
+                                            isEditingDocument = true,
+                                            isRestrictedInfo = true,
+                                            isRestrictedAddress = true
+                                        )
                                     )
-                                )
-                            }
-                        )
-                    } else {
-                        StudentDocumentFormWidget(
-                            formState = studentDocumentFormState,
-                            onSubmit = onSubmitDocument,
-                            onCancel = onCancelDocument
-                        )
+                                }
+                            )
+                        } else {
+                            StudentDocumentFormWidget(
+                                formState = studentDocumentFormState,
+                                onSubmit = onSubmitDocument,
+                                onCancel = onCancelDocument
+                            )
+                        }
                     }
-                }
 
+                }
             }
 
 
             item {
                 Spacer(Modifier.height(8.dp))
             }
-            item {
+            /*item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -428,7 +429,7 @@ fun StudentEditScreen(
 
 
                 }
-            }
+            }*/
         }
     }
 }

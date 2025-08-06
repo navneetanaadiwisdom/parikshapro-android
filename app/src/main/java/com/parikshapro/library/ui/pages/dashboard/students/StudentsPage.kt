@@ -19,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,11 +28,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
 import com.parikshapro.library.ui.pages.students.list.parts.StudentItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
@@ -42,6 +47,7 @@ import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
+import timber.log.Timber
 
 
 /**
@@ -51,7 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 @Composable
 fun StudentsPage(
     snackbarHostState: SnackbarHostState,
-
+    entry: NavBackStackEntry,
     viewModel: StudentsViewModel = hiltViewModel()
 
 ) {
@@ -68,6 +74,30 @@ fun StudentsPage(
         onConsumed = viewModel::onConsumedEventSnackbar
     ) {
         snackbarHostState.showSnackbar(it)
+    }
+
+    val result =
+        entry.savedStateHandle.getLiveData<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("StudentsPage rememberNavigationResult 1: ")
+        val observer = Observer<StudentEditResultArg?> { student ->
+            if (student != null) {
+                Timber.d("Received Student: ${student.resultArg}")
+                Timber.d("Received Student: $student")
+                entry.savedStateHandle.remove<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+
+                if (student.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates()
+                }
+
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+            Timber.d("OfficesPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
     }
 
 
@@ -91,7 +121,7 @@ fun StudentsPage(
             }
 
 
-            )
+        )
 
         if (viewModel.uiState.isInProgress) {
             Column(
@@ -132,7 +162,7 @@ fun StudentsScreen(
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {}
 
-    ) {
+) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
 
     val lazyListState = rememberLazyListState()
@@ -150,7 +180,11 @@ fun StudentsScreen(
                 .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
         ) {
-            SearchInputWidget(Modifier.weight(1f), onQueryChange = onSearch, query = uiState.searchQuery)
+            SearchInputWidget(
+                Modifier.weight(1f),
+                onQueryChange = onSearch,
+                query = uiState.searchQuery
+            )
             AddButtonWidget(onClick = onAdd)
         }
         Spacer(Modifier.height(8.dp))
@@ -171,9 +205,10 @@ fun StudentsScreen(
         ) {
             items(pagingItems.itemCount) { index ->
                 pagingItems[index]?.let { entity ->
-                    StudentItem(student = entity,
+                    StudentItem(
+                        student = entity,
                         onEdit = { onEdit.invoke(entity) },
-                        onDelete = {onDelete.invoke(entity)})
+                        onDelete = { onDelete.invoke(entity) })
 //                    Spacer(Modifier.height(12.dp))
                 }
             }

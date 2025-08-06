@@ -10,6 +10,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
+import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
@@ -17,6 +18,7 @@ import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -114,6 +116,8 @@ class StudentEditViewModel @Inject constructor(
 
     fun getResultArgs(): StudentEditResultArg {
         return if (uiState.isUpdated) {
+
+            Timber.d("getResultArgs: ${uiState.isUpdated}")
 
             StudentEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
@@ -304,8 +308,15 @@ class StudentEditViewModel @Inject constructor(
                 result = updateStudent(uiState.studentId!!, dto)
             }else {
                 // TODO create
+                result = createStudent(dto)
             }
-            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
+            uiState = uiState.copy(
+                student = result ?: uiState.student,
+                studentId =result?.id?:uiState.studentId,
+                isUpdated = uiState.isUpdated || result != null)
+
+
+            uiState = uiState.copy(isInProgress = false)
             result?.let {
                 studentInfoFormState.value = formValidateInfo(studentInfoFormState.value, it)
             }
@@ -316,6 +327,7 @@ class StudentEditViewModel @Inject constructor(
 
     fun bFormSubmitAddress() {
         viewModelScope.launch {
+            if (uiState.studentId == null) return@launch;
             var dto = studentAddressFormState.value.toDto(uiState.student)
             uiState = uiState.copy(isInProgress = true)
 
@@ -323,7 +335,8 @@ class StudentEditViewModel @Inject constructor(
             if (uiState.studentId != null) {
                 result = updateStudent(uiState.studentId!!, dto)
             }
-            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
+            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student,
+                isUpdated = uiState.isUpdated || result != null)
             result?.let {
                 studentAddressFormState.value =
                     formValidateAddress(studentAddressFormState.value, it)
@@ -336,6 +349,7 @@ class StudentEditViewModel @Inject constructor(
 
     fun bFormSubmitDocument() {
         viewModelScope.launch {
+            if (uiState.studentId == null) return@launch;
             uiState = uiState.copy(isInProgress = true)
 
             if (studentDocumentFormState.value.govtIdUri != null && !studentDocumentFormState.value.govtIdSynced) {
@@ -369,12 +383,9 @@ class StudentEditViewModel @Inject constructor(
             var result: StudentRM? = null
 
 
-            if (uiState.studentId != null) {
                 result = updateStudent(uiState.studentId!!, dto)
-            }else {
-                // TODO create
-            }
-            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student)
+
+            uiState = uiState.copy(isInProgress = false, student = result ?: uiState.student,isUpdated = uiState.isUpdated || result != null)
             result?.let {
                 studentDocumentFormState.value = formValidateDocument(studentDocumentFormState.value, it)
             }
@@ -408,6 +419,28 @@ class StudentEditViewModel @Inject constructor(
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
+    }
+
+    private suspend fun createStudent( dto: StudentEditDto): StudentRM? {
+
+        var result = studentsRepository.create( dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadStudent: ${result.value}")
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
     }
 
 

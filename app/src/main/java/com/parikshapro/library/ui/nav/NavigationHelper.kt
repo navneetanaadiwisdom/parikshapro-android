@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.nav
 
+import androidx.navigation.NavHostController
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.NavigationIntent
 import timber.log.Timber
@@ -34,7 +35,61 @@ object NavigationHelper {
             var isPoped = navHostController.popBackStack(intent.route, intent.inclusive)
             Timber.d("NavigationHelper navigateBack Pop : ${intent.route} ${isPoped}")
         } else {
-            if (intent.result != null) {
+            /*  if (intent.result != null) {
+                  Timber.d(
+                      "NavigationHelper navigateBack Pop 0 : ${
+                          navHostController.previousBackStackEntry
+                              ?.savedStateHandle == null
+                      } ${intent.result}"
+                  )
+                  navHostController.previousBackStackEntry
+                      ?.savedStateHandle
+                      ?.set(
+                          intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
+                          intent.result
+                      )
+              }*/
+            attachResult(intent, navHostController)
+
+            val route = navHostController.previousBackStackEntry?.destination?.route
+
+            Timber.d("NavigationHelper navigateBack Pop 1 previous:  ${route}")
+            var isPoped = navHostController.popBackStack()
+            Timber.d("NavigationHelper navigateBack Pop 2 : ${intent.route} ${isPoped}")
+
+            if (!isPoped) {
+                Timber.d("NavigationHelper navigateBack Pop 3: ${intent.route}")
+                // TODO not poped
+                // TODO pop from default root
+            }
+        }
+    }
+
+    private fun <T> attachResult(
+        intent: NavigationIntent.NavigationIntentBack<T>,
+        navHostController: NavHostController
+    ) {
+
+        val route = navHostController.previousBackStackEntry?.destination?.route
+        if (intent.result != null) {
+            if (route == UiConstants.AppRoute.DASHBOARD && intent.selfAppRoute != UiConstants.AppRoute.DASHBOARD) {
+                val dashboardNavController =
+                    getNavigation(appRoute = UiConstants.AppRoute.DASHBOARD).getNavController
+
+                Timber.d(
+                    "NavigationHelper navigateBack Pop 0 dashboard: ${
+                        dashboardNavController.currentBackStackEntry
+                            ?.savedStateHandle == null
+                    } ${intent.result}"
+                )
+                dashboardNavController.currentBackStackEntry
+                    ?.savedStateHandle
+                    ?.set(
+                        intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
+                        intent.result
+                    )
+            } else {
+
                 Timber.d(
                     "NavigationHelper navigateBack Pop 0 : ${
                         navHostController.previousBackStackEntry
@@ -49,18 +104,9 @@ object NavigationHelper {
                     )
             }
 
-            val route = navHostController.previousBackStackEntry?.destination?.route
-
-            Timber.d("NavigationHelper navigateBack Pop 1 previous:  ${route}")
-            var isPoped = navHostController.popBackStack()
-            Timber.d("NavigationHelper navigateBack Pop 2 : ${intent.route} ${isPoped}")
-
-            if (!isPoped) {
-                Timber.d("NavigationHelper navigateBack Pop 3: ${intent.route}")
-                // TODO not poped
-                // TODO pop from default root
-            }
         }
+
+
     }
 
     fun navigationIntentInApp(intent: NavigationIntent.NavigationIntentInApp) {

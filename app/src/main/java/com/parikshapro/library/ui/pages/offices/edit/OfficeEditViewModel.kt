@@ -210,11 +210,8 @@ class OfficeEditViewModel @Inject constructor(
             }
             uiState = uiState.copy(
                 office = result ?: uiState.office,
-                isUpdated = if (!uiState.isUpdated) {
-                    result != null
-                } else {
-                    uiState.isUpdated
-                }
+                officeId = result?.id?:uiState.officeId,
+                isUpdated = uiState.isUpdated || result != null
             )
 
 
@@ -236,13 +233,8 @@ class OfficeEditViewModel @Inject constructor(
 
             val result: OfficeRM?  = updateOffice(uiState.officeId!!, dto)
 
-            uiState = uiState.copy(
-                isInProgress = false, office = result ?: uiState.office,
-                isUpdated = if (!uiState.isUpdated) {
-                    result != null
-                } else {
-                    uiState.isUpdated
-                }
+            uiState = uiState.copy( office = result ?: uiState.office,
+                isUpdated = uiState.isUpdated || result != null
             )
 
 

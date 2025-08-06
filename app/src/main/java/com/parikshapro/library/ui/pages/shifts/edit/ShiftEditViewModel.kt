@@ -207,7 +207,10 @@ class ShiftEditViewModel  @Inject constructor(
             }else {
                 result = createShift(dto)
             }
-            uiState = uiState.copy( shift = result ?: uiState.shift, isUpdated = result!=null)
+            uiState = uiState.copy( shift = result ?: uiState.shift,
+
+                shiftId = result?.id?:uiState.shiftId,
+                isUpdated = uiState.isUpdated || result != null)
             if(result!=null){
                 sharedRepository.reloadOffice()
             }
