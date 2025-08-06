@@ -61,6 +61,7 @@ class AuthLoginViewModel @Inject constructor(
         Timber.d("init DetailViewModel  : : $uiState")
         observeFormChanges()
 
+
 //        loadGamer()
     }
 
@@ -117,6 +118,10 @@ class AuthLoginViewModel @Inject constructor(
                     loginEditFormState.value = newState
                 }
         }
+    }
+
+    fun loadStates() {
+       uiState = uiState.copy(tenant = authRepository.mTenant)
     }
 
     fun onBackPress() {
@@ -192,6 +197,8 @@ class AuthLoginViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

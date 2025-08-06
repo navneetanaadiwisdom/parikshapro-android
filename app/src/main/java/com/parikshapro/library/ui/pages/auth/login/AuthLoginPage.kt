@@ -84,6 +84,7 @@ fun AuthLoginPage(
 
     LaunchedEffect(Unit) {
 //        viewModel.isOnboarding(onboarding)
+        viewModel.loadStates()
     }
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
@@ -196,14 +197,18 @@ fun AuthLoginScreen(
     ) {
 
         LazyColumn(
-
             modifier = Modifier
+//                .consumeWindowInsets(it)
+                .fillMaxSize()
 
+//                .padding(it) // Use padding() instead of contentPadding
                 .consumeWindowInsets(it)
-                .imePadding()
-                .fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
+//                .imePadding()
+            ,
+//            verticalArrangement = Arrangement.sp,
             contentPadding = it,
+
+            verticalArrangement = Arrangement.SpaceBetween,
             state = lazyListState
         ) {
 
@@ -257,6 +262,7 @@ fun AuthLoginScreen(
             if (uiSate.tenant != null) {
                 item {
                     AuthTenantOverview(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                         tenant = uiSate.tenant,
 
                         )

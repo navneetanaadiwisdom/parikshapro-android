@@ -21,6 +21,7 @@ sealed class NavDirectionsAuth(val route: String) {
     object Root : NavDirectionsAuth("authRoot")
     object Tenant : NavDirectionsAuth("authTenant")
     object Login : NavDirectionsAuth("authLogin")
+    object Signup : NavDirectionsAuth("authSignup")
 
     //
 //    object Phone : NavDirectionsAuth("phone")
@@ -45,6 +46,13 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
                 viewModel = hiltViewModel(it)
             )
         }
+
+        /*composable(NavDirectionsAuth.Login.route) {
+            AuthSignupPage(
+                onboarding = false,
+                viewModel = hiltViewModel(it)
+            )
+        }*/
         composable(NavDirectionsAuth.Root.route) { AuthRootPage(navController) }
 //        composable(
 //            "${NavDirectionsAuth.Phone.route}?section={section}",

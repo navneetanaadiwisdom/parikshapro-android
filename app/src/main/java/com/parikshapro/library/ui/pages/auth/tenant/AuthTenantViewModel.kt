@@ -80,6 +80,15 @@ class AuthTenantViewModel @Inject constructor(
         )
     }
 
+    private fun navigateToSignup() {
+//        NavDirectionsAuth.
+        appNavigator.tryNavigateToInApp(
+            NavDirectionsAuth.Login.route,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true
+        )
+    }
+
     private fun navigateToHome() {
 
         // TODO NavDirectionsDashboard.Root.route
@@ -173,7 +182,7 @@ class AuthTenantViewModel @Inject constructor(
     }
 
     private suspend fun createTenant(tenantId: String): Boolean {
-        var result =  authRepository.validateTenant(tenantId)
+        var result =  authRepository.createTenant(tenantId)
 
         if (result is DomainResult.Success) {
             Timber.d("createTenant: ${result.value}")

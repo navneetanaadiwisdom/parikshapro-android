@@ -58,6 +58,47 @@ fun AuthSignupFormWidget (
 
 
 
+
+
+        OutlinedTextField(
+
+            modifier = Modifier
+                .fillMaxWidth(),
+            label = {
+                Text(text = "Username")
+            },
+
+
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.onSurface,
+                cursorColor = Color.Black.copy(0.75f),
+                unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
+            ),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+
+
+            supportingText = {
+                if (!authSignupFormState.value.usernameError.isNullOrBlank()) {
+                    Text(
+                        text = authSignupFormState.value.usernameError ?: "",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            },
+            value = authSignupFormState.value.username,
+            onValueChange = { it ->
+                authSignupFormState.value =
+                    authSignupFormState.value.copy(username = it.trimStart().trimEnd())
+            },
+
+            textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
+
+            /*...*/
+        )
+
         OutlinedTextField(
 
             modifier = Modifier

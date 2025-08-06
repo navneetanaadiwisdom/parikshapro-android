@@ -29,6 +29,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun SubmitButtonWidget(
+    modifier: Modifier =  Modifier,
     isSubmitEnabled : Boolean = false,
 
     submitLabel: String = "Submit",
@@ -36,7 +37,7 @@ fun SubmitButtonWidget(
     onSubmit: () -> Unit = {},
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(space = TdResDimens.dp20, alignment = Alignment.End)
     ) {
         Button(

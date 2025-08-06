@@ -3,6 +3,7 @@ package com.parikshapro.library.domain.parts.auth
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
+import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.base.ApiResult
 
 import com.parikshapro.library.domain.base.DomainResult
@@ -108,6 +109,36 @@ class AuthRepository @Inject constructor(
         return DomainResult.Failure(Throwable("some"))
 
     }
+
+    suspend fun signup(reqDto: UserSignupDto): DomainResult<Boolean> {
+
+        val apiResult = authApi.signup(
+            reqDto
+        )
+        when (apiResult) {
+            is ApiResult.Success -> {
+                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+    //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+
+
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
 
     suspend fun hasAccount(
     ): Boolean {
