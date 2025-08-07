@@ -1,4 +1,5 @@
 package com.parikshapro.library.ui.pages.students.details
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,10 +40,9 @@ import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
-import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
+import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
 import com.parikshapro.library.ui.pages.students.parts.StudentExamCard
 import com.parikshapro.library.ui.pages.students.parts.StudentInfoCard
@@ -68,27 +68,41 @@ fun StudentDetailsPage(
     LaunchedEffect(Unit) {
         viewModel.loadStates()
     }
+
     val result =
-        entry.savedStateHandle.getLiveData<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+        entry.savedStateHandle.getLiveData<StudentResultArg>(StudentResultArg.RESULT_KEY)
     DisposableEffect(result) { // <- Tied to LiveData itself
-        Timber.d("StudentsPage rememberNavigationResult 1: ")
-        val observer = Observer<StudentEditResultArg?> { resultArgs ->
+        val observer = Observer<StudentResultArg?> { resultArgs ->
             if (resultArgs != null) {
-                Timber.d("Received Student: ${resultArgs.resultArg}")
-                Timber.d("Received Student: $resultArgs")
-                entry.savedStateHandle.remove<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
-
+                entry.savedStateHandle.remove<StudentResultArg>(StudentResultArg.RESULT_KEY)
                 if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
-                    viewModel.loadStates(resultArgs)
+                    viewModel.loadStates(true)
                 }
-
             }
         }
         result.observeForever(observer)
         onDispose {
-
-            Timber.d("OfficesPage rememberNavigationResult 2: dispose")
             result.removeObserver(observer)
+        }
+    }
+
+    val resultSeatAllocation =
+        entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+    DisposableEffect(resultSeatAllocation) { // <- Tied to LiveData itself
+        val observerSeatAllocation = Observer<SeatAllocationEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                entry.savedStateHandle.remove<SeatAllocationEditResultArg>(
+                    SeatAllocationEditResultArg.RESULT_KEY
+                )
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates(true)
+                }
+            }
+        }
+        resultSeatAllocation.observeForever(observerSeatAllocation)
+        onDispose {
+            resultSeatAllocation.removeObserver(observerSeatAllocation)
         }
     }
 
@@ -103,7 +117,8 @@ fun StudentDetailsPage(
         StudentDetailsScreen(
             uiState = viewModel.uiState,
             onAssignLibraryClick = {
-//                viewModel.onAssignLibraryClick: () -> Unit = {}
+
+                viewModel.navigateToSeatAllocation()
             },
 //            snackbarHostState,
 //            viewModel.officeInfoFormState,
@@ -113,7 +128,8 @@ fun StudentDetailsPage(
             },
             onEdit = {
                 viewModel.navigateToEdit()
-            }
+            },
+
 //            onSubmitInfo = {
 //                viewModel.bFormSubmitInfo()
 //            },
@@ -122,7 +138,7 @@ fun StudentDetailsPage(
 //            },
 
 
-            )
+        )
 
         if (viewModel.uiState.isInProgress) {
             Column(
@@ -146,14 +162,16 @@ fun StudentDetailsPage(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StudentDetailsScreen( uiState: StudentDetailsUiState,
-                          navigateBack: () -> Unit = {},
-                          onEdit: () -> Unit = {},
-                          onAssignLibraryClick: () -> Unit = {}) {
+fun StudentDetailsScreen(
+    uiState: StudentDetailsUiState,
+    navigateBack: () -> Unit = {},
+    onEdit: () -> Unit = {},
+    onAssignLibraryClick: () -> Unit = {}
+) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.student?.getFirstAndLastName()?:"Details") },
+                title = { Text(uiState.student?.getFirstAndLastName() ?: "Details") },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -201,9 +219,12 @@ fun StudentDetailsScreen( uiState: StudentDetailsUiState,
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             if (uiState.student != null) {
-                StudentInfoCard(student=uiState.student)
-                StudentAddressCard(student=uiState.student)
-                StudentSeatAllocationCard(student =uiState.student, onAssignLibraryClick = onAssignLibraryClick)
+                StudentInfoCard(student = uiState.student)
+                StudentAddressCard(student = uiState.student)
+                StudentSeatAllocationCard(
+                    student = uiState.student,
+                    onAssignLibraryClick = onAssignLibraryClick
+                )
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)
                 StudentLastPaymentCard(

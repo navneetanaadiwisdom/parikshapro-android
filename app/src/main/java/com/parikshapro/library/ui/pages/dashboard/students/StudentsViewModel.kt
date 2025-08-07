@@ -91,6 +91,18 @@ class StudentsViewModel @Inject constructor(
             inclusive = false
         )
     }
+
+    fun navigateToSeatAllocation(entity: StudentRM) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${entity.id}",
+            startRoute = null,
+            appRoute = UiConstants.AppRoute.ROOT,
+            popUpToRoute = null,
+            inclusive = false
+        )
+
+    }
+
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsApp.StudentDetails.route}${entity.id}",

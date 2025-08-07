@@ -197,7 +197,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         }
 
         composable(
-            "${NavDirectionsApp.SeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}",
+            "${NavDirectionsApp.SeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}&studentId={studentId}",
 
             arguments = listOf(
                 navArgument("id") {
@@ -211,6 +211,11 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
                     defaultValue = null
                 },
                 navArgument("seatNumber") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("studentId") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null

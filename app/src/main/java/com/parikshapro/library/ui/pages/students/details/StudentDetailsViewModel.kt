@@ -15,10 +15,10 @@ import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
-import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
+import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,7 +44,7 @@ data class StudentDetailsUiState(
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
-    val editResultArgs: StudentEditResultArg? = null
+    val editResultArgs: StudentResultArg? = null
 
 )
 
@@ -87,10 +87,10 @@ class StudentDetailsViewModel @Inject constructor(
     private fun observeFormChanges() {
 
     }
-    fun loadStates(resultArgs: StudentEditResultArg) {
+    fun loadStates(isUpdated: Boolean) {
         uiState = uiState.copy(
-            editResultArgs = resultArgs,
-            isUpdated = true
+//            editResultArgs = resultArgs,
+            isUpdated = isUpdated
         )
     }
 
@@ -112,19 +112,31 @@ class StudentDetailsViewModel @Inject constructor(
         )
     }
 
-    fun navigateBack() {
-        appNavigator.tryNavigateBack(
-            result = getResultArgs(),
-            resultKey = StudentEditResultArg.RESULT_KEY
+    fun navigateToSeatAllocation() {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+            popUpToRoute = null,
+            inclusive = false
         )
 
     }
 
-    fun getResultArgs(): StudentEditResultArg? {
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(
+            result = getResultArgs(),
+            resultKey = StudentResultArg.RESULT_KEY
+        )
+
+    }
+
+    fun getResultArgs(): StudentResultArg? {
         return if (uiState.isUpdated) {
 
             Timber.d("getResultArgs: ${uiState.isUpdated}")
-
+            StudentResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                data = uiState.student,
+            )
            uiState.editResultArgs
         } else {
 null

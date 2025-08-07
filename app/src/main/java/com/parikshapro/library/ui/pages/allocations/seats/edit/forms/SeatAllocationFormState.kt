@@ -26,7 +26,22 @@ data class SeatAllocationFormState(
     val isDeleteEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
 ) {
+    fun setInitialArgs(
+        selectedShiftIds: List<Int> = emptyList(),
+        seatNumber: Int): SeatAllocationFormState {
+        return copy(  selectedShiftIds = selectedShiftIds,
+            seatNumber = seatNumber,
+            initialShiftToSeat = selectedShiftIds.map { id ->
+                id to seatNumber
+            }
+        )
+    }
 
+    fun setInitialStudentIdArg(studentId: Int): SeatAllocationFormState {
+        return copy(  initialStudentId = studentId,
+            studentId = studentId
+        )
+    }
 
     fun isValid(): Boolean {
         return studentId != null &&
@@ -93,16 +108,7 @@ data class SeatAllocationFormState(
         )
     }
 
-    fun setInitialArgs(
-         selectedShiftIds: List<Int> = emptyList(),
-         seatNumber: Int): SeatAllocationFormState {
-        return copy(  selectedShiftIds = selectedShiftIds,
-        seatNumber = seatNumber,
-            initialShiftToSeat = selectedShiftIds.map { id ->
-                id to seatNumber
-                }
-        )
-    }
+
 
     fun toDto(): SeatAllocationEditDto? {
         if (!isValid()) return null
@@ -143,6 +149,8 @@ data class SeatAllocationFormState(
         return selectedShiftIds.map { it to seatNumber }
 
     }
+
+
 
 
 }

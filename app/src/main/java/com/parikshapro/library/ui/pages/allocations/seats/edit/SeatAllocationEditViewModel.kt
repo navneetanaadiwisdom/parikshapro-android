@@ -108,6 +108,10 @@ class SeatAllocationEditViewModel @Inject constructor(
         var seatNumber = savedStateHandle.getNonBlankOrNullString(
             "seatNumber"
         )?.toIntOrNull()
+
+        var studentId = savedStateHandle.getNonBlankOrNullString(
+            "studentId"
+        )?.toIntOrNull()
 //             ?:seatAllocationFormState.value.seatNumber
 
 
@@ -115,6 +119,13 @@ class SeatAllocationEditViewModel @Inject constructor(
             seatAllocationFormState.value = seatAllocationFormState.value.setInitialArgs(
                 selectedShiftIds = selectedShiftIds,
                 seatNumber = seatNumber
+            )
+        }
+
+        if(studentId!=null){
+            seatAllocationFormState.value = seatAllocationFormState.value.setInitialStudentIdArg(
+                studentId = studentId,
+
             )
         }
 

@@ -36,7 +36,8 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.pages.students.list.parts.StudentItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
@@ -77,14 +78,14 @@ fun StudentsPage(
     }
 
     val result =
-        entry.savedStateHandle.getLiveData<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+        entry.savedStateHandle.getLiveData<StudentResultArg>(StudentResultArg.RESULT_KEY)
     DisposableEffect(result) { // <- Tied to LiveData itself
         Timber.d("StudentsPage rememberNavigationResult 1: ")
-        val observer = Observer<StudentEditResultArg?> { student ->
+        val observer = Observer<StudentResultArg?> { student ->
             if (student != null) {
                 Timber.d("Received Student: ${student.resultArg}")
                 Timber.d("Received Student: $student")
-                entry.savedStateHandle.remove<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+                entry.savedStateHandle.remove<StudentResultArg>(StudentResultArg.RESULT_KEY)
 
                 if (student.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
                     viewModel.loadStates()
@@ -97,6 +98,26 @@ fun StudentsPage(
 
             Timber.d("OfficesPage rememberNavigationResult 2: dispose")
             result.removeObserver(observer)
+        }
+    }
+
+    val resultSeatAllocation =
+        entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+    DisposableEffect(resultSeatAllocation) { // <- Tied to LiveData itself
+        val observerSeatAllocation = Observer<SeatAllocationEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                entry.savedStateHandle.remove<SeatAllocationEditResultArg>(
+                    SeatAllocationEditResultArg.RESULT_KEY
+                )
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates()
+                }
+            }
+        }
+        resultSeatAllocation.observeForever(observerSeatAllocation)
+        onDispose {
+            resultSeatAllocation.removeObserver(observerSeatAllocation)
         }
     }
 
@@ -113,6 +134,9 @@ fun StudentsPage(
             },
             onEdit = {
                 viewModel.navigateToEdit(it)
+            },
+            onSeatAllocation = {
+                viewModel.navigateToSeatAllocation(it)
             },
             onDelete = {
 //                viewModel.delete(it)
@@ -161,7 +185,8 @@ fun StudentsScreen(
     onDetail: (StudentRM) -> Unit = {},
     onAdd: () -> Unit = {},
     onEdit: (StudentRM) -> Unit = {},
-    onDelete: (StudentRM) -> Unit = {}
+    onDelete: (StudentRM) -> Unit = {},
+    onSeatAllocation: (StudentRM) -> Unit = {}
 
 ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
@@ -210,7 +235,8 @@ fun StudentsScreen(
                         student = entity,
                         onDetail = { onDetail.invoke(entity) },
                         onEdit = { onEdit.invoke(entity) },
-                        onDelete = { onDelete.invoke(entity) })
+                        onDelete = { onDelete.invoke(entity) },
+                        onAssignLibraryClick = { onSeatAllocation.invoke(entity) })
 //                    Spacer(Modifier.height(12.dp))
                 }
             }

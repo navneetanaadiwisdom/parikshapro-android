@@ -9,23 +9,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
-import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
-import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
-import com.parikshapro.library.ui.pages.offices.edit.OfficeEditUiState
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentDocumentFormState
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentInfoFormState
@@ -41,7 +33,6 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
-import kotlin.printStackTrace
 
 
 /**
@@ -109,22 +100,22 @@ class StudentEditViewModel @Inject constructor(
     fun navigateBack() {
         appNavigator.tryNavigateBack(
             result = getResultArgs(),
-            resultKey = StudentEditResultArg.RESULT_KEY
+            resultKey = StudentResultArg.RESULT_KEY
         )
 
     }
 
-    fun getResultArgs(): StudentEditResultArg {
+    fun getResultArgs(): StudentResultArg {
         return if (uiState.isUpdated) {
 
             Timber.d("getResultArgs: ${uiState.isUpdated}")
 
-            StudentEditResultArg(
+            StudentResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
                 data = uiState.student,
             )
         } else {
-            StudentEditResultArg(
+            StudentResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
                 data = uiState.student,
             )

@@ -159,35 +159,40 @@ fun StudentSeatAllocationCard(
 
         }
     } else {
-        Text(
-            "No Library Connected",
-            style = TdResTextStyles.h6,
-            color = Color.Gray
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                .clickable { onAssignLibraryClick() }
-                .padding(vertical = 12.dp, horizontal = 16.dp)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            Text(
+                "No Library Connected",
+                style = TdResTextStyles.h6,
+                color = Color.Gray
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                    .clickable { onAssignLibraryClick() }
+                    .padding(vertical = 16.dp, horizontal = 16.dp)
             ) {
-                Text(
-                    "Allocate Seat",
-                    modifier = Modifier.weight(1f),
-                    style = TdResTextStyles.button,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Icon(
-                    Icons.Default.Add,
-                    contentDescription = "Add",
-                    tint = MaterialTheme.colorScheme.onSurface
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Allocate Seat",
+                        modifier = Modifier.weight(1f),
+                        style = TdResTextStyles.button,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Add",
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
     }
@@ -210,6 +215,10 @@ fun StudentSeatAllocationCardPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
             StudentSeatAllocationCard(
                 student = DummyDataStudent.STUDENT
+            )
+
+            StudentSeatAllocationCard(
+                student = DummyDataStudent.STUDENT_NO_ALLOCATION
             )
 
         }

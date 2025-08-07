@@ -25,7 +25,7 @@ interface SeatAllocationsApiPoint {
 
 
     @Authorized
-    @PUT("library/seat/allocation")
+    @POST("library/seat/allocation")
     suspend fun create(
         @Body() editDto: SeatAllocationEditDto
     ): Response<SeatAllocationRM>
