@@ -63,7 +63,6 @@ fun PaymentFormWidget(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         StudentInputField(
-            onlyUnallocated = true,
             value = student,
             initialValueId = formState.value.initialStudentId,
             onValueChange = {

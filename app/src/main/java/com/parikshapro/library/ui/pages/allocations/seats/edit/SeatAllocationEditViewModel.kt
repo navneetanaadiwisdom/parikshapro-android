@@ -118,6 +118,12 @@ class SeatAllocationEditViewModel @Inject constructor(
 //                    selectedOffice = result
                 )
 
+
+                if(seatAllocationFormState.value.officeId==null){
+                    seatAllocationFormState.value =seatAllocationFormState.value.copy(
+                        officeId = result?.id
+                    )
+                }
                 if (result != null) {
                     loadOfficeDetails()
                 } else {

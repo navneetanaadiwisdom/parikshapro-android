@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.sections.students.inputs
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +36,6 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun StudentInputField(
 
-    onlyUnallocated: Boolean =  false,
     value: StudentRM? =  null,
     initialValueId: Int? = null,
 
@@ -45,7 +45,7 @@ fun StudentInputField(
 
     if (showStudentSelector.value) {
         StudentSelectorModal(
-            onlyUnallocated,
+            initialValueId==null,
 
             student = value,
             onDone = { selectedStudent ->
@@ -60,7 +60,8 @@ fun StudentInputField(
         )
     }
     OutlinedCard(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth()
+        .clickable(enabled = initialValueId==null) {  showStudentSelector.value = true },
     RoundedCornerShape(16.dp)
     ) {
         Row(
