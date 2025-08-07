@@ -132,7 +132,7 @@ fun SeatAllocationEditScreen(
             TopAppBar(
                 title = { Text("Shift") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

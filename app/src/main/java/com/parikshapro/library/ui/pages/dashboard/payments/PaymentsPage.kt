@@ -84,7 +84,7 @@ fun PaymentsPage (
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().background(color = Color.Blue.copy(0.2f))
+        modifier = Modifier.fillMaxSize()
     ) {
 
         PaymentsScreen(
@@ -140,7 +140,7 @@ fun PaymentsScreen(
 
 
 
-    Box(modifier = Modifier.fillMaxSize().background(color = Color.Red.copy(0.2f))) {
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = lazyListState,
             contentPadding = PaddingValues(top = 160.dp), // header + search bar height

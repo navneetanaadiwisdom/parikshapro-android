@@ -115,9 +115,11 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             Timber.d("composable 2: ${NavDirectionsApp.ShiftEdit.route}: ${id}")
             ShiftEditPage(hiltViewModel(it), id)
         }
-        composable(NavDirectionsApp.Students.route) { StudentsListPage(
-            hiltViewModel(it)
-        ) }
+        composable(NavDirectionsApp.Students.route) {
+            StudentsListPage(
+                hiltViewModel(it)
+            )
+        }
         composable(
             "${NavDirectionsApp.StudentDetails.route}{id}",
             arguments = listOf(
@@ -146,9 +148,11 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             id = if (id?.isNotBlank() == true) id else null;
             StudentEditPage(hiltViewModel(it), id)
         }
-        composable(NavDirectionsApp.Offices.route) { OfficesPage(
-            hiltViewModel(it), it
-        ) }
+        composable(NavDirectionsApp.Offices.route) {
+            OfficesPage(
+                hiltViewModel(it), it
+            )
+        }
         composable(
             "${NavDirectionsApp.OfficeEdit.route}{id}",
 
@@ -193,10 +197,20 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         }
 
         composable(
-            "${NavDirectionsApp.SeatAllocationEdit.route}{id}",
+            "${NavDirectionsApp.SeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}",
 
             arguments = listOf(
                 navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("shiftIds") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("seatNumber") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -206,10 +220,10 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
             var id = it.arguments?.getString("id")
 
-            Timber.d("composable ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+//            Timber.d("composable ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
 
             id = if (id?.isNotBlank() == true) id else null;
-            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+//            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
             SeatAllocationEditPage(hiltViewModel(it), id)
         }
     }

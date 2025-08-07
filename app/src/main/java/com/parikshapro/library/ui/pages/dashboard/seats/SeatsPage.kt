@@ -77,6 +77,10 @@ fun SeatsPage(
             viewModel.uiState,
             onActiveShiftsChanged= {
                 viewModel.onActiveShiftsChanged(it)
+            },
+                    onSelectedShiftWithSeat= {
+                        viewModel.onSelectedShiftWithSeat(it)
+
             }
 
 
@@ -116,7 +120,9 @@ fun SeatsScreen(
         0.dp
     ),
 
-    onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { }
+    onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
+
+    onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { }
 
 ) {
 
@@ -184,7 +190,8 @@ fun SeatsScreen(
                     availableShifts = uiState.activeShifts,
                     allocations = uiState.allocations,
                     showFilter = true,
-                    onlyClick = true
+                    onlyClick = true,
+                    onSelectedShiftWithSeat = onSelectedShiftWithSeat
 
 
                 )

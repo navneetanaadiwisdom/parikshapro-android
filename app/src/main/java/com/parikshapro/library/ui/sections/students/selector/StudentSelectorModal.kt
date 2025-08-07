@@ -18,12 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
@@ -72,6 +68,7 @@ fun StudentSelectorModal(
     isCancelable: Boolean = true,
     dismissTouchOutside: () -> Unit = {},
     student: StudentRM? = null,
+    onlyUnallocated: Boolean =  false,
 
     onDone: (student: StudentRM?) -> Unit = {},
     viewModel: StudentSelectorViewModel = hiltViewModel()
@@ -80,8 +77,8 @@ fun StudentSelectorModal(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    LaunchedEffect(student) {
-        viewModel.loadStates(student)
+    LaunchedEffect(student, onlyUnallocated) {
+        viewModel.loadStates(student, onlyUnallocated)
     }
     ModalBottomSheet(
         sheetState = sheetState,

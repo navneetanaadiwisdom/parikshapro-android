@@ -128,8 +128,7 @@ fun OfficeSelectorButton(
                     color = MaterialTheme.colorScheme.primary,
 //            TdResDrawable.cameraLinearGradient,
                     shape = CircleShape//(20.dp)
-                )
-                .padding(vertical = 0.dp, horizontal = 4.dp),
+                ),
 
             shape = CircleShape,
 //        enabled = profileEditFormState.value.isEnabled,
@@ -141,7 +140,7 @@ fun OfficeSelectorButton(
 //            onClickImage()
             }) {
             Row(
-                Modifier.padding(end = TdResDimens.dp16),
+                Modifier.padding(4.dp).padding(end = TdResDimens.dp16),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp16),
                 verticalAlignment = Alignment.CenterVertically
             ) {

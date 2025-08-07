@@ -33,6 +33,8 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
+import kotlin.collections.mapNotNull
+import kotlin.text.toIntOrNull
 
 
 /**
@@ -54,7 +56,7 @@ data class SeatAllocationEditUiState(
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 
-){
+) {
 
 }
 
@@ -90,6 +92,21 @@ class SeatAllocationEditViewModel @Inject constructor(
 //    val id: String? = savedStateHandle["id"]
 
     init {
+
+        seatAllocationFormState.value = seatAllocationFormState.value.copy(
+            selectedShiftIds = savedStateHandle.getNonBlankOrNullString(
+                "shiftIds"
+            )?.split(",")?.mapNotNull { id ->
+                id.toIntOrNull()
+            } ?: seatAllocationFormState.value.selectedShiftIds,
+            seatNumber = savedStateHandle.getNonBlankOrNullString(
+                "seatNumber"
+            )?.toIntOrNull()?:seatAllocationFormState.value.seatNumber
+        )
+
+
+
+
         observeFormChanges()
 
         viewModelScope.launch {
@@ -103,10 +120,10 @@ class SeatAllocationEditViewModel @Inject constructor(
 
                 if (result != null) {
                     loadOfficeDetails()
-                }else {
-                   uiState = uiState.copy(
-                       allocations = emptyList()
-                   )
+                } else {
+                    uiState = uiState.copy(
+                        allocations = emptyList()
+                    )
 
                 }
 
@@ -118,7 +135,6 @@ class SeatAllocationEditViewModel @Inject constructor(
         }
 
     }
-
 
 
     fun loadStates() {
@@ -171,10 +187,6 @@ class SeatAllocationEditViewModel @Inject constructor(
     }
 
 
-
-
-
-
     private fun bindForm(seatAllocation: SeatAllocationRM) {
 
         seatAllocationFormState.value = seatAllocationFormState.value.bind(seatAllocation)
@@ -200,8 +212,6 @@ class SeatAllocationEditViewModel @Inject constructor(
 
         }
     }
-
-
 
 
     private fun loadOfficeDetails() {
@@ -233,18 +243,7 @@ class SeatAllocationEditViewModel @Inject constructor(
      */
 
     fun onPopBackStack(entry: NavBackStackEntry?) {
-        var resultArgs = if (uiState.isUpdated) {
-
-            SeatAllocationEditResultArg(
-                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
-                data = uiState.seatAllocation,
-            )
-        } else {
-            SeatAllocationEditResultArg(
-                resultArg = UiConstants.NavigationResultArgs.resultCanceled,
-                data = uiState.seatAllocation,
-            )
-        }
+        var resultArgs = getResultArgs()
 
         entry?.savedStateHandle?.set(SeatAllocationEditResultArg.RESULT_KEY, resultArgs)
     }

@@ -49,6 +49,10 @@ fun StudentInputField(
 //                formState.value = formState.value.copy(studentId = selectedStudent?.id)
                 onValueChange.invoke(selectedStudent)
                 showStudentSelector.value = false
+            },
+            dismissTouchOutside = {
+                showStudentSelector.value = false
+
             }
         )
     }

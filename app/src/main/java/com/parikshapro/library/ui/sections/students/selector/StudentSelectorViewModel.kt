@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentRM
@@ -36,6 +37,8 @@ data class StudentSelectorUiState(
     val students: List<StudentRM> = listOf<StudentRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
+    val onlyUnallocated: Boolean = false,
+    val unallocated: List<StudentRM> = emptyList(),
 )
 
 @HiltViewModel
@@ -73,23 +76,31 @@ class StudentSelectorViewModel @Inject constructor(
 
 
     fun clearStates() {
-        uiState = StudentSelectorUiState()
+        uiState = StudentSelectorUiState(
+            onlyUnallocated = false
+        )
 //        loadGamer()
     }
 
-    fun loadStates(student: StudentRM?) {
+    fun loadStates(student: StudentRM?, onlyUnallocated: Boolean) {
         uiState = uiState.copy(
-            selectedStudent = student
+            selectedStudent = student,
+            onlyUnallocated = onlyUnallocated,
         )
         viewModelScope.launch {
             // loadOffice()
-            loadPager()
+            if (uiState.onlyUnallocated) {
+                loadUnallocated()
+            } else {
+                loadPager()
+            }
+
         }
     }
 
     private fun updateOffices(students: List<StudentRM>) {
         uiState = uiState.copy(
-            students = students
+            students = students, ,,
         )
     }
 
@@ -97,8 +108,8 @@ class StudentSelectorViewModel @Inject constructor(
         viewModelScope.launch {
 //            sharedRepository.setStudentSelected(office)
             uiState = uiState.copy(
-                    selectedStudent = student
-                )
+                selectedStudent = student, ,,
+            )
         }
 
     }
@@ -119,6 +130,14 @@ class StudentSelectorViewModel @Inject constructor(
         }
     }
 
+    private suspend fun loadUnallocated() {
+        var studentsResult = studentRepository.getUnallocated()
+        if (studentsResult is DomainResult.Success) {
+            uiState.copy(
+                unallocated = studentsResult.value
+            )
+        }
+    }
 
 
     /*  *********************************************************
@@ -126,11 +145,11 @@ class StudentSelectorViewModel @Inject constructor(
      */
 
     fun onConsumedEventSnackbar() {
-        uiState = uiState.copy(eventSnackbar = consumed())
+        uiState = uiState.copy()
     }
 
     fun triggerEventSnackbar(message: String) {
-        uiState = uiState.copy(eventSnackbar = triggered(message))
+        uiState = uiState.copy(eventSnackbar = triggered(message),,)
     }
 
 }

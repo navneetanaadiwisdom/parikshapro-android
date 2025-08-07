@@ -12,6 +12,8 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -52,13 +54,13 @@ class SeatsViewModel @Inject constructor(
     var uiState by mutableStateOf(SeatsUiState())
         private set
 
-   /* init {
-        Timber.tag("gjkf").d("init SeatsViewModel $uiState")
-//        uiState = uiState.copy(state = 1)
+    /* init {
+         Timber.tag("gjkf").d("init SeatsViewModel $uiState")
+ //        uiState = uiState.copy(state = 1)
 
 
-        Timber.d("init SeatsViewModel  : : $uiState")
-    }*/
+         Timber.d("init SeatsViewModel  : : $uiState")
+     }*/
 
     init {
 
@@ -75,7 +77,7 @@ class SeatsViewModel @Inject constructor(
 
                 if (result != null) {
                     loadOfficeDetails()
-                }else {
+                } else {
                     uiState = uiState.copy(
                         allocations = emptyList()
                     )
@@ -92,18 +94,77 @@ class SeatsViewModel @Inject constructor(
 
     }
 
-    fun onActiveShiftsChanged(activeShifts:  List<ShiftRM>) {
-       uiState =  uiState.copy(
-           activeShifts = activeShifts
-       )
+    fun navigateToAllocationEdit(allocationId: Int? = null, seatNumber:Int? = null, shiftIds: String?=null ){
+        /*savedStateHandle.consumeResultOnce<OfficeEditResultArg> (
+            UiConstants.NavigationResultArgs.RESULT_KEY
+        ){
+            // Handle result of type D1 from B1
+            Timber.d("OfficeEditResultArg 2: ${it}")
+        }*/
+        if(allocationId!=null) {
+            appNavigator.tryNavigateToOtherApp(
+                "${NavDirectionsApp.SeatAllocationEdit.route}$allocationId",
+                startRoute = null,
+                appRoute = UiConstants.AppRoute.ROOT,
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }else {
+            appNavigator.tryNavigateToOtherApp(
+                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?shiftIds=${shiftIds}&seatNumber=${seatNumber}",
+               startRoute = null,
+                appRoute = UiConstants.AppRoute.ROOT,
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }
+
+    }
+
+    fun onActiveShiftsChanged(activeShifts: List<ShiftRM>) {
+        uiState = uiState.copy(
+            activeShifts = activeShifts
+        )
+    }
+
+    fun onSelectedShiftWithSeat(selectedShiftToSeats: List<Pair<Int, Int>>) {
+
+        val seatNumber = selectedShiftToSeats.firstOrNull()?.second;
+        if (seatNumber == null) {
+            return;
+        }
+        var shiftIds = mutableSetOf<Int>()
+        var foundAllocation: SeatAllocationRM? = null
+        for (shiftToSeat in selectedShiftToSeats) {
+            foundAllocation = uiState.allocations.firstOrNull {
+                it.seatNumber == shiftToSeat.second && it.containShift(shiftToSeat.first)
+            }
+
+            if (foundAllocation != null) {
+                break
+            } else if(seatNumber==shiftToSeat.second) {
+                shiftIds.add(shiftToSeat.first)
+            }
+        }
+
+
+        shiftIds.joinToString(",")
+
+        if(foundAllocation!=null){
+            navigateToAllocationEdit(allocationId = foundAllocation.seatAllocationId)
+        }else if(shiftIds.isNotEmpty()){
+            navigateToAllocationEdit(shiftIds= shiftIds.joinToString(","), seatNumber = seatNumber)
+
+        }
+
+
+
     }
 
 
     /* ************************************************************************
                                  navigation
   */
-
-
 
 
     /* ************************************************************************
@@ -148,8 +209,6 @@ class SeatsViewModel @Inject constructor(
      */
 
 
-
-
     /* ******************************************************************************
         *                            Event
         */
@@ -162,8 +221,6 @@ class SeatsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
-
 
 
 }

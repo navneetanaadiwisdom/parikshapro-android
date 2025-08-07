@@ -25,4 +25,9 @@ data class SeatAllocationRM(
             id.toIntOrNull()
         } ?: emptyList()
     }
+
+    fun containShift(pShiftId: Int): Boolean {
+        return getShiftIds().contains(pShiftId)
+
+    }
 }
