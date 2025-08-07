@@ -1,4 +1,5 @@
 package com.parikshapro.library.ui.pages.students.details
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -6,8 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -15,32 +18,46 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
 import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
 import com.parikshapro.library.ui.pages.students.parts.StudentExamCard
 import com.parikshapro.library.ui.pages.students.parts.StudentInfoCard
 import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
 import com.parikshapro.library.ui.sections.students.parts.StudentSeatAllocationCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import timber.log.Timber
 
 /**
  * Created by Niraj on 10/07/2025
  */
 @Composable
 fun StudentDetailsPage(
+
+    entry: NavBackStackEntry,
     viewModel: StudentDetailsViewModel = hiltViewModel(),
     id: String? = null
 ) {
@@ -51,18 +68,52 @@ fun StudentDetailsPage(
     LaunchedEffect(Unit) {
         viewModel.loadStates()
     }
+    val result =
+        entry.savedStateHandle.getLiveData<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("StudentsPage rememberNavigationResult 1: ")
+        val observer = Observer<StudentEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                Timber.d("Received Student: ${resultArgs.resultArg}")
+                Timber.d("Received Student: $resultArgs")
+                entry.savedStateHandle.remove<StudentEditResultArg>(StudentEditResultArg.RESULT_KEY)
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates(resultArgs)
+                }
+
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+            Timber.d("OfficesPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
+    }
+
+
+    BackHandler(enabled = true) {
+        Timber.d("haha here")
+
+        viewModel.navigateBack()
+    }
+
     Box {
         StudentDetailsScreen(
             uiState = viewModel.uiState,
             onAssignLibraryClick = {
 //                viewModel.onAssignLibraryClick: () -> Unit = {}
-            }
+            },
 //            snackbarHostState,
 //            viewModel.officeInfoFormState,
 //            viewModel.officeAddressFormState,
-//            navigateBack = {
-//                viewModel.navigateBack()
-//            },
+            navigateBack = {
+                viewModel.navigateBack()
+            },
+            onEdit = {
+                viewModel.navigateToEdit()
+            }
 //            onSubmitInfo = {
 //                viewModel.bFormSubmitInfo()
 //            },
@@ -95,14 +146,42 @@ fun StudentDetailsPage(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StudentDetailsScreen( uiState: StudentDetailsUiState, onAssignLibraryClick: () -> Unit = {}) {
+fun StudentDetailsScreen( uiState: StudentDetailsUiState,
+                          navigateBack: () -> Unit = {},
+                          onEdit: () -> Unit = {},
+                          onAssignLibraryClick: () -> Unit = {}) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(uiState.student?.getFirstAndLastName()?:"Details") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    }
+                },
+                actions = {
+                    IconButton(
+                        modifier = Modifier
+                            .padding(end = 20.dp)
+                            .size(32.dp) // adjust size as needed
+                            .clip(
+                                RoundedCornerShape(
+                                    8.dp
+                                )
+                            )
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(all = 0.dp),
+
+                        onClick = { onEdit?.invoke() },
+
+
+                        ) {
+                        Icon(
+                            painterResource(id = R.drawable.ic_if_edit_2),
+
+                            modifier = Modifier.size(20.dp),
+                            contentDescription = null, tint = Color(0xFFB084F7)
+                        )
                     }
                 }
             )
@@ -147,7 +226,7 @@ fun StudentDetailsScreenPreview() {
     ParikshaProLibraryTheme(darkTheme = true) {
         StudentDetailsScreen(
             uiState = StudentDetailsUiState(
-                student = DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT,
             ),
         )
     }

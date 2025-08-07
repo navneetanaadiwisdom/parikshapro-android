@@ -91,6 +91,15 @@ class StudentsViewModel @Inject constructor(
             inclusive = false
         )
     }
+    fun navigateToDetail(entity: StudentRM) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
 
     fun delete(entity: StudentRM) {
         viewModelScope.launch {

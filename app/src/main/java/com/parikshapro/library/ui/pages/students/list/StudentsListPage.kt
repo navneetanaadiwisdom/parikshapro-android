@@ -51,6 +51,10 @@ fun StudentsListPage(viewModel: StudentsListViewModel = hiltViewModel()) {
         navigateBack = {
             viewModel.navigateBack()
         },
+        onDetail = {
+            viewModel.navigateToDetail(it)
+
+        },
         onAdd = {
             viewModel.navigateToEdit(null)
         },
@@ -71,6 +75,7 @@ fun StudentsListScreen(
     pagingStateFlow: MutableStateFlow<PagingData<StudentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
 
+    onDetail: (StudentRM) -> Unit = {},
     onAdd: () -> Unit = {},
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {}
@@ -126,6 +131,7 @@ fun StudentsListScreen(
                     pagingItems[index]?.let { entity ->
                         StudentItem(
                             student = entity,
+                            onDetail = { onDetail.invoke(entity) },
                             onEdit = { onEdit.invoke(entity) },
                             onDelete = {onDelete.invoke(entity)}
                         )

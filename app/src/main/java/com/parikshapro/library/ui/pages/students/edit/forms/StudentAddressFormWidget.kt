@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,10 +68,14 @@ fun StudentAddressFormWidget(
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = "Address Line",
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             value = formState.value.address,
             onValueChange = {
                 formState.value =
-                    formState.value.copy(address = it.trimStart().trimEnd())
+                    formState.value.copy(address = it.trimStart())
             },
             singleLine = false,
         )
@@ -87,6 +92,10 @@ fun StudentAddressFormWidget(
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
                 label = "City",
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                    keyboardType = KeyboardType.Text
+                ),
                 value = formState.value.city,
                 onValueChange = {
                     formState.value =
@@ -127,6 +136,7 @@ fun StudentAddressFormWidget(
                         .clickable { expandedState = true },
                     label = "State",
                     disableClick = true,
+                    
                     value = formState.value.state,
                     onValueChange = {
 //                        formState.value =

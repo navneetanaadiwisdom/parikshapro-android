@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +60,7 @@ fun StudentLastPaymentCard(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = TdResDimens.dp12)
+                modifier = Modifier.padding(horizontal = TdResDimens.dp12).heightIn(min = 28.dp)
             ) {
                 Text(
                     modifier = Modifier.weight(1f),
@@ -68,9 +69,11 @@ fun StudentLastPaymentCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
+                /*
+                TODO uncomment
                 SeeAllButtonWidget(
                     onClick = {}
-                )
+                )*/
             }
 
 

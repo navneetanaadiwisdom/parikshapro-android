@@ -4,30 +4,27 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavBackStackEntry
-import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.students.StudentsRepository
-import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
 import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
+import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -46,7 +43,8 @@ data class StudentDetailsUiState(
     val student: StudentRM? = null,
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
-    val eventSnackbar: StateEventWithContent<String> = consumed()
+    val eventSnackbar: StateEventWithContent<String> = consumed(),
+    val editResultArgs: StudentEditResultArg? = null
 
 )
 
@@ -69,7 +67,7 @@ class StudentDetailsViewModel @Inject constructor(
         StudentDetailsUiState(
             studentId = savedStateHandle.getNonBlankOrNullString(
                 "id"
-            )?.toIntOrNull()
+            )?.toIntOrNull(),
         )
     )
         private set
@@ -89,7 +87,12 @@ class StudentDetailsViewModel @Inject constructor(
     private fun observeFormChanges() {
 
     }
-
+    fun loadStates(resultArgs: StudentEditResultArg) {
+        uiState = uiState.copy(
+            editResultArgs = resultArgs,
+            isUpdated = true
+        )
+    }
 
     fun loadStates() {
 
@@ -98,6 +101,33 @@ class StudentDetailsViewModel @Inject constructor(
             // loadEntity()
             loadEntity()
 
+        }
+    }
+    fun navigateToEdit() {
+        /*entity: StudentRM?*/
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.StudentEdits.route}${uiState.studentId ?: ""}",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(
+            result = getResultArgs(),
+            resultKey = StudentEditResultArg.RESULT_KEY
+        )
+
+    }
+
+    fun getResultArgs(): StudentEditResultArg? {
+        return if (uiState.isUpdated) {
+
+            Timber.d("getResultArgs: ${uiState.isUpdated}")
+
+           uiState.editResultArgs
+        } else {
+null
         }
     }
 
@@ -155,7 +185,7 @@ class StudentDetailsViewModel @Inject constructor(
         if (result is DomainResult.Success) {
             Timber.d("loadEntity: ${result.value}")
             uiState = uiState.copy(
-                student = result.value
+                student = result.value,
             )
 
 
@@ -177,10 +207,12 @@ class StudentDetailsViewModel @Inject constructor(
      */
 
     fun onConsumedEventSnackbar() {
-        uiState = uiState.copy(eventSnackbar = consumed())
+        uiState = uiState.copy()
     }
 
     fun triggerEventSnackbar(message: String) {
-        uiState = uiState.copy(eventSnackbar = triggered(message))
+        uiState = uiState.copy(eventSnackbar = triggered(message),)
     }
+
+
 }

@@ -65,6 +65,7 @@ import com.parikshapro.library.utils.orDash
 fun StudentItem(
     student: StudentRM,
     officeRM: OfficeRM? = null,
+    onDetail: (StudentRM) -> Unit = {},
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
     onAssignLibraryClick: () -> Unit = {},
@@ -112,6 +113,9 @@ fun StudentItem(
             .background(
                 color = MaterialTheme.colorScheme.surface
             ) // Round top corners
+            .clickable {
+                onDetail.invoke(student)
+            }
             .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,

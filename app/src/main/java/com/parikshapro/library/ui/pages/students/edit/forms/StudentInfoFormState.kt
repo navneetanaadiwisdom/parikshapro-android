@@ -39,6 +39,16 @@ data class StudentInfoFormState(
     val submissionSuccess: Boolean = false
 ) {
 
+    fun toggleSameAsContact(isSameAsContact: Boolean): StudentInfoFormState {
+
+        return copy(
+            sameAsContact = isSameAsContact,
+            whatsAppContact = if (isSameAsContact) contact else whatsAppContactFromServer,
+
+            )
+
+    }
+
 
     fun isValid(): Boolean {
         return firstName.isNotBlank() &&
@@ -90,17 +100,17 @@ data class StudentInfoFormState(
 
     fun toDto(student: StudentRM?): StudentEditDto {
         return StudentEditDto.fromStudent(student).copy(
-            firstName = firstName,
-            middleName = middleName.ifBlank { null },
-            lastName = lastName,
-            emailId = emailId.ifBlank { null },
+            firstName = firstName.trimEnd(),
+            middleName = middleName.trimEnd().ifBlank { null },
+            lastName = lastName.trimEnd(),
+            emailId = emailId.trimEnd().ifBlank { null },
             contact = contact,
-            whatsAppContact = if (sameAsContact) contact else whatsAppContact.ifBlank { null },
+            whatsAppContact = if (sameAsContact) contact else whatsAppContact.ifBlank { "" },
             gender = gender.ifBlank { null },
             bloodGroup = bloodGroup.ifBlank { null },
             registrationDate = registrationDate?.toIsoStringOrNull(),
-            exam = exam.ifBlank { null },
-            educationalQualification = educationalQualification.ifBlank { null },
+            exam = exam.trimEnd().ifBlank { null },
+            educationalQualification = educationalQualification.trimEnd().ifBlank { null },
             photoPath = photoPath
         )
     }

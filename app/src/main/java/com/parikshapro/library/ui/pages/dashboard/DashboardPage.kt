@@ -228,7 +228,7 @@ fun DashboardScreen(
                     },
                     title = {
 
-                        Text("Top app bar")
+                        Text("Pariksha Pro")
                     }
                 )
             },

@@ -107,6 +107,7 @@ fun StudentsPage(
         StudentsScreen(
             uiState = viewModel.uiState,
             pagingStateFlow = viewModel.pagingDataState,
+            onDetail = { viewModel.navigateToDetail(it) },
             onAdd = {
                 viewModel.navigateToEdit(null)
             },
@@ -157,7 +158,7 @@ fun StudentsScreen(
     ),
     pagingStateFlow: MutableStateFlow<PagingData<StudentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
-
+    onDetail: (StudentRM) -> Unit = {},
     onAdd: () -> Unit = {},
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {}
@@ -207,6 +208,7 @@ fun StudentsScreen(
                 pagingItems[index]?.let { entity ->
                     StudentItem(
                         student = entity,
+                        onDetail = { onDetail.invoke(entity) },
                         onEdit = { onEdit.invoke(entity) },
                         onDelete = { onDelete.invoke(entity) })
 //                    Spacer(Modifier.height(12.dp))

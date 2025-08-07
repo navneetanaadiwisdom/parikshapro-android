@@ -57,9 +57,9 @@ data class StudentAddressFormState(
     fun toDto(student: StudentRM?): StudentEditDto {
 
         return StudentEditDto.fromStudent(student).copy(
-            address = address,
+            address = address.trimEnd(),
             city = city,
-            state = state,
+            state = state.trimEnd(),
             country = country,
             zipcode = zipcode
         )

@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.parikshapro.library.data.DataConstants
 
 import com.parikshapro.library.data.dummy.DummyDataStudent
@@ -109,6 +110,10 @@ fun StudentInfoFormWidget(
                 modifier = Modifier
                     .defaultMinSize(minWidth = 1.dp)
                     .fillMaxWidth(0.48f),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                    keyboardType = KeyboardType.Text
+                ),
                 value = formState.value.firstName,
                 onValueChange = {
                     formState.value =
@@ -120,6 +125,10 @@ fun StudentInfoFormWidget(
                 modifier = Modifier
                     .defaultMinSize(minWidth = 100.dp)
                     .fillMaxWidth(0.48f),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                    keyboardType = KeyboardType.Text
+                ),
                 value = formState.value.middleName,
 
                 onValueChange = {
@@ -134,6 +143,10 @@ fun StudentInfoFormWidget(
                     .defaultMinSize(minWidth = 100.dp)
 
                     .fillMaxWidth(0.48f),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                    keyboardType = KeyboardType.Text
+                ),
                 value = formState.value.lastName,
                 onValueChange = {
                     formState.value =
@@ -154,7 +167,7 @@ fun StudentInfoFormWidget(
                 formState.value =
                     formState.value.copy(emailId = it.trimStart().trimEnd())
             },
-            label = "Email",
+            label = "Email*",
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -177,10 +190,10 @@ fun StudentInfoFormWidget(
                 value = formState.value.contact,
                 onValueChange = {
                     formState.value =
-                        formState.value.copy(contactCode = it.trimStart().trimEnd())
+                        formState.value.copy(contact = it.trimStart().trimEnd())
                 },
                 modifier = Modifier.weight(1f),
-                label = "Contact",
+                label = "Contact*",
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number
                 )
@@ -195,11 +208,7 @@ fun StudentInfoFormWidget(
                 checked = formState.value.sameAsContact,
                 onCheckedChange = {
                     formState.value =
-                        formState.value.copy(
-                            sameAsContact = it,
-                            whatsAppContact = if (it) formState.value.contact else formState.value.whatsAppContactFromServer,
-
-                            )
+                        formState.value.toggleSameAsContact(it)
 
                 }
             )
@@ -250,7 +259,7 @@ fun StudentInfoFormWidget(
                 TdOutlinedTextField(
                     value = formState.value.gender,
                     onValueChange = {},
-                    label = "Gender",
+                    label = "Gender*",
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { expandedGender = true },
@@ -315,7 +324,7 @@ fun StudentInfoFormWidget(
 
         TdDatePickerField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Registration Date",
+            label = "Registration Date*",
 
             value = formState.value.registrationDate,
             onValueChange = {
@@ -329,10 +338,14 @@ fun StudentInfoFormWidget(
         TdOutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             value = formState.value.educationalQualification,
             onValueChange = {
                 formState.value =
-                    formState.value.copy(educationalQualification = it.trimStart().trimEnd())
+                    formState.value.copy(educationalQualification = it.trimStart())
             },
             label = "Educational Qualification",
         )
@@ -342,10 +355,13 @@ fun StudentInfoFormWidget(
             modifier = Modifier
                 .fillMaxWidth(),
             value = formState.value.exam,
-
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
+                keyboardType = KeyboardType.Text
+            ),
             onValueChange = {
                 formState.value =
-                    formState.value.copy(exam = it.trimStart().trimEnd())
+                    formState.value.copy(exam = it.trimStart())
             },
             label = "Exam*",
         )
