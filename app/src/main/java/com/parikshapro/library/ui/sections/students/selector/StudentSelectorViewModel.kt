@@ -31,14 +31,13 @@ import javax.inject.Inject
 data class StudentSelectorUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
-
+    val onlyUnallocated: Boolean = false,
     val isEnabled: Boolean = true,
     val selectedStudent: StudentRM? = null,
     val students: List<StudentRM> = listOf<StudentRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
-    val onlyUnallocated: Boolean = false,
-    val unallocated: List<StudentRM> = emptyList(),
+    val unallocated: List<StudentRM> = emptyList()
 )
 
 @HiltViewModel
@@ -76,9 +75,7 @@ class StudentSelectorViewModel @Inject constructor(
 
 
     fun clearStates() {
-        uiState = StudentSelectorUiState(
-            onlyUnallocated = false
-        )
+        uiState = StudentSelectorUiState()
 //        loadGamer()
     }
 
@@ -99,17 +96,15 @@ class StudentSelectorViewModel @Inject constructor(
     }
 
     private fun updateOffices(students: List<StudentRM>) {
-        uiState = uiState.copy(
-            students = students, ,,
-        )
+       /* uiState = uiState.copy(
+            students = students
+        )*/
     }
 
     fun onSelected(student: StudentRM?) {
         viewModelScope.launch {
 //            sharedRepository.setStudentSelected(office)
-            uiState = uiState.copy(
-                selectedStudent = student, ,,
-            )
+            uiState = uiState.copy(selectedStudent = student)
         }
 
     }
@@ -149,7 +144,7 @@ class StudentSelectorViewModel @Inject constructor(
     }
 
     fun triggerEventSnackbar(message: String) {
-        uiState = uiState.copy(eventSnackbar = triggered(message),,)
+        uiState = uiState.copy(eventSnackbar = triggered(message))
     }
 
 }

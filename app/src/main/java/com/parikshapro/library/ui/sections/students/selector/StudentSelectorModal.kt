@@ -52,6 +52,7 @@ import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
+import com.parikshapro.library.ui.sections.students.selector.item.StudentSelectorItem
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.chips.InputChipSelectableWidget
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -215,80 +216,57 @@ fun StudentSelectorScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp)
 //        .verticalScroll(rememberScrollState())
         ) {
-            items(pagingItems.itemCount) { index ->
+            if(uiState.onlyUnallocated) {
+                items(uiState.unallocated.size) { index ->
 
-                val entity = pagingItems[index];
-                val isSelected = entity == uiState.selectedStudent
-                val bgColor =
-                    if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
-                        alpha = 0.04f
+                    val entity = uiState.unallocated[index];
+                    StudentSelectorItem(
+                        entity,  uiState.selectedStudent, onSelected
                     )
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(bgColor)
-                        .clickable { onSelected(entity) }
-                        .padding(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        StudentAvatarWidget(
-                            size = 40.dp,
-                            photoPath = entity?.photoPath,
-                            name = entity?.getFullName()
-                        )
-                        Column(Modifier.weight(1f)) {
-                            Text(entity?.getFirstAndLastName() ?: "")
-
-                            Text(
-                                entity?.getContactInfo() ?: "",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        if (isSelected) {
-                            Icon(Icons.Default.Check, contentDescription = null)
-                        }
-                    }
                 }
-            }
+            }else {
 
-            pagingItems.apply {
-                when {
-                    loadState.refresh is LoadState.Loading -> {
-                        item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
-                    }
+                items(pagingItems.itemCount) { index ->
 
-                    loadState.refresh is LoadState.Error -> {
-                        val error = pagingItems.loadState.refresh as LoadState.Error
-                        item {
-                            ErrorMessage(
-                                modifier = Modifier.fillParentMaxSize(),
-                                message = error.error.localizedMessage!!,
-                                onClickRetry = { retry() })
+                    val entity = pagingItems[index];
+                    StudentSelectorItem(
+                        entity,  uiState.selectedStudent, onSelected
+                    )
+                }
+
+                pagingItems.apply {
+                    when {
+                        loadState.refresh is LoadState.Loading -> {
+                            item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
                         }
-                    }
 
-                    loadState.append is LoadState.Loading -> {
-                        item { LoadingNextPageItem(modifier = Modifier) }
-                    }
-
-                    loadState.append is LoadState.Error -> {
-                        val error = pagingItems.loadState.append as LoadState.Error
-                        item {
-                            ErrorMessage(
-                                modifier = Modifier,
-                                message = error.error.localizedMessage!!,
-                                onClickRetry = { retry() })
+                        loadState.refresh is LoadState.Error -> {
+                            val error = pagingItems.loadState.refresh as LoadState.Error
+                            item {
+                                ErrorMessage(
+                                    modifier = Modifier.fillParentMaxSize(),
+                                    message = error.error.localizedMessage!!,
+                                    onClickRetry = { retry() })
+                            }
                         }
-                    }
+
+                        loadState.append is LoadState.Loading -> {
+                            item { LoadingNextPageItem(modifier = Modifier) }
+                        }
+
+                        loadState.append is LoadState.Error -> {
+                            val error = pagingItems.loadState.append as LoadState.Error
+                            item {
+                                ErrorMessage(
+                                    modifier = Modifier,
+                                    message = error.error.localizedMessage!!,
+                                    onClickRetry = { retry() })
+                            }
+                        }
 //                    else -> {
 //                        item { Spacer(modifier = Modifier) }
 //                    }
+                    }
                 }
             }
         }
