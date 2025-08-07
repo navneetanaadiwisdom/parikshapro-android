@@ -18,8 +18,8 @@ data class SeatAllocationFormState(
     val selectedShiftIds: List<Int> = emptyList(),
     val seatNumber: Int? = null,
 
-    val initialAllocationId: Int? =  null,
-    val initialStudentId: Int? =  null,
+    val initialAllocationId: Int? = null,
+    val initialStudentId: Int? = null,
     val initialShiftToSeat: List<Pair<Int, Int>> = emptyList(),
 
     val isEnabled: Boolean = false,
@@ -37,7 +37,30 @@ data class SeatAllocationFormState(
 
     fun isForDelete(): Boolean {
         return initialAllocationId != null &&
-                (selectedShiftIds.isEmpty() || seatNumber==null)
+                (selectedShiftIds.isEmpty() || seatNumber == null)
+    }
+
+    fun canResetShiftSeatToInitial(): Boolean {
+        var needToChange = false;
+
+        if (selectedShiftIds.size != initialShiftToSeat.size) {
+            needToChange = true
+        }
+        for (pair in initialShiftToSeat) {
+            if (seatNumber != pair.second) {
+                needToChange = true
+            }
+            if (!selectedShiftIds.any { it == pair.first }) {
+                needToChange = true
+            }
+
+        }
+
+        if (needToChange) {
+            return true;
+        }
+        return false;
+
     }
 
 
@@ -45,7 +68,8 @@ data class SeatAllocationFormState(
         return seat?.let {
             studentId != initialStudentId ||
                     officeId != it.officeId ||
-                    selectedShiftIds.toSet() != it.shiftId?.split(",")?.mapNotNull { it.toIntOrNull() }?.toSet() ||
+                    selectedShiftIds.toSet() != it.shiftId?.split(",")
+                ?.mapNotNull { it.toIntOrNull() }?.toSet() ||
                     seatNumber != it.seatNumber
         } ?: true
     }
@@ -56,9 +80,9 @@ data class SeatAllocationFormState(
         return copy(
 //            student = student,
 //            office = office,
-            initialAllocationId= seat.seatAllocationId,
-            initialStudentId= seat.studentId,
-            studentId= seat.studentId,
+            initialAllocationId = seat.seatAllocationId,
+            initialStudentId = seat.studentId,
+            studentId = seat.studentId,
             officeId = seat.officeId,
             selectedShiftIds = seat.getShiftIds(),
             seatNumber = seat.seatNumber,
@@ -66,6 +90,17 @@ data class SeatAllocationFormState(
                 seat.shiftId.split(",").mapNotNull { id ->
                     id.toIntOrNull()?.let { it to seat.seatNumber }
                 } else emptyList()
+        )
+    }
+
+    fun setInitialArgs(
+         selectedShiftIds: List<Int> = emptyList(),
+         seatNumber: Int): SeatAllocationFormState {
+        return copy(  selectedShiftIds = selectedShiftIds,
+        seatNumber = seatNumber,
+            initialShiftToSeat = selectedShiftIds.map { id ->
+                id to seatNumber
+                }
         )
     }
 
@@ -79,21 +114,6 @@ data class SeatAllocationFormState(
             seatNumber = seatNumber!!
         )
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     fun setSelections(selectedShiftToSeats: List<Pair<Int, Int>>): SeatAllocationFormState {
@@ -116,14 +136,13 @@ data class SeatAllocationFormState(
     }
 
     fun getShiftsWithSeatSelections(): List<Pair<Int, Int>> {
-        if(seatNumber==null){
+        if (seatNumber == null) {
             return emptyList()
         }
 
         return selectedShiftIds.map { it to seatNumber }
 
     }
-
 
 
 }

@@ -83,8 +83,10 @@ fun SeatAllocationFormWidget(
         // Student Info
 
         StudentInputField(
+            onlyUnallocated = true,
             value = student,
             initialValueId = formState.value.initialStudentId,
+
             onValueChange = {
                 formState.value = formState.value.copy(studentId = it?.id)
             }
@@ -223,7 +225,13 @@ fun SeatAllocationFormWidget(
             DeleteButtonWidget(
                 submitLabel = "Delete",
                 isDeleteEnabled = formState.value.isDeleteEnabled,
-                onDelete = onDelete
+                onDelete = onDelete,
+                onCancel = {
+                    if(formState.value.canResetShiftSeatToInitial()){
+                        formState.value = formState.value.setSelections(formState.value.initialShiftToSeat)
+                    }else {
+                        onCancel()
+                    }}
 
             )
         } else {
@@ -231,7 +239,13 @@ fun SeatAllocationFormWidget(
             SubmitButtonWidget(
                 submitLabel = "Save",
                 isSubmitEnabled = formState.value.isEnabled,
-                onSubmit = onSubmit
+                onSubmit = onSubmit,
+                onCancel = {
+                    if(formState.value.canResetShiftSeatToInitial()){
+                        formState.value = formState.value.setSelections(formState.value.initialShiftToSeat)
+                    }else {
+                        onCancel()
+                    }}
 
             )
         }

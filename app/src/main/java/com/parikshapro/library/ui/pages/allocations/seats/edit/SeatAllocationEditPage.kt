@@ -87,6 +87,9 @@ fun SeatAllocationEditPage (
             },
             onSubmit = {
                 viewModel.bFormSubmit()
+            },
+            onDelete = {
+                viewModel.bFormDelete()
             }
         )
 
@@ -117,8 +120,8 @@ fun SeatAllocationEditScreen(
 //    onEdit: (Shift) -> Unit,
     navigateBack: () -> Unit = {},
 
-    onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
+    onDelete: () -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -130,7 +133,7 @@ fun SeatAllocationEditScreen(
 
         topBar = {
             TopAppBar(
-                title = { Text("Shift") },
+                title = { Text("Seat Allocation") },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -181,9 +184,12 @@ fun SeatAllocationEditScreen(
             item {
                 SeatAllocationFormWidget(
                     formState = seatAllocationFormState,
-                    onSubmit = onSubmit,
                     shifts = uiState.shifts,
-                    allocations = uiState.allocations
+                    allocations = uiState.allocations,
+                    onSubmit = onSubmit,
+                    onCancel = navigateBack,
+                    onDelete = onDelete,
+
                 )
 
 

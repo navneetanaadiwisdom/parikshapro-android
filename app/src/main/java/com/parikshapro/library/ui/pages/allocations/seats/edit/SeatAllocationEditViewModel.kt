@@ -10,6 +10,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityReqDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityResDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
@@ -54,6 +56,7 @@ data class SeatAllocationEditUiState(
 
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
+    val isDeleted: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 
 ) {
@@ -93,16 +96,27 @@ class SeatAllocationEditViewModel @Inject constructor(
 
     init {
 
-        seatAllocationFormState.value = seatAllocationFormState.value.copy(
-            selectedShiftIds = savedStateHandle.getNonBlankOrNullString(
-                "shiftIds"
-            )?.split(",")?.mapNotNull { id ->
-                id.toIntOrNull()
-            } ?: seatAllocationFormState.value.selectedShiftIds,
-            seatNumber = savedStateHandle.getNonBlankOrNullString(
-                "seatNumber"
-            )?.toIntOrNull()?:seatAllocationFormState.value.seatNumber
-        )
+
+        var selectedShiftIds = savedStateHandle.getNonBlankOrNullString(
+            "shiftIds"
+        )?.split(",")?.mapNotNull { id ->
+            id.toIntOrNull()
+        } ?: emptyList()
+//            ?:seatAllocationFormState.value.selectedShiftIds
+
+
+        var seatNumber = savedStateHandle.getNonBlankOrNullString(
+            "seatNumber"
+        )?.toIntOrNull()
+//             ?:seatAllocationFormState.value.seatNumber
+
+
+        if (seatNumber != null && selectedShiftIds.isNotEmpty()) {
+            seatAllocationFormState.value = seatAllocationFormState.value.setInitialArgs(
+                selectedShiftIds = selectedShiftIds,
+                seatNumber = seatNumber
+            )
+        }
 
 
 
@@ -119,8 +133,8 @@ class SeatAllocationEditViewModel @Inject constructor(
                 )
 
 
-                if(seatAllocationFormState.value.officeId==null){
-                    seatAllocationFormState.value =seatAllocationFormState.value.copy(
+                if (seatAllocationFormState.value.officeId == null) {
+                    seatAllocationFormState.value = seatAllocationFormState.value.copy(
                         officeId = result?.id
                     )
                 }
@@ -201,18 +215,65 @@ class SeatAllocationEditViewModel @Inject constructor(
     fun bFormSubmit() {
         viewModelScope.launch {
             var dto = seatAllocationFormState.value.toDto()
+
+            if (dto == null) {
+                return@launch
+            }
             uiState = uiState.copy(isInProgress = true)
 
+
             var result: SeatAllocationRM? = null
-            if (uiState.seatAllocationId != null && dto != null) {
+            if (uiState.seatAllocationId != null) {
+                val availabilityDto = SeatAvailabilityReqDto(
+                    uiState.seatAllocationId!!, officeId = dto.officeId,
+                    seatNumber = dto.seatNumber,
+                    shiftIds = seatAllocationFormState.value.selectedShiftIds
+                )
+
+                val availabilityResult = checkAvailability(availabilityDto)
+
+                if (availabilityResult == null) {
+                    uiState = uiState.copy(
+                        isInProgress = false
+                    )
+                    return@launch
+                }
+
                 result = updateSeatAllocation(uiState.seatAllocationId!!, dto)
+            } else {
+                result = createSeatAllocation(dto)
             }
             uiState = uiState.copy(
                 isInProgress = false,
-                seatAllocation = result ?: uiState.seatAllocation
+                seatAllocation = result ?: uiState.seatAllocation,
+
+                isUpdated = uiState.isDeleted || result != null
             )
             result?.let {
                 seatAllocationFormState.value = formValidate(seatAllocationFormState.value, it)
+                navigateBack()
+            }
+
+
+        }
+    }
+
+    fun bFormDelete() {
+        viewModelScope.launch {
+            var dto = seatAllocationFormState.value.toDto()
+            uiState = uiState.copy(isInProgress = true)
+
+            var result: Boolean? = null
+            if (uiState.seatAllocationId != null && dto != null) {
+                result = deleteSeatAllocation(uiState.seatAllocationId!!)
+            }
+            uiState = uiState.copy(
+                isInProgress = false,
+                isUpdated = uiState.isDeleted || result == true
+            )
+            result?.let {
+//                seatAllocationFormState.value = formValidate(seatAllocationFormState.value,)
+                navigateBack()
             }
 
 
@@ -263,12 +324,21 @@ class SeatAllocationEditViewModel @Inject constructor(
     }
 
     fun getResultArgs(): SeatAllocationEditResultArg {
-        return if (uiState.isUpdated) {
+        return if (uiState.isDeleted) {
+
+            SeatAllocationEditResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+                deleted = true,
+                data = null
+
+            )
+        } else if (uiState.isUpdated) {
 
             SeatAllocationEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
                 data = uiState.seatAllocation,
-            )
+
+                )
         } else {
             SeatAllocationEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
@@ -324,6 +394,30 @@ class SeatAllocationEditViewModel @Inject constructor(
         }
     }
 
+    private suspend fun createSeatAllocation(
+        dto: SeatAllocationEditDto
+    ): SeatAllocationRM? {
+
+        var result = allocationsRepository.create(dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("createSeatAllocation: ${result.value}")
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
 
     private suspend fun updateSeatAllocation(
         id: Int,
@@ -333,11 +427,64 @@ class SeatAllocationEditViewModel @Inject constructor(
         var result = allocationsRepository.update(id, dto)
 
         if (result is DomainResult.Success) {
+            Timber.d("updateSeatAllocation: ${result.value}")
+//            uiState = uiState.copy(
+//                office = result.value
+//            )
+//            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+    private suspend fun deleteSeatAllocation(
+        id: Int,
+    ): Boolean? {
+
+        var result = allocationsRepository.delete(id)
+
+        if (result is DomainResult.Success) {
             Timber.d("loadSeatAllocation: ${result.value}")
 //            uiState = uiState.copy(
 //                office = result.value
 //            )
 //            updateForm(office = result.value)
+
+            return result.value
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+
+    private suspend fun checkAvailability(
+        dto: SeatAvailabilityReqDto
+    ): SeatAvailabilityResDto? {
+
+        var result = allocationsRepository.checkAvailability(dto)
+
+        if (result is DomainResult.Success) {
+            Timber.d("createSeatAllocation: ${result.value}")
 
             return result.value
 

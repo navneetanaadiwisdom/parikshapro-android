@@ -11,7 +11,8 @@ import kotlinx.parcelize.Parcelize
  */
 @Parcelize
 data class SeatAllocationEditResultArg (  val resultArg: Int,
-                                          val data: SeatAllocationRM?
+                                          val data: SeatAllocationRM?,
+    val deleted: Boolean?= false
 ): Parcelable {
 
     companion object{

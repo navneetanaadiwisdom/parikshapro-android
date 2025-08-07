@@ -76,7 +76,7 @@ class SeatsViewModel @Inject constructor(
                 )
 
                 if (result != null) {
-                    loadOfficeDetails()
+                    loadStates()
                 } else {
                     uiState = uiState.copy(
                         allocations = emptyList()
@@ -92,6 +92,12 @@ class SeatsViewModel @Inject constructor(
         }
 
 
+    }
+
+    fun loadStates() {
+        viewModelScope.launch {
+            loadAllocations()
+        }
     }
 
     fun navigateToAllocationEdit(allocationId: Int? = null, seatNumber:Int? = null, shiftIds: String?=null ){
@@ -176,11 +182,9 @@ class SeatsViewModel @Inject constructor(
      *     check for rankers
      */
 
-    private fun loadOfficeDetails() {
-        viewModelScope.launch {
-            loadAllocations()
-        }
-    }
+    /*private fun loadOfficeDetails() {
+
+    }*/
 
     private suspend fun loadAllocations() {
         var officeId = uiState.office?.id;
@@ -221,6 +225,8 @@ class SeatsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

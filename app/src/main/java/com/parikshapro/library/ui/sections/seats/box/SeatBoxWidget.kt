@@ -36,6 +36,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun SeatBoxWidget(
     seatNumber: Int = 0,
     seatState: SeatVisualState,
+    enabled : Boolean = false,
     onClick: () -> Unit = {},
     seatSize: Dp =  48.dp
 ) {
@@ -53,7 +54,7 @@ fun SeatBoxWidget(
             .size(seatSize)
             .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(12.dp))
             .background(backgroundColor, RoundedCornerShape(12.dp))
-            .clickable(enabled = seatState != SeatVisualState.ALLOCATED, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(

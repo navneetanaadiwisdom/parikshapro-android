@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,15 +34,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataAllocation
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
+import com.parikshapro.library.ui.pages.students.edit.StudentEditResultArg
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
+import timber.log.Timber
 
 /**
  * Created by Niraj on 8-01-2025.
@@ -51,6 +58,7 @@ import de.palm.composestateevents.EventEffect
 fun SeatsPage(
     snackbarHostState: SnackbarHostState,
 
+    entry: NavBackStackEntry,
     viewModel: SeatsViewModel = hiltViewModel()
 
 ) {
@@ -69,6 +77,30 @@ fun SeatsPage(
         snackbarHostState.showSnackbar(it)
     }
 
+
+    val result =
+        entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("SeatsPage rememberNavigationResult 1: ")
+        val observer = Observer<SeatAllocationEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                Timber.d("Received Student: ${resultArgs.resultArg}")
+                Timber.d("Received Student: $resultArgs")
+                entry.savedStateHandle.remove<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates()
+                }
+
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+            Timber.d("OfficesPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
+    }
 
 
     Box() {

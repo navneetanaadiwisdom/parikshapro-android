@@ -12,3 +12,15 @@
 
 - https://dev.to/elozino/getting-started-with-splash-screen-in-jetpack-compose-144l
 
+
+## keystore
+
+```bash
+keytool -genkey -v -keystore parikshapro.jks -alias ParikshaPro2025# -storepass parikshapro2025# -keypass parikshapro2025# -keyalg RSA -validity 36500
+
+```
+
+- validate
+```bash
+jarsigner -verify -verbose -certs app-release.apk
+```

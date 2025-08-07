@@ -36,6 +36,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun StudentInputField(
 
+    onlyUnallocated: Boolean =  false,
     value: StudentRM? =  null,
     initialValueId: Int? = null,
 
@@ -46,6 +47,7 @@ fun StudentInputField(
     if (showStudentSelector.value) {
         StudentSelectorModal(
             initialValueId==null,
+            onlyUnallocated=onlyUnallocated,
 
             student = value,
             onDone = { selectedStudent ->

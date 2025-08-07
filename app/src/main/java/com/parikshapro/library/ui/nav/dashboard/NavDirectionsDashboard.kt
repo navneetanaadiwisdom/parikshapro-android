@@ -57,6 +57,7 @@ fun NavGraphBuilder.dashboardGraph(
         composable(NavDirectionsDashboard.Seats.route) {
             SeatsPage(
                 snackbarHostState,
+                it,
                 hiltViewModel(it)
             )
         }

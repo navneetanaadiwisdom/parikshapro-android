@@ -182,7 +182,7 @@ fun SingleShiftSeatGrid(
     selectedSeat: Int?,
     restrictForSelectedSeat: Int? = null,
     onSeatClicked: (Int) -> Unit = {},
-    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = { seat, isSelected -> },
+    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null,
     filter: SeatFilterOption,
     seatSize: Dp,
     seatSpacing: Dp,
@@ -238,7 +238,7 @@ fun NonLazySeatGrid(
     seatSize: Dp,
     seatSpacing: Dp,
     onSeatClicked: (Int) -> Unit = {},
-    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = { seat, isSelected -> }
+    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null
 ) {
     var containerWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -284,9 +284,13 @@ fun NonLazySeatGrid(
                     SeatBoxWidget(
                         seatNumber = seatNumber,
                         seatState = state,
+                        enabled = state != SeatVisualState.ALLOCATED || onSeatToggled==null,
                         seatSize = actualSeatSize,
                         onClick = {
+
+                            Timber.d("SeatBoxWidget onClick: ${seatNumber}")
                             if(onSeatToggled!=null) {
+                                Timber.d("SeatBoxWidget onClick 1: ")
 
                                 if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) {
                                     onSeatToggled.invoke(
@@ -295,6 +299,7 @@ fun NonLazySeatGrid(
                                     )
                                 }
                             }else {
+                                Timber.d("SeatBoxWidget onClick 2: ")
                                 onSeatClicked.invoke(seatNumber)
                             }
                         }
