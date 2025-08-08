@@ -26,6 +26,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,13 +40,16 @@ import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataAllocation
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
+import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
@@ -85,7 +89,9 @@ fun SeatsPage(
             if (resultArgs != null) {
                 Timber.d("Received Student: ${resultArgs.resultArg}")
                 Timber.d("Received Student: $resultArgs")
-                entry.savedStateHandle.remove<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+                entry.savedStateHandle.remove<SeatAllocationEditResultArg>(
+                    SeatAllocationEditResultArg.RESULT_KEY
+                )
 
                 if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
                     viewModel.loadStates()
@@ -102,18 +108,45 @@ fun SeatsPage(
     }
 
 
+
+    val resultShift =
+        entry.savedStateHandle.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
+    DisposableEffect(resultShift) { // <- Tied to LiveData itself
+        val observer = Observer<ShiftEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                entry.savedStateHandle.remove<ShiftEditResultArg>(
+                    ShiftEditResultArg.RESULT_KEY
+                )
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates()
+                }
+            }
+        }
+        resultShift.observeForever(observer)
+        onDispose {
+            resultShift.removeObserver(observer)
+        }
+    }
+
+
     Box() {
 
         SeatsScreen(
             viewModel.uiState,
-            onActiveShiftsChanged= {
+            onActiveShiftsChanged = {
                 viewModel.onActiveShiftsChanged(it)
             },
-                    onSelectedShiftWithSeat= {
-                        viewModel.onSelectedShiftWithSeat(it)
+            onSelectedShiftWithSeat = {
+                viewModel.onSelectedShiftWithSeat(it)
 
+            },
+            onAddOffice = {
+                viewModel.navigateToAddOffice()
+            },
+            onAddShift = {
+                viewModel.navigateToAddShift()
             }
-
 
 
         )
@@ -153,11 +186,15 @@ fun SeatsScreen(
 
     onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
 
-    onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { }
+    onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { },
+
+    onAddOffice: () -> Unit = {},
+    onAddShift: () -> Unit = {}
 
 ) {
 
     val lazyListState = rememberLazyListState()
+    val selectedOffice by rememberActiveOffice()
 
     LazyColumn(
 
@@ -180,52 +217,69 @@ fun SeatsScreen(
         item {
             OfficeSelector(
                 modifier = Modifier
-                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                onClickAdd = onAddOffice
             )
         }
 
-        item {
-            SeatShiftsFilter(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                shifts = uiState.shifts,
-                value = uiState.activeShifts,
-                onValueChange = onActiveShiftsChanged,
-            )
-        }
-
-
-
-        item {
-            OutlinedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, color = MaterialTheme.colorScheme.surface),
-                colors = CardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    disabledContainerColor = MaterialTheme.colorScheme.surface,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurface
-                )
-            ) {
-                SeatsSelectorWidget(
+        if (selectedOffice != null && selectedOffice?.shifts.isNullOrEmpty()) {
+            item {
+                AddButtonWidget(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 12.dp),
-                    totalSeatsCount = uiState.office?.totalSeat ?: 0,
+                        .padding(horizontal = 20.dp),
+                    label = "Add Office",
+                    onClick = onAddShift
+                )
+            }
+        }
+
+        if (selectedOffice?.shifts != null && !selectedOffice?.shifts.isNullOrEmpty()) {
+
+            item {
+                SeatShiftsFilter(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    shifts = uiState.shifts,
+                    value = uiState.activeShifts,
+                    onValueChange = onActiveShiftsChanged,
+                )
+            }
+
+
+
+            item {
+                OutlinedCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, color = MaterialTheme.colorScheme.surface),
+                    colors = CardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        disabledContainerColor = MaterialTheme.colorScheme.surface,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
+                    SeatsSelectorWidget(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 12.dp),
+                        totalSeatsCount = uiState.office?.totalSeat ?: 0,
 //                    selectedShiftWithSeats = value,
 //                    onSelectedShiftWithSeat = onValueChange,
-                    availableShifts = uiState.activeShifts,
-                    allocations = uiState.allocations,
-                    showFilter = true,
-                    onlyClick = true,
-                    onSelectedShiftWithSeat = onSelectedShiftWithSeat
+                        availableShifts = uiState.activeShifts,
+                        allocations = uiState.allocations,
+                        showFilter = true,
+                        onlyClick = true,
+                        onSelectedShiftWithSeat = onSelectedShiftWithSeat
 
 
-                )
+                    )
+                }
             }
         }
 

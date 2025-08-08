@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.shared.office
 
 import android.app.Application
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.sections.office.OfficeSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.pickers.YearPickerWidget
 import dagger.hilt.android.EntryPointAccessors
 import timber.log.Timber
@@ -29,7 +31,10 @@ import timber.log.Timber
 @Composable
 fun OfficeSelector(
     modifier: Modifier = Modifier,
-    isSolid: Boolean =true
+    isSolid: Boolean =true,
+    isAddMode: Boolean = true,
+    onClickAdd: () -> Unit = {}
+
 ) {
 
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
@@ -51,30 +56,39 @@ fun OfficeSelector(
         }
     }*/
 
-    if (showOfficeSelectorModal) {
-        OfficeSelectorModal(
-            dismissTouchOutside = {
-                Timber.d("Dismiss called")
-                showOfficeSelectorModal = false
+    if(isAddMode && selectedOffice==null){
+        AddButtonWidget(
+            modifier = modifier,
+            label = "Add Office",
+            onClick = onClickAdd
+        )
+    }else {
+
+        if (showOfficeSelectorModal) {
+            OfficeSelectorModal(
+                dismissTouchOutside = {
+                    Timber.d("Dismiss called")
+                    showOfficeSelectorModal = false
 //                    showSearchFriendsDialog =false
-            },
+                },
 
-            onDone = {
+                onDone = {
 
-                showOfficeSelectorModal = false
+                    showOfficeSelectorModal = false
+                }
+            )
+        }
+
+        OfficeSelectorButton(
+            modifier = modifier,
+            selectedOffice,
+            isSolid = isSolid,
+            onClick = {
+
+                showOfficeSelectorModal = true
             }
         )
     }
-
-    OfficeSelectorButton(
-        modifier = modifier,
-        selectedOffice,
-        isSolid = isSolid,
-        onClick = {
-
-            showOfficeSelectorModal = true
-        }
-    )
 
 }
 

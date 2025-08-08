@@ -99,6 +99,25 @@ class SeatsViewModel @Inject constructor(
             loadAllocations()
         }
     }
+    fun navigateToAddOffice() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.OfficeEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToAddShift(){
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.ShiftEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
 
     fun navigateToAllocationEdit(allocationId: Int? = null, seatNumber:Int? = null, shiftIds: String?=null ){
         /*savedStateHandle.consumeResultOnce<OfficeEditResultArg> (

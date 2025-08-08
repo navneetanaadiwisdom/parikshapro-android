@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
@@ -146,6 +148,9 @@ fun StudentsPage(
             },
             onSearch = {
                 viewModel.onSearchQueryChanged(it)
+            },
+            onAddOffice = {
+                viewModel.navigateToAddOffice()
             }
 
 
@@ -190,10 +195,13 @@ fun StudentsScreen(
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {},
     onSeatAllocation: (StudentRM) -> Unit = {},
-    onPaymentEdit: (StudentRM) -> Unit = {}
+    onPaymentEdit: (StudentRM) -> Unit = {},
+    onAddOffice: ()-> Unit = {}
 
 ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
+
+    val selectedOffice by rememberActiveOffice()
 
     val lazyListState = rememberLazyListState()
     Column(
@@ -210,15 +218,26 @@ fun StudentsScreen(
                 .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
         ) {
-            SearchInputWidget(
-                Modifier.weight(1f),
-                hint = "Type name ..",
-                onQueryChange = onSearch,
 
-                query = uiState.searchQuery
-            )
-            AddButtonWidget(onClick = onAdd)
+            if(selectedOffice==null) {
+                AddButtonWidget(
+                    Modifier.weight(1f),
+                    label = "Add Office",
+                    onClick = onAddOffice
+                )
+            }else {
+                SearchInputWidget(
+                    Modifier.weight(1f),
+                    hint = "Type name ..",
+                    onQueryChange = onSearch,
+
+                    query = uiState.searchQuery
+                )
+                AddButtonWidget(onClick = onAdd)
+            }
         }
+
+
         Spacer(Modifier.height(8.dp))
         LazyColumn(
 
@@ -261,12 +280,12 @@ fun StudentsScreen(
 
                     loadState.refresh is LoadState.Error -> {
                         val error = pagingItems.loadState.refresh as LoadState.Error
-                        item {
+                       /* item {
                             ErrorMessage(
                                 modifier = Modifier.fillParentMaxSize(),
                                 message = error.error.localizedMessage!!,
                                 onClickRetry = { retry() })
-                        }
+                        }*/
                     }
 
                     loadState.append is LoadState.Loading -> {

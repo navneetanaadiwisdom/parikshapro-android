@@ -15,6 +15,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -108,6 +109,14 @@ class ShiftsViewModel @Inject constructor(
     fun navigateToEdit(shift: ShiftRM?) {
         appNavigator.tryNavigateToInApp(
             "${NavDirectionsApp.ShiftEdit.route}${shift?.id ?: ""}",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToAddOffice() {
+        appNavigator.tryNavigateToInApp(
+            NavDirectionsApp.OfficeEdit.route,
             popUpToRoute = null,
             inclusive = false
         )

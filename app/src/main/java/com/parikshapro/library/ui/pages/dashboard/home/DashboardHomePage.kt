@@ -22,6 +22,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,13 +37,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
+import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -52,6 +60,7 @@ import de.palm.composestateevents.EventEffect
 fun DashboardHomePage(
     snackbarHostState: SnackbarHostState,
 
+    entry: NavBackStackEntry,
     viewModel: DashboardHomeViewModel = hiltViewModel()
 
 ) {
@@ -70,12 +79,38 @@ fun DashboardHomePage(
         snackbarHostState.showSnackbar(it)
     }
 
+    val resultShift =
+        entry.savedStateHandle.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
+    DisposableEffect(resultShift) { // <- Tied to LiveData itself
+        val observer = Observer<ShiftEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                entry.savedStateHandle.remove<ShiftEditResultArg>(
+                    ShiftEditResultArg.RESULT_KEY
+                )
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates()
+                }
+            }
+        }
+        resultShift.observeForever(observer)
+        onDispose {
+            resultShift.removeObserver(observer)
+        }
+    }
+
 
 
     Box() {
 
         DashboardHomeScreen(
             viewModel.uiState,
+            onAddOffice = {
+                viewModel.navigateToAddOffice()
+            },
+            onAddShift = {
+                viewModel.navigateToAddShift()
+            }
 
 
             )
@@ -112,10 +147,16 @@ fun DashboardHomeScreen(
     paddingValues: PaddingValues = PaddingValues(
 
         0.dp
-    )
+    ),
+
+    onAddOffice: () -> Unit = {},
+    onAddShift: () -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()
+
+    val selectedOffice by rememberActiveOffice()
+
 
     LazyColumn(
 
@@ -137,7 +178,21 @@ fun DashboardHomeScreen(
 
         item {
             OfficeSelector(modifier = Modifier
-                .padding(horizontal = 20.dp))
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+                onClickAdd = onAddOffice)
+        }
+
+        if (selectedOffice != null && selectedOffice?.shifts.isNullOrEmpty()) {
+            item {
+                AddButtonWidget(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    label = "Add Office",
+                    onClick = onAddShift
+                )
+            }
         }
 
         item {

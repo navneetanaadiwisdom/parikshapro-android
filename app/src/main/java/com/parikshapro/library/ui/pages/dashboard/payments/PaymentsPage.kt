@@ -282,12 +282,12 @@ fun PaymentsScreenOld(
 
                     loadState.refresh is LoadState.Error -> {
                         val error = pagingItems.loadState.refresh as LoadState.Error
-                        item {
+                        /*item {
                             ErrorMessage(
                                 modifier = Modifier.fillParentMaxSize(),
                                 message = error.error.localizedMessage!!,
                                 onClickRetry = { retry() })
-                        }
+                        }*/
                     }
 
                     loadState.append is LoadState.Loading -> {

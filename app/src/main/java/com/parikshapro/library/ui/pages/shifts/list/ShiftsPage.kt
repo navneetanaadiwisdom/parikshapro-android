@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +28,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.pages.shifts.list.parts.ShiftItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -62,6 +64,9 @@ fun ShiftsPage(
         },
         onDelete = {
             viewModel.delete(it)
+        },
+        onAddOffice = {
+            viewModel.navigateToAddOffice()
         }
     )
 }
@@ -75,8 +80,12 @@ fun ShiftsScreen(
 
     onAdd: () -> Unit = {},
     onEdit: (ShiftRM) -> Unit = {},
-    onDelete: (ShiftRM) -> Unit = {}
+    onDelete: (ShiftRM) -> Unit = {},
+
+    onAddOffice: () -> Unit = {}
 ) {
+    val selectedOffice by rememberActiveOffice()
+
     val pagingItems: LazyPagingItems<ShiftRM> = pagingStateFlow.collectAsLazyPagingItems()
     Scaffold(
         topBar = {
@@ -109,10 +118,15 @@ fun ShiftsScreen(
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
             ) {
 //                SearchInputWidget(Modifier.weight(1f))
-                OfficeSelector(modifier = Modifier.weight(1f), isSolid = false)
-                AddButtonWidget(
-                    onClick = onAdd
-                )
+                OfficeSelector(modifier = Modifier.weight(1f),
+                    isSolid = false,
+                    onClickAdd = onAddOffice)
+
+                if(selectedOffice!=null) {
+                    AddButtonWidget(
+                        onClick = onAdd
+                    )
+                }
             }
 
 

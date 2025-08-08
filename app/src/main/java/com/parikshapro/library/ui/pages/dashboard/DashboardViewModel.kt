@@ -205,6 +205,7 @@ class DashboardViewModel @Inject constructor(
                 officesResult.value.firstOrNull()?.let {
                     mSharedRepository.setOfficeSelected(it)
                 }
+                return@launch
             }
 
         }

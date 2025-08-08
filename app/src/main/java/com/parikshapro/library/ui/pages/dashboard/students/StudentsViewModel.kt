@@ -123,6 +123,16 @@ class StudentsViewModel @Inject constructor(
         )
     }
 
+    fun navigateToAddOffice() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.OfficeEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun delete(entity: StudentRM) {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
@@ -192,4 +202,6 @@ class StudentsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 }
