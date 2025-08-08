@@ -37,7 +37,10 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 
 @Composable
-fun EditButtonWidget(onClick: () -> Unit = {}) {
+fun EditButtonWidget(
+    color: Color = MaterialTheme.colorScheme.primary,
+
+    onClick: () -> Unit = {}) {
     IconButton(
         modifier = Modifier
             .size(32.dp) // adjust size as needed
@@ -46,7 +49,7 @@ fun EditButtonWidget(onClick: () -> Unit = {}) {
                     8.dp
                 )
             )
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+            .background(color.copy(alpha = 0.12f))
             .padding(all = 0.dp),
 
         onClick = onClick,
@@ -57,7 +60,7 @@ fun EditButtonWidget(onClick: () -> Unit = {}) {
             painterResource(id = R.drawable.ic_if_edit),
 
             modifier = Modifier.size(20.dp),
-            contentDescription = null, tint = Color(0xFFB084F7)
+            contentDescription = null, tint = color.copy(alpha = 0.9f)
         )
     }
 }

@@ -28,6 +28,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun SearchInputWidget(
     modifier: Modifier = Modifier, query: String = "",
+    hint: String = "type ..",
     onQueryChange: (String) -> Unit = {},
 ) {
 
@@ -36,9 +37,9 @@ fun SearchInputWidget(
         onValueChange = onQueryChange,
         placeholder = {
             Text(
-                "type ..",
+                hint,
                 style = TdResTextStyles.h5,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface.copy(0.6f)
             )
         },
         leadingIcon = {

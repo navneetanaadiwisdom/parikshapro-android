@@ -152,20 +152,24 @@ fun DashboardHomeScreen(
             )
         }
 
+        item {
+            Spacer(Modifier.height(0.dp))
+        }
+
     }
 
 
 
 }
 
-@Preview(showBackground = true)
+@Preview()
 @Composable
 fun DashboardHomePreview() {
 //    var profileEditFormState = remember {
 //        mutableStateOf(ProfileEditFormState())
 //    }
     val snackbarHostState = remember { SnackbarHostState() }
-    ParikshaProLibraryTheme {
+    ParikshaProLibraryTheme(darkTheme = true, dynamicColor = false) {
         DashboardHomeScreen(uiState = DashboardHomeUiState())
     }
 }

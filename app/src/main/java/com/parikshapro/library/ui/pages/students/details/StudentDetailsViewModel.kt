@@ -87,6 +87,7 @@ class StudentDetailsViewModel @Inject constructor(
     private fun observeFormChanges() {
 
     }
+
     fun loadStates(isUpdated: Boolean) {
         uiState = uiState.copy(
 //            editResultArgs = resultArgs,
@@ -103,6 +104,7 @@ class StudentDetailsViewModel @Inject constructor(
 
         }
     }
+
     fun navigateToEdit() {
         /*entity: StudentRM?*/
         appNavigator.tryNavigateToInApp(
@@ -113,11 +115,20 @@ class StudentDetailsViewModel @Inject constructor(
     }
 
     fun navigateToSeatAllocation() {
-        appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
-            popUpToRoute = null,
-            inclusive = false
-        )
+
+        if(uiState.student?.seatAllocation!=null){
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }else {
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }
 
     }
 
@@ -137,9 +148,8 @@ class StudentDetailsViewModel @Inject constructor(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
                 data = uiState.student,
             )
-           uiState.editResultArgs
         } else {
-null
+            null
         }
     }
 
@@ -184,8 +194,6 @@ null
 //    }
 
 
-
-
     /* ********************************************************************
     *                              Domain
     */
@@ -201,7 +209,6 @@ null
             )
 
 
-
         } else {
             if (result is DomainResult.Failure) {
 
@@ -213,7 +220,6 @@ null
     }
 
 
-
     /*  *********************************************************
      *
      */
@@ -223,7 +229,7 @@ null
     }
 
     fun triggerEventSnackbar(message: String) {
-        uiState = uiState.copy(eventSnackbar = triggered(message),)
+        uiState = uiState.copy(eventSnackbar = triggered(message))
     }
 
 

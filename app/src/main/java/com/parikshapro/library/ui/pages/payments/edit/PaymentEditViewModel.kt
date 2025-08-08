@@ -212,15 +212,17 @@ class PaymentEditViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = true)
 
             var result: PaymentRM? = null
-            if (uiState.paymentId == null && dto != null) {
+            if (uiState.paymentId == null) {
                 result = createPayment(dto)
             }
             uiState = uiState.copy(
                 isInProgress = false,
-                payment = result ?: uiState.payment
+                payment = result ?: uiState.payment,
+                isUpdated = uiState.isUpdated || result != null
             )
             result?.let {
                 paymentFormState.value = formValidate(paymentFormState.value, it)
+                navigateBack()
             }
         }
     }
@@ -329,7 +331,7 @@ class PaymentEditViewModel @Inject constructor(
             if (result is DomainResult.Failure) {
                 result.throwable?.printStackTrace()
 //                uiState.eventSnackbar
-                result.throwable?.message?.let { triggerEventSnackbar(it) }
+//                result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
     }

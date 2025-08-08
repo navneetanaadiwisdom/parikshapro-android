@@ -68,9 +68,9 @@ fun StudentItem(
     onDetail: (StudentRM) -> Unit = {},
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
-    onAssignLibraryClick: () -> Unit = {},
-    onOptionsClick: () -> Unit = {},
-    onPaymentClick: () -> Unit = {}
+    onSeatAllocation: () -> Unit = {},
+    onPaymentEdit: () -> Unit = {},
+    onOptionsClick: () -> Unit = {}
 ) {
 
     val controller = rememberStudentItemController(
@@ -265,7 +265,7 @@ fun StudentItem(
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.tertiary)
-                            .clickable { onPaymentClick() }
+                            .clickable { onPaymentEdit() }
                             .padding(10.dp)
                     ) {
                         Icon(
@@ -289,7 +289,7 @@ fun StudentItem(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                        .clickable { onAssignLibraryClick() }
+                        .clickable { onSeatAllocation() }
                         .padding(vertical = 12.dp, horizontal = 16.dp)
                 ) {
                     Row(

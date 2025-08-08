@@ -103,6 +103,16 @@ class StudentsViewModel @Inject constructor(
 
     }
 
+    fun navigateToPaymentEdit(entity: StudentRM){
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.PaymentEditForStudent.route}${entity.id}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsApp.StudentDetails.route}${entity.id}",

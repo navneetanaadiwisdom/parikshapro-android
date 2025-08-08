@@ -147,7 +147,7 @@ fun PaymentEditScreen(
             TopAppBar(
                 title = { Text("Add Payment") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = { navigateBack }) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

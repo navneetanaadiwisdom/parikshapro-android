@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
 
 import com.parikshapro.library.types.payments.PaymentRM
@@ -93,7 +94,20 @@ fun PaymentItemCard(payment: PaymentRM) {
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
+
                 Column {
+                    Text(
+                        "Payment Type",
+                        style = TdResTextStyles.h6,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                    Text(
+                        DataConstants.Payment.TYPE_LABELS.firstOrNull { payment?.paymentType == it.first }?.second.orDash(),
+                        style = TdResTextStyles.h5,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                /*Column {
                     Text(
                         "Mode",
                         style = TdResTextStyles.h6,
@@ -104,7 +118,7 @@ fun PaymentItemCard(payment: PaymentRM) {
                         style = TdResTextStyles.h5,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                }
+                }*/
 
                 Column {
                     Text(

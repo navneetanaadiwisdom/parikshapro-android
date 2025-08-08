@@ -110,9 +110,7 @@ fun PaymentFormWidget(
 
             StudentSeatAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
-                student = student!!, onAssignLibraryClick = {
-
-                })
+                student = student!!)
         }
 
         TdOutlinedTextField(

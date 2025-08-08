@@ -12,7 +12,7 @@ import kotlinx.parcelize.Parcelize
 @JsonClass(generateAdapter = true)
 class OfficePaymentSettingRM(
     val id: Int,
-    val paymentId: Int,
+//    val paymentId: Int?,
     val paymentType: String?,
     val amount: Double?
     ) : Parcelable {

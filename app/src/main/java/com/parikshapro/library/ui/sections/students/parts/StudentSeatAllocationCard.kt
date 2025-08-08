@@ -37,12 +37,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftsByIdStr
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.EditButtonWidget
 
 /**
  * Created by Niraj on 10/07/2025
@@ -51,10 +53,10 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun StudentSeatAllocationCard(
     modifier: Modifier = Modifier,
     student: StudentRM,
-    onAssignLibraryClick: () -> Unit = {},
+    onSeatAllocation: (() -> Unit )?= null,
 ) {
     var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList())
-
+    val office by rememberOfficeById(student.seatAllocation?.officeId)
     if (student.seatAllocation != null) {
         Box(
             modifier = modifier
@@ -80,10 +82,18 @@ fun StudentSeatAllocationCard(
                         contentDescription = null,
                         tint = Color.White
                     )
-                    Text("Seat Allocation", color = Color.White) }
+                    Text("Seat Allocation", modifier = Modifier.weight(1f),
+                        color = Color.White)
+
+                    if(onSeatAllocation!=null)
+                    EditButtonWidget(
+                        color = Color.White,
+                        onClick = { onSeatAllocation() }
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Common Library",
+                    office?.name?:"",
                     color = Color.White,
                     style = TdResTextStyles.h3
                 )
@@ -168,13 +178,15 @@ fun StudentSeatAllocationCard(
                 color = Color.Gray
             )
             Spacer(modifier = Modifier.height(8.dp))
+
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
 
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                    .clickable { onAssignLibraryClick() }
+                    .clickable { onSeatAllocation?.invoke() }
                     .padding(vertical = 16.dp, horizontal = 16.dp)
             ) {
                 Row(
@@ -214,7 +226,8 @@ fun StudentSeatAllocationCardPreview() {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
             StudentSeatAllocationCard(
-                student = DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT,
+                onSeatAllocation = {}
             )
 
             StudentSeatAllocationCard(

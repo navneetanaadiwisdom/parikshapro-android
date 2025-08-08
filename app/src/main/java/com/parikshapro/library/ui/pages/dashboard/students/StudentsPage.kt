@@ -135,11 +135,14 @@ fun StudentsPage(
             onEdit = {
                 viewModel.navigateToEdit(it)
             },
+            onDelete = {
+//                viewModel.delete(it)
+            },
             onSeatAllocation = {
                 viewModel.navigateToSeatAllocation(it)
             },
-            onDelete = {
-//                viewModel.delete(it)
+            onPaymentEdit = {
+                viewModel.navigateToPaymentEdit(it)
             },
             onSearch = {
                 viewModel.onSearchQueryChanged(it)
@@ -186,7 +189,8 @@ fun StudentsScreen(
     onAdd: () -> Unit = {},
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {},
-    onSeatAllocation: (StudentRM) -> Unit = {}
+    onSeatAllocation: (StudentRM) -> Unit = {},
+    onPaymentEdit: (StudentRM) -> Unit = {}
 
 ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
@@ -208,7 +212,9 @@ fun StudentsScreen(
         ) {
             SearchInputWidget(
                 Modifier.weight(1f),
+                hint = "Type name ..",
                 onQueryChange = onSearch,
+
                 query = uiState.searchQuery
             )
             AddButtonWidget(onClick = onAdd)
@@ -236,9 +242,16 @@ fun StudentsScreen(
                         onDetail = { onDetail.invoke(entity) },
                         onEdit = { onEdit.invoke(entity) },
                         onDelete = { onDelete.invoke(entity) },
-                        onAssignLibraryClick = { onSeatAllocation.invoke(entity) })
+                        onSeatAllocation = { onSeatAllocation.invoke(entity) },
+
+                        onPaymentEdit = {onPaymentEdit.invoke(entity)})
+
 //                    Spacer(Modifier.height(12.dp))
                 }
+            }
+
+            item {
+                Spacer(Modifier.height(20.dp))
             }
             pagingItems.apply {
                 when {

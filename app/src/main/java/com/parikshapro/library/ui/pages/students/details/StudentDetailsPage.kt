@@ -116,10 +116,7 @@ fun StudentDetailsPage(
     Box {
         StudentDetailsScreen(
             uiState = viewModel.uiState,
-            onAssignLibraryClick = {
 
-                viewModel.navigateToSeatAllocation()
-            },
 //            snackbarHostState,
 //            viewModel.officeInfoFormState,
 //            viewModel.officeAddressFormState,
@@ -129,6 +126,9 @@ fun StudentDetailsPage(
             onEdit = {
                 viewModel.navigateToEdit()
             },
+            onSeatAllocation = {
+                viewModel.navigateToSeatAllocation()
+            }
 
 //            onSubmitInfo = {
 //                viewModel.bFormSubmitInfo()
@@ -166,7 +166,7 @@ fun StudentDetailsScreen(
     uiState: StudentDetailsUiState,
     navigateBack: () -> Unit = {},
     onEdit: () -> Unit = {},
-    onAssignLibraryClick: () -> Unit = {}
+    onSeatAllocation: () ->  Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -223,7 +223,7 @@ fun StudentDetailsScreen(
                 StudentAddressCard(student = uiState.student)
                 StudentSeatAllocationCard(
                     student = uiState.student,
-                    onAssignLibraryClick = onAssignLibraryClick
+                    onSeatAllocation = onSeatAllocation
                 )
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)
