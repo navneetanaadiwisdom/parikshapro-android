@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,6 +10,16 @@ plugins {
 //    id("dagger.hilt.android.plugin")
 }
 
+
+val keystoreProperties = Properties().apply{
+//    val file = File(rootProject.projectDir.parent, "key.properties")
+    val file = rootProject.file("key.properties")
+
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+
 android {
     namespace = "com.parikshapro.library"
     compileSdk = 35
@@ -15,6 +27,9 @@ android {
 //    composeOptions {
 //        kotlinCompilerExtensionVersion = "1.5.15"
 //    }
+    lint {
+        disable.add("NullSafeMutableLiveData")
+    }
 
     defaultConfig {
         applicationId = "com.parikshapro.library"
@@ -37,6 +52,17 @@ android {
         )
     }
 
+    signingConfigs {
+
+        create("release") {
+
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = if(keystoreProperties.getProperty("storeFile")!=null)  rootProject.file( keystoreProperties.getProperty("storeFile")) else null
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -47,8 +73,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
     }
+
+
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
