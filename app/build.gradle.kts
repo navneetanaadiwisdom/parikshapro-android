@@ -11,7 +11,7 @@ plugins {
 }
 
 
-val keystoreProperties = Properties().apply{
+val keystoreProperties = Properties().apply {
 //    val file = File(rootProject.projectDir.parent, "key.properties")
     val file = rootProject.file("key.properties")
 
@@ -40,14 +40,17 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("boolean", "DEBUG_OVERALL",
+        buildConfigField(
+            "boolean", "DEBUG_OVERALL",
             "true"
         )
 
-        buildConfigField("String", "API_BASE_URL",
+        buildConfigField(
+            "String", "API_BASE_URL",
             "\"https://bk.parikshapro.com/\""
         )
-        buildConfigField("String", "PHOTO_BASE_URL",
+        buildConfigField(
+            "String", "PHOTO_BASE_URL",
             "\"https://d2xayaqdeuvii7.cloudfront.net/\""
         )
     }
@@ -58,7 +61,9 @@ android {
 
             keyAlias = keystoreProperties.getProperty("keyAlias")
             keyPassword = keystoreProperties.getProperty("keyPassword")
-            storeFile = if(keystoreProperties.getProperty("storeFile")!=null)  rootProject.file( keystoreProperties.getProperty("storeFile")) else null
+            storeFile = if (keystoreProperties.getProperty("storeFile") != null) rootProject.file(
+                keystoreProperties.getProperty("storeFile")
+            ) else null
             storePassword = keystoreProperties.getProperty("storePassword")
         }
     }
@@ -66,7 +71,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            buildConfigField("boolean", "DEBUG_OVERALL",
+            buildConfigField(
+                "boolean", "DEBUG_OVERALL",
                 "false"
             )
             proguardFiles(
@@ -157,4 +163,56 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+
+tasks.register("checkApkSignature") {
+    group = "verification"
+    description = "Verifies the APK signature using apksigner"
+
+    doLast {
+        val sdkDir = android.sdkDirectory
+        val compileSdk = android.compileSdk
+        val buildToolsDir = File(sdkDir, "build-tools")
+
+        val expectedVersion = "$compileSdk.0.0"
+        val expectedDir = File(buildToolsDir, expectedVersion)
+
+        // Function to find apksigner(.bat) file in a given directory
+        fun findApkSigner(dir: File): File? {
+            val bat = File(dir, "apksigner.bat")
+            val unix = File(dir, "apksigner")
+            return when {
+                bat.exists() -> bat
+                unix.exists() -> unix
+                else -> null
+            }
+        }
+
+        // Try to use apksigner from compileSdk version
+        val expectedApkSigner = findApkSigner(expectedDir)
+
+        // Fallback to latest available apksigner
+        val fallbackSigner = buildToolsDir.listFiles()
+            ?.filter { it.isDirectory }
+            ?.mapNotNull { dir -> findApkSigner(dir)?.let { dir.name to it } }
+            ?.maxByOrNull { it.first }
+
+        val selectedApkSigner = expectedApkSigner ?: fallbackSigner?.second
+        ?: throw GradleException("No valid apksigner (.bat or binary) found in build-tools directory")
+
+        if (expectedApkSigner == null && fallbackSigner != null) {
+            logger.warn("Build-tools $expectedVersion not found. Falling back to ${fallbackSigner.first}")
+        }
+
+        exec {
+            commandLine(
+                selectedApkSigner.absolutePath,
+                "verify",
+                "--verbose",
+                "--print-certs",
+                "${buildDir}/outputs/apk/release/app-release.apk"
+            )
+        }
+    }
 }

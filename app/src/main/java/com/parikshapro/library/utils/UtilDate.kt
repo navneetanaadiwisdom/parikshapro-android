@@ -71,7 +71,7 @@ object UtilDate {
             sdf.setTimeZone(TimeZone.getTimeZone("IST"))
 
 //            format.parse(isoDateString)
-            println("parseIsoDate : isoDate: ${isoDateString} date: ${sdf.format(date)} ")
+//            println("parseIsoDate : isoDate: ${isoDateString} date: ${sdf.format(date)} ")
             return date
         } catch (e: Exception) {
             e.printStackTrace()

@@ -356,7 +356,7 @@ fun StudentEditScreen(
 //                        formState = officeInfoFormState,
 //                        onSubmit = onSubmitInfo
 //                    )
-                        if (uiState.studentId != null && !uiState.isEditingDocument) {
+                        if (!uiState.isEditingDocument) {
 //                        Box(
 //                            Modifier
 //                                .matchParentSize()
