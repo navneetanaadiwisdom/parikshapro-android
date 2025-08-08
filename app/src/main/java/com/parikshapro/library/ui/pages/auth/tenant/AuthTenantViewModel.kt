@@ -83,7 +83,7 @@ class AuthTenantViewModel @Inject constructor(
     private fun navigateToSignup() {
 //        NavDirectionsAuth.
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.Login.route,
+            NavDirectionsAuth.Signup.route,
             popUpToRoute = NavDirectionsApp.Auth.route,
             inclusive = true
         )
@@ -146,7 +146,7 @@ class AuthTenantViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = false)
             if(isSubmitted){
                 if(isForCreate){
-//                    navigateToSignup()
+                    navigateToSignup()
                 }else {
                     navigateToLogin()
                 }

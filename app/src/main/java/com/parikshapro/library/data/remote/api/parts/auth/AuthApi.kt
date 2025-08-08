@@ -31,7 +31,7 @@ class AuthApi @Inject constructor(
             headerKeys = listOf(
                 DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
             )
-        ) { apiPoint.createTenant(tenantId) }
+        ) { apiPoint.createTenant(TenantCreateDto(tenantId)) }
     }
 
     suspend fun login(username: String, password: String) = withContext(Dispatchers.IO) {

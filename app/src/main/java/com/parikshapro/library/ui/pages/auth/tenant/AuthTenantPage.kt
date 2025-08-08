@@ -164,7 +164,9 @@ fun AuthTenantScreen(
 //    Timber.d("imeVisible: ${imeVisible}")
 
     Scaffold(
-        modifier = Modifier,
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -206,9 +208,8 @@ fun AuthTenantScreen(
 
             modifier = Modifier
 
-                .consumeWindowInsets(it)
-                .imePadding()
-                .fillMaxSize(),
+                .fillMaxSize()
+                .consumeWindowInsets(it),
             verticalArrangement = Arrangement.SpaceBetween,
             contentPadding = it,
             state = lazyListState

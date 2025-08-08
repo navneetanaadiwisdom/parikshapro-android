@@ -67,7 +67,6 @@ fun AuthSignupOtpVerifyScreen(
 
     onClickSubmit: () -> Unit = {},
     onClickCancel: () -> Unit = {},
-    onClickLogin: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -151,8 +150,15 @@ fun AuthSignupOtpVerifyScreen(
                     editFormState,
 
                     modifier = Modifier,
+                    onSubmitVerify = {
+                        onClickSubmit()
+                    }
                 )
 
+
+                /**
+
+                 TODO uncomment
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -202,6 +208,7 @@ fun AuthSignupOtpVerifyScreen(
 
 
                 }
+                */
             }
 
         }
@@ -228,60 +235,7 @@ fun AuthSignupOtpVerifyScreen(
         }
 
 
-        item {
 
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentWidth(Alignment.CenterHorizontally)
-                    .padding(horizontal = TdResDimens.dp24),
-                horizontalArrangement = Arrangement.spacedBy(
-                    TdResDimens.dp8,
-                    Alignment.CenterHorizontally
-                ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Already have an account?",
-                    style = TdResTextStyles.h6.copy(
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f)
-                    )
-                )
-
-
-                TextButton(
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        disabledContentColor = Color.White.copy(alpha = 0.48f),
-                    ),
-
-                    modifier = Modifier
-                        .height(TdResDimens.dp28),
-
-                    contentPadding = PaddingValues(0.dp),
-
-                    shape = RoundedCornerShape(TdResDimens.dp20),
-
-                    onClick = {
-                        onClickLogin()
-
-                    }) {
-                    Text(
-                        modifier = Modifier.padding(bottom = 0.dp),
-//                            color = Color.White.copy(alpha = 0.9f),
-                        text = "Login",
-//                text = "Ds",
-                        textAlign = TextAlign.Center,
-                        style = TdResTextStyles.buttonSmall,
-                    )
-                }
-
-
-            }
-
-
-        }
 
         item {
             Spacer(modifier = Modifier.height(0.dp))

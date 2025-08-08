@@ -20,6 +20,6 @@ data class UserSignupDto(
     val password: String? = null,
     val confirmPassword: String? = null,
     val sameAsContact: Boolean? = null,
-    val role: String? = null,
+    val role: String = "LIBRARY_ADMIN",
     val tenantId: String? = null
 )

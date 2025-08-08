@@ -14,6 +14,7 @@ import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.auth.common.forms.AuthOtpVerifyFormState
@@ -75,7 +76,13 @@ class AuthSignupViewModel @Inject constructor(
 
     init {
     }
-
+    fun navigateToLogin() {
+        appNavigator.tryNavigateToInApp(
+            NavDirectionsAuth.Login.route,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true
+        )
+    }
 
     private fun navigateToHome() {
 
@@ -119,6 +126,23 @@ class AuthSignupViewModel @Inject constructor(
                 .distinctUntilChanged()
                 .collect { newState ->
                     signupEditFormState.value = newState
+                }
+        }
+
+        viewModelScope.launch {
+            snapshotFlow { otpVerifyFormState.value }
+                .map { state ->
+                    val isValid =
+                        state.isValid()
+                    state.copy(
+                        isEnabled = isValid ,
+                    )
+
+
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    otpVerifyFormState.value = newState
                 }
         }
     }

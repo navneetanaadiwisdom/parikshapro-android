@@ -57,60 +57,62 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun AuthSignupSubScreen(
     uiSate: AuthSignupUiState,
-    paddingValues: PaddingValues =  PaddingValues(),
+    paddingValues: PaddingValues = PaddingValues(),
     editFormState: MutableState<AuthSignupFormState>,
     snackbarHostState: SnackbarHostState,
     onBackPress: () -> Unit = {},
 
     onClickSubmit: () -> Unit = {},
+
+    onClickLogin: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
 
 
-        LazyColumn(
+    LazyColumn(
 
-            modifier = Modifier
+        modifier = Modifier
 //                .consumeWindowInsets(it)
-                .fillMaxSize()
+            .fillMaxSize()
 
 //                .padding(it) // Use padding() instead of contentPadding
-                .consumeWindowInsets(paddingValues)
+            .consumeWindowInsets(paddingValues)
 //                .imePadding()
-            ,
+        ,
 //            verticalArrangement = Arrangement.sp,
-            contentPadding = paddingValues,
+        contentPadding = paddingValues,
 
-            verticalArrangement = Arrangement.SpaceBetween,
-            state = lazyListState
-        ) {
+        verticalArrangement = Arrangement.SpaceBetween,
+        state = lazyListState
+    ) {
 
-            item {
-                Column(
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp24)
+
+            ) {
+                Text(
+                    text = "Signup to your library ",
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp24)
+                        .padding(0.dp),
 
-                ) {
-                    Text(
-                        text = "Signup to your library ",
-                        modifier = Modifier
-                            .padding(0.dp),
+                    style = TdResTextStyles.h3SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
 
-                        style = TdResTextStyles.h3SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-
-                }
 
             }
 
-            item {
+        }
+
+        item {
 //                Spacer(modifier = Modifier.weight(1f))
 
-                Spacer(modifier = Modifier.height(0.dp))
-            }
+            Spacer(modifier = Modifier.height(0.dp))
+        }
 //            if (!imeVisible) {
 //            item {
 //                AnimatedVisibility(
@@ -131,110 +133,73 @@ fun AuthSignupSubScreen(
 
 //            }
 
-            if (uiSate.tenant != null) {
-                item {
-                    AuthTenantOverview(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                        tenant = uiSate.tenant,
-
-                        )
-
-                }
-            }
-
+        if (uiSate.tenant != null) {
             item {
-
-                Column(
+                AuthTenantOverview(
                     modifier = Modifier
-
                         .fillMaxWidth()
-                        .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
-                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
-//        horizontalAlignment =
-                ) {
-                    AuthSignupFormWidget(
-                        editFormState,
+                        .padding(horizontal = 20.dp),
+                    tenant = uiSate.tenant,
 
-                        modifier = Modifier,
                     )
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = TdResDimens.dp24),
-                        horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+            }
+        }
 
+        item {
 
-                        TextButton(
-                            colors = ButtonDefaults.textButtonColors(
+            Column(
+                modifier = Modifier
 
-//                            containerColor = MaterialTheme.colorScheme.primary,
-//                            contentColor = Color.White.copy(alpha = 0.9f),
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
+                verticalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+//        horizontalAlignment =
+            ) {
+                AuthSignupFormWidget(
+                    editFormState,
 
-                                contentColor = MaterialTheme.colorScheme.error,
-                                disabledContentColor = Color.White.copy(alpha = 0.48f),
-//                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-                            ),
-                            contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier,
+                )
 
-                            modifier = Modifier
-                                .height(TdResDimens.dp28),
-
-                            shape = RoundedCornerShape(TdResDimens.dp20),
-
-                            onClick = {
-                            }) {
-                            Text(
-                                modifier = Modifier.padding(bottom = 0.dp),
-//                            color = Color.White.copy(alpha = 0.9f),
-                                text = "Forgot Password?",
-//                text = "Ds",
-                                textAlign = TextAlign.Center,
-                                style = TdResTextStyles.buttonSmall,
-                            )
-                        }
-
-
-                    }
-                }
 
             }
 
+        }
 
 
-            item {
-                Row(
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp24),
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Button(
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White.copy(alpha = 0.9f),
+                        disabledContentColor = Color.White.copy(alpha = 0.48f),
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
+                    ),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp24),
-                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-
-                    Button(
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = Color.White.copy(alpha = 0.9f),
-                            disabledContentColor = Color.White.copy(alpha = 0.48f),
-                            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
-                        ),
-                        modifier = Modifier
-                            .height(TdResDimens.dp48)
-                            .defaultMinSize(minWidth = TdResDimens.dp132),
-                        shape = RoundedCornerShape(TdResDimens.dp20),
-                        enabled = editFormState.value.isEnabled,
-                        onClick = {
-                            onClickSubmit()
-                        }) {
-                        Text(
-                            modifier = Modifier.padding(bottom = 0.dp),
-                            text = "Submit",
-                            textAlign = TextAlign.Center,
-                            style = TdResTextStyles.button,
-                        )
-                    }
+                        .height(TdResDimens.dp48)
+                        .defaultMinSize(minWidth = TdResDimens.dp132),
+                    shape = RoundedCornerShape(TdResDimens.dp20),
+                    enabled = editFormState.value.isEnabled,
+                    onClick = {
+                        onClickSubmit()
+                    }) {
+                    Text(
+                        modifier = Modifier.padding(bottom = 0.dp),
+                        text = "Submit",
+                        textAlign = TextAlign.Center,
+                        style = TdResTextStyles.button,
+                    )
+                }
 
 
 //                    Button(
@@ -269,66 +234,69 @@ fun AuthSignupSubScreen(
 //                    }
 
 
-                }
-
-
             }
 
 
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentWidth(Alignment.CenterHorizontally)
-                        .padding(horizontal = TdResDimens.dp24),
-                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Don't have account?",
-                        style = TdResTextStyles.h6.copy(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f)
-                        )
-                    )
-
-
-                    TextButton(
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            disabledContentColor = Color.White.copy(alpha = 0.48f),
-                        ),
-
-                        modifier = Modifier
-                            .height(TdResDimens.dp28),
-
-                        contentPadding = PaddingValues(0.dp),
-
-                        shape = RoundedCornerShape(TdResDimens.dp20),
-
-                        onClick = {
-
-                        }) {
-                        Text(
-                            modifier = Modifier.padding(bottom = 0.dp),
-//                            color = Color.White.copy(alpha = 0.9f),
-                            text = "Signup",
-//                text = "Ds",
-                            textAlign = TextAlign.Center,
-                            style = TdResTextStyles.buttonSmall,
-                        )
-                    }
-
-
-                }
-
-
-            }
-
-            item {
-                Spacer(modifier = Modifier.height(0.dp))
-            }
         }
 
+
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .padding(horizontal = TdResDimens.dp24),
+                horizontalArrangement = Arrangement.spacedBy(
+                    TdResDimens.dp8,
+                    Alignment.CenterHorizontally
+                ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Already have an account?",
+                    style = TdResTextStyles.h6.copy(
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.64f)
+                    )
+                )
+
+
+                TextButton(
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        disabledContentColor = Color.White.copy(alpha = 0.48f),
+                    ),
+
+                    modifier = Modifier
+                        .height(TdResDimens.dp28),
+
+                    contentPadding = PaddingValues(0.dp),
+
+                    shape = RoundedCornerShape(TdResDimens.dp20),
+
+                    onClick = {
+                        onClickLogin()
+
+                    }) {
+                    Text(
+                        modifier = Modifier.padding(bottom = 0.dp),
+//                            color = Color.White.copy(alpha = 0.9f),
+                        text = "Login",
+//                text = "Ds",
+                        textAlign = TextAlign.Center,
+                        style = TdResTextStyles.buttonSmall,
+                    )
+                }
+
+
+            }
+
+
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(0.dp))
+        }
+    }
 
 
 }
@@ -342,6 +310,11 @@ fun AuthSignupScreenPreview() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        AuthSignupSubScreen(AuthSignupUiState(),paddingValues=PaddingValues(),  formState, snackbarHostState)
+        AuthSignupSubScreen(
+            AuthSignupUiState(),
+            paddingValues = PaddingValues(),
+            formState,
+            snackbarHostState
+        )
     }
 }

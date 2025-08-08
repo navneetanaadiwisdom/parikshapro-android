@@ -9,6 +9,7 @@ import androidx.navigation.navigation
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.pages.auth.login.AuthLoginPage
 import com.parikshapro.library.ui.pages.auth.root.AuthRootPage
+import com.parikshapro.library.ui.pages.auth.signup.AuthSignupPage
 import com.parikshapro.library.ui.pages.auth.tenant.AuthTenantPage
 import timber.log.Timber
 
@@ -42,6 +43,12 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
         }
         composable(NavDirectionsAuth.Login.route) {
             AuthLoginPage(
+                onboarding = false,
+                viewModel = hiltViewModel(it)
+            )
+        }
+        composable(NavDirectionsAuth.Signup.route) {
+            AuthSignupPage(
                 onboarding = false,
                 viewModel = hiltViewModel(it)
             )

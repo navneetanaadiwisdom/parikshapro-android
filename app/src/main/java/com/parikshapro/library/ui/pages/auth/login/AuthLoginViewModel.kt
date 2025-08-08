@@ -13,6 +13,7 @@ import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
@@ -68,6 +69,14 @@ class AuthLoginViewModel @Inject constructor(
     init {
     }
 
+
+    fun navigateToSignup() {
+        appNavigator.tryNavigateToInApp(
+            NavDirectionsAuth.Signup.route,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true
+        )
+    }
 
     private fun navigateToHome() {
 

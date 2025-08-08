@@ -106,6 +106,9 @@ fun AuthLoginPage(
 //                viewModel.bSubmit()
 
             },
+            onClickSignup = {
+                viewModel.navigateToSignup()
+            },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
             }
@@ -143,6 +146,7 @@ fun AuthLoginScreen(
     onBackPress: () -> Unit = {},
 
     onClickSubmit: () -> Unit = {},
+    onClickSignup: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -286,6 +290,9 @@ fun AuthLoginScreen(
                         modifier = Modifier,
                     )
 
+                   /*
+                    TODO uncomment
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -325,7 +332,7 @@ fun AuthLoginScreen(
                         }
 
 
-                    }
+                    }*/
                 }
 
             }
@@ -438,6 +445,8 @@ fun AuthLoginScreen(
                         shape = RoundedCornerShape(TdResDimens.dp20),
 
                         onClick = {
+
+                            onClickSignup()
 
                         }) {
                         Text(

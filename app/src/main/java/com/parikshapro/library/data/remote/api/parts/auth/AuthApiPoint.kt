@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
+import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
@@ -24,9 +25,9 @@ interface AuthApiPoint {
         @Path("tenantId") tenantId: String
     ): Response<TenantRM>
 
-    @POST("library/tenant/create/{tenantId}")
+    @POST("library/tenant/create")
     suspend fun createTenant(
-        @Path("tenantId") tenantId: String
+        @Body() body: TenantCreateDto
     ): Response<TenantRM>
 
 
@@ -62,7 +63,6 @@ interface AuthApiPoint {
 
 
     @OnlyTenant
-    @FormUrlEncoded
     @PUT("users/activate/{code}")
     suspend fun userActivate(
         @Path("code") code: String

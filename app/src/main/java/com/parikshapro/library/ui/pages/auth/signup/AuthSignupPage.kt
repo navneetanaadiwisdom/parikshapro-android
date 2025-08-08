@@ -104,6 +104,10 @@ fun AuthSignupPage(
             onClickSubmitOtp = {
                 viewModel.bSubmitOtp()
             },
+            onClickLogin = {
+                viewModel.navigateToLogin()
+
+            },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
             }
@@ -146,6 +150,8 @@ fun AuthSignupScreen(
     onClickSubmitOtp: () -> Unit = {},
 
     onClickCancelOtp: () -> Unit = {},
+
+    onClickLogin: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -193,9 +199,8 @@ fun AuthSignupScreen(
                 snackbarHostState = snackbarHostState,
                 onBackPress = {},
 
-                onClickSubmit = {onClickSubmitSignup()},
+                onClickSubmit = {onClickSubmitOtp()},
                 onClickCancel = {onClickCancelOtp()},
-                onClickLogin = {},
                 onSnackbar = {}
             )
         } else {
@@ -206,7 +211,8 @@ fun AuthSignupScreen(
                 snackbarHostState = snackbarHostState,
                 onBackPress = {},
 
-                onClickSubmit = {onClickSubmitOtp()},
+                onClickSubmit = {onClickSubmitSignup()},
+                onClickLogin = {onClickLogin()},
                 onSnackbar = {}
             )
         }
