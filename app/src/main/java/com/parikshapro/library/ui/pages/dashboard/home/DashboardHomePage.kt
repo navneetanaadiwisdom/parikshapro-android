@@ -111,13 +111,10 @@ fun DashboardHomePage(
             onAddShift = {
                 viewModel.navigateToAddShift()
             }
-
-
-            )
+        )
 
         if (viewModel.uiState.isInProgress) {
             Column(
-
                 Modifier
                     .fillMaxSize()
                     .clickable { }
@@ -128,27 +125,17 @@ fun DashboardHomePage(
                 CircularProgressIndicator(
                     modifier = Modifier.width(64.dp),
                 )
-
             }
         }
-
-
     }
-
-
 }
 
 @Composable
 fun DashboardHomeScreen(
-
-
     uiState: DashboardHomeUiState,
-
     paddingValues: PaddingValues = PaddingValues(
-
         0.dp
     ),
-
     onAddOffice: () -> Unit = {},
     onAddShift: () -> Unit = {}
 ) {
@@ -177,10 +164,12 @@ fun DashboardHomeScreen(
         }
 
         item {
-            OfficeSelector(modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-                onClickAdd = onAddOffice)
+            OfficeSelector(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                onClickAdd = onAddOffice
+            )
         }
 
         if (selectedOffice != null && selectedOffice?.shifts.isNullOrEmpty()) {
@@ -212,7 +201,6 @@ fun DashboardHomeScreen(
         }
 
     }
-
 
 
 }

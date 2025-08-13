@@ -20,7 +20,10 @@ keytool -genkey -v -keystore parikshapro.jks -alias ParikshaPro2025# -storepass 
 
 ```
 
-- validate
+- validate Not working 
 ```bash
+
 jarsigner -verify -verbose -certs app-release.apk
 ```
+
+- validate using appsigner

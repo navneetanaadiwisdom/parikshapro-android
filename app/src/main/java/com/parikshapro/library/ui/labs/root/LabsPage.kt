@@ -265,6 +265,19 @@ fun LabsScreen(
             ) {
                 Text(text = "Ui Elements")
             }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Helpbook.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Helpbook")
+            }
 
             /*
                    Spacer(modifier = Modifier.height(TdResDimens.dp16))

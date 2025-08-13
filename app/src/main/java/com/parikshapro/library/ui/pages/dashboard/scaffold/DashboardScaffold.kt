@@ -48,6 +48,7 @@ fun DashboardScaffold(
     otherList: List<DashboardNavigationItem> = listOf(),
 
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
+    onClickInstruction: () -> Unit = {},
 //    onTabSelected: (tab: DashboardNavigationItem) -> Unit = {},
     content: @Composable () -> Unit,
 
@@ -58,7 +59,8 @@ fun DashboardScaffold(
             tabList = tabList,
             otherList= otherList,
             onRouteSelected = onRouteSelected,
-            selectedRoute = currentTabRoute
+            selectedRoute = currentTabRoute,
+            onClickInstruction= onClickInstruction
 //            onRouteSelected =
         )
     }) {

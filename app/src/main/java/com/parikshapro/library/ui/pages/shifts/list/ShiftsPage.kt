@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.shifts.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,9 @@ import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
+import timber.log.Timber
 
 
 /**
@@ -49,7 +52,22 @@ fun ShiftsPage(
 
     viewModel: ShiftsViewModel = hiltViewModel()
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
 
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
+
+
+//
+    BackHandler(enabled = true) {
+        Timber.d("haha here")
+
+        viewModel.navigateBack()
+    }
     ShiftsScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,
@@ -87,6 +105,8 @@ fun ShiftsScreen(
     val selectedOffice by rememberActiveOffice()
 
     val pagingItems: LazyPagingItems<ShiftRM> = pagingStateFlow.collectAsLazyPagingItems()
+
+
     Scaffold(
         topBar = {
             TopAppBar(

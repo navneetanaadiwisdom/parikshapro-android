@@ -126,6 +126,7 @@ fun DashboardPage(
         DashboardScreen(
             snackbarHostState, viewModel.uiState,
             onRouteSelected = { viewModel.onRouteSelected(it) },
+            onClickInstruction = {viewModel.navigateToInstruction()}
         )
 
         if (viewModel.uiState.isInProgress) {
@@ -157,7 +158,7 @@ fun DashboardScreen(
     navController: NavHostController? = null,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
-
+    onClickInstruction: () -> Unit = {},
     ) {
     val lazyListState = rememberLazyListState()
 
@@ -185,7 +186,8 @@ fun DashboardScreen(
             }
 
             onRouteSelected.invoke(it)
-        }
+        },
+        onClickInstruction = onClickInstruction
     ) {
         Scaffold(
             modifier = Modifier

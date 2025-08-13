@@ -12,7 +12,7 @@ import com.squareup.moshi.JsonClass
 data class UserSignupDto(
     val firstName: String? = null,
     val lastName: String? = null,
-    val gender: String? = null,
+    val gender: String = "OTHERS",
     val contact: String? = null,
     val whatsAppContact: String? = null,
     val emailId: String? = null,

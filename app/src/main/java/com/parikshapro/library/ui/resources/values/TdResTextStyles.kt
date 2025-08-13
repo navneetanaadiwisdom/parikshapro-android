@@ -39,7 +39,9 @@ object TdResTextStyles {
         Font(googleFont= fontNameAlbert ,
             fontProvider = provider, FontWeight.Medium),
         Font(googleFont= fontNameAlbert ,
-            fontProvider = provider, FontWeight.SemiBold)
+            fontProvider = provider, FontWeight.SemiBold),
+        Font(googleFont= fontNameAlbert ,
+            fontProvider = provider, FontWeight.Bold)
     )
 
 

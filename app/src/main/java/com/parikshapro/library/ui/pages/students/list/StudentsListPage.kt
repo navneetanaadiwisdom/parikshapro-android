@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.students.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,7 +38,9 @@ import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
+import timber.log.Timber
 
 
 /**
@@ -45,6 +48,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 @Composable
 fun StudentsListPage(viewModel: StudentsListViewModel = hiltViewModel()) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
+
+
+//
+    BackHandler(enabled = true) {
+        Timber.d("haha here")
+
+        viewModel.navigateBack()
+    }
+
     StudentsListScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,

@@ -10,6 +10,7 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
@@ -65,6 +66,16 @@ class DashboardViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any?>()
+    }
+
+    fun navigateToInstruction() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.Helpbook.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
     }
 
     fun clearTabSelection() {
@@ -230,6 +241,8 @@ class DashboardViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

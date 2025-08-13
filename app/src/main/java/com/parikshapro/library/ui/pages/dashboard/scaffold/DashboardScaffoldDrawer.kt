@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.pages.dashboard.scaffold
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +61,7 @@ fun DashboardScaffoldDrawer(
 
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
     tabList: List<DashboardNavigationItem> = listOf(),
+    onClickInstruction: ()->Unit ={},
 ) {
 
    var tenantId by rememberLibraryId()
@@ -193,8 +195,13 @@ fun DashboardScaffoldDrawer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .background(Color(0xFFFF4D6D), RoundedCornerShape(20.dp))
-                    .padding(16.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0xFFFF4D6D),
+                        RoundedCornerShape(20.dp))
+
+                    .clickable{
+                        onClickInstruction()
+                    }.padding(16.dp)
             ) {
                 
                 Column {

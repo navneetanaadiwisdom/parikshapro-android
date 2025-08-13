@@ -9,7 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
 //    id("dagger.hilt.android.plugin")
 }
-
+apply(from = "signing-tasks.gradle.kts")
 
 val keystoreProperties = Properties().apply {
 //    val file = File(rootProject.projectDir.parent, "key.properties")
@@ -35,8 +35,8 @@ android {
         applicationId = "com.parikshapro.library"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -165,6 +165,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
+/*
 
 tasks.register("checkApkSignature") {
     group = "verification"
@@ -215,4 +216,4 @@ tasks.register("checkApkSignature") {
             )
         }
     }
-}
+}*/
