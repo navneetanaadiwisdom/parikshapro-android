@@ -70,9 +70,9 @@ class ConfigureViewModel @Inject constructor(
 
     var uiState by mutableStateOf(
         ConfigureEditUiState(
-            tenantId = savedStateHandle.getNonBlankOrNullString(
-                "id"
-            )
+//            tenantId = savedStateHandle.getNonBlankOrNullString(
+//                "id"
+//            )
         )
     )
         private set
@@ -85,9 +85,8 @@ class ConfigureViewModel @Inject constructor(
     var tenantDocumentFormState = mutableStateOf(TenantDocumentFormState())
 
     init {
-        viewModelScope.launch {
-            uiState.copy( tenantId = sharedRepository.getTenantId())
-        }
+
+        observeFormChanges()
     }
 
 
@@ -95,6 +94,9 @@ class ConfigureViewModel @Inject constructor(
 
 //        Timber.d("loadStates: ${uiState.officeId}")
         viewModelScope.launch {
+
+        Timber.d("loadStates: ${sharedRepository.getTenantId()}")
+           uiState = uiState.copy( tenantId = sharedRepository.getTenantId())
             loadTenant()
 
         }
@@ -416,6 +418,8 @@ class ConfigureViewModel @Inject constructor(
 
     private suspend fun loadTenant() {
         if (uiState.tenantId == null) return;
+
+
         var result = tenantsRepository.byId(uiState.tenantId!!)
 
         if (result is DomainResult.Success) {

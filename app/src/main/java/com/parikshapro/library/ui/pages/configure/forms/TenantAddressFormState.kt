@@ -21,9 +21,9 @@ data class TenantAddressFormState(
 ) {
     fun isValid(): Boolean {
 
-        return zipcode.isBlank() || zipcode.matches(Regex("^[1-9][0-9]{5}$"));
-//        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
-//                zipcode.matches(Regex("^[1-9][0-9]{5}$"))
+//        return zipcode.isBlank() || zipcode.matches(Regex("^[1-9][0-9]{5}$"));
+        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
+                zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }
 
     fun isModified(tenant: TenantRM?): Boolean {

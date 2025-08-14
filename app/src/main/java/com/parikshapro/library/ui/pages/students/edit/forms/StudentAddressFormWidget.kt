@@ -67,7 +67,7 @@ fun StudentAddressFormWidget(
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Address Line",
+            label = "Address Line*",
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
                 keyboardType = KeyboardType.Text
@@ -91,7 +91,7 @@ fun StudentAddressFormWidget(
             // Total Shift Field
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                label = "City",
+                label = "City*",
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
                     keyboardType = KeyboardType.Text
@@ -107,7 +107,7 @@ fun StudentAddressFormWidget(
 
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
-                label = "Pin Code",
+                label = "Pin Code*",
                 value = formState.value.zipcode,
                 onValueChange = {
                     formState.value =
@@ -134,7 +134,7 @@ fun StudentAddressFormWidget(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { expandedState = true },
-                    label = "State",
+                    label = "State*",
                     disableClick = true,
                     
                     value = formState.value.state,

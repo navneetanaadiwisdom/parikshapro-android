@@ -11,6 +11,7 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class TenantEditDto(
 
+    val tenantId: String? = null,
     val organizationName: String? = null,
     val emailId: String? = null,
     val contact: String? = null,
@@ -32,6 +33,7 @@ data class TenantEditDto(
                 TenantEditDto()
             } else {
                 TenantEditDto(
+                    tenantId = tenant.tenantId,
                     organizationName = tenant.organizationName,
                     emailId = tenant.emailId,
                     contact = tenant.contact,

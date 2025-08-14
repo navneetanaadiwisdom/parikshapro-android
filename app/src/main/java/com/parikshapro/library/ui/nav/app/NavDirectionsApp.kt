@@ -97,7 +97,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage(hiltViewModel(it)) }
 
-        composable(NavDirectionsApp.Configure.route) { ConfigurePage() }
+        composable(NavDirectionsApp.Configure.route) { ConfigurePage(hiltViewModel(it)) }
 
         composable(NavDirectionsApp.Shifts.route) { ShiftsPage(hiltViewModel(it)) }
 

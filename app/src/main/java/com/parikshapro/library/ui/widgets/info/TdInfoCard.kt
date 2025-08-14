@@ -59,7 +59,7 @@ fun TdInfoCard(
         }
 
         Column(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(TdResDimens.dp20))
                 .background(
