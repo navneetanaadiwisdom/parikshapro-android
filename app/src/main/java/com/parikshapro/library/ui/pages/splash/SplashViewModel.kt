@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -45,18 +47,20 @@ class SplashViewModel @Inject constructor(
     @ApplicationContext var context: Context,
 
     private var authRepository: AuthRepository,
+    private val officesRepository: OfficesRepository,
+    private val sharedRepository: SharedRepository
 ) : ViewModel() {
 
     var uiState by mutableStateOf(SplashUiState())
         private set
 
 
-    fun checkAuth(){
+    fun checkAuth() {
         viewModelScope.launch {
-            if(validateLoggedIn()){
+            if (validateLoggedIn()) {
                 return@launch
             }
-            if(validateTenant()){
+            if (validateTenant()) {
                 return@launch
             }
 
@@ -71,12 +75,12 @@ class SplashViewModel @Inject constructor(
   */
 
 
-     fun navigateToHome() {
-         /*LocalNavigationState.dashboardNavigation.setStartDestination(
-             NavDirectionsDashboard.Home.route)*/
+    fun navigateToHome() {
+        /*LocalNavigationState.dashboardNavigation.setStartDestination(
+            NavDirectionsDashboard.Home.route)*/
         appNavigator.tryNavigateToOtherApp(
             route = null,
-            startRoute =  NavDirectionsDashboard.Home.route,
+            startRoute = NavDirectionsDashboard.Home.route,
             appRoute = UiConstants.AppRoute.DASHBOARD,
             popUpToRoute = NavDirectionsApp.Splash.route,
             inclusive = true
@@ -91,7 +95,7 @@ class SplashViewModel @Inject constructor(
         )
     }
 
-    private fun navigateToAuthTenant(){
+    private fun navigateToAuthTenant() {
 
         appNavigator.tryNavigateToInApp(
             route = NavDirectionsAuth.Tenant.route,
@@ -114,13 +118,14 @@ class SplashViewModel @Inject constructor(
     }*/
 
 
-
     /* ******************************************************************
      *                              load
      */
 
     private suspend fun validateLoggedIn(): Boolean {
-        if(authRepository.hasAccount()){
+        if (authRepository.hasAccount()) {
+
+            preloadData()
             navigateToHome()
             return true
 
@@ -130,14 +135,25 @@ class SplashViewModel @Inject constructor(
 
     }
 
+    private suspend fun preloadData() {
+
+        if (sharedRepository.getOfficeId() != null) return;
+
+        val officesResult = officesRepository.getPreloadedList(true)
+        if (officesResult is DomainResult.Success) {
+            sharedRepository.setOfficeSelected(officesResult.value.firstOrNull())
+        }
+
+    }
+
     private suspend fun validateTenant(): Boolean {
 
-       val tenantId = authRepository.getTenantId()
+        val tenantId = authRepository.getTenantId()
 
-       if(tenantId.isNullOrEmpty()) {
-           return false;
-       }
-        var result =  authRepository.validateTenant(tenantId)
+        if (tenantId.isNullOrEmpty()) {
+            return false;
+        }
+        var result = authRepository.validateTenant(tenantId)
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
@@ -157,14 +173,14 @@ class SplashViewModel @Inject constructor(
         return false;
 
 
-       /* var result =  authRepository.validateTenant("lib123")
+        /* var result =  authRepository.validateTenant("lib123")
 
-        if (result is DomainResult.Success) {
-            Timber.d("validateTenant: ${result.value}")
+         if (result is DomainResult.Success) {
+             Timber.d("validateTenant: ${result.value}")
 
-//            formOtpState.value = formOtpState.value.copy(requestToken = result.value.token)
-//            return true
-            *//*            var message = result.value.keywords.joinToString(separator = ", ")
+ //            formOtpState.value = formOtpState.value.copy(requestToken = result.value.token)
+ //            return true
+             *//*            var message = result.value.keywords.joinToString(separator = ", ")
                         bScanMessage.postValue(message)
                         navigateToResult(result.value.keywords.toTypedArray())
                         Log.d("ScanViewModel", "identify: ${result.value}")*//*
@@ -179,10 +195,8 @@ class SplashViewModel @Inject constructor(
     }
 
 
-
-
     private suspend fun validateTenantTest() {
-        var result =  authRepository.validateTenant("lib123")
+        var result = authRepository.validateTenant("lib123")
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")

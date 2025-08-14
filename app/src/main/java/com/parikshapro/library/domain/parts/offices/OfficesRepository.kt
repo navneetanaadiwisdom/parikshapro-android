@@ -51,16 +51,27 @@ class OfficesRepository @Inject constructor(
 
     private val officeCache = mutableMapOf<Int, OfficeRM>()
 
+    var isPreloaded = false
+
     init {
 
-        appScope.launch {
-            getPreloadedList()
-        }
+        /* appScope.launch {
+             getPreloadedList()
+         }*/
 
     }
 
-    fun getAvailableOffices(): List<OfficeRM> {
-        return mOffices
+    suspend fun getAvailableOffices(): List<OfficeRM> {
+
+        if (isPreloaded) {
+            return mOffices
+        }
+
+        val officesResult = getPreloadedList(true)
+        if (officesResult is DomainResult.Success) {
+            return officesResult.value
+        }
+        return emptyList()
     }
 
 
@@ -222,13 +233,14 @@ class OfficesRepository @Inject constructor(
     suspend fun getPreloadedList(isLocalFirst: Boolean = false): DomainResult<List<OfficeRM>> {
 
 
-        if(isLocalFirst && mOffices.isNotEmpty()){
+        if (isLocalFirst && mOffices.isNotEmpty()) {
             return DomainResult.Success(mOffices)
         }
         val apiResult = officesApi.getAll()
         if (apiResult is ApiResult.Success) {
             mOffices.addAll(apiResult.data.data);
             mOfficeTotal = mOffices.size
+            isPreloaded = true
 
             return DomainResult.Success(apiResult.data.data)
         } else if (apiResult is ApiResult.Exception) {

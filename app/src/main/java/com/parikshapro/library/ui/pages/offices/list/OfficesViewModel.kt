@@ -97,14 +97,18 @@ class OfficesViewModel @Inject constructor(
         )
 
     }
+
     fun delete(office: OfficeRM) {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
 
-            var result = removeOffice(office)
+            val result = removeOffice(office)
 //            uiState = uiState.copy(  isUpdated = result!=null)
-            if(result){
-                sharedRepository.assignAlternativeOnRemove(officesRepository.getAvailableOffices(), office.id)
+            if (result) {
+                sharedRepository.assignAlternativeOnRemove(
+                    officesRepository.getAvailableOffices(),
+                    office.id
+                )
             }
             uiState = uiState.copy(isInProgress = false)
 
@@ -125,7 +129,7 @@ class OfficesViewModel @Inject constructor(
         }
     }
 
-    private suspend fun removeOffice(office: OfficeRM):  Boolean {
+    private suspend fun removeOffice(office: OfficeRM): Boolean {
 
         val result = officesRepository.delete(office.id)
         if (result is DomainResult.Success && result.value) {

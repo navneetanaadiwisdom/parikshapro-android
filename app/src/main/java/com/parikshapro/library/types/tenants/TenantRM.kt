@@ -1,12 +1,15 @@
 package com.parikshapro.library.types.tenants
 
+import android.os.Parcelable
 import com.squareup.moshi.JsonClass
+import kotlinx.parcelize.Parcelize
 
 
 /**
  * Created by Niraj on 8/06/2025
  */
 
+@Parcelize
 @JsonClass(generateAdapter = true)
 data class TenantRM(
     val tenantId: String,
@@ -22,4 +25,8 @@ data class TenantRM(
     val country: String?= null,
     val isActive: Boolean,
     val qrCodePath: String?= null
-)
+): Parcelable {
+    fun sameAsContact(): Boolean{
+        return whatsAppContact==contact && contact?.isNotBlank()== true
+    }
+}

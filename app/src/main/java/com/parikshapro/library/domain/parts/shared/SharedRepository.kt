@@ -49,7 +49,9 @@ class SharedRepository @Inject constructor(
 
 
     }
-
+    suspend fun getUsername(): String? {
+        return  mPreferenceStorage.username.first()
+    }
     suspend fun getOfficeId(): Int? {
         return  mPreferenceStorage.officeId.first()
     }
@@ -130,6 +132,8 @@ class SharedRepository @Inject constructor(
 
         setOfficeSelected(office = offices.firstOrNull())
     }
+
+
 
 
 }
