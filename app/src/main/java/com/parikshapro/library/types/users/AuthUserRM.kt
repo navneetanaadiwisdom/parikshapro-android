@@ -1,11 +1,14 @@
 package com.parikshapro.library.types.users
 
+import android.os.Parcelable
 import com.squareup.moshi.JsonClass
+import kotlinx.parcelize.Parcelize
 
 
 /**
  * Created by Niraj on 8/06/2025
  */
+@Parcelize
 @JsonClass(generateAdapter = true)
 data class AuthUserRM(
     val id: Int,
@@ -21,4 +24,4 @@ data class AuthUserRM(
     val confirmPassword: String? = null,
     val sameAsContact: Boolean? = null,
     val role: String? = null
-)
+) : Parcelable

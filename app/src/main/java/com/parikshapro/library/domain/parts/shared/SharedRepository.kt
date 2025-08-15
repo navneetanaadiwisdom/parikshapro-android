@@ -13,6 +13,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -39,7 +41,8 @@ class SharedRepository @Inject constructor(
     private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>(replay = 1)
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
 
-
+    private val _selectedOfficeIdFlow = MutableSharedFlow<Int?>(replay = 1)
+    val selectedOfficeIdFlow: SharedFlow<Int?> = _selectedOfficeIdFlow
     init {
         appScope.launch {
 
@@ -66,7 +69,16 @@ class SharedRepository @Inject constructor(
 
     suspend fun setOfficeSelected(office: OfficeRM?) {
         mPreferenceStorage.setDefaultOfficeId(office?.id)
+        _selectedOfficeIdFlow.emit(office?.id)
         _selectedOfficeFlow.emit(office)
+    }
+
+    suspend fun setSelectedOfficeId(officeId: Int?) {
+        mPreferenceStorage.setDefaultOfficeId(officeId)
+        _selectedOfficeIdFlow.emit(officeId)
+        Timber.d("setSelectedOfficeId 1")
+
+
     }
 
 
@@ -89,12 +101,15 @@ class SharedRepository @Inject constructor(
 
     private suspend fun loadOffice() {
         var officeId = mPreferenceStorage.officeId.first()
-        Timber.d("loadOffice")
+        Timber.d("loadOffice: 1 ${officeId}")
         if (officeId == null) {
             return;
 
         }
+        setSelectedOfficeId(officeId)
         val apiResult = officesApi.getById(officeId)
+        Timber.d("loadOffice: 2")
+
         if (apiResult is ApiResult.Success) {
 
             setOfficeSelected(office = apiResult.data)

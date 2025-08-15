@@ -265,7 +265,7 @@ fun TenantEditScreen(
 
             if (uiState.tenantId != null) {
 
-                item {
+                /*item {
 
 
                     DottedLine(
@@ -274,7 +274,7 @@ fun TenantEditScreen(
 
                             .padding(horizontal = TdResDimens.dp20)
                     )
-                }
+                }*/
                 item {
 
                     Box {
@@ -329,7 +329,7 @@ fun TenantEditScreen(
 
                 }
 
-                item {
+               /* item {
 
 
                     DottedLine(
@@ -337,7 +337,7 @@ fun TenantEditScreen(
                             .fillMaxWidth()
                             .padding(horizontal = TdResDimens.dp20)
                     )
-                }
+                }*/
 
                 item {
 
@@ -383,7 +383,7 @@ fun TenantEditScreen(
 
 @Preview(
 
-    heightDp = 2000
+    heightDp = 1000
 )
 @Composable
 fun TenantEditScreenPreview() {

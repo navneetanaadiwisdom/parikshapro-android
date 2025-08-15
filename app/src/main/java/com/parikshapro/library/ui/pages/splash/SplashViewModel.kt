@@ -137,10 +137,17 @@ class SplashViewModel @Inject constructor(
 
     private suspend fun preloadData() {
 
-        if (sharedRepository.getOfficeId() != null) return;
+        val currentOfficeId = sharedRepository.getOfficeId()
+        if (currentOfficeId != null) {
+
+            sharedRepository.setSelectedOfficeId(currentOfficeId)
+            return;
+        }
 
         val officesResult = officesRepository.getPreloadedList(true)
+        Timber.d("preloadData: 1: ")
         if (officesResult is DomainResult.Success) {
+            Timber.d("preloadData: 2: ${officesResult.value}")
             sharedRepository.setOfficeSelected(officesResult.value.firstOrNull())
         }
 

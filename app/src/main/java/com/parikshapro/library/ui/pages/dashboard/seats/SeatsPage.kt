@@ -223,7 +223,7 @@ fun SeatsScreen(
             )
         }
 
-        if (selectedOffice != null && selectedOffice?.shifts.isNullOrEmpty()) {
+        /*if (selectedOffice != null && selectedOffice?.shifts.isNullOrEmpty()) {
             item {
                 AddButtonWidget(
                     modifier = Modifier
@@ -233,7 +233,7 @@ fun SeatsScreen(
                     onClick = onAddShift
                 )
             }
-        }
+        }*/
 
         if (selectedOffice?.shifts != null && !selectedOffice?.shifts.isNullOrEmpty()) {
 
