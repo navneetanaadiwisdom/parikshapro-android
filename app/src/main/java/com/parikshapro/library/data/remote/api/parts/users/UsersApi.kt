@@ -1,6 +1,8 @@
 package com.parikshapro.library.data.remote.api.parts.users
 
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
+import com.parikshapro.library.data.remote.api.parts.tenants.dto.TenantEditDto
+import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
 import com.parikshapro.library.data.remote.base.handleApi
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
@@ -18,5 +20,9 @@ class UsersApi @Inject constructor(
 ) {
     suspend fun getByDetailId(detailId: Int) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.byDetailId(detailId) }
+    }
+
+    suspend fun update(id: Int, editDto: UserEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(id, editDto) }
     }
 }

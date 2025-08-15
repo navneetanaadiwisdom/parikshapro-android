@@ -276,6 +276,13 @@ fun TenantEditScreen(
                     )
                 }*/
                 item {
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height( TdResDimens.dp20)
+                    )
+                }
+                item {
 
                     Box {
 //                    TenantAddressFormWidget(
@@ -338,6 +345,14 @@ fun TenantEditScreen(
                             .padding(horizontal = TdResDimens.dp20)
                     )
                 }*/
+
+                item {
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height( TdResDimens.dp20)
+                    )
+                }
 
                 item {
 

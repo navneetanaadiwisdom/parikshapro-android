@@ -3,9 +3,11 @@ package com.parikshapro.library.domain.parts.users
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.api.parts.users.UsersApi
+import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.users.AuthUserRM
 import com.parikshapro.library.types.users.UserDetailRM
 import timber.log.Timber
 import javax.inject.Inject
@@ -52,6 +54,31 @@ class UsersRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+//    val userDetailId = sharedRepository.getUserDetailId()
+
+    suspend fun update(id: Int,  updateDto: UserEditDto, detailId: Int): DomainResult<UserDetailRM> {
+        val apiResult = usersApi.update(id, updateDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return detailsById(detailId)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
 
     }
 }

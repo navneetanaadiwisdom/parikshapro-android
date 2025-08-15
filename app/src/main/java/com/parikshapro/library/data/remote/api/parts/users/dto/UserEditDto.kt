@@ -1,7 +1,6 @@
 package com.parikshapro.library.data.remote.api.parts.users.dto
 
-import com.parikshapro.library.data.remote.api.parts.tenants.dto.TenantEditDto
-import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.types.users.UserDetailRM
 import com.squareup.moshi.JsonClass
 
 
@@ -28,26 +27,27 @@ data class UserEditDto(
 ) {
 
     companion object {
-        fun fromTenant(tenant: TenantRM?): TenantEditDto {
-            return if (tenant == null) {
-                TenantEditDto()
+        fun fromDetail(userDetail: UserDetailRM?): UserEditDto {
+            return if (userDetail == null) {
+                UserEditDto()
             } else {
-                TenantEditDto(
-                    tenantId = tenant.tenantId,
-                    organizationName = tenant.organizationName,
-                    emailId = tenant.emailId,
-                    contact = tenant.contact,
-                    whatsAppContact = tenant.whatsAppContact,
-                    logoPath = tenant.logoPath,
+                UserEditDto(
+                    firstName = userDetail.firstName,
+                    middleName = userDetail.middleName,
+                    lastName = userDetail.lastName,
+//                    emailId = userDetail.emailId,
+                    contact = userDetail.contact,
+                    whatsAppContact = userDetail.whatsAppContact,
+                    photoPath = userDetail.photoPath,
+                    gender = userDetail.gender,
 
-                    qrCodePath = tenant.qrCodePath,
 
 
-                    address = tenant.address,
-                    city = tenant.city,
-                    state = tenant.state,
-                    zipcode = tenant.zipcode,
-                    country = tenant.country
+                    address = userDetail.address,
+                    city = userDetail.city,
+                    state = userDetail.state,
+                    zipcode = userDetail.zipcode,
+                    country = userDetail.country
                 )
             }
         }

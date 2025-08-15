@@ -18,6 +18,7 @@ data class AuthUserRM(
     val gender: String? = null,
     val contact: String? = null,
     val whatsAppContact: String? = null,
+    val photoPath: String? = null,
     val emailId: String? = null,
     val username: String? = null,
     val password: String? = null,

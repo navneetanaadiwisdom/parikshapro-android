@@ -12,15 +12,41 @@ import kotlinx.parcelize.Parcelize
 @JsonClass(generateAdapter = true)
 data class UserDetailRM( val id: Int,
                          val userId: Int,
+
                          val firstName: String? = null,
+                         val middleName: String? = null,
                          val lastName: String? = null,
+
                          val gender: String? = null,
                          val contact: String? = null,
                          val whatsAppContact: String? = null,
                          val emailId: String? = null,
-                         val role: String? = null,) : Parcelable {
+                         val role: String? = null,
+
+
+                         val photoPath: String? = null,
+
+                         val address: String? =null, // "Patna city",
+                         val city: String? =null, // "patna",
+                         val state: String? =null, // "Bihar",
+                         val zipcode: String? =null, // "800008",
+                         val country: String? =null, // "India",
+
+    ) : Parcelable {
+
+    fun getFullName(): String {
+        return listOfNotNull(firstName, middleName?.takeIf { it.isNotBlank() }, lastName?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
+
+
+
     fun getFirstAndLastName(): String {
         return listOfNotNull(firstName, lastName?.takeIf { it.isNotBlank() })
             .joinToString(" ")
+    }
+
+    fun sameAsContact(): Boolean{
+        return whatsAppContact==contact && contact?.isNotBlank()== true
     }
 }
