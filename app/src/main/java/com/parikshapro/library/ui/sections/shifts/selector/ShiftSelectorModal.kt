@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.sections.office
+package com.parikshapro.library.ui.sections.shifts.selector
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,7 +29,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -49,13 +46,12 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataOffice
-import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.ui.pages.auth.login.AuthLoginScreen
-import com.parikshapro.library.ui.pages.auth.login.AuthLoginUiState
-import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
+import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorItemWidget
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
@@ -65,34 +61,35 @@ import kotlinx.coroutines.launch
 
 
 /**
- * Created by Niraj on 24/06/2025
+ * Created by Niraj on 16-08-2025
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OfficeSelectorModal(
-
+fun ShiftSelectorModal(
+    officeId: Int,
+    selectedShifts: List<ShiftRM> = emptyList(),
     isCancelable: Boolean = true,
     dismissTouchOutside: () -> Unit,
 
     onDone: () -> Unit = {},
-    viewModel: OfficeSelectorViewModel = hiltViewModel()
+    viewModel: ShiftSelectorViewModel = hiltViewModel()
 ) {
 
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(Unit) {
-        viewModel.loadStates()
+        viewModel.init(officeId, selectedShifts)
     }
     ModalBottomSheet(
-        sheetState = sheetState,
-        onDismissRequest = dismissTouchOutside,
-        shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
-        dragHandle = null,
+    sheetState = sheetState,
+    onDismissRequest = dismissTouchOutside,
+    shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
+    dragHandle = null,
     ) {
 
         Box(Modifier) {
-            OfficeSelectorScreen(
+            ShiftSelectorScreen(
                 uiState = viewModel.uiState,
                 pagingStateFlow = viewModel.pagingDataState,
 //                dismissTouchOutside,
@@ -100,7 +97,11 @@ fun OfficeSelectorModal(
 //                    viewModel.bLanguageChange(it)
 //                },
                 onSelected = {
-                    viewModel.onSelected(it)
+                    entity, isSelected ->
+                    viewModel.onSelected(entity, isSelected)
+                },
+                onClearSelections = {
+                    viewModel.clearSelections()
                 },
                 onClickSubmit = {
                     scope.launch {
@@ -127,22 +128,24 @@ fun OfficeSelectorModal(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OfficeSelectorScreen(
+fun ShiftSelectorScreen(
 //    modifier: Modifier = Modifier.widthIn(max = 264.dp),
-    uiState: OfficeSelectorUiState,
-    pagingStateFlow: MutableStateFlow<PagingData<OfficeRM>> = MutableStateFlow(value = PagingData.empty()),
+    uiState: ShiftSelectorUiState,
+    pagingStateFlow: MutableStateFlow<PagingData<ShiftRM>> = MutableStateFlow(value = PagingData.empty()),
 //    dismissTouchOutside: () -> Unit = {},
-    onSelected: (value: OfficeRM?) -> Unit = {},
+    onSelected: (value: ShiftRM?, isSelected: Boolean) -> Unit = {_, _ ->},
+    onClearSelections:() ->Unit = {},
     onClickSubmit: () -> Unit = {},
 //    clearSelection: () -> Unit = {},
 ) {
 
     var context = LocalContext.current
-    val pagingItems: LazyPagingItems<OfficeRM> = pagingStateFlow.collectAsLazyPagingItems()
+    val pagingItems: LazyPagingItems<ShiftRM> = pagingStateFlow.collectAsLazyPagingItems()
 
     Column(
         modifier = Modifier
-            .fillMaxHeight(0.85f).padding(TdResDimens.dp16), verticalArrangement = Arrangement.spacedBy(
+            .fillMaxHeight(0.85f)
+            .padding(TdResDimens.dp16), verticalArrangement = Arrangement.spacedBy(
             TdResDimens.dp16
         )
     ) {
@@ -151,7 +154,7 @@ fun OfficeSelectorScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Select Office", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
+            Text("Select Shift", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
             TextButton(onClick = {
                 onClickSubmit()
 //                scope.launch { sheetState.hide(); onDone() }
@@ -167,9 +170,9 @@ fun OfficeSelectorScreen(
             }
         }
 
-        if (uiState.selectedOffice != null) {
+        if (uiState.selectedShifts.isNotEmpty()) {
             TextButton(
-                onClick = { onSelected(null) },
+                onClick = { onClearSelections() },
                 modifier = Modifier
                     .height(TdResDimens.dp24)
                     .clip(RoundedCornerShape(8.dp)) // clip to shape
@@ -206,31 +209,15 @@ fun OfficeSelectorScreen(
             items(pagingItems.itemCount) { index ->
 
                 val entity = pagingItems[index];
-                val isSelected = entity == uiState.selectedOffice
+                val isSelected =  uiState.selectedShifts.contains(entity)
                 val bgColor =
                     if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
                         alpha = 0.04f
                     )
+                ShiftSelectorItemWidget(
+                    entity, isSelected, onSelected = { onSelected(entity, it) }
+                )
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(bgColor)
-                        .clickable { onSelected(entity) }
-                        .padding(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(entity?.name ?: "")
-                        if (isSelected) {
-                            Icon(Icons.Default.Check, contentDescription = null)
-                        }
-                    }
-                }
             }
 
             pagingItems.apply {
@@ -239,7 +226,7 @@ fun OfficeSelectorScreen(
                         item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
                     }
 
-                    loadState.refresh is LoadState.Error -> {
+                   /* loadState.refresh is LoadState.Error -> {
                         val error = pagingItems.loadState.refresh as LoadState.Error
                         item {
                             ErrorMessage(
@@ -247,13 +234,13 @@ fun OfficeSelectorScreen(
                                 message = error.error.localizedMessage!!,
                                 onClickRetry = { retry() })
                         }
-                    }
+                    }*/
 
                     loadState.append is LoadState.Loading -> {
                         item { LoadingNextPageItem(modifier = Modifier) }
                     }
 
-                    loadState.append is LoadState.Error -> {
+                    /*loadState.append is LoadState.Error -> {
                         val error = pagingItems.loadState.append as LoadState.Error
                         item {
                             ErrorMessage(
@@ -261,7 +248,7 @@ fun OfficeSelectorScreen(
                                 message = error.error.localizedMessage!!,
                                 onClickRetry = { retry() })
                         }
-                    }
+                    }*/
 //                    else -> {
 //                        item { Spacer(modifier = Modifier) }
 //                    }
@@ -273,48 +260,48 @@ fun OfficeSelectorScreen(
 
 
 
-      /*  uiState.offices.forEach { office ->
-            val isSelected = office == uiState.selectedOffice
-            val bgColor =
-                if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
-                    alpha = 0.04f
-                )
+        /*  uiState.offices.forEach { office ->
+              val isSelected = office == uiState.selectedOffice
+              val bgColor =
+                  if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
+                      alpha = 0.04f
+                  )
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(bgColor)
-                    .clickable { onSelected(office) }
-                    .padding(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(office.name ?: "")
-                    if (isSelected) {
-                        Icon(Icons.Default.Check, contentDescription = null)
-                    }
-                }
-            }
+              Box(
+                  modifier = Modifier
+                      .fillMaxWidth()
+                      .clip(RoundedCornerShape(12.dp))
+                      .background(bgColor)
+                      .clickable { onSelected(office) }
+                      .padding(16.dp)
+              ) {
+                  Row(
+                      modifier = Modifier.fillMaxWidth(),
+                      verticalAlignment = Alignment.CenterVertically,
+                      horizontalArrangement = Arrangement.SpaceBetween
+                  ) {
+                      Text(office.name ?: "")
+                      if (isSelected) {
+                          Icon(Icons.Default.Check, contentDescription = null)
+                      }
+                  }
+              }
 
-            Spacer(modifier = Modifier.height(8.dp))
-        }*/
+              Spacer(modifier = Modifier.height(8.dp))
+          }*/
     }
 
 }
 
 @Preview()
 @Composable
-fun OfficeSelectorScreenPreview() {
+fun ShiftSelectorScreenPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        OfficeSelectorScreen(uiState = OfficeSelectorUiState(
-            selectedOffice = DummyDataOffice.OFFICE
+        ShiftSelectorScreen(uiState = ShiftSelectorUiState(
+            selectedShifts = setOf(DummyDataShift.SHIFTS.first())
         ))
     }
 }

@@ -278,21 +278,21 @@ fun StudentsScreen(
                         item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
                     }
 
-                    loadState.refresh is LoadState.Error -> {
+                    /*loadState.refresh is LoadState.Error -> {
                         val error = pagingItems.loadState.refresh as LoadState.Error
-                       /* item {
+                       *//* item {
                             ErrorMessage(
                                 modifier = Modifier.fillParentMaxSize(),
                                 message = error.error.localizedMessage!!,
                                 onClickRetry = { retry() })
-                        }*/
-                    }
+                        }*//*
+                    }*/
 
                     loadState.append is LoadState.Loading -> {
                         item { LoadingNextPageItem(modifier = Modifier) }
                     }
 
-                    loadState.append is LoadState.Error -> {
+                    /*loadState.append is LoadState.Error -> {
                         val error = pagingItems.loadState.append as LoadState.Error
                         item {
                             ErrorMessage(
@@ -300,7 +300,7 @@ fun StudentsScreen(
                                 message = error.error.localizedMessage!!,
                                 onClickRetry = { retry() })
                         }
-                    }
+                    }*/
 //                    else -> {
 //                        item { Spacer(modifier = Modifier) }
 //                    }

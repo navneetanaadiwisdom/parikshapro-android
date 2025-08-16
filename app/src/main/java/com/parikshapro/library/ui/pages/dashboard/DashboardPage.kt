@@ -36,8 +36,10 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,6 +52,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.parikshapro.library.R
+import com.parikshapro.library.domain.parts.users.states.rememberActiveUserDetails
+import com.parikshapro.library.domain.parts.users.states.rememberActiveUserName
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.NavigationHelper
@@ -59,6 +63,7 @@ import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationIt
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardScaffold
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
+import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.channels.Channel
@@ -126,7 +131,8 @@ fun DashboardPage(
         DashboardScreen(
             snackbarHostState, viewModel.uiState,
             onRouteSelected = { viewModel.onRouteSelected(it) },
-            onClickInstruction = {viewModel.navigateToInstruction()}
+            onClickInstruction = {viewModel.navigateToInstruction()},
+            onClickAccount = {viewModel.navigateToAccount()}
         )
 
         if (viewModel.uiState.isInProgress) {
@@ -159,6 +165,7 @@ fun DashboardScreen(
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
     onClickInstruction: () -> Unit = {},
+    onClickAccount:() -> Unit = {}
     ) {
     val lazyListState = rememberLazyListState()
 
@@ -170,7 +177,9 @@ fun DashboardScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val isInPreview = LocalInspectionMode.current
+    var userDetails by rememberActiveUserDetails()
 
+    var username by rememberActiveUserName()
 
     DashboardScaffold(
         drawerState = drawerState,
@@ -231,6 +240,19 @@ fun DashboardScreen(
                     title = {
 
                         Text("Pariksha Pro")
+                    },
+                    actions = {
+                        StudentAvatarWidget(
+                            modifier = Modifier.padding(horizontal = 12.dp).clickable {
+                                onClickAccount.invoke()
+                            },
+
+
+                            size = 44.dp,
+
+                            photoPath = userDetails?.photoPath,
+                            name = userDetails?.getFullName()?:username
+                        )
                     }
                 )
             },

@@ -223,7 +223,7 @@ fun AccountEditScreen(
             item {
 
                 Box {
-                    if (uiState.userDetailId != null && !uiState.isEditingInfo) {
+                    if (!uiState.isEditingInfo) {
 
                         UserInfoCard(
                             modifier = Modifier
@@ -343,27 +343,27 @@ fun AccountEditScreen(
                     )
                 }*/
 
-                item {
 
-                    Box {
-                        if (!uiState.isRestrictedDocument) {
-                            AccountActionsWidget(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(20.dp),
-                                onForgotPassword = {
-
-                                },
-                                onLogout = {
-
-                                }
-                            )
-                        }
-                    }
-
-                }
             }
+            item {
 
+                Box {
+                    if (!uiState.isRestrictedDocument) {
+                        AccountActionsWidget(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            onForgotPassword = {
+
+                            },
+                            onLogout = {
+
+                            }
+                        )
+                    }
+                }
+
+            }
 
             item {
                 Spacer(Modifier.height(8.dp))

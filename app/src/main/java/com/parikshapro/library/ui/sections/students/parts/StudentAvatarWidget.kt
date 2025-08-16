@@ -33,6 +33,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun StudentAvatarWidget(
+    modifier: Modifier = Modifier,
     photoPath: String? = null,
     name: String? = null,
     size: Dp = 56.dp,
@@ -51,7 +52,7 @@ fun StudentAvatarWidget(
         AsyncImage(
             model = avatarUrl,
             contentDescription = null,
-            modifier = Modifier
+            modifier = modifier
                 .size(size)
                 .clip(shape)
                 .border(
@@ -62,7 +63,7 @@ fun StudentAvatarWidget(
         )
     } else if (name != null && name.isNotBlank()) {
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .size(size)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)),
@@ -76,7 +77,7 @@ fun StudentAvatarWidget(
         }
     } else {
         AsyncImage(
-            modifier = Modifier
+            modifier = modifier
                 .size(size)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)),

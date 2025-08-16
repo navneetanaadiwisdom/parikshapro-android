@@ -20,6 +20,7 @@ import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
+import com.parikshapro.library.ui.pages.account.AccountPage
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.configure.ConfigurePage
 import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
@@ -47,6 +48,7 @@ sealed class NavDirectionsApp(val route: String) {
     object LabsMultiNav : NavDirectionsApp("lab_multi_nav")
     object Splash : NavDirectionsApp("splash_page")
     object Helpbook : NavDirectionsApp("helpbook_page")
+    object Account : NavDirectionsApp("account_page")
     object Auth : NavDirectionsApp("auth")
     object Students : NavDirectionsApp("students")
     object StudentDetails : NavDirectionsApp("student_details/")
@@ -94,6 +96,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         labsGraph(LocalNavigationState.rootNavigation.getNavController)
         composable(NavDirectionsApp.Splash.route) { SplashPage(hiltViewModel(it)) }
         composable(NavDirectionsApp.Helpbook.route) { HelpbookPage(hiltViewModel(it)) }
+        composable(NavDirectionsApp.Account.route) { AccountPage(hiltViewModel(it)) }
 
         composable(NavDirectionsApp.Dashboard.route) { DashboardPage(hiltViewModel(it)) }
 

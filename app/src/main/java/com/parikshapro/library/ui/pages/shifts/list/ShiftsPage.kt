@@ -172,7 +172,7 @@ fun ShiftsScreen(
                             item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
                         }
 
-                        loadState.refresh is LoadState.Error -> {
+                       /* loadState.refresh is LoadState.Error -> {
                             val error = pagingItems.loadState.refresh as LoadState.Error
                             item {
                                 ErrorMessage(
@@ -180,13 +180,13 @@ fun ShiftsScreen(
                                     message = error.error.localizedMessage!!,
                                     onClickRetry = { retry() })
                             }
-                        }
+                        }*/
 
                         loadState.append is LoadState.Loading -> {
                             item { LoadingNextPageItem(modifier = Modifier) }
                         }
 
-                        loadState.append is LoadState.Error -> {
+                        /*loadState.append is LoadState.Error -> {
                             val error = pagingItems.loadState.append as LoadState.Error
                             item {
                                 ErrorMessage(
@@ -194,7 +194,7 @@ fun ShiftsScreen(
                                     message = error.error.localizedMessage!!,
                                     onClickRetry = { retry() })
                             }
-                        }
+                        }*/
 //                    else -> {
 //                        item { Spacer(modifier = Modifier) }
 //                    }

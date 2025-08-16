@@ -68,6 +68,16 @@ class DashboardViewModel @Inject constructor(
         appNavigator.tryNavigateBack<Any?>()
     }
 
+    fun navigateToAccount() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.Account.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateToInstruction() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsApp.Helpbook.route,
