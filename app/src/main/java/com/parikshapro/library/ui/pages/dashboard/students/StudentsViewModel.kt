@@ -16,6 +16,7 @@ import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -36,7 +37,7 @@ import javax.inject.Named
 data class StudentsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
-
+    val filters: StudentFilters = StudentFilters(),
     val searchQuery: String = "",
 //    val search: String = "",
     val isEnabled: Boolean = true,
@@ -103,7 +104,7 @@ class StudentsViewModel @Inject constructor(
 
     }
 
-    fun navigateToPaymentEdit(entity: StudentRM){
+    fun navigateToPaymentEdit(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsApp.PaymentEditForStudent.route}${entity.id}",
             appRoute = UiConstants.AppRoute.ROOT,
@@ -133,13 +134,22 @@ class StudentsViewModel @Inject constructor(
         )
     }
 
+    fun onFiltersChanged(filters: StudentFilters) {
+        viewModelScope.launch {
+            uiState = uiState.copy(
+                filters = filters
+            )
+        }
+
+    }
+
     fun delete(entity: StudentRM) {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
 
             val result = removeStudent(entity)
 //            uiState = uiState.copy(  isUpdated = result!=null)
-            if(result){
+            if (result) {
                 sharedRepository.reloadOffice()
             }
             uiState = uiState.copy(isInProgress = false)
@@ -151,7 +161,6 @@ class StudentsViewModel @Inject constructor(
         uiState = uiState.copy(searchQuery = searchQuery)
         loadPager() // refresh list
     }
-
 
 
     /* ********************************************************************
@@ -169,10 +178,10 @@ class StudentsViewModel @Inject constructor(
         }
     }
 
-    private suspend fun removeStudent(entity: StudentRM):  Boolean{
+    private suspend fun removeStudent(entity: StudentRM): Boolean {
 
-        var result = studentsRepository.delete(entity.id )
-        if(result is DomainResult.Success && result.value){
+        var result = studentsRepository.delete(entity.id)
+        if (result is DomainResult.Success && result.value) {
             return true;
         } else {
             if (result is DomainResult.Failure) {

@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.students.filter
+package com.parikshapro.library.ui.sections.students.filters
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +11,7 @@ import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -19,12 +20,14 @@ import javax.inject.Named
  * Created by Niraj on 16-08-2025
  */
 data class StudentFiltersUiState(
-    val office: OfficeRM? = null,
-    val selectedShifts: List<ShiftRM> = emptyList(),
+//    val office: OfficeRM? = null,
+//    val selectedShifts: List<ShiftRM> = emptyList(),
 //    val dateFilter: DateFilter? = null,
 
+    val studentFilters:StudentFilters = StudentFilters(),
+
     val isShiftSelectorOpen: Boolean = false,
-    val eventDone: StateEventWithContent<Boolean> = consumed()
+    val eventDone: StateEventWithContent<StudentFilters> = consumed()
 )
 
 @HiltViewModel
@@ -35,12 +38,24 @@ class StudentFiltersViewModel @Inject constructor(
     var uiState by mutableStateOf(StudentFiltersUiState())
         private set
 
+    fun setInitialState(initialFilter: StudentFilters) {
+        uiState = uiState.copy(initialFilter.copy())
+    }
+
+    fun onConsumedEventDone() {
+        uiState = uiState.copy(eventDone = consumed())
+    }
+
+    fun onDone(){
+        uiState = uiState.copy(eventDone = triggered(uiState.studentFilters.copy()))
+    }
+
     fun setOffice(office: OfficeRM) {
-        uiState = uiState.copy(office = office)
+        uiState = uiState.copy(uiState.studentFilters.copy(office = office))
     }
 
     fun clearOffice() {
-        uiState = uiState.copy(office = null, selectedShifts = emptyList())
+        uiState = uiState.copy(uiState.studentFilters.copy(office = null, selectedShifts = emptyList()))
     }
 
     fun openShiftSelector() {
@@ -52,16 +67,18 @@ class StudentFiltersViewModel @Inject constructor(
     }
 
     fun setSelectedShifts(shifts: List<ShiftRM>) {
-        uiState = uiState.copy(selectedShifts = shifts, isShiftSelectorOpen = false)
+        uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = shifts), isShiftSelectorOpen = false)
     }
 
     fun removeShift(shift: ShiftRM) {
-        uiState = uiState.copy(selectedShifts = uiState.selectedShifts - shift)
+        uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = uiState.studentFilters.selectedShifts - shift))
     }
 
     fun clearShifts() {
-        uiState = uiState.copy(selectedShifts = emptyList())
+        uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = emptyList()))
     }
+
+
 
     /*fun setDateFilter(dateFilter: DateFilter?) {
         uiState = uiState.copy(dateFilter = dateFilter)

@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.students.filter
+package com.parikshapro.library.ui.sections.students.filters
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -44,8 +43,10 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.shifts.selector.ShiftSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.chips.RemovableChipWidget
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
 
 
@@ -55,12 +56,12 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentFiltersModal(
-    officeId: Int,
-    selectedShifts: List<ShiftRM> = emptyList(),
+    initialFilters: StudentFilters = StudentFilters(),
     isCancelable: Boolean = true,
     dismissTouchOutside: () -> Unit,
 
-    onDone: () -> Unit = {},
+    onApply: (StudentFilters) -> Unit,
+//    onDone: () -> Unit = {},
     viewModel: StudentFiltersViewModel = hiltViewModel()
 ) {
 
@@ -69,24 +70,39 @@ fun StudentFiltersModal(
 
     LaunchedEffect(Unit) {
 //        viewModel.init(officeId, selectedShifts)
+        viewModel.setInitialState(initialFilters)
+    }
+
+    EventEffect(
+        event = viewModel.uiState.eventDone,
+        onConsumed = viewModel::onConsumedEventDone
+    ) {
+        sheetState.hide()
+        onApply(it)
+
+
+    }
+
+    if (viewModel.uiState.isShiftSelectorOpen) {
+        val officeId = viewModel.uiState.studentFilters.office?.id
+        if (officeId != null) {
+            ShiftSelectorModal(
+                officeId = officeId,
+                selectedShifts = viewModel.uiState.studentFilters.selectedShifts,
+                dismissTouchOutside = {
+                    viewModel.closeShiftSelector()
+                },
+                onDone = {}
+            )
+        }
     }
 
 
-    /*if (uiState.isShiftSelectorOpen) {
-        ShiftSelectorBottomSheet(
-            officeId = uiState.office?.id ?: return@ShiftSelectorBottomSheet,
-            initialSelection = uiState.selectedShifts,
-            onClose = { viewModel.closeShiftSelector() },
-            onSubmit = { selected -> viewModel.setSelectedShifts(selected) }
-        )
-    }*/
-
-
     ModalBottomSheet(
-    sheetState = sheetState,
-    onDismissRequest = dismissTouchOutside,
-    shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
-    dragHandle = null,
+        sheetState = sheetState,
+        onDismissRequest = dismissTouchOutside,
+        shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
+        dragHandle = null,
     ) {
 
         Box(Modifier) {
@@ -96,8 +112,9 @@ fun StudentFiltersModal(
                 onClickSubmit = {
                     scope.launch {
                         sheetState.hide()
+                        viewModel.onDone()
 
-                        onDone()
+//                        onDone()
                     }
 
 
@@ -121,12 +138,12 @@ fun StudentFiltersModal(
 fun StudentFiltersScreen(
 //    modifier: Modifier = Modifier.widthIn(max = 264.dp),
     uiState: StudentFiltersUiState,
-    onOfficeClick: () -> Unit ={},
-    onClearOffice: () -> Unit ={},
+    onOfficeClick: () -> Unit = {},
+    onClearOffice: () -> Unit = {},
     onShiftClick: () -> Unit = {},
-    onClearShifts: () -> Unit ={},
-    onRemoveShift: (ShiftRM) -> Unit ={},
-    onDateClick: () -> Unit= {},
+    onClearShifts: () -> Unit = {},
+    onRemoveShift: (ShiftRM) -> Unit = {},
+    onDateClick: () -> Unit = {},
     onDone: () -> Unit = {},
     onClickSubmit: () -> Unit = {},
 //    clearSelection: () -> Unit = {},
@@ -146,7 +163,11 @@ fun StudentFiltersScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Select Shift", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                "Select Shift",
+                style = TdResTextStyles.h5,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             TextButton(onClick = {
                 onClickSubmit()
 //                scope.launch { sheetState.hide(); onDone() }
@@ -162,7 +183,7 @@ fun StudentFiltersScreen(
             }
         }
 
-        if (uiState.selectedShifts.isNotEmpty()) {
+        if (uiState.studentFilters.selectedShifts.isNotEmpty()) {
             TextButton(
                 onClick = { /*onClearSelections()*/ },
                 modifier = Modifier
@@ -191,15 +212,15 @@ fun StudentFiltersScreen(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(uiState.office?.name ?: "Select Office")
-            if (uiState.office != null) {
+            Text(uiState.studentFilters.office?.name ?: "Select Office")
+            if (uiState.studentFilters.office != null) {
                 TextButton(onClick = onClearOffice) { Text("Clear") }
             }
         }
 
         // Shift
         Text("Shift", style = MaterialTheme.typography.bodyMedium)
-        if (uiState.selectedShifts.isEmpty()) {
+        if (uiState.studentFilters.selectedShifts.isEmpty()) {
             Button(onClick = onShiftClick) {
                 Text("Add Shift")
             }
@@ -208,7 +229,7 @@ fun StudentFiltersScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(vertical = 8.dp)
             ) {
-                uiState.selectedShifts.forEach { shift ->
+                uiState.studentFilters.selectedShifts.forEach { shift ->
                     RemovableChipWidget(
                         modifier = Modifier.height(40.dp),
                         onClick = { onRemoveShift(shift) },
@@ -224,10 +245,6 @@ fun StudentFiltersScreen(
         Button(onClick = onDateClick) {
             Text(uiState.dateFilter?.label ?: "For")
         }*/
-
-
-
-
 
 
         /*  uiState.offices.forEach { office ->
@@ -270,8 +287,13 @@ fun StudentFiltersScreenPreview() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        StudentFiltersScreen(uiState = StudentFiltersUiState(
-            selectedShifts = listOf(DummyDataShift.SHIFTS.first())
-        ))
+        StudentFiltersScreen(
+            uiState = StudentFiltersUiState(
+                studentFilters = StudentFilters(
+                    selectedShifts = listOf(DummyDataShift.SHIFTS.first())
+
+                )
+            )
+        )
     }
 }

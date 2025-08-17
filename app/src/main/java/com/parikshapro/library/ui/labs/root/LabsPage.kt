@@ -39,6 +39,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.FilterIconBadgeWidget
 import timber.log.Timber
 
 /**
@@ -333,6 +334,8 @@ fun LabsScreen(
             }*/
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
 
+            FilterIconBadgeWidget(
+                modifier = Modifier.align(Alignment.CenterHorizontally),8)
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(

@@ -30,6 +30,8 @@ fun SearchInputWidget(
     modifier: Modifier = Modifier, query: String = "",
     hint: String = "type ..",
     onQueryChange: (String) -> Unit = {},
+    trailingIcon: @Composable (() -> Unit)? = null
+//    badge:
 ) {
 
     OutlinedTextField(
@@ -52,7 +54,6 @@ fun SearchInputWidget(
         },
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedContainerColor =  MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-
             focusedContainerColor =  MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
             unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
             focusedBorderColor = MaterialTheme.colorScheme.primary
@@ -60,7 +61,10 @@ fun SearchInputWidget(
         modifier = modifier
             .height(56.dp),
         shape = RoundedCornerShape(24.dp),
-        singleLine = true
+        singleLine = true,
+        trailingIcon= {
+            trailingIcon?.invoke()
+        }
     )
 }
 

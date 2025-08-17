@@ -45,6 +45,8 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
+import com.parikshapro.library.ui.sections.students.filters.StudentFilterWidget
+import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
@@ -149,6 +151,10 @@ fun StudentsPage(
             onSearch = {
                 viewModel.onSearchQueryChanged(it)
             },
+            onFiltersChanged=  {
+                viewModel.onFiltersChanged(it)// -> Unit =
+
+            },
             onAddOffice = {
                 viewModel.navigateToAddOffice()
             }
@@ -189,14 +195,17 @@ fun StudentsScreen(
         0.dp
     ),
     pagingStateFlow: MutableStateFlow<PagingData<StudentRM>> = MutableStateFlow(value = PagingData.empty()),
+
     onSearch: (String) -> Unit = {},
+    onFiltersChanged: (StudentFilters) -> Unit = {},
     onDetail: (StudentRM) -> Unit = {},
     onAdd: () -> Unit = {},
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {},
     onSeatAllocation: (StudentRM) -> Unit = {},
     onPaymentEdit: (StudentRM) -> Unit = {},
-    onAddOffice: ()-> Unit = {}
+    onAddOffice: ()-> Unit = {},
+
 
 ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
@@ -230,6 +239,14 @@ fun StudentsScreen(
                     Modifier.weight(1f),
                     hint = "Type name ..",
                     onQueryChange = onSearch,
+                    trailingIcon = {
+                        StudentFilterWidget(
+                            modifier = Modifier,
+                            filters = uiState.filters,
+                            onFiltersChanged = {}
+
+                        )
+                    },
 
                     query = uiState.searchQuery
                 )
