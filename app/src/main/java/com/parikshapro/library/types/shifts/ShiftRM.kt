@@ -22,7 +22,7 @@ data class ShiftRM(
     fun getTimeRange(): String {
 //        val name = shiftName ?: ""
         val timeRange = if (!startTime.isNullOrBlank() && !endTime.isNullOrBlank()) {
-            " ($startTime - $endTime)"
+            "$startTime - $endTime"
         } else {
             ""
         }

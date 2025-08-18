@@ -24,8 +24,9 @@ data class StudentFiltersUiState(
 //    val selectedShifts: List<ShiftRM> = emptyList(),
 //    val dateFilter: DateFilter? = null,
 
-    val studentFilters:StudentFilters = StudentFilters(),
+    val studentFilters: StudentFilters = StudentFilters(),
 
+    val isOfficeSelectorOpen: Boolean = false,
     val isShiftSelectorOpen: Boolean = false,
     val eventDone: StateEventWithContent<StudentFilters> = consumed()
 )
@@ -46,7 +47,7 @@ class StudentFiltersViewModel @Inject constructor(
         uiState = uiState.copy(eventDone = consumed())
     }
 
-    fun onDone(){
+    fun onDone() {
         uiState = uiState.copy(eventDone = triggered(uiState.studentFilters.copy()))
     }
 
@@ -55,8 +56,18 @@ class StudentFiltersViewModel @Inject constructor(
     }
 
     fun clearOffice() {
-        uiState = uiState.copy(uiState.studentFilters.copy(office = null, selectedShifts = emptyList()))
+        uiState =
+            uiState.copy(uiState.studentFilters.copy(office = null, selectedShifts = emptyList()))
     }
+
+    fun openOfficeSelector() {
+        uiState = uiState.copy(isOfficeSelectorOpen = true)
+    }
+
+    fun closeOfficeSelector() {
+        uiState = uiState.copy(isOfficeSelectorOpen = false)
+    }
+
 
     fun openShiftSelector() {
         uiState = uiState.copy(isShiftSelectorOpen = true)
@@ -67,17 +78,23 @@ class StudentFiltersViewModel @Inject constructor(
     }
 
     fun setSelectedShifts(shifts: List<ShiftRM>) {
-        uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = shifts), isShiftSelectorOpen = false)
+        uiState = uiState.copy(
+            uiState.studentFilters.copy(selectedShifts = shifts),
+            isShiftSelectorOpen = false
+        )
     }
 
     fun removeShift(shift: ShiftRM) {
-        uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = uiState.studentFilters.selectedShifts - shift))
+        uiState =
+            uiState.copy(
+                uiState.studentFilters
+                    .copy(selectedShifts = uiState.studentFilters.selectedShifts - shift)
+            )
     }
 
     fun clearShifts() {
         uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = emptyList()))
     }
-
 
 
     /*fun setDateFilter(dateFilter: DateFilter?) {

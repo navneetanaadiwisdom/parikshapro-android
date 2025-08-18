@@ -143,7 +143,7 @@ fun StudentSeatAllocationCard(
                 ) {
                     shifts.forEach { shift ->
                         Text(
-                            text = "${shift.shiftName} ${shift.getTimeRange()}",
+                            text = "${shift.shiftName} (${shift.getTimeRange()})",
 
 //                            text = "${shift.startTime} – ${shift.endTime}",
                             modifier = Modifier

@@ -222,7 +222,7 @@ fun StudentItem(
 
                             InfoRow(
                                 label = "Shift",
-                                value = shifts.joinToString(", ") { shift -> "${shift.shiftName} ${shift.getTimeRange()}" }
+                                value = shifts.joinToString(", ") { shift -> "${shift.shiftName} (${shift.getTimeRange()})" }
                             )
 
 /*                            Row {

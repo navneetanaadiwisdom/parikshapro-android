@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,9 +44,12 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.shifts.selector.ShiftSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
 import com.parikshapro.library.ui.widgets.chips.RemovableChipWidget
+import com.parikshapro.library.ui.widgets.filters.FiltersButtonWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
 
@@ -97,6 +101,19 @@ fun StudentFiltersModal(
         }
     }
 
+    if (viewModel.uiState.isOfficeSelectorOpen) {
+        val office = viewModel.uiState.studentFilters.office
+        OfficeSelectorModal(
+            selectedOffice = office,
+
+            dismissTouchOutside = {
+                viewModel.closeShiftSelector()
+            },
+            onDone = {}
+        )
+
+    }
+
 
     ModalBottomSheet(
         sheetState = sheetState,
@@ -139,6 +156,7 @@ fun StudentFiltersScreen(
 //    modifier: Modifier = Modifier.widthIn(max = 264.dp),
     uiState: StudentFiltersUiState,
     onOfficeClick: () -> Unit = {},
+    onSelectOffice: () -> Unit = {},
     onClearOffice: () -> Unit = {},
     onShiftClick: () -> Unit = {},
     onClearShifts: () -> Unit = {},
@@ -154,17 +172,19 @@ fun StudentFiltersScreen(
     Column(
         modifier = Modifier
             .fillMaxHeight(0.85f)
-            .padding(TdResDimens.dp16), verticalArrangement = Arrangement.spacedBy(
-            TdResDimens.dp16
+            .padding(TdResDimens.dp16),
+        verticalArrangement = Arrangement.spacedBy(
+            TdResDimens.dp20
         )
     ) {
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Select Shift",
+                "Active Filters",
                 style = TdResTextStyles.h5,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -183,62 +203,105 @@ fun StudentFiltersScreen(
             }
         }
 
-        if (uiState.studentFilters.selectedShifts.isNotEmpty()) {
-            TextButton(
-                onClick = { /*onClearSelections()*/ },
-                modifier = Modifier
-                    .height(TdResDimens.dp24)
-                    .clip(RoundedCornerShape(8.dp)) // clip to shape
-                    .background(Color.Black.copy(alpha = 0.02f))
-                    .padding(horizontal = 0.dp, vertical = 0.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.primary
-                ),
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_if_broom),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text("Clear", style = TdResTextStyles.buttonSmall)
-            }
-        }
 
-
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                TdResDimens.dp6
+            )
         ) {
-            Text(uiState.studentFilters.office?.name ?: "Select Office")
-            if (uiState.studentFilters.office != null) {
-                TextButton(onClick = onClearOffice) { Text("Clear") }
-            }
-        }
-
-        // Shift
-        Text("Shift", style = MaterialTheme.typography.bodyMedium)
-        if (uiState.studentFilters.selectedShifts.isEmpty()) {
-            Button(onClick = onShiftClick) {
-                Text("Add Shift")
-            }
-        } else {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                uiState.studentFilters.selectedShifts.forEach { shift ->
-                    RemovableChipWidget(
-                        modifier = Modifier.height(40.dp),
-                        onClick = { onRemoveShift(shift) },
-                        label = shift.getTimeRange()
-                    )
+                Text(
+                    "Office",
+                    style = TdResTextStyles.h6,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (uiState.studentFilters.office != null) {
+                    MiniButtonWidget(
+                        label = "Clear"
+                    ) {
+                        onClearOffice.invoke()
+                    }
                 }
             }
-            TextButton(onClick = onClearShifts) { Text("Clear") }
+
+            FiltersButtonWidget(
+                modifier = Modifier.fillMaxWidth(),
+                defaultLabel = "Select an office",
+                color = if (uiState.studentFilters.office != null) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.primary,
+                selectedLabel = uiState.studentFilters.office?.name,
+            )
         }
+
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                TdResDimens.dp6
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Shift",
+                    style = TdResTextStyles.h6,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (uiState.studentFilters.office != null) {
+                    MiniButtonWidget(
+                        label = "Clear"
+                    ) {
+                        onClearOffice.invoke()
+                    }
+                }
+            }
+
+            FlowRow(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FiltersButtonWidget(
+                    modifier = if (uiState.studentFilters.selectedShifts.isNotEmpty()) {
+                        Modifier
+                    } else {
+                        Modifier.fillMaxWidth()
+                    },
+                    defaultLabel = "Add Shift",
+                    color = if (uiState.studentFilters.office != null) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.primary,
+                    selectedLabel = uiState.studentFilters.office?.name,
+                )
+                uiState.studentFilters.selectedShifts.forEach { shift ->
+
+                    FiltersButtonWidget(
+                        modifier =
+                            Modifier
+                        ,
+                        isClearable = true,
+                        defaultLabel = "",
+                        selectedLabel = shift.getTimeRange(),
+                    )
+
+                }
+
+            }
+
+
+        }
+
+
+
+
+
+
+
+
 
         /*// Date
         Text("Date", style = MaterialTheme.typography.bodyMedium)
