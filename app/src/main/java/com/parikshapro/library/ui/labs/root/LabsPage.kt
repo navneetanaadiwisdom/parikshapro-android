@@ -37,6 +37,7 @@ import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
+import com.parikshapro.library.ui.sections.students.filters.StudentFiltersModal
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.FilterIconBadgeWidget
@@ -141,6 +142,9 @@ fun LabsScreen(
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
     var showStudentSelectorModal by remember { mutableStateOf(false) }
 
+
+    var showStudentFilterModal by remember { mutableStateOf(false) }
+
     if (showOfficeSelectorModal) {
         OfficeSelectorModal(
             dismissTouchOutside = {
@@ -167,6 +171,21 @@ fun LabsScreen(
             onDone = {
 
                 showStudentSelectorModal = false
+            }
+        )
+    }
+
+    if (showStudentFilterModal) {
+        StudentFiltersModal(
+            dismissTouchOutside = {
+                Timber.d("Dismiss called")
+                showStudentFilterModal = false
+//                    showSearchFriendsDialog =false
+            },
+
+            onApply = {
+
+                showStudentFilterModal = false
             }
         )
     }
@@ -386,6 +405,18 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Logout")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    showStudentFilterModal = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Student Filter")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

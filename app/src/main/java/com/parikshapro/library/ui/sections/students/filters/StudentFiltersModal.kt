@@ -39,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResColors
@@ -96,7 +97,10 @@ fun StudentFiltersModal(
                 dismissTouchOutside = {
                     viewModel.closeShiftSelector()
                 },
-                onDone = {}
+                onDone = {
+                    viewModel.closeShiftSelector()
+                    viewModel.setSelectedShifts(it)
+                }
             )
         }
     }
@@ -106,10 +110,16 @@ fun StudentFiltersModal(
         OfficeSelectorModal(
             selectedOffice = office,
 
+            isGlobal= false,
             dismissTouchOutside = {
-                viewModel.closeShiftSelector()
+                viewModel.closeOfficeSelector()
             },
-            onDone = {}
+            onDone = {
+
+                viewModel.closeOfficeSelector()
+                viewModel.setOffice(it)
+
+            }
         )
 
     }
@@ -125,16 +135,26 @@ fun StudentFiltersModal(
         Box(Modifier) {
             StudentFiltersScreen(
                 uiState = viewModel.uiState,
-
+                onClearShifts = {
+                    viewModel.clearShifts()
+                },
+                onSelectShifts = {
+                    viewModel.openShiftSelector()
+                },
+                onRemoveShift = {
+                    viewModel.removeShift(it)
+                },
+                onSelectOffice = {
+                    viewModel.openOfficeSelector()
+                },
+                onClearOffice = {
+                    viewModel.clearOffice()
+                },
                 onClickSubmit = {
                     scope.launch {
                         sheetState.hide()
                         viewModel.onDone()
-
-//                        onDone()
                     }
-
-
                 }
 
 //                leadersStateFlow = viewModel.pagingDataState,
@@ -155,14 +175,12 @@ fun StudentFiltersModal(
 fun StudentFiltersScreen(
 //    modifier: Modifier = Modifier.widthIn(max = 264.dp),
     uiState: StudentFiltersUiState,
-    onOfficeClick: () -> Unit = {},
     onSelectOffice: () -> Unit = {},
     onClearOffice: () -> Unit = {},
-    onShiftClick: () -> Unit = {},
+    onSelectShifts: () -> Unit = {},
     onClearShifts: () -> Unit = {},
     onRemoveShift: (ShiftRM) -> Unit = {},
     onDateClick: () -> Unit = {},
-    onDone: () -> Unit = {},
     onClickSubmit: () -> Unit = {},
 //    clearSelection: () -> Unit = {},
 ) {
@@ -174,7 +192,7 @@ fun StudentFiltersScreen(
             .fillMaxHeight(0.85f)
             .padding(TdResDimens.dp16),
         verticalArrangement = Arrangement.spacedBy(
-            TdResDimens.dp20
+            TdResDimens.dp24
         )
     ) {
 
@@ -216,6 +234,7 @@ fun StudentFiltersScreen(
             ) {
                 Text(
                     "Office",
+                    modifier = Modifier.padding(start = 8.dp),
                     style = TdResTextStyles.h6,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -234,73 +253,72 @@ fun StudentFiltersScreen(
                 color = if (uiState.studentFilters.office != null) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.primary,
                 selectedLabel = uiState.studentFilters.office?.name,
-            )
+            ){
+                onSelectOffice.invoke()
+            }
         }
+        if (uiState.studentFilters.office != null) {
 
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(
-                TdResDimens.dp6
-            )
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Shift",
-                    style = TdResTextStyles.h6,
-                    color = MaterialTheme.colorScheme.onSurface
+            Column(
+                verticalArrangement = Arrangement.spacedBy(
+                    TdResDimens.dp6
                 )
-                if (uiState.studentFilters.office != null) {
-                    MiniButtonWidget(
-                        label = "Clear"
-                    ) {
-                        onClearOffice.invoke()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Shift",
+                        modifier = Modifier.padding(start = 8.dp),
+                        style = TdResTextStyles.h6,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (uiState.studentFilters.selectedShifts.isNotEmpty()) {
+                        MiniButtonWidget(
+                            label = "Clear"
+                        ) {
+                            onClearShifts.invoke()
+                        }
                     }
                 }
-            }
 
-            FlowRow(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                FiltersButtonWidget(
-                    modifier = if (uiState.studentFilters.selectedShifts.isNotEmpty()) {
-                        Modifier
-                    } else {
-                        Modifier.fillMaxWidth()
-                    },
-                    defaultLabel = "Add Shift",
-                    color = if (uiState.studentFilters.office != null) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.primary,
-                    selectedLabel = uiState.studentFilters.office?.name,
-                )
-                uiState.studentFilters.selectedShifts.forEach { shift ->
-
+                FlowRow(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     FiltersButtonWidget(
-                        modifier =
+                        modifier = if (uiState.studentFilters.selectedShifts.isNotEmpty()) {
                             Modifier
-                        ,
-                        isClearable = true,
-                        defaultLabel = "",
-                        selectedLabel = shift.getTimeRange(),
-                    )
+                        } else {
+                            Modifier.fillMaxWidth()
+                        },
+                        defaultLabel = "Add Shift",
+                        color = if (uiState.studentFilters.selectedShifts.isNotEmpty()) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.primary,
+                    ) {
+                        onSelectShifts.invoke()
+                    }
+                    uiState.studentFilters.selectedShifts.forEach { shift ->
+
+                        FiltersButtonWidget(
+                            modifier =
+                                Modifier,
+                            isClearable = true,
+                            defaultLabel = "",
+                            selectedLabel = shift.getTimeRange(),
+                        ) {
+                            onRemoveShift.invoke(shift)
+                        }
+
+                    }
 
                 }
 
+
             }
-
-
         }
-
-
-
-
-
-
-
 
 
         /*// Date
@@ -353,6 +371,7 @@ fun StudentFiltersScreenPreview() {
         StudentFiltersScreen(
             uiState = StudentFiltersUiState(
                 studentFilters = StudentFilters(
+                    office = DummyDataOffice.OFFICE,
                     selectedShifts = listOf(DummyDataShift.SHIFTS.first())
 
                 )

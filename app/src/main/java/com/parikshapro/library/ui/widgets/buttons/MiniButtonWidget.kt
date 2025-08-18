@@ -47,7 +47,7 @@ fun MiniButtonWidget(
     onClick: () -> Unit = {},
 ) {
     TextButton(
-        onClick = { /*onClearSelections()*/ },
+        onClick = {onClick() },
         modifier = modifier
             .height(TdResDimens.dp24)
             .clip(RoundedCornerShape(8.dp)) // clip to shape

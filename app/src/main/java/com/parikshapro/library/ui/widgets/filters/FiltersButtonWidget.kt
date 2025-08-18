@@ -60,7 +60,7 @@ fun FiltersButtonWidget(
             .clip(RoundedCornerShape(12.dp))
             .background(
                 color.copy(
-                    alpha = 0.04f
+                    alpha = 0.08f
                 )
             )
             .clickable {

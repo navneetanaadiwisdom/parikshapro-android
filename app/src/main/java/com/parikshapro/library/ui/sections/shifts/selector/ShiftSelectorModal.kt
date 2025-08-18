@@ -56,6 +56,7 @@ import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -71,7 +72,7 @@ fun ShiftSelectorModal(
     isCancelable: Boolean = true,
     dismissTouchOutside: () -> Unit,
 
-    onDone: () -> Unit = {},
+    onDone: (List<ShiftRM>) -> Unit = {},
     viewModel: ShiftSelectorViewModel = hiltViewModel()
 ) {
 
@@ -81,6 +82,17 @@ fun ShiftSelectorModal(
     LaunchedEffect(Unit) {
         viewModel.init(officeId, selectedShifts)
     }
+
+    EventEffect(
+        event = viewModel.uiState.eventCompleted,
+        onConsumed = viewModel::onConsumedEventCompleted
+    ) {
+        sheetState.hide()
+        onDone(it)
+
+
+    }
+
     ModalBottomSheet(
     sheetState = sheetState,
     onDismissRequest = dismissTouchOutside,
@@ -105,9 +117,10 @@ fun ShiftSelectorModal(
                 },
                 onClickSubmit = {
                     scope.launch {
-                        sheetState.hide()
+                       /* sheetState.hide()
 
-                        onDone()
+                        onDone()*/
+                        viewModel.triggerEventComplete()
                     }
 
 

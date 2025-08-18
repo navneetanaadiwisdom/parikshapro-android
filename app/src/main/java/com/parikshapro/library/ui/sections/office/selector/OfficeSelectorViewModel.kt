@@ -36,7 +36,7 @@ data class OfficeSelectorUiState(
     val selectedOffice: OfficeRM? = null,
     val offices: List<OfficeRM> = listOf<OfficeRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
-    val eventCompleted: StateEventWithContent<Boolean> = consumed(),
+    val eventCompleted: StateEventWithContent<OfficeRM?> = consumed(),
 )
 
 @HiltViewModel
@@ -60,20 +60,18 @@ class OfficeSelectorViewModel @Inject constructor(
     private var globalListenJob: Job? = null
 
 
+    fun init(isGlobal: Boolean, selectedOffice: OfficeRM? = null) {
+        uiState = uiState.copy(isGlobal = isGlobal)
 
-    fun init(isGlobal: Boolean, selectedOffice: OfficeRM?= null){
-        if(uiState.isGlobal!= isGlobal) {
-            uiState = uiState.copy(isGlobal=isGlobal)
+        if (isGlobal) {
+            listenGlobal()
 
-            if(isGlobal){
-                listenGlobal()
-
-            }else {
-                uiState = uiState.copy(selectedOffice= selectedOffice)
-            }
-
-                loadStates()
+        } else {
+            uiState = uiState.copy(selectedOffice = selectedOffice)
         }
+
+        loadStates()
+        
     }
 
 
@@ -85,47 +83,47 @@ class OfficeSelectorViewModel @Inject constructor(
     fun loadStates() {
         viewModelScope.launch {
             // loadOffice()
+            Timber.d("loadStates: loadPager")
             loadPager()
         }
     }
 
-    fun listenGlobal(){
+    fun listenGlobal() {
         globalListenJob?.cancel()
-        globalListenJob =null
+        globalListenJob = null
         globalListenJob = viewModelScope.launch {
             sharedRepository.selectedOfficeFlow.collect { result ->
-
-
                 uiState = uiState.copy(
                     selectedOffice = result
                 )
-
 
                 Timber.d("Office 1: .......... $result")
             }
         }
     }
 
-   /* private fun updateOffices(offices: List<OfficeRM>) {
-        uiState = uiState.copy(
-            offices = offices
-        )
-    }*/
+    /* private fun updateOffices(offices: List<OfficeRM>) {
+         uiState = uiState.copy(
+             offices = offices
+         )
+     }*/
 
     fun onSelected(office: OfficeRM?) {
         viewModelScope.launch {
-            if(uiState.isGlobal && office!=null) {
+            if (uiState.isGlobal && office != null) {
                 sharedRepository.setOfficeSelected(office)
-            }else{
-                uiState = uiState.copy(
-                    selectedOffice = office
-                )
             }
+            uiState = uiState.copy(
+                selectedOffice = office,
+                eventCompleted = triggered(office)
+            )
         }
 
     }
 
-
+    fun onConsumedEventCompleted() {
+        uiState = uiState.copy(eventCompleted = consumed())
+    }
     /* ********************************************************************
      *                              Domain
      */
@@ -141,24 +139,24 @@ class OfficeSelectorViewModel @Inject constructor(
         }
     }
 
-  /*  private suspend fun loadOffice() {
-        var result = officeRepository.getPreloadedList()
+    /*  private suspend fun loadOffice() {
+          var result = officeRepository.getPreloadedList()
 
-        if (result is DomainResult.Success) {
-            Timber.d("validateTenant: ${result.value}")
-            updateOffices(offices = result.value)
-//            return true
+          if (result is DomainResult.Success) {
+              Timber.d("validateTenant: ${result.value}")
+              updateOffices(offices = result.value)
+  //            return true
 
-        } else {
-            if (result is DomainResult.Failure) {
+          } else {
+              if (result is DomainResult.Failure) {
 
-                result.throwable?.printStackTrace()
-//                uiState.eventSnackbar
-                result.throwable?.message?.let { triggerEventSnackbar(it) }
-            }
-        }
+                  result.throwable?.printStackTrace()
+  //                uiState.eventSnackbar
+                  result.throwable?.message?.let { triggerEventSnackbar(it) }
+              }
+          }
 
-    }*/
+      }*/
 
     /*  *********************************************************
      *

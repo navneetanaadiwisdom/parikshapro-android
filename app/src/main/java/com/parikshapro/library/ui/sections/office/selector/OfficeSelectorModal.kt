@@ -53,6 +53,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -69,7 +70,7 @@ fun OfficeSelectorModal(
     isCancelable: Boolean = true,
     dismissTouchOutside: () -> Unit,
 
-    onDone: () -> Unit = {},
+    onDone: (OfficeRM?) -> Unit = {},
     viewModel: OfficeSelectorViewModel = hiltViewModel()
 ) {
 
@@ -78,6 +79,17 @@ fun OfficeSelectorModal(
 
     LaunchedEffect(Unit) {
         viewModel.init(isGlobal, selectedOffice)
+    }
+
+//    onConsumedEventCompleted
+    EventEffect(
+        event = viewModel.uiState.eventCompleted,
+        onConsumed = viewModel::onConsumedEventCompleted
+    ) {
+        sheetState.hide()
+        onDone(it)
+
+
     }
     ModalBottomSheet(
         sheetState = sheetState,
@@ -90,6 +102,7 @@ fun OfficeSelectorModal(
             OfficeSelectorScreen(
                 uiState = viewModel.uiState,
                 pagingStateFlow = viewModel.pagingDataState,
+
 //                dismissTouchOutside,
 //                onLanguageSelected = {
 //                    viewModel.bLanguageChange(it)
@@ -99,9 +112,10 @@ fun OfficeSelectorModal(
                 },
                 onClickSubmit = {
                     scope.launch {
-                        sheetState.hide()
+                        /*sheetState.hide()
 
-                        onDone()
+                        onDone()*/
+                        dismissTouchOutside?.invoke()
                     }
 
 

@@ -37,7 +37,7 @@ data class ShiftSelectorUiState(
     val selectedShifts: Set<ShiftRM> = emptySet(),
 //    val shifts: List<ShiftRM> = listOf<ShiftRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
-    val eventCompleted: StateEventWithContent<Boolean> = consumed(),
+    val eventCompleted: StateEventWithContent<List<ShiftRM>> = consumed(),
 )
 
 @HiltViewModel
@@ -110,6 +110,14 @@ class ShiftSelectorViewModel @Inject constructor(
 
         }
 
+    }
+
+    fun triggerEventComplete() {
+        uiState = uiState.copy(eventCompleted = triggered(uiState.selectedShifts.toList()))
+    }
+
+    fun onConsumedEventCompleted() {
+        uiState = uiState.copy(eventCompleted = consumed())
     }
 
 

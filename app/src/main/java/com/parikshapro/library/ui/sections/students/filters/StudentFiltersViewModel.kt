@@ -51,8 +51,16 @@ class StudentFiltersViewModel @Inject constructor(
         uiState = uiState.copy(eventDone = triggered(uiState.studentFilters.copy()))
     }
 
-    fun setOffice(office: OfficeRM) {
-        uiState = uiState.copy(uiState.studentFilters.copy(office = office))
+    fun setOffice(office: OfficeRM?) {
+
+        if (office?.id != uiState.studentFilters.office?.id) {
+            uiState = uiState.copy(
+                uiState.studentFilters.copy(
+                    office = office,
+                    selectedShifts = emptyList()
+                )
+            )
+        }
     }
 
     fun clearOffice() {
