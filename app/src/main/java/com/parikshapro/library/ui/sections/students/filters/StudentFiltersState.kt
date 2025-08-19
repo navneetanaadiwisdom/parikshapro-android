@@ -11,4 +11,20 @@ data class StudentFilters(
     val office: OfficeRM? = null,
     val selectedShifts: List<ShiftRM> = emptyList(),
 ) {
+    fun isSame(filters: StudentFilters): Boolean {
+        val sameOffice = this.office?.id == filters.office?.id
+
+        val thisShiftIds = this.selectedShifts.map { it.id }.sorted()
+        val otherShiftIds = filters.selectedShifts.map { it.id }.sorted()
+        val sameShifts = thisShiftIds == otherShiftIds
+
+        return sameOffice && sameShifts
+    }
+
+    fun getShiftIds(): String? {
+        if(selectedShifts.isEmpty()){
+            return null
+        }
+       return  selectedShifts.map { it.id }.joinToString(",")
+    }
 }

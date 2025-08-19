@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.SnackbarHostState
@@ -46,7 +48,8 @@ fun FiltersButtonWidget(
     isDropdownAction: Boolean = false,
     isClearable: Boolean = false,
     disabled: Boolean = false,
-    onClick: () -> Unit = {}
+    onClickRemove: () -> Unit = {},
+    onClick: () -> Unit = {},
 ) {
 
     val tint =
@@ -67,8 +70,8 @@ fun FiltersButtonWidget(
                 if (!disabled) {
                     onClick()
                 }
-            }
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            }.defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
         /*Checkbox(
             checked = isSelected,
@@ -88,12 +91,21 @@ fun FiltersButtonWidget(
 
         if(isClearable && selectedLabel!=null){
 
-            Icon(
-                painterResource(R.drawable.ic_if_cancel),
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(18.dp)
-            )
+            IconButton(
+                modifier = Modifier
+                    .size(32.dp) // adjust size as needed
+                    .padding(all = 0.dp),
+                onClick = {
+                    onClickRemove.invoke()
+                }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_if_cancel),
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         } else
 
         if (selectedLabel != null) {

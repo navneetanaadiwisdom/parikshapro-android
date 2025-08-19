@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -28,7 +29,8 @@ data class StudentFiltersUiState(
 
     val isOfficeSelectorOpen: Boolean = false,
     val isShiftSelectorOpen: Boolean = false,
-    val eventDone: StateEventWithContent<StudentFilters> = consumed()
+//    val eventDone: StateEventWithContent<StudentFilters> = consumed(),
+    val eventCompleted: StateEventWithContent<StudentFilters> = consumed(),
 )
 
 @HiltViewModel
@@ -43,13 +45,13 @@ class StudentFiltersViewModel @Inject constructor(
         uiState = uiState.copy(initialFilter.copy())
     }
 
-    fun onConsumedEventDone() {
+    /*fun onConsumedEventDone() {
         uiState = uiState.copy(eventDone = consumed())
     }
 
     fun onDone() {
         uiState = uiState.copy(eventDone = triggered(uiState.studentFilters.copy()))
-    }
+    }*/
 
     fun setOffice(office: OfficeRM?) {
 
@@ -78,6 +80,8 @@ class StudentFiltersViewModel @Inject constructor(
 
 
     fun openShiftSelector() {
+
+        Timber.d("openShiftSelector: ${uiState.studentFilters.selectedShifts.size}")
         uiState = uiState.copy(isShiftSelectorOpen = true)
     }
 
@@ -102,6 +106,15 @@ class StudentFiltersViewModel @Inject constructor(
 
     fun clearShifts() {
         uiState = uiState.copy(uiState.studentFilters.copy(selectedShifts = emptyList()))
+    }
+
+
+    fun triggerEventComplete() {
+        uiState = uiState.copy(eventCompleted = triggered(uiState.studentFilters))
+    }
+
+    fun onConsumedEventCompleted() {
+        uiState = uiState.copy(eventCompleted = consumed())
     }
 
 

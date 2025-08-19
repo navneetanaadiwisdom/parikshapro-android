@@ -73,10 +73,10 @@ class ShiftSelectorViewModel @Inject constructor(
     }
 
     fun init(officeId: Int, selectedShifts: List<ShiftRM> = emptyList()) {
-        if (uiState.officeId != officeId) {
-            uiState = uiState.copy(officeId = officeId, selectedShifts = selectedShifts.toSet())
-            loadStates()
-        }
+//        if (uiState.officeId != officeId) {
+        uiState = uiState.copy(officeId = officeId, selectedShifts = selectedShifts.toSet())
+        loadStates()
+//        }
     }
 
 
@@ -99,13 +99,13 @@ class ShiftSelectorViewModel @Inject constructor(
     }
 
     fun onSelected(shift: ShiftRM?, isSelected: Boolean) {
-        if(shift==null){
+        if (shift == null) {
             return
         }
 
-        uiState = if(isSelected) {
+        uiState = if (isSelected) {
             uiState.copy(selectedShifts = uiState.selectedShifts.plus(shift))
-        }else {
+        } else {
             uiState.copy(selectedShifts = uiState.selectedShifts.minus(shift))
 
         }

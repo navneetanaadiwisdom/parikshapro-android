@@ -79,8 +79,8 @@ fun StudentFiltersModal(
     }
 
     EventEffect(
-        event = viewModel.uiState.eventDone,
-        onConsumed = viewModel::onConsumedEventDone
+        event = viewModel.uiState.eventCompleted,
+        onConsumed = viewModel::onConsumedEventCompleted
     ) {
         sheetState.hide()
         onApply(it)
@@ -110,7 +110,7 @@ fun StudentFiltersModal(
         OfficeSelectorModal(
             selectedOffice = office,
 
-            isGlobal= false,
+            isGlobal = false,
             dismissTouchOutside = {
                 viewModel.closeOfficeSelector()
             },
@@ -151,10 +151,11 @@ fun StudentFiltersModal(
                     viewModel.clearOffice()
                 },
                 onClickSubmit = {
-                    scope.launch {
-                        sheetState.hide()
-                        viewModel.onDone()
-                    }
+                    viewModel.triggerEventComplete()
+                    /*                    scope.launch {
+                                            sheetState.hide()
+                                            viewModel.onDone()
+                                        }*/
                 }
 
 //                leadersStateFlow = viewModel.pagingDataState,
@@ -253,7 +254,7 @@ fun StudentFiltersScreen(
                 color = if (uiState.studentFilters.office != null) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.primary,
                 selectedLabel = uiState.studentFilters.office?.name,
-            ){
+            ) {
                 onSelectOffice.invoke()
             }
         }
@@ -308,8 +309,11 @@ fun StudentFiltersScreen(
                             isClearable = true,
                             defaultLabel = "",
                             selectedLabel = shift.getTimeRange(),
+                            onClickRemove = {
+                                onRemoveShift.invoke(shift)
+                            }
                         ) {
-                            onRemoveShift.invoke(shift)
+                            onSelectShifts.invoke()
                         }
 
                     }

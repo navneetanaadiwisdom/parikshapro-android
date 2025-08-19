@@ -59,6 +59,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 
 /**
@@ -87,6 +88,7 @@ fun ShiftSelectorModal(
         event = viewModel.uiState.eventCompleted,
         onConsumed = viewModel::onConsumedEventCompleted
     ) {
+        Timber.d("ShiftSelectorModal: eventCompleted")
         sheetState.hide()
         onDone(it)
 
@@ -223,10 +225,10 @@ fun ShiftSelectorScreen(
 
                 val entity = pagingItems[index];
                 val isSelected =  uiState.selectedShifts.contains(entity)
-                val bgColor =
+                /*val bgColor =
                     if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
                         alpha = 0.04f
-                    )
+                    )*/
                 ShiftSelectorItemWidget(
                     entity, isSelected, onSelected = { onSelected(entity, it) }
                 )

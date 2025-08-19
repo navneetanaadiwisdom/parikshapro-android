@@ -9,16 +9,18 @@ import com.parikshapro.library.types.students.StudentRM
 
 
 /**
-* Created by Niraj on 8/07/2025
-*/
+ * Created by Niraj on 8/07/2025
+ */
 class StudentsPagingSource(
     private val studentsApi: StudentsApi,
     private val status: String = "ACTIVE",
 
-    var searchTerm: String? = null
+    var searchTerm: String? = null,
+    var shiftIds: String? = null,
+    var officeId: Int? = null
 ) : PagingSource<Int, StudentRM>() {
 
-    companion object{
+    companion object {
         val PAGE_SIZE = DataConstants.Pagination.PAGE_SIZE
     }
 
@@ -26,7 +28,12 @@ class StudentsPagingSource(
         return try {
             val page = params.key ?: 0
 //            val pageSize = params.loadSize
-            val apiResult = studentsApi.searchAll( status = status, PAGE_SIZE, page , searchTerm = searchTerm)
+            val apiResult = studentsApi.searchAll(
+                status = status,
+                PAGE_SIZE, page, searchTerm = searchTerm,
+                officeId = officeId,
+                shiftIds = shiftIds
+            )
 
             when (apiResult) {
                 is ApiResult.Success -> {
@@ -38,16 +45,16 @@ class StudentsPagingSource(
                     return if (dataList.size == PAGE_SIZE) {
 
                         LoadResult.Page(
-                            data =dataList,
+                            data = dataList,
 
                             nextKey = page + 1,
                             prevKey = null
                         )
                     } else {
                         LoadResult.Page(
-                            data =dataList,
+                            data = dataList,
                             prevKey = if (page == 0) null else page - 1,
-                            nextKey =  null
+                            nextKey = null
                         )
                     }
                 }

@@ -21,16 +21,16 @@ class StudentsApi @Inject constructor(
 
 ) {
 
-    suspend fun  create(  editDto: StudentEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.create(editDto)  }
+    suspend fun create(editDto: StudentEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.create(editDto) }
     }
 
     suspend fun update(id: Int, editDto: StudentEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
     }
 
-    suspend fun  delete( id: Int) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {  apiPoint.delete(id)  }
+    suspend fun delete(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.delete(id) }
     }
 
     suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
@@ -41,12 +41,17 @@ class StudentsApi @Inject constructor(
         status: String = "ACTIVE",
         size: Int = DataConstants.Pagination.PAGE_SIZE,
         page: Int = 0,
-        searchTerm:  String? =  null
+        searchTerm: String? = null,
+        shiftIds: String? = null,
+        officeId: Int? = null
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
                 StudentGetAllQueryDto(
-                    status = "ACTIVE", size, page, searchTerm
+                    status = status, size, page, searchTerm,
+                    shiftId = shiftIds,
+                    officeId = officeId
+
                 )
             )
         }

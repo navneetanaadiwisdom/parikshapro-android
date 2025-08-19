@@ -138,12 +138,14 @@ class StudentsRepository @Inject constructor(
 
 //    suspend fun
 
-    fun searchAllPager(searchTerm: String? = null): Flow<PagingData<StudentRM>> {
+    fun searchAllPager(searchTerm: String? = null,  shiftIds: String? = null,
+                       officeId: Int? = null): Flow<PagingData<StudentRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = StudentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { StudentsPagingSource(studentsApi, searchTerm= searchTerm) }
+            pagingSourceFactory = { StudentsPagingSource(studentsApi, searchTerm= searchTerm,
+                shiftIds =shiftIds, officeId = officeId ) }
         ).flow
     }
 

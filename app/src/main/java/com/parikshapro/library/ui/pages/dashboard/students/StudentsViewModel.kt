@@ -135,10 +135,13 @@ class StudentsViewModel @Inject constructor(
     }
 
     fun onFiltersChanged(filters: StudentFilters) {
-        viewModelScope.launch {
+//        viewModelScope.launch {
+
+        if (!uiState.filters.isSame(filters)) {
             uiState = uiState.copy(
                 filters = filters
             )
+            loadStates()
         }
 
     }
@@ -171,7 +174,8 @@ class StudentsViewModel @Inject constructor(
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            var result = studentsRepository.searchAllPager(uiState.searchQuery.ifBlank { null })
+            var result = studentsRepository.searchAllPager(uiState.searchQuery.ifBlank { null },
+                officeId = uiState.filters.office?.id, shiftIds = uiState.filters.getShiftIds())
             result.cachedIn(viewModelScope).collect {
                 _pagingDataState.value = it
             }

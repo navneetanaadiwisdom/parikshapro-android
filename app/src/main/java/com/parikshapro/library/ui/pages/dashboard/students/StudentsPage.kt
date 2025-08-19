@@ -151,7 +151,7 @@ fun StudentsPage(
             onSearch = {
                 viewModel.onSearchQueryChanged(it)
             },
-            onFiltersChanged=  {
+            onFiltersChanged = {
                 viewModel.onFiltersChanged(it)// -> Unit =
 
             },
@@ -204,10 +204,10 @@ fun StudentsScreen(
     onDelete: (StudentRM) -> Unit = {},
     onSeatAllocation: (StudentRM) -> Unit = {},
     onPaymentEdit: (StudentRM) -> Unit = {},
-    onAddOffice: ()-> Unit = {},
+    onAddOffice: () -> Unit = {},
 
 
-) {
+    ) {
     val pagingItems: LazyPagingItems<StudentRM> = pagingStateFlow.collectAsLazyPagingItems()
 
     val selectedOffice by rememberActiveOffice()
@@ -228,13 +228,13 @@ fun StudentsScreen(
             horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
         ) {
 
-            if(selectedOffice==null) {
+            if (selectedOffice == null) {
                 AddButtonWidget(
                     Modifier.weight(1f),
                     label = "Add Office",
                     onClick = onAddOffice
                 )
-            }else {
+            } else {
                 SearchInputWidget(
                     Modifier.weight(1f),
                     hint = "Type name ..",
@@ -243,7 +243,9 @@ fun StudentsScreen(
                         StudentFilterWidget(
                             modifier = Modifier,
                             filters = uiState.filters,
-                            onFiltersChanged = {}
+                            onFiltersChanged = {
+                                onFiltersChanged?.invoke(it)
+                            }
 
                         )
                     },
@@ -280,7 +282,7 @@ fun StudentsScreen(
                         onDelete = { onDelete.invoke(entity) },
                         onSeatAllocation = { onSeatAllocation.invoke(entity) },
 
-                        onPaymentEdit = {onPaymentEdit.invoke(entity)})
+                        onPaymentEdit = { onPaymentEdit.invoke(entity) })
 
 //                    Spacer(Modifier.height(12.dp))
                 }
