@@ -129,17 +129,19 @@ fun PaymentFormWidget(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
 
-        TdDateRangePickerField(
-            modifier = Modifier.fillMaxWidth(),
-            label = "Payment Date",
+        if(formState.value.paymentType != DataConstants.Payment.TYPE_REGISTRATION_FEE) {
+            TdDateRangePickerField(
+                modifier = Modifier.fillMaxWidth(),
+                label = "Period",
 
-            startDate = formState.value.validFrom,
-            endDate = formState.value.validTo,
-            onDateRangeChange = { from, to ->
-                formState.value =
-                    formState.value.copy(validFrom = from, validTo = to)
-            }
-        )
+                startDate = formState.value.validFrom,
+                endDate = formState.value.validTo,
+                onDateRangeChange = { from, to ->
+                    formState.value =
+                        formState.value.copy(validFrom = from, validTo = to)
+                }
+            )
+        }
 
 
         TdDatePickerField(

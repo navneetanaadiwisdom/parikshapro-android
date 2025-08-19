@@ -66,13 +66,28 @@ object DataConstants {
             "Mar",
             "Apr",
             "May",
-            "jun",
+            "Jun",
             "Jul",
             "Aug",
             "Sep",
             "Oct",
-            "nov",
+            "Nov",
             "Dec"
+        )
+
+        val MONTHS_DETAIL_LABELS = listOf(
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
         )
 
         val INDIAN_STATES = listOf(

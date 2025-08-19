@@ -48,6 +48,7 @@ fun FiltersButtonWidget(
     isDropdownAction: Boolean = false,
     isClearable: Boolean = false,
     disabled: Boolean = false,
+    trailingIcon: @Composable (() -> Unit)? = null,
     onClickRemove: () -> Unit = {},
     onClick: () -> Unit = {},
 ) {
@@ -70,7 +71,8 @@ fun FiltersButtonWidget(
                 if (!disabled) {
                     onClick()
                 }
-            }.defaultMinSize(minHeight = 48.dp)
+            }
+            .defaultMinSize(minHeight = 48.dp)
             .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
         /*Checkbox(
@@ -89,7 +91,10 @@ fun FiltersButtonWidget(
 
         Spacer(Modifier.width(8.dp))
 
-        if(isClearable && selectedLabel!=null){
+        if(trailingIcon!=null){
+            trailingIcon.invoke()
+
+        } else if (isClearable && selectedLabel != null) {
 
             IconButton(
                 modifier = Modifier
@@ -106,15 +111,6 @@ fun FiltersButtonWidget(
                     modifier = Modifier.size(18.dp)
                 )
             }
-        } else
-
-        if (selectedLabel != null) {
-            Icon(
-                painterResource(R.drawable.ic_if_tick_square),
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(18.dp)
-            )
         } else if (isDropdownAction) {
             Icon(
                 painterResource(R.drawable.ic_if_arrow_down),
@@ -122,14 +118,21 @@ fun FiltersButtonWidget(
                 tint = tint,
                 modifier = Modifier.size(18.dp)
             )
-        } else if (isAddAction) {
-            Icon(
-                painterResource(R.drawable.ic_if_add),
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(18.dp)
-            )
-        }
+        } else if (selectedLabel != null) {
+                Icon(
+                    painterResource(R.drawable.ic_if_tick_square),
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(18.dp)
+                )
+            }  else if (isAddAction) {
+                Icon(
+                    painterResource(R.drawable.ic_if_add),
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
 
     }
 }

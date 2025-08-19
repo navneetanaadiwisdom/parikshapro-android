@@ -39,8 +39,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.types.filters.FilterDateRange
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -50,6 +52,8 @@ import com.parikshapro.library.ui.sections.shifts.selector.ShiftSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
 import com.parikshapro.library.ui.widgets.chips.RemovableChipWidget
+import com.parikshapro.library.ui.widgets.filters.FilterDateRangeButtonWidget
+import com.parikshapro.library.ui.widgets.filters.FilterDateRangeWidget
 import com.parikshapro.library.ui.widgets.filters.FiltersButtonWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
@@ -150,6 +154,9 @@ fun StudentFiltersModal(
                 onClearOffice = {
                     viewModel.clearOffice()
                 },
+                onSetDateRange = {
+                    viewModel.setDateRange(it)
+                },
                 onClickSubmit = {
                     viewModel.triggerEventComplete()
                     /*                    scope.launch {
@@ -181,6 +188,8 @@ fun StudentFiltersScreen(
     onSelectShifts: () -> Unit = {},
     onClearShifts: () -> Unit = {},
     onRemoveShift: (ShiftRM) -> Unit = {},
+    onSetDateRange: (FilterDateRange) -> Unit = {},
+
     onDateClick: () -> Unit = {},
     onClickSubmit: () -> Unit = {},
 //    clearSelection: () -> Unit = {},
@@ -323,6 +332,19 @@ fun StudentFiltersScreen(
 
             }
         }
+
+
+        FilterDateRangeWidget(
+            modifier = Modifier.fillMaxWidth(),
+            filterDateRange = uiState.studentFilters.dateRange,
+            onClear = {
+                onSetDateRange.invoke(it)
+            },
+            onChanged = {
+                onSetDateRange.invoke(it)
+            }
+
+        )
 
 
         /*// Date

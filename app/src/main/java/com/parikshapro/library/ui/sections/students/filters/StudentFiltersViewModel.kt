@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.types.filters.FilterDateRange
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -109,6 +110,11 @@ class StudentFiltersViewModel @Inject constructor(
     }
 
 
+    fun setDateRange(dateRange: FilterDateRange) {
+        uiState = uiState.copy(uiState.studentFilters.copy(dateRange = dateRange))
+    }
+
+
     fun triggerEventComplete() {
         uiState = uiState.copy(eventCompleted = triggered(uiState.studentFilters))
     }
@@ -116,6 +122,8 @@ class StudentFiltersViewModel @Inject constructor(
     fun onConsumedEventCompleted() {
         uiState = uiState.copy(eventCompleted = consumed())
     }
+
+
 
 
     /*fun setDateFilter(dateFilter: DateFilter?) {

@@ -14,6 +14,7 @@ import timber.log.Timber
  */
 open class BaseApp : Application() {
 
+
     override fun onCreate() {
         super.onCreate()
         // init timber
