@@ -85,6 +85,7 @@ fun FilterDateRangeButtonWidget(
 //                            onRemoveShift.invoke(shift)
         }
     ) {
+        showDialog = true
     }
 
 }

@@ -86,7 +86,7 @@ class StudentsRepository @Inject constructor(
 
         when (apiResult) {
             is ApiResult.Success -> {
-                if(apiResult.data) {
+                if (apiResult.data) {
                     studentCache.remove(id)
                 }
                 return DomainResult.Success(apiResult.data)
@@ -108,7 +108,7 @@ class StudentsRepository @Inject constructor(
     suspend fun byId(id: Int, isLocalFirst: Boolean = false): DomainResult<StudentRM> {
         Timber.d("byId")
 
-        if(isLocalFirst){
+        if (isLocalFirst) {
             studentCache[id]?.let {
                 return DomainResult.Success(it)
             }
@@ -138,14 +138,26 @@ class StudentsRepository @Inject constructor(
 
 //    suspend fun
 
-    fun searchAllPager(searchTerm: String? = null,  shiftIds: String? = null,
-                       officeId: Int? = null): Flow<PagingData<StudentRM>> {
+    fun searchAllPager(
+        searchTerm: String? = null,
+        shiftIds: String? = null,
+        officeId: Int? = null,
+
+        createdFrom: String? = null,
+        createdTo: String? = null
+    ): Flow<PagingData<StudentRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = StudentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { StudentsPagingSource(studentsApi, searchTerm= searchTerm,
-                shiftIds =shiftIds, officeId = officeId ) }
+            pagingSourceFactory = {
+                StudentsPagingSource(
+                    studentsApi, searchTerm = searchTerm,
+                    shiftIds = shiftIds, officeId = officeId,
+                    createdFrom = createdFrom,
+                    createdTo = createdTo
+                )
+            }
         ).flow
     }
 

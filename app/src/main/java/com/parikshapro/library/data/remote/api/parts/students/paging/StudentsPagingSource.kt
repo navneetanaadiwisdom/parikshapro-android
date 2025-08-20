@@ -17,7 +17,9 @@ class StudentsPagingSource(
 
     var searchTerm: String? = null,
     var shiftIds: String? = null,
-    var officeId: Int? = null
+    var officeId: Int? = null,
+    var createdFrom: String? = null,
+    var createdTo: String? = null
 ) : PagingSource<Int, StudentRM>() {
 
     companion object {
@@ -30,9 +32,14 @@ class StudentsPagingSource(
 //            val pageSize = params.loadSize
             val apiResult = studentsApi.searchAll(
                 status = status,
-                PAGE_SIZE, page, searchTerm = searchTerm,
+                PAGE_SIZE,
+                page,
+                searchTerm = searchTerm,
                 officeId = officeId,
-                shiftIds = shiftIds
+                shiftIds = shiftIds,
+                createdFrom = createdFrom,
+                createdTo = createdTo
+
             )
 
             when (apiResult) {

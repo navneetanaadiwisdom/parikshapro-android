@@ -1,19 +1,15 @@
-package com.parikshapro.library.ui.sections.students.filters
+package com.parikshapro.library.ui.sections.payments.filters
 
-import androidx.compose.ui.graphics.PathOperation
-import com.parikshapro.library.data.DataConstants.Payment.TYPE_LOCKER_FEE
-import com.parikshapro.library.data.DataConstants.Payment.TYPE_MONTHLY_FEE
-import com.parikshapro.library.data.DataConstants.Payment.TYPE_REGISTRATION_FEE
 import com.parikshapro.library.types.filters.FilterDateRange
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import java.util.Date
+import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 
 
 /**
- * Created by Niraj on 17-08-2025
+ * Created by Niraj on 20-08-2025
  */
-data class StudentFilters(
+data class PaymentFilters (
     val office: OfficeRM? = null,
     val selectedShifts: List<ShiftRM> = emptyList(),
     val dateRange: FilterDateRange = FilterDateRange(),
@@ -33,7 +29,10 @@ data class StudentFilters(
         val otherShiftIds = filters.selectedShifts.map { it.id }.sorted()
         val sameShifts = thisShiftIds == otherShiftIds
 
-        return sameOffice && sameShifts
+        val sameDate = dateRange == filters.dateRange
+
+
+        return sameOffice && sameShifts && sameDate
     }
 
 
@@ -44,4 +43,14 @@ data class StudentFilters(
         return selectedShifts.map { it.id }.joinToString(",")
     }
 
+
+    companion object {
+
+        const val DATE_FOR_PAYMENT = 1
+
+
+        val DATE_FOR_LABELS = mapOf(
+            DATE_FOR_PAYMENT to "Payment"
+        )
+    }
 }

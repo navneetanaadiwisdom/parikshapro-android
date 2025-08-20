@@ -17,6 +17,9 @@ data class StudentGetAllQueryDto(
     val page: Int,
     val text: String? = null,
     var shiftId: String? = null,
-    var officeId: Int? = null
+    var officeId: Int? = null,
+    var createdFrom: String? = null,
+    var createdTo: String? = null,
+
 ) {
 }

@@ -12,11 +12,13 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.users.UsersRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.account.args.UserDetailResultArg
 import com.parikshapro.library.ui.pages.account.forms.UserAddressFormState
@@ -62,6 +64,7 @@ class AccountViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
+    val authRepository: AuthRepository,
     val usersRepository: UsersRepository,
     val sharedRepository: SharedRepository,
     val uploadImageRepository: UploadImageRepository,
@@ -102,6 +105,17 @@ class AccountViewModel @Inject constructor(
             loadUser()
 
         }
+    }
+
+    private fun navigateToLauncher() {
+
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsApp.Splash.route,
+//            startRoute = null,// NavDirectionsApp.Splash.route,
+//            appRoute = UiConstants.AppRoute.ROOT,
+            popUpToRoute = NavDirectionsApp.Dashboard.route,
+            inclusive = true,
+        )
     }
 
 
@@ -453,4 +467,14 @@ class AccountViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+    fun bLogout() {
+        viewModelScope.launch {
+            authRepository.logout()
+            navigateToLauncher()
+        }
+
+    }
+
+
 }

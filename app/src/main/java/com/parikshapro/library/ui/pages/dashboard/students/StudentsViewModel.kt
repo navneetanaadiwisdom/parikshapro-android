@@ -174,8 +174,13 @@ class StudentsViewModel @Inject constructor(
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            var result = studentsRepository.searchAllPager(uiState.searchQuery.ifBlank { null },
-                officeId = uiState.filters.office?.id, shiftIds = uiState.filters.getShiftIds())
+            var result = studentsRepository.searchAllPager(
+                uiState.searchQuery.ifBlank { null },
+                officeId = uiState.filters.office?.id,
+                shiftIds = uiState.filters.getShiftIds(),
+                createdFrom = uiState.filters.dateRange.getDateFrom(),
+                createdTo = uiState.filters.dateRange.getDateTo()
+            )
             result.cachedIn(viewModelScope).collect {
                 _pagingDataState.value = it
             }

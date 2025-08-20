@@ -35,7 +35,9 @@ fun StudentFilterWidget(
     // Count chips -> office + shifts + maybe date
     val activeFiltersCount =
         (if (filters.office != null) 1 else 0) +
-                filters.selectedShifts.size
+                filters.selectedShifts.size +
+                (if (filters.dateRange.hasValue()) 1 else 0)
+
 //    +
 //                (if (filterState.dateFilter != null) 1 else 0)
 

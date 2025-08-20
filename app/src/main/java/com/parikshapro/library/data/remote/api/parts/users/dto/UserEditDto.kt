@@ -19,11 +19,11 @@ data class UserEditDto(
     val photoPath: String? =  null,
     val gender : String? = null,
 
-    val address: String? =null, // "Patna city",
-    val city: String? =null, // "patna",
-    val state: String? =null, // "Bihar",
-    val zipcode: String? =null, // "800008",
-    val country: String? =null, // "India",
+    val address: String? =null,
+    val city: String? =null,
+    val state: String? =null,
+    val zipcode: String? =null,
+    val country: String? =null,
 ) {
 
     companion object {

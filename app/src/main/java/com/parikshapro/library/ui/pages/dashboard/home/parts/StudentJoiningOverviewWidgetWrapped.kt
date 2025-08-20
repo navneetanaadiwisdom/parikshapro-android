@@ -33,8 +33,6 @@ fun StudentJoiningOverviewWidgetWrapped(
 
     var expandedYearPicker by remember { mutableStateOf(false) }
 
-
-
     var expandedMonthPicker by remember { mutableStateOf(false) }
 
     val dashboardState = rememberDashboardByQuery(

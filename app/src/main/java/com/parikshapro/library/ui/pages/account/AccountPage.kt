@@ -139,6 +139,9 @@ fun AccountPage(
             },
             onSubmitAddress = {
                 viewModel.bFormSubmitAddress()
+            },
+            onClickLogout= {
+                viewModel.bLogout()
             }
 
 
@@ -180,6 +183,7 @@ fun AccountEditScreen(
     onCancelAddress: () -> Unit = {},
     onSubmitInfo: () -> Unit = {},
     onSubmitAddress: () -> Unit = {},
+    onClickLogout:() -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -357,6 +361,8 @@ fun AccountEditScreen(
 
                             },
                             onLogout = {
+
+                                onClickLogout()
 
                             }
                         )

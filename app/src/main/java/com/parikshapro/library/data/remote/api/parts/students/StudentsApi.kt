@@ -43,14 +43,21 @@ class StudentsApi @Inject constructor(
         page: Int = 0,
         searchTerm: String? = null,
         shiftIds: String? = null,
-        officeId: Int? = null
+        officeId: Int? = null,
+        createdFrom: String? = null,
+        createdTo: String? = null
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
                 StudentGetAllQueryDto(
-                    status = status, size, page, searchTerm,
+                    status = status,
+                    size,
+                    page,
+                    searchTerm,
                     shiftId = shiftIds,
-                    officeId = officeId
+                    officeId = officeId,
+                    createdFrom = createdFrom,
+                    createdTo = createdTo
 
                 )
             )

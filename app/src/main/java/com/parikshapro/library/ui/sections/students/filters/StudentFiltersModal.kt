@@ -113,16 +113,13 @@ fun StudentFiltersModal(
         val office = viewModel.uiState.studentFilters.office
         OfficeSelectorModal(
             selectedOffice = office,
-
             isGlobal = false,
             dismissTouchOutside = {
                 viewModel.closeOfficeSelector()
             },
             onDone = {
-
                 viewModel.closeOfficeSelector()
                 viewModel.setOffice(it)
-
             }
         )
 
@@ -337,6 +334,7 @@ fun StudentFiltersScreen(
         FilterDateRangeWidget(
             modifier = Modifier.fillMaxWidth(),
             filterDateRange = uiState.studentFilters.dateRange,
+            dateForLabels = StudentFilters.DATE_FOR_LABELS,
             onClear = {
                 onSetDateRange.invoke(it)
             },
