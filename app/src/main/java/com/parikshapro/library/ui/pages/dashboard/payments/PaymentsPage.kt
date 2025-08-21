@@ -55,6 +55,10 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
+import com.parikshapro.library.ui.sections.payments.filters.PaymentFilterWidget
+import com.parikshapro.library.ui.sections.payments.filters.PaymentFilters
+import com.parikshapro.library.ui.sections.students.filters.StudentFilterWidget
+import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.utilities.scroll.rememberCollapsibleHeaderState
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
@@ -93,7 +97,11 @@ fun PaymentsPage (
             paddingValues = paddingValues,
             onSearch = {
                 viewModel.onSearchQueryChanged(it)
-            })
+            },
+            onFiltersChanged = {
+                viewModel.onFiltersChanged(it)// -> Unit =
+
+            },)
 
         if (viewModel.uiState.isInProgress) {
             Column(Modifier
@@ -123,6 +131,8 @@ fun PaymentsScreen(
     pagingStateFlow: MutableStateFlow<PagingData<PaymentRM>> = MutableStateFlow(value = PagingData.empty()),
     onSearch: (String) -> Unit = {},
     onAdd: () -> Unit = {},
+
+    onFiltersChanged: (PaymentFilters) -> Unit = {},
 
     ) {
     val pagingItems = pagingStateFlow.collectAsLazyPagingItems()
@@ -225,9 +235,18 @@ fun PaymentsScreen(
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
                 ) {
-                    SearchInputWidget(Modifier.weight(1f),
+                    PaymentFilterWidget(
+                        modifier = Modifier.weight(1f),
+                        filters = uiState.filters,
+                        onFiltersChanged = {
+                            onFiltersChanged?.invoke(it)
+                        },
+
+
+                    )
+                    /*SearchInputWidget(Modifier.weight(1f),
                             onQueryChange = onSearch,
-                        query = uiState.searchQuery)
+                        query = uiState.searchQuery)*/
                 }
             }
         }

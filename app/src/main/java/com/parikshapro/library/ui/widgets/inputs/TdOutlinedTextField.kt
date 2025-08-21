@@ -10,10 +10,10 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
@@ -27,7 +27,7 @@ fun TdOutlinedTextField(
     label: String = "",
     value: String = "",
     onValueChange: (String) -> Unit = {},
-
+    placeholder: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     singleLine: Boolean = true,
     prefix: @Composable (() -> Unit)? = null,
@@ -35,18 +35,23 @@ fun TdOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
 
+    shape: Shape = RoundedCornerShape(12.dp),
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = MaterialTheme.colorScheme.onSurface,
         cursorColor = Color.Black.copy(0.75f),
         unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
     ),
+    disableTypingColors: TextFieldColors = OutlinedTextFieldDefaults.colors(
+        disabledTextColor = MaterialTheme.colorScheme.onSurface,
+        disabledBorderColor = MaterialTheme.colorScheme.onSurface,
+        disabledLabelColor = MaterialTheme.colorScheme.onSurface,
+        disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface,
+    ),
     keyboardOptions: KeyboardOptions? = KeyboardOptions(keyboardType = KeyboardType.Ascii),
     readOnly: Boolean = false,
     enabled: Boolean = true,
-    disableClick: Boolean =  false
+    disableTypingForClick: Boolean = false
 ) {
-
-
 
 
     OutlinedTextField(
@@ -55,25 +60,21 @@ fun TdOutlinedTextField(
 //                    .border(2.dp, MaterialTheme.colorScheme.onSurface.copy(0.64f), shape = RoundedCornerShape(12.dp))
 //                    .background(color = TdResColors.PaheliPurple40)
 
-        label = {
-            if (label.isNotBlank()) {
+        label = if (label.isNotBlank()) {
+            {
                 Text(text = label, style = TdResTextStyles.h5)
             }
-        },
+        } else null,
 
 
-        shape = RoundedCornerShape(12.dp),
-        colors = if(disableClick) OutlinedTextFieldDefaults.colors(
-            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            disabledBorderColor = MaterialTheme.colorScheme.onSurface,
-            disabledLabelColor = MaterialTheme.colorScheme.onSurface,
-            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface,
-
-            ) else  colors,
+        shape = shape,
+        colors = if (disableTypingForClick) disableTypingColors else colors,
         singleLine = singleLine,
-        keyboardOptions =if(disableClick) KeyboardOptions.Default  else  keyboardOptions ?: KeyboardOptions.Default,
-        readOnly = if(disableClick) true else  readOnly,
+        keyboardOptions = if (disableTypingForClick) KeyboardOptions.Default else keyboardOptions
+            ?: KeyboardOptions.Default,
+        readOnly = if (disableTypingForClick) true else readOnly,
 
+        placeholder = placeholder,
         supportingText = supportingText,
         value = value,
         onValueChange = onValueChange,
@@ -82,7 +83,7 @@ fun TdOutlinedTextField(
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
         prefix = prefix,
-        enabled = if(disableClick) false else  enabled
+        enabled = if (disableTypingForClick) false else enabled
 
         /*...*/
     )

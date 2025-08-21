@@ -24,24 +24,38 @@ class PaymentsApi @Inject constructor(
     }
 
 
-    suspend fun lastByStudentId(studentId: Int, paymentType: String?) = withContext(Dispatchers.IO) {
+    suspend fun lastByStudentId(studentId: Int, paymentType: String?) =
+        withContext(Dispatchers.IO) {
 
-        if(paymentType!=null) {
-            return@withContext handleApi { apiPoint.lastByStudentAndPaymentType(studentId, paymentType) }
-        }else {
-            return@withContext handleApi { apiPoint.lastByStudentId(studentId) }
+            if (paymentType != null) {
+                return@withContext handleApi {
+                    apiPoint.lastByStudentAndPaymentType(
+                        studentId,
+                        paymentType
+                    )
+                }
+            } else {
+                return@withContext handleApi { apiPoint.lastByStudentId(studentId) }
+            }
         }
-    }
 
     suspend fun searchAll(
         size: Int = DataConstants.Pagination.PAGE_SIZE,
         page: Int = 0,
-        searchTerm:  String? =  null
+        searchTerm: String? = null,
+        startDate: String? = null,
+        endDate: String? = null,
+        month: Int? = null,
+        year: String? = null,
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
                 PaymentGetAllQueryDto(
-                    size, page,searchTerm
+                    size, page, searchTerm,
+                    startDate = startDate,
+                    endDate = endDate,
+                    month = month,
+                    year = year,
                 )
             )
         }

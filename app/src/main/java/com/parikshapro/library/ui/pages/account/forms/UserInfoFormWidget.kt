@@ -36,7 +36,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.dummy.DummyDataTenant
 import com.parikshapro.library.data.dummy.DummyDataUser
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -248,7 +247,7 @@ fun UserInfoFormWidget(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { expandedGender = true },
-                disableClick = true,
+                disableTypingForClick = true,
                 trailingIcon = {
                     Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                 }

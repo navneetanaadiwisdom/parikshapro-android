@@ -3,7 +3,6 @@ package com.parikshapro.library.ui.sections.payments.filters
 import com.parikshapro.library.types.filters.FilterDateRange
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 
 
 /**
@@ -22,7 +21,7 @@ data class PaymentFilters (
 
 
 
-    fun isSame(filters: StudentFilters): Boolean {
+    fun isSame(filters: PaymentFilters): Boolean {
         val sameOffice = this.office?.id == filters.office?.id
 
         val thisShiftIds = this.selectedShifts.map { it.id }.sorted()

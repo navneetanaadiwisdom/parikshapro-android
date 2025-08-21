@@ -1,6 +1,5 @@
 package com.parikshapro.library.ui.sections.payments.inputs
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +21,6 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
-import timber.log.Timber
 
 
 /**
@@ -47,7 +44,7 @@ fun PaymentModeInputField (
                 .fillMaxWidth()
                 .clickable { expandedState = true },
             label = "Mode",
-            disableClick = true,
+            disableTypingForClick = true,
             value = selectedLabel,
             onValueChange = {
 //                        formState.value =

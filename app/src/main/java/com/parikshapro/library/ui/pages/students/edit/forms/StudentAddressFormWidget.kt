@@ -31,9 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
@@ -135,7 +133,7 @@ fun StudentAddressFormWidget(
                         .fillMaxWidth()
                         .clickable { expandedState = true },
                     label = "State*",
-                    disableClick = true,
+                    disableTypingForClick = true,
                     
                     value = formState.value.state,
                     onValueChange = {

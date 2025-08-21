@@ -1,9 +1,14 @@
 package com.parikshapro.library.ui.widgets.search
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +25,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 
 
 /**
@@ -30,11 +36,60 @@ fun SearchInputWidget(
     modifier: Modifier = Modifier, query: String = "",
     hint: String = "type ..",
     onQueryChange: (String) -> Unit = {},
-    trailingIcon: @Composable (() -> Unit)? = null
+    trailingIcon: @Composable (() -> Unit)? = null,
+    disableTypingForClick: Boolean = false,
+
 //    badge:
 ) {
 
-    OutlinedTextField(
+
+    TdOutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+//        label = hint,
+        modifier = modifier
+            .height(56.dp),
+        disableTypingForClick = disableTypingForClick,
+        shape = RoundedCornerShape(24.dp),
+        singleLine = true,
+        placeholder = {
+            Text(
+                hint,
+                style = TdResTextStyles.h5,
+                color = MaterialTheme.colorScheme.onSurface.copy(0.6f)
+            )
+        },
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            focusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+            focusedBorderColor = MaterialTheme.colorScheme.primary
+        ),
+        disableTypingColors = OutlinedTextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            focusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            disabledTextColor = MaterialTheme.colorScheme.onSurface,
+            disabledBorderColor = MaterialTheme.colorScheme.primary,
+            disabledLabelColor = MaterialTheme.colorScheme.onSurface,
+            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            disabledTrailingIconColor = MaterialTheme.colorScheme.primary,
+        ),
+        leadingIcon = {
+            Icon(
+                painterResource(R.drawable.ic_if_search),
+                contentDescription = null,
+                modifier = Modifier.size(TdResDimens.dp20),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        trailingIcon = {
+            trailingIcon?.invoke()
+        }
+    )
+
+   /* OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         placeholder = {
@@ -53,8 +108,8 @@ fun SearchInputWidget(
             )
         },
         colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor =  MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-            focusedContainerColor =  MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            unfocusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            focusedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
             unfocusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
             focusedBorderColor = MaterialTheme.colorScheme.primary
         ),
@@ -62,10 +117,10 @@ fun SearchInputWidget(
             .height(56.dp),
         shape = RoundedCornerShape(24.dp),
         singleLine = true,
-        trailingIcon= {
+        trailingIcon = {
             trailingIcon?.invoke()
         }
-    )
+    )*/
 }
 
 
@@ -75,6 +130,14 @@ fun OfficeSelectorButtonPreview() {
 
 
     ParikshaProLibraryTheme(darkTheme = true) {
-        SearchInputWidget()
+
+        Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+
+            SearchInputWidget()
+            SearchInputWidget(
+                disableTypingForClick = true
+            )
+        }
+
     }
 }

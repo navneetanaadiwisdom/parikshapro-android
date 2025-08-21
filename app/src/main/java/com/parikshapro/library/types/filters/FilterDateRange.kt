@@ -116,6 +116,36 @@ data class FilterDateRange(
         )
     }
 
+    fun getMonth(): Int? {
+        if (dateOperation == DATE_OPERATOR_THIS_MONTH) {
+            val cal = Calendar.getInstance()
+
+            return  cal.get(Calendar.MONTH) +1
+        }
+
+        if (dateOperation == DATE_OPERATOR_BY_MONTH) {
+
+            return  dateMonth
+        }
+        return null
+
+    }
+
+    fun getYear(): Int? {
+        if (dateOperation == DATE_OPERATOR_THIS_YEAR) {
+            val cal = Calendar.getInstance()
+
+            return  cal.get(Calendar.YEAR)
+        }
+
+        if (dateOperation == DATE_OPERATOR_BY_YEAR) {
+
+            return  dateYear
+        }
+        return null
+
+    }
+
     fun getDateFrom(): String? {
         if (dateFor == null) {
             return null
@@ -215,6 +245,7 @@ data class FilterDateRange(
         return null
 
     }
+
 
 
 

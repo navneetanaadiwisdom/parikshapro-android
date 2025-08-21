@@ -17,7 +17,13 @@ class PaymentsPagingSource (
     private val paymentsApi: PaymentsApi,
 
     var searchTerm: String? = null,
-    private val onTotalAmountExtracted: ((Int?) -> Unit)? =  null
+
+    var startDate: String? = null,
+    var endDate: String? = null,
+    var month: Int? = null,
+    var year: String? = null,
+    private val onTotalAmountExtracted: ((Int?) -> Unit)? =  null,
+
 ) : PagingSource<Int, PaymentRM>() {
 
     companion object {
@@ -28,7 +34,12 @@ class PaymentsPagingSource (
         return try {
             val page = params.key ?: 0
 //            val pageSize = params.loadSize
-            val apiResult = paymentsApi.searchAll( PAGE_SIZE, page, searchTerm = searchTerm)
+            val apiResult = paymentsApi.searchAll( PAGE_SIZE, page,
+                searchTerm = searchTerm,
+                startDate = startDate,
+                endDate = endDate,
+                month = month,
+                year = year)
 
             when (apiResult) {
                 is ApiResult.Success -> {

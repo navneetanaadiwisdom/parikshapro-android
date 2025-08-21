@@ -263,7 +263,7 @@ fun StudentInfoFormWidget(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { expandedGender = true },
-                    disableClick = true,
+                    disableTypingForClick = true,
                     trailingIcon = {
                         Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                     }
@@ -293,7 +293,7 @@ fun StudentInfoFormWidget(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { expandedBlood = true },
-                    disableClick = true,
+                    disableTypingForClick = true,
                     trailingIcon = {
                         Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                     }

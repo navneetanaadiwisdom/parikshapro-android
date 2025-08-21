@@ -47,13 +47,9 @@ fun TdDatePickerField (
             DatePickerDialog(
                 context,
                 { _,  year,  month, dayOfMonth->
-
                     onValueChange.invoke(
                         UtilDate.createDate(year,month,dayOfMonth)
                     )
-
-
-
                 },
                 year,
                 month,

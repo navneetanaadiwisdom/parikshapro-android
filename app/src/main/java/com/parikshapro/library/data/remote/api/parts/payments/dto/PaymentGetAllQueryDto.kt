@@ -15,6 +15,11 @@ data class PaymentGetAllQueryDto(
 //    val status: String,
     val size: Int,
     val page: Int,
-    val text: String? = null
+    val text: String? = null,
+    var officeId: Int? = null,
+    var startDate: String? = null,
+    var endDate: String? = null,
+    var month: Int? = null,
+    var year: String? = null,
 ) {
 }

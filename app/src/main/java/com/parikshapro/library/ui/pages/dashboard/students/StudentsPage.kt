@@ -235,6 +235,7 @@ fun StudentsScreen(
                     onClick = onAddOffice
                 )
             } else {
+
                 SearchInputWidget(
                     Modifier.weight(1f),
                     hint = "Type name ..",
@@ -246,7 +247,6 @@ fun StudentsScreen(
                             onFiltersChanged = {
                                 onFiltersChanged?.invoke(it)
                             }
-
                         )
                     },
 

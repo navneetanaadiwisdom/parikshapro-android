@@ -156,7 +156,7 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
                         .fillMaxWidth()
                         .clickable { expandedState = true },
                     label = "State*",
-                    disableClick = true,
+                    disableTypingForClick = true,
 
                     value = formState.value.state,
                     onValueChange = {

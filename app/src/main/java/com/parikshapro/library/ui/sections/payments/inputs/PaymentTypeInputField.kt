@@ -22,7 +22,6 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
-import timber.log.Timber
 
 
 /**
@@ -46,7 +45,7 @@ fun PaymentTypeInputField(
                 .fillMaxWidth()
                 .clickable { expandedState = true },
             label = "Payment Type",
-            disableClick = true,
+            disableTypingForClick = true,
             value = selectedLabel,
 
             onValueChange = {
