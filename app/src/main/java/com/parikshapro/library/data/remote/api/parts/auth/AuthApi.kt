@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.base.handleApi
@@ -50,6 +51,7 @@ class AuthApi @Inject constructor(
     suspend fun userActivate(code: String) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.userActivate(code) }
     }
+
 
 
 }

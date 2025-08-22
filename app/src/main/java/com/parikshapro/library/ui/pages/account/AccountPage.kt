@@ -142,7 +142,11 @@ fun AccountPage(
             },
             onClickLogout= {
                 viewModel.bLogout()
+            },
+            onClickForgotPassword = {
+                viewModel.bChangePassword()
             }
+
 
 
         )
@@ -183,7 +187,8 @@ fun AccountEditScreen(
     onCancelAddress: () -> Unit = {},
     onSubmitInfo: () -> Unit = {},
     onSubmitAddress: () -> Unit = {},
-    onClickLogout:() -> Unit = {}
+    onClickLogout:() -> Unit = {},
+    onClickForgotPassword: () ->  Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -358,7 +363,7 @@ fun AccountEditScreen(
                                 .fillMaxWidth()
                                 .padding(20.dp),
                             onForgotPassword = {
-
+                                onClickForgotPassword()
                             },
                             onLogout = {
 

@@ -77,7 +77,7 @@ fun  AccountActionsWidget(
                 .background(MaterialTheme.colorScheme.primary.copy(
                     alpha = 0.04f
                 ))
-                .clickable { onLogout() }
+                .clickable { onForgotPassword() }
                 .padding(16.dp)
         ) {
             Row(

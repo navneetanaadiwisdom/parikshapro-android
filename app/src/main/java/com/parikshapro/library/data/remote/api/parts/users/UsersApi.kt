@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.parts.users
 
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.dto.TenantEditDto
 import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
@@ -22,7 +23,11 @@ class UsersApi @Inject constructor(
         return@withContext handleApi { apiPoint.byDetailId(detailId) }
     }
 
-    suspend fun update(id: Int, editDto: UserEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.update(id, editDto) }
+    suspend fun update(detailId: Int, editDto: UserEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(detailId, editDto) }
+    }
+
+    suspend fun changePassword(body: ChangePasswordDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.changePassword(body.oldPassword, body.newPassword) }
     }
 }

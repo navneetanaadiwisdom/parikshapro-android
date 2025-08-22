@@ -19,6 +19,7 @@ import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.account.args.UserDetailResultArg
 import com.parikshapro.library.ui.pages.account.forms.UserAddressFormState
@@ -118,6 +119,14 @@ class AccountViewModel @Inject constructor(
         )
     }
 
+    private fun navigateToChangePassword() {
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsAuth.ChangePassword.route,
+//            popUpToRoute = NavDirectionsApp.Splash.route,
+//            inclusive = true
+        )
+    }
+
 
     fun navigateBack() {
         appNavigator.tryNavigateBack(
@@ -142,6 +151,10 @@ class AccountViewModel @Inject constructor(
                 data = uiState.userDetail,
             )
         }
+    }
+
+    fun bChangePassword() {
+        navigateToChangePassword()
     }
 
 
@@ -298,7 +311,7 @@ class AccountViewModel @Inject constructor(
 
 
             if (uiState.userId != null && uiState.userDetailId != null) {
-                result = updateUser(uiState.userId!!, dto, uiState.userDetailId!!)
+                result = updateUser(uiState.userDetailId!!, dto)
             }
             uiState = uiState.copy(
                 userDetail = result ?: uiState.userDetail,
@@ -326,7 +339,7 @@ class AccountViewModel @Inject constructor(
 
             var result: UserDetailRM? = null
             if (uiState.userId != null && uiState.userDetailId != null) {
-                result = updateUser(uiState.userId!!, dto, uiState.userDetailId!!)
+                result = updateUser(uiState.userDetailId!!, dto)
             }
             uiState = uiState.copy(
                 isInProgress = false,
@@ -382,9 +395,9 @@ class AccountViewModel @Inject constructor(
     }
 
 
-    private suspend fun updateUser(id: Int, dto: UserEditDto, detailId: Int): UserDetailRM? {
+    private suspend fun updateUser(detailId: Int, dto: UserEditDto): UserDetailRM? {
 
-        var result = usersRepository.update(id, dto, detailId)
+        var result = usersRepository.update(detailId, dto)
 
         if (result is DomainResult.Success) {
             Timber.d("loadStudent: ${result.value}")

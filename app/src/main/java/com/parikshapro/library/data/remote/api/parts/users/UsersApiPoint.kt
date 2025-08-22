@@ -8,8 +8,10 @@ import com.parikshapro.library.types.users.UserDetailRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 /**
@@ -24,11 +26,17 @@ interface UsersApiPoint {
     ): Response<UserDetailRM>
 
     @Authorized
-    @PUT("users/{userId}")
+    @PUT("users/update/{detailId}")
     suspend fun update(
-        @Path("userId") userId: Int,
+        @Path("detailId") detailId: Int,
         @Body() editDto: UserEditDto
-    ): Response<AuthUserRM>
+    ): Response<UserDetailRM>
 
+    @Authorized
+    @POST("users/changepassword")
+    suspend fun changePassword(
 
+        @Query("oldpassword") oldPassword: String,
+        @Query("newpassword") newPassword: String
+    ): Response<Boolean>
 }

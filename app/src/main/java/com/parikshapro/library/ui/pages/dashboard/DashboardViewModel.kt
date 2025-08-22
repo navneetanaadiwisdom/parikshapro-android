@@ -78,6 +78,8 @@ class DashboardViewModel @Inject constructor(
         )
     }
 
+
+
     fun navigateToInstruction() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsApp.Helpbook.route,

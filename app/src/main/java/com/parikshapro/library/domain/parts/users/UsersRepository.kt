@@ -1,6 +1,7 @@
 package com.parikshapro.library.domain.parts.users
 
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.api.parts.users.UsersApi
 import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
@@ -60,8 +61,8 @@ class UsersRepository @Inject constructor(
 
 //    val userDetailId = sharedRepository.getUserDetailId()
 
-    suspend fun update(id: Int,  updateDto: UserEditDto, detailId: Int): DomainResult<UserDetailRM> {
-        val apiResult = usersApi.update(id, updateDto)
+    suspend fun update(detailId: Int,  updateDto: UserEditDto, ): DomainResult<UserDetailRM> {
+        val apiResult = usersApi.update(detailId, updateDto)
 
         when (apiResult) {
             is ApiResult.Success -> {
@@ -79,6 +80,35 @@ class UsersRepository @Inject constructor(
 
         return DomainResult.Failure(Throwable("some"))
 
+
+    }
+
+    suspend fun changePassword(reqDto: ChangePasswordDto): DomainResult<Boolean> {
+
+        val apiResult = usersApi.changePassword(
+            reqDto
+        )
+        when (apiResult) {
+            is ApiResult.Success -> {
+                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+                //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+//                mSignupDto = reqDto
+                mPreferenceStorage.setPassword(reqDto.newPassword)
+
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
 
     }
 }

@@ -1,7 +1,9 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
+import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthUserRM
@@ -13,6 +15,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
 /**
@@ -67,4 +70,8 @@ interface AuthApiPoint {
     suspend fun userActivate(
         @Path("code") code: String
     ): Response<Boolean>
+
+
+
+
 }
