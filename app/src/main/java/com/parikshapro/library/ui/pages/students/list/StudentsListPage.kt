@@ -82,7 +82,7 @@ fun StudentsListPage(viewModel: StudentsListViewModel = hiltViewModel()) {
             viewModel.navigateToEdit(it)
         },
         onDelete = {
-//            viewModel.delete(it)
+            viewModel.delete(it)
         }
     )
 }

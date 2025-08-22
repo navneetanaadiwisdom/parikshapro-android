@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.parts.auth
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.base.handleApi
@@ -51,6 +52,25 @@ class AuthApi @Inject constructor(
     suspend fun userActivate(code: String) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.userActivate(code) }
     }
+
+    suspend fun forgotPassword( username: String
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.forgotPassword(username) }
+    }
+
+    suspend fun forgotPasswordResendCode( username: String
+    )= withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.forgotPasswordResendCode(username) }
+    }
+
+    suspend fun resetPassword(
+        body: ResetPasswordDto
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.resetPassword(body.username,
+            body.password, body.randomToken) }
+    }
+
+
 
 
 

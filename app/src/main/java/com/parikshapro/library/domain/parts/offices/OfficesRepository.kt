@@ -60,6 +60,12 @@ class OfficesRepository @Inject constructor(
          }*/
 
     }
+    fun clearAll() {
+        officeCache.clear()
+        mOffices.clear()
+        isPreloaded = false
+        mOfficeTotal = 0
+    }
 
     suspend fun getAvailableOffices(): List<OfficeRM> {
 

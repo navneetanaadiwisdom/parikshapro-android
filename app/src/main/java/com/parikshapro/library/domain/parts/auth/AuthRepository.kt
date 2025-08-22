@@ -3,7 +3,7 @@ package com.parikshapro.library.domain.parts.auth
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
-import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.base.ApiResult
 
@@ -147,7 +147,7 @@ class AuthRepository @Inject constructor(
 
 
 
-    suspend fun userActivate(otpCode: String): DomainResult<Boolean> {
+    private suspend fun signupUserActivate(otpCode: String): DomainResult<Boolean> {
 
         val apiResult = authApi.userActivate(
             otpCode
@@ -176,9 +176,9 @@ class AuthRepository @Inject constructor(
     }
 
 
-    suspend fun userActivateAndLogin(otpCode: String): DomainResult<AuthUserRM> {
+    suspend fun signupUserActivateAndLogin(otpCode: String): DomainResult<AuthUserRM> {
 
-        val activateResult = userActivate(otpCode)
+        val activateResult = signupUserActivate(otpCode)
 
 //        if(activateResult is DomainResult.Success && )
 
@@ -200,6 +200,92 @@ class AuthRepository @Inject constructor(
         return login(username = signupDto.username, password = signupDto.password)
 
 //        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+    suspend fun forgotPassword(username: String): DomainResult<Boolean> {
+
+        val apiResult = authApi.forgotPassword(username
+
+        )
+        when (apiResult) {
+            is ApiResult.Success -> {
+//                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+                //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+
+//                return login(username = reqDto.username, password = reqDto.password)
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    suspend fun forgotPasswordResendCode(username: String): DomainResult<Boolean> {
+
+        val apiResult = authApi.forgotPasswordResendCode(username
+
+        )
+        when (apiResult) {
+            is ApiResult.Success -> {
+//                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+                //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+
+//                return login(username = reqDto.username, password = reqDto.password)
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+    suspend fun resetPassword(reqDto: ResetPasswordDto): DomainResult<AuthUserRM> {
+
+        val apiResult = authApi.resetPassword(
+            reqDto
+        )
+        when (apiResult) {
+            is ApiResult.Success -> {
+                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+                //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+
+                return login(username = reqDto.username, password = reqDto.password)
+//                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
 
     }
 

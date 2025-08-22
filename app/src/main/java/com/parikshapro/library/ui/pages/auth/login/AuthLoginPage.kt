@@ -109,6 +109,10 @@ fun AuthLoginPage(
             onClickSignup = {
                 viewModel.navigateToSignup()
             },
+            onClickForgotPassword = {
+                viewModel.navigateToForgotPassword()
+
+            },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
             }
@@ -144,7 +148,7 @@ fun AuthLoginScreen(
     loginEditFormState: MutableState<AuthLoginFormState>,
     snackbarHostState: SnackbarHostState,
     onBackPress: () -> Unit = {},
-
+    onClickForgotPassword:() ->  Unit = {},
     onClickSubmit: () -> Unit = {},
     onClickSignup: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
@@ -290,13 +294,11 @@ fun AuthLoginScreen(
                         modifier = Modifier,
                     )
 
-                   /*
-                    TODO uncomment
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = TdResDimens.dp24),
+                            .padding(horizontal = TdResDimens.dp8),
                         horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -320,6 +322,7 @@ fun AuthLoginScreen(
                             shape = RoundedCornerShape(TdResDimens.dp20),
 
                             onClick = {
+                                onClickForgotPassword()
                             }) {
                             Text(
                                 modifier = Modifier.padding(bottom = 0.dp),
@@ -332,7 +335,7 @@ fun AuthLoginScreen(
                         }
 
 
-                    }*/
+                    }
                 }
 
             }

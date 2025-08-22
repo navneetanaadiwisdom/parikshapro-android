@@ -35,6 +35,10 @@ class StudentsRepository @Inject constructor(
 
     private val studentCache = mutableMapOf<Int, StudentRM>()
 
+    fun clearAll() {
+        studentCache.clear()
+    }
+
     suspend fun create(editDto: StudentEditDto): DomainResult<StudentRM> {
 
         val apiResult = studentsApi.create(editDto)

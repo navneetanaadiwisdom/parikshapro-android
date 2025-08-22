@@ -73,5 +73,29 @@ interface AuthApiPoint {
 
 
 
+    @OnlyTenant
+    @PUT("users/forgotpwd/{username}")
+    suspend fun forgotPassword(
+        @Path("username") username: String
+    ): Response<Boolean>
+
+
+    @OnlyTenant
+    @POST("users/forgotpwd/resendcode/{username}")
+    suspend fun forgotPasswordResendCode(
+        @Path("username") username: String
+    ): Response<Boolean>
+
+
+    @OnlyTenant
+    @POST("users/resetpwd")
+    suspend fun resetPassword(
+        @Query("username") username: String,
+        @Query("password") password: String,
+        @Query("randomToken") randomToken: String
+    ): Response<Boolean>
+
+
+
 
 }

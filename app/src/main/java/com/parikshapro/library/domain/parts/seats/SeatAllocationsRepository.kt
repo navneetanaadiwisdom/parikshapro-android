@@ -24,7 +24,9 @@ class SeatAllocationsRepository  @Inject constructor(
 
 
     private val seatAllocationsByOfficeCache = mutableMapOf<Int, List<SeatAllocationRM>>()
-
+    fun clearAll() {
+        seatAllocationsByOfficeCache.clear()
+    }
     suspend fun byId( id: Int): DomainResult<SeatAllocationRM> {
         val apiResult = seatAllocationsApi.getById(id)
         when (apiResult) {

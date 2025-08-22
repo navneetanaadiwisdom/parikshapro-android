@@ -33,7 +33,9 @@ class ShiftsRepository @Inject constructor(
     private val shiftCache = mutableMapOf<Int, ShiftRM>()
 
 
-
+    fun clearAll() {
+        shiftCache.clear()
+    }
     suspend fun create(editDto: ShiftEditDto): DomainResult<ShiftRM> {
 
         val apiResult = shiftsApi.create(editDto)

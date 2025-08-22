@@ -13,7 +13,12 @@ import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
+import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.users.UsersRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.users.UserDetailRM
@@ -68,6 +73,11 @@ class AccountViewModel @Inject constructor(
     val authRepository: AuthRepository,
     val usersRepository: UsersRepository,
     val sharedRepository: SharedRepository,
+    val studentsRepository: StudentsRepository,
+    val officesRepository: OfficesRepository,
+    val paymentsRepository: PaymentsRepository,
+    val shiftsRepository: ShiftsRepository,
+    val seatAllocationsRepository: SeatAllocationsRepository,
     val uploadImageRepository: UploadImageRepository,
 
     ) : ViewModel() {
@@ -484,6 +494,13 @@ class AccountViewModel @Inject constructor(
     fun bLogout() {
         viewModelScope.launch {
             authRepository.logout()
+            sharedRepository.clearAll()
+            usersRepository.clearAll()
+            studentsRepository.clearAll()
+            officesRepository.clearAll()
+            paymentsRepository.clearAll()
+            seatAllocationsRepository.clearAll()
+            shiftsRepository.clearAll()
             navigateToLauncher()
         }
 

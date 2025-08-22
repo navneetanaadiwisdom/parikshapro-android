@@ -69,12 +69,10 @@ import timber.log.Timber
 
 @Composable
 fun AuthChangePasswordPage(
-    onboarding: Boolean = false,
     viewModel: AuthChangePasswordViewModel = hiltViewModel()
 ) {
     Timber.d("AuthSignupPage: ")
 
-    Timber.d("AuthSignupPage onboarding: $onboarding")
 
     val snackbarHostState = remember { SnackbarHostState() }
 

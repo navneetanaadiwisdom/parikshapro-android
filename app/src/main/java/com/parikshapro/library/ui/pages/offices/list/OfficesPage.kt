@@ -92,7 +92,7 @@ fun OfficesPage(
             viewModel.navigateToEdit(it)
         },
         onDelete = {
-//            viewModel.delete(it)
+            viewModel.delete(it)
         }
 
         )

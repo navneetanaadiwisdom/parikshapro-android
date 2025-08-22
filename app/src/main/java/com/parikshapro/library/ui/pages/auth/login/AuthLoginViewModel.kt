@@ -68,6 +68,13 @@ class AuthLoginViewModel @Inject constructor(
 
     init {
     }
+    fun navigateToForgotPassword() {
+        appNavigator.tryNavigateToInApp(
+            NavDirectionsAuth.ForgotPassword.route,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true
+        )
+    }
 
 
     fun navigateToSignup() {
@@ -206,7 +213,6 @@ class AuthLoginViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
 
 
 

@@ -2,6 +2,9 @@ package com.parikshapro.library.ui.widgets.inputs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
@@ -56,6 +64,10 @@ fun TdOtpTextField(
     onOtpTextChange: (String, Boolean) -> Unit,
     onOtpSubmit: () -> Unit = {}
 ) {
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+//    val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         if (otpText.length > otpCount) {
             throw IllegalArgumentException("Otp text value must not have more than otpCount: $otpCount characters")
@@ -64,9 +76,13 @@ fun TdOtpTextField(
 
 
     BasicTextField(
-        modifier = modifier,
+        modifier = modifier,//.focusRequester(focusRequester).then(Modifier),
         value = TextFieldValue(otpText, selection = TextRange(otpText.length)),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        cursorBrush = if (isFocused)
+            SolidColor(MaterialTheme.colorScheme.primary)
+        else
+            SolidColor(Color.Transparent),
+        interactionSource = interactionSource,
 
         textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),
         singleLine = true,
@@ -83,13 +99,23 @@ fun TdOtpTextField(
         }),
         decorationBox = {
             Row(
+//                Modifier
+//                    .clickable(
+//                        interactionSource = interactionSource,
+//                        indication = null
+//                    ) {
+//                        // request focus on click/tap
+//                        focusRequester.requestFocus()
+//                    },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 repeat(otpCount) { index ->
                     CharView(
                         index = index,
-                        text = otpText
+                        text = otpText,
+                        parentHasFocus = isFocused,
+                                otpCount
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
@@ -101,18 +127,35 @@ fun TdOtpTextField(
 @Composable
 private fun CharView(
     index: Int,
-    text: String
+    text: String,
+    parentHasFocus: Boolean = true,
+    otpCount: Int = 6
+
 ) {
-    val isFocused = text.length == index
+//    val isFocused = text.length == index
     val isEmpty = text.length < index
     val char = when {
         index == text.length -> ""
         index > text.length -> ""
         else -> text[index].toString()
     }
+    val isCellFocused = parentHasFocus && (index == text.length) && (text.length < otpCount)
+
+    // Blink state
+    var showCursor by remember { mutableStateOf(true) }
+    LaunchedEffect(isCellFocused) {
+        if (!isCellFocused) {
+            showCursor = false
+            return@LaunchedEffect
+        }
+        while (isCellFocused) {
+            showCursor = !showCursor
+            delay(350)
+        }
+    }
 
 
-    val scope = rememberCoroutineScope()
+    /*val scope = rememberCoroutineScope()
     val (cursorSymbol, setCursorSymbol) = remember { mutableStateOf("") }
 
     LaunchedEffect(key1 = cursorSymbol, isFocused) {
@@ -122,25 +165,32 @@ private fun CharView(
                 setCursorSymbol(if (cursorSymbol.isEmpty()) "|" else "")
             }
         }
-    }
+    }*/
 
     Text(
-        modifier = (if (!isEmpty) Modifier
-            .border(2.dp, MaterialTheme.colorScheme.onSurface, shape = RoundedCornerShape(12.dp))
-        else
-            Modifier
-                .border(2.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), shape = RoundedCornerShape(12.dp))
-                )
+        modifier = Modifier
+            .border(
+                2.dp,
+                if (!isEmpty && parentHasFocus) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(
+                    alpha = 0.3f
+                ),
+                shape = RoundedCornerShape(12.dp)
+            )
+
             .width(48.dp)
             .heightIn(min = 48.dp)
 
             .wrapContentHeight(align = Alignment.CenterVertically),
 //            .padding(bottom = 10.dp, top = 4.dp, )
 //            .padding(2.dp)
-        text = if (isFocused) cursorSymbol else char,
+        text = when {
+            isCellFocused && showCursor -> "|"       // blink only when parent has focus
+            else -> char
+        },
+//        if (isFocused) cursorSymbol else char,
 
         style = TdResTextStyles.h4,
-        color = if (isFocused) {
+        color = if (isCellFocused) {
             MaterialTheme.colorScheme.onSurface
         } else {
             MaterialTheme.colorScheme.onSurface
@@ -168,7 +218,23 @@ fun TdOtpTextFieldPreview() {
                 ),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            TdOtpTextField( otpText = "23",
+            CharView(
+                index = 1,
+                text = "",
+                parentHasFocus = false,
+                6
+            )
+            TdOtpTextField(
+                otpText = "23",
+                onOtpTextChange = { value, otpInputFilled ->
+//                    phoneOtpState.value = phoneOtpState.value.copy(otpCode = value)
+                },
+                onOtpSubmit = { /*onSubmitVerify()*/ })
+
+            TdOtpTextField(
+
+                modifier = Modifier.focusProperties { canFocus = false },
+                otpText = "",
                 onOtpTextChange = { value, otpInputFilled ->
 //                    phoneOtpState.value = phoneOtpState.value.copy(otpCode = value)
                 },

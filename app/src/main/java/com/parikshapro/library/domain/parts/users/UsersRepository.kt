@@ -28,6 +28,12 @@ class UsersRepository @Inject constructor(
 
     private val userDetailCache = mutableMapOf<Int, UserDetailRM>()
 
+     fun clearAll() {
+
+     userDetailCache.clear()
+
+    }
+
     suspend fun detailsById(detailId: Int, isLocalFirst: Boolean = false): DomainResult<UserDetailRM> {
         Timber.d("detailsById")
 

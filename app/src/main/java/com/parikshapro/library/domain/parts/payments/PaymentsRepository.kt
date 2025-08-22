@@ -23,7 +23,9 @@ class PaymentsRepository @Inject constructor(
 ) {
 
     private val lastByStudentCache = mutableMapOf<Int, PaymentRM>()
-
+    fun clearAll() {
+        lastByStudentCache.clear()
+    }
 
     suspend fun create( createDto: PaymentEditDto): DomainResult<PaymentRM> {
         val apiResult = paymentsApi.create(createDto)

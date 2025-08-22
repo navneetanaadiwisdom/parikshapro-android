@@ -186,10 +186,9 @@ https://bk.parikshapro.com/users/activate/787891
 
 ## locker allocation
 
-
--  check
-PUT
-https://bk.parikshapro.com/library/locker/allocation/check/92
+- check
+  PUT
+  https://bk.parikshapro.com/library/locker/allocation/check/92
 
 ```json
 {
@@ -206,11 +205,12 @@ https://bk.parikshapro.com/library/locker/allocation/check/92
   "registrationFee": 200
 }
 ```
+
 response:  false
 
- - allocate
-POST
-https://bk.parikshapro.com/library/locker/allocation
+- allocate
+  POST
+  https://bk.parikshapro.com/library/locker/allocation
 
 ```json
 {
@@ -227,87 +227,90 @@ response:
 
 ```json
 {
-    "lockerAllocationId": 90,
-    "studentId": 962,
-    "officeId": 92,
-    "lockerNumber": 1,
-    "validTo": null,
-    "validFrom": null,
-    "isActive": true
+  "lockerAllocationId": 90,
+  "studentId": 962,
+  "officeId": 92,
+  "lockerNumber": 1,
+  "validTo": null,
+  "validFrom": null,
+  "isActive": true
 }
 ```
-
 
 ## Students
 
 ### search
 
 POST https://bk.parikshapro.com/students/search
+
 - request:
 - {"status":"ACTIVE","pageIndex":0,"size":10}
 
 - response:
+
 ```json
 {
-    "data": [
-        {
-            "id": 962,
-            "firstName": "An",
-            "middleName": null,
-            "lastName": null,
-            "emailId": "an@dk.co",
-            "contact": "8393989487",
-            "gender": "MALE",
-            "whatsAppContact": null,
-            "photoPath": null,
-            "signaturePath": null,
-            "govtIdPath": null,
-            "address": null,
-            "city": null,
-            "state": null,
-            "country": "India",
-            "zipcode": null,
-            "registrationDate": "2025-06-02T18:30:00.000+0000",
-            "exam": "BA",
-            "guardianName": "jsk",
-            "relation": "f",
-            "educationalQualification": "BA",
-            "bloodGroup": "A+",
-            "guardianEmergencyContact": "8393989487",
-            "status": "NEW",
-            "officeId": null,
-            "seatAllocation": {
-                "seatAllocationId": 753,
-                "studentId": 962,
-                "officeId": 92,
-                "shiftId": "204",
-                "seatNumber": 4,
-                "validTo": null,
-                "validFrom": null,
-                "isActive": true
-            },
-            "lockerAllocation": {
-                "lockerAllocationId": 90,
-                "studentId": 962,
-                "officeId": 92,
-                "lockerNumber": 1,
-                "validTo": null,
-                "validFrom": null,
-                "isActive": true
-            }
-        }
-    ],
-    "totalCount": 1
+  "data": [
+    {
+      "id": 962,
+      "firstName": "An",
+      "middleName": null,
+      "lastName": null,
+      "emailId": "an@dk.co",
+      "contact": "8393989487",
+      "gender": "MALE",
+      "whatsAppContact": null,
+      "photoPath": null,
+      "signaturePath": null,
+      "govtIdPath": null,
+      "address": null,
+      "city": null,
+      "state": null,
+      "country": "India",
+      "zipcode": null,
+      "registrationDate": "2025-06-02T18:30:00.000+0000",
+      "exam": "BA",
+      "guardianName": "jsk",
+      "relation": "f",
+      "educationalQualification": "BA",
+      "bloodGroup": "A+",
+      "guardianEmergencyContact": "8393989487",
+      "status": "NEW",
+      "officeId": null,
+      "seatAllocation": {
+        "seatAllocationId": 753,
+        "studentId": 962,
+        "officeId": 92,
+        "shiftId": "204",
+        "seatNumber": 4,
+        "validTo": null,
+        "validFrom": null,
+        "isActive": true
+      },
+      "lockerAllocation": {
+        "lockerAllocationId": 90,
+        "studentId": 962,
+        "officeId": 92,
+        "lockerNumber": 1,
+        "validTo": null,
+        "validFrom": null,
+        "isActive": true
+      }
+    }
+  ],
+  "totalCount": 1
 }
 ```
-
 
 ## upload
 
 ### photo
+
 - url
   ```
+
 https://d2xayaqdeuvii7.cloudfront.net/{path}
+
 ```
 
 - create
@@ -316,8 +319,10 @@ POST https://bk.parikshapro.com/uploadImage?type=photo
 
 request: 
 ```
+
 type=photo
 file=data
+
 ```
 
 response:
@@ -327,15 +332,15 @@ response:
 }
 ```
 
-
 ## payment
 
-
 ### pay
+
 - POST
 - https://bk.parikshapro.com/library/payment
 
 - request
+
 ```json
 {
   "paymentId": null,
@@ -353,30 +358,31 @@ response:
   "shiftId": "204"
 }
 ```
+
 - response
 
 ```json
 {
-    "paymentId": 2140,
-    "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
-    "transactionAmount": 400,
-    "paymentMode": "CASH",
-    "paymentDate": "2025-07-09T18:30:00.000+0000",
-    "studentId": 962,
-    "officeId": 92,
-    "shiftId": null,
-    "seatNumber": null,
-    "lockerNumber": null,
-    "validTo": "2025-06-29T18:30:00.000+0000",
-    "validFrom": "2025-05-31T18:30:00.000+0000",
-    "updatedDate": "2025-07-10T14:37:11.683+0000",
-    "createdDate": "2025-07-10T14:37:11.683+0000",
-    "isActive": true,
-    "year": 2025,
-    "month": 7,
-    "totalTransactionAmount": null,
-    "paymentType": "MONTHLY_FEE",
-    "studentName": null
+  "paymentId": 2140,
+  "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
+  "transactionAmount": 400,
+  "paymentMode": "CASH",
+  "paymentDate": "2025-07-09T18:30:00.000+0000",
+  "studentId": 962,
+  "officeId": 92,
+  "shiftId": null,
+  "seatNumber": null,
+  "lockerNumber": null,
+  "validTo": "2025-06-29T18:30:00.000+0000",
+  "validFrom": "2025-05-31T18:30:00.000+0000",
+  "updatedDate": "2025-07-10T14:37:11.683+0000",
+  "createdDate": "2025-07-10T14:37:11.683+0000",
+  "isActive": true,
+  "year": 2025,
+  "month": 7,
+  "totalTransactionAmount": null,
+  "paymentType": "MONTHLY_FEE",
+  "studentName": null
 }
 ```
 
@@ -385,27 +391,58 @@ response:
 - GET https://bk.parikshapro.com/library/payment/last/962
 
 - response
+
 ```json
 {
-    "paymentId": 2140,
-    "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
-    "transactionAmount": 400,
-    "paymentMode": "CASH",
-    "paymentDate": "2025-07-09T18:30:00.000+0000",
-    "studentId": 962,
-    "officeId": 92,
-    "shiftId": null,
-    "seatNumber": null,
-    "lockerNumber": null,
-    "validTo": "2025-06-29T18:30:00.000+0000",
-    "validFrom": "2025-05-31T18:30:00.000+0000",
-    "updatedDate": "2025-07-10T14:37:11.683+0000",
-    "createdDate": "2025-07-10T14:37:11.683+0000",
-    "isActive": true,
-    "year": 2025,
-    "month": 7,
-    "totalTransactionAmount": null,
-    "paymentType": "MONTHLY_FEE",
-    "studentName": null
+  "paymentId": 2140,
+  "transactionId": "pp_cash_a9d95489-c409-4494-a3e9-a2488451151e",
+  "transactionAmount": 400,
+  "paymentMode": "CASH",
+  "paymentDate": "2025-07-09T18:30:00.000+0000",
+  "studentId": 962,
+  "officeId": 92,
+  "shiftId": null,
+  "seatNumber": null,
+  "lockerNumber": null,
+  "validTo": "2025-06-29T18:30:00.000+0000",
+  "validFrom": "2025-05-31T18:30:00.000+0000",
+  "updatedDate": "2025-07-10T14:37:11.683+0000",
+  "createdDate": "2025-07-10T14:37:11.683+0000",
+  "isActive": true,
+  "year": 2025,
+  "month": 7,
+  "totalTransactionAmount": null,
+  "paymentType": "MONTHLY_FEE",
+  "studentName": null
 }
+```
+
+## auth forgotpassword
+
+- https://bk.parikshapro.com/users/forgotpwd/junkielabs.cr9
+
+```
+x-library-tenant : libcr9
+```
+- response
+```json
+true
+```
+
+## auth reset password
+
+- POST https://bk.parikshapro.com/users/resetpwd?username=junkielabs.cr9&randomToken=981948&password=rrsinha22
+
+x-library-tenant : libcr9
+```json
+true
+```
+
+## auth resend code
+
+- POST https://bk.parikshapro.com/users/forgotpwd/resendcode/junkielabs.cr9
+  x-library-tenant : libcr9
+
+```json
+true
 ```

@@ -41,8 +41,8 @@ class SharedRepository @Inject constructor(
     private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>(replay = 1)
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
 
-    private val _selectedOfficeIdFlow = MutableSharedFlow<Int?>(replay = 1)
-    val selectedOfficeIdFlow: SharedFlow<Int?> = _selectedOfficeIdFlow
+//    private val _selectedOfficeIdFlow = MutableSharedFlow<Int?>(replay = 1)
+//    val selectedOfficeIdFlow: SharedFlow<Int?> = _selectedOfficeIdFlow
     init {
         appScope.launch {
 
@@ -72,13 +72,13 @@ class SharedRepository @Inject constructor(
 
     suspend fun setOfficeSelected(office: OfficeRM?) {
         mPreferenceStorage.setDefaultOfficeId(office?.id)
-        _selectedOfficeIdFlow.emit(office?.id)
+//        _selectedOfficeIdFlow.emit(office?.id)
         _selectedOfficeFlow.emit(office)
     }
 
     suspend fun setSelectedOfficeId(officeId: Int?) {
         mPreferenceStorage.setDefaultOfficeId(officeId)
-        _selectedOfficeIdFlow.emit(officeId)
+//        _selectedOfficeIdFlow.emit(officeId)
         Timber.d("setSelectedOfficeId 1")
 
 
@@ -151,7 +151,12 @@ class SharedRepository @Inject constructor(
         setOfficeSelected(office = offices.firstOrNull())
     }
 
+    suspend fun clearAll() {
 
+        mDashboardDetails = null
+        _selectedOfficeFlow.emit(null)
+
+    }
 
 
 }

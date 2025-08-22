@@ -18,8 +18,6 @@ import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.auth.common.forms.AuthOtpVerifyFormState
-import com.parikshapro.library.ui.pages.auth.login.AuthLoginUiState
-import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
 import com.parikshapro.library.ui.pages.auth.signup.form.AuthSignupFormState
 import com.parikshapro.library.ui.utilities.validators.TdInputValidators
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -250,7 +248,7 @@ class AuthSignupViewModel @Inject constructor(
     }
 
     private suspend fun verifyOtp(otpCode: String): Boolean {
-        var result = authRepository.userActivateAndLogin(otpCode)
+        var result = authRepository.signupUserActivateAndLogin(otpCode)
 
         if (result is DomainResult.Success) {
 //            Timber.d("validateTenant: ${result.value}")
