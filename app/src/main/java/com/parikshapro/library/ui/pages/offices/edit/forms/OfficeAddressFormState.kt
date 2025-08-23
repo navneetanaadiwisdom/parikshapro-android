@@ -15,6 +15,7 @@ data class OfficeAddressFormState(
     val state: String = "",
     val zipcode: String = "",
     val country: String = "",
+    val office: OfficeRM? = null,
 
 
     val usernameError: String? = null,
@@ -30,12 +31,18 @@ data class OfficeAddressFormState(
 
     fun isModified(office: OfficeRM?): Boolean {
 
+        office?.let {
+            Timber.d("address: ${address != (it.address ?: "")}, city: ${city != (it.city?.ifBlank { "" })}, state: ${state != it.state?.ifBlank { "" }},  zipcode: ${zipcode != it.zipcode?.ifBlank { "" }},")
+        }
+
+
         return office?.let { it ->
             address != (it.address ?: "") ||
                     city != (it.city ?: "") ||
-                    state != it.state ||
-                    zipcode != it.zipcode ||
-                    country != it.country
+                    state != (it.state ?: "") ||
+                    zipcode != (it.zipcode ?: "")
+//                    ||
+//                    country != it.country
 
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()
@@ -44,6 +51,7 @@ data class OfficeAddressFormState(
 
     fun bind(office: OfficeRM): OfficeAddressFormState {
         return copy(
+            office = office,
             address = office.address ?: "",
             city = office.city ?: "",
             state = office.state ?: "",
@@ -61,5 +69,14 @@ data class OfficeAddressFormState(
             country = country,
             zipcode = zipcode.ifBlank { null }
         )
+    }
+
+    fun resetDto(): OfficeAddressFormState {
+
+        return if (this.office != null) {
+            bind(this.office)
+        } else {
+            OfficeAddressFormState()
+        }
     }
 }

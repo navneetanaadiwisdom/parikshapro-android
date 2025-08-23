@@ -111,6 +111,7 @@ class OfficesViewModel @Inject constructor(
                 )
             }
             uiState = uiState.copy(isInProgress = false)
+            loadPager()
 
         }
     }

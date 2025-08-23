@@ -29,63 +29,74 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun SubmitButtonWidget(
-    modifier: Modifier =  Modifier,
-    isSubmitEnabled : Boolean = false,
+    modifier: Modifier = Modifier,
+    isSubmitEnabled: Boolean = false,
 
     submitLabel: String = "Submit",
+    isCancelVisible: Boolean = true,
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = TdResDimens.dp20, alignment = Alignment.End)
+        horizontalArrangement = Arrangement.spacedBy(
+            space = TdResDimens.dp20,
+            alignment = Alignment.End
+        )
     ) {
-        Button(
-            colors = ButtonDefaults.buttonColors(
-
-                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.48f),
-                disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
-            ),
-
-            modifier = Modifier
-                .height(TdResDimens.dp48)
-                .defaultMinSize(minWidth = TdResDimens.dp132),
-
-            shape = RoundedCornerShape(TdResDimens.dp20),
-//            enabled = profileEditFormState.value.isEnabled,
 
 
-            onClick = onCancel,
-        ) {
-            Text("Cancel", color = MaterialTheme.colorScheme.onSurface,
-
-                style = TdResTextStyles.button,)
-        }
-
+        if (isCancelVisible) {
 
             Button(
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White.copy(alpha = 0.9f),
-                    disabledContentColor = Color.White.copy(alpha = 0.48f),
-                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
+
+                    containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                    disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.48f),
+                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
                 ),
+
                 modifier = Modifier
                     .height(TdResDimens.dp48)
                     .defaultMinSize(minWidth = TdResDimens.dp132),
-                shape = RoundedCornerShape(TdResDimens.dp20),
-                enabled = isSubmitEnabled,
 
-                onClick = onSubmit,
+                shape = RoundedCornerShape(TdResDimens.dp20),
+//            enabled = profileEditFormState.value.isEnabled,
+
+
+                onClick = onCancel,
             ) {
                 Text(
-                    submitLabel, color = Color.White,
+                    "Cancel", color = MaterialTheme.colorScheme.onSurface,
 
                     style = TdResTextStyles.button,
                 )
             }
+        }
+
+
+        Button(
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White.copy(alpha = 0.9f),
+                disabledContentColor = Color.White.copy(alpha = 0.48f),
+                disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f)
+            ),
+            modifier = Modifier
+                .height(TdResDimens.dp48)
+                .defaultMinSize(minWidth = TdResDimens.dp132),
+            shape = RoundedCornerShape(TdResDimens.dp20),
+            enabled = isSubmitEnabled,
+
+            onClick = onSubmit,
+        ) {
+            Text(
+                submitLabel, color = Color.White,
+
+                style = TdResTextStyles.button,
+            )
+        }
 
     }
 

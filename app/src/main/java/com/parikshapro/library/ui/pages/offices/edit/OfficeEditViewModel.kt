@@ -13,6 +13,7 @@ import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -58,6 +59,7 @@ class OfficeEditViewModel @Inject constructor(
 
     savedStateHandle: SavedStateHandle,
     val officesRepository: OfficesRepository,
+    val sharedRepository: SharedRepository,
 
     ) : ViewModel() {
 
@@ -120,12 +122,12 @@ class OfficeEditViewModel @Inject constructor(
         val isModified = state.isModified(office) // If creating new, it's considered modified
         Timber.d("#100 formValidateInfo ${isValid} ${isModified}")
         uiState = uiState.copy(
-            isRestrictedAddress = isModified
+            isRestrictedAddress = isModified || office==null
         )
         Timber.d("#100 formValidateInfo ${uiState}")
         return state.copy(
 
-            isEnabled = isValid && isModified,
+            isEnabled = isValid && (isModified ||office==null ),
 //                        usernameError = usernameError
         )
     }
@@ -207,6 +209,9 @@ class OfficeEditViewModel @Inject constructor(
                 updateOffice(uiState.officeId!!, dto)
             }else {
                 createOffice(dto)
+            }
+            if(uiState.officeId==null && result!=null){
+                sharedRepository.assignIfNotPrevOffice(result)
             }
             uiState = uiState.copy(
                 office = result ?: uiState.office,

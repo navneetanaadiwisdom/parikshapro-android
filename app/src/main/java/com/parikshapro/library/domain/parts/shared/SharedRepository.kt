@@ -79,7 +79,7 @@ class SharedRepository @Inject constructor(
     suspend fun setSelectedOfficeId(officeId: Int?) {
         mPreferenceStorage.setDefaultOfficeId(officeId)
 //        _selectedOfficeIdFlow.emit(officeId)
-        Timber.d("setSelectedOfficeId 1")
+        Timber.d("setSelectedOfficeId 1: ${officeId}")
 
 
     }
@@ -139,6 +139,16 @@ class SharedRepository @Inject constructor(
             setOfficeSelected(office = apiResult.data)
 
         }
+    }
+
+    suspend fun assignIfNotPrevOffice(office: OfficeRM) {
+        val officeId = mPreferenceStorage.officeId.first()
+        Timber.d("loadOffice")
+        if (officeId ==null) {
+            setOfficeSelected(office = office)
+        }
+
+
     }
 
     suspend fun assignAlternativeOnRemove(offices: List<OfficeRM>, removedId: Int) {

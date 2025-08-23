@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.offices.edit.forms
 
+import android.annotation.SuppressLint
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -22,6 +23,7 @@ data class OfficeInfoFormState(
     val totalLocker: Int? = null,
     val lockerFee: Double? = null,
 
+    val office: OfficeRM? = null,
     val usernameError: String? = null,
     val isEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
@@ -31,8 +33,21 @@ data class OfficeInfoFormState(
         return name.isNotBlank() && officeManager.isNotBlank() && totalSeats != null && registrationFee != null
     }
 
+    @SuppressLint("BinaryOperationInTimber")
     fun isModified(office: OfficeRM?): Boolean {
-        Timber.d("#100 isModified ${lockerEnabled} ${office?.lockerFee} ${office?.totalLocker}")
+
+        office?.let { it ->
+            Timber.d(
+                "#100 isModified ${name != (it.name ?: "")} " +
+                        "${officeManager != (it.officeManager ?: "")} " +
+                        "${totalSeats != it.totalSeat}" +
+                        "${registrationFee != it.registrationFee}" +
+                        "${lockerFee != it.lockerFee}" +
+                        "${totalLocker != it.totalLocker}" +
+                        "${(lockerEnabled && (it.lockerFee == null || it.totalLocker == null))}" +
+                        "${(!lockerEnabled && (it.lockerFee != null || it.totalLocker != null))}"
+            )
+        }
         return office?.let { it ->
             name != (it.name ?: "") ||
                     officeManager != (it.officeManager ?: "") ||
@@ -45,11 +60,12 @@ data class OfficeInfoFormState(
 
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()
-        } ?: true
+        } ?: false
     }
 
     fun bind(office: OfficeRM): OfficeInfoFormState {
         return copy(
+            office = office,
             name = office.name ?: "",
             totalSeats = office.totalSeat,
             registrationFee = office.registrationFee,
@@ -75,5 +91,14 @@ data class OfficeInfoFormState(
 
 
             )
+    }
+
+    fun resetDto(): OfficeInfoFormState {
+
+        return if (this.office != null) {
+            bind(this.office)
+        } else {
+            OfficeInfoFormState()
+        }
     }
 }

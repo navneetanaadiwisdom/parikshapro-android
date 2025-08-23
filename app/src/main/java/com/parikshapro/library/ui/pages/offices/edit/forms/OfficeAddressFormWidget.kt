@@ -206,7 +206,12 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
         SubmitButtonWidget(
             submitLabel = "Save"
             ,
+            isCancelVisible = formState.value.isModified(office = formState.value.office),
+
             isSubmitEnabled = formState.value.isEnabled,
+            onCancel = {
+               formState.value = formState.value.resetDto()
+            },
             onSubmit = onSubmit
 
         )
