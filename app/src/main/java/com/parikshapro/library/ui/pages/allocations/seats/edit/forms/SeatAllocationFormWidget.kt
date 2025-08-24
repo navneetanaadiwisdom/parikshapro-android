@@ -4,28 +4,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.data.dummy.DummyDataAllocation
+import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
@@ -35,12 +26,9 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
-import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
-import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
-import com.parikshapro.library.ui.widgets.chips.InputChipSelectableWidget
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 
 
@@ -256,7 +244,7 @@ fun SeatAllocationFormWidget(
 @Composable
 fun SeatAllocationFormWidgetPreview() {
     var state = remember {
-        mutableStateOf(DummyDataAllocation.FORM_EDIT)
+        mutableStateOf(DummyDataSeatAllocation.FORM_EDIT)
     }
     ParikshaProLibraryTheme(
         darkTheme = true

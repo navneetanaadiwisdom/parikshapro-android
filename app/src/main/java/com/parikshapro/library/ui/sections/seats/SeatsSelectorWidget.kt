@@ -1,11 +1,8 @@
 package com.parikshapro.library.ui.sections.seats
 
-import android.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -13,11 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.data.dummy.DummyDataAllocation
+import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -26,7 +22,6 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.seats.filters.SeatFilterOption
 import com.parikshapro.library.ui.sections.seats.filters.SeatFilterToggleWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import java.util.Date
 
 
 /**
@@ -113,7 +108,7 @@ fun SeatsSelectorWidgetPreview() {
             SeatsSelectorWidget(
                 totalSeatsCount = 20,
                 availableShifts = DummyDataShift.SHIFTS.subList(0, 1),
-                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
 
                 )
@@ -122,7 +117,7 @@ fun SeatsSelectorWidgetPreview() {
                 totalSeatsCount = 20,
 
                 availableShifts = DummyDataShift.SHIFTS,
-                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
 //                selectedShiftWithSeats = listOf(Pair(204, 2)),
 
 

@@ -19,16 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.data.dummy.DummyDataAllocation
-import com.parikshapro.library.data.dummy.DummyDataOffice
+import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftById
-import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -407,7 +404,7 @@ fun SeatGridWidgetPreview() {
             SeatGridWidget(
                 totalSeatsCount = 20,
                 availableShifts = DummyDataShift.SHIFTS.subList(0, 1),
-                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
 
                 )
@@ -415,7 +412,7 @@ fun SeatGridWidgetPreview() {
             SeatGridWidget(
                 totalSeatsCount = 20,
                 availableShifts = DummyDataShift.SHIFTS,
-                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
                 isUnifiedView = false
 
@@ -423,7 +420,7 @@ fun SeatGridWidgetPreview() {
             SeatGridWidget(
                 totalSeatsCount = 20,
                 availableShifts = DummyDataShift.SHIFTS,
-                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2), Pair(205, 2)),
                 isUnifiedView = false
 

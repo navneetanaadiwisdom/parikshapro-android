@@ -3,11 +3,13 @@ package com.parikshapro.library.domain.parts.payments
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.parikshapro.library.data.remote.api.parts.allocations.AllocationApi
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApi
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
 import com.parikshapro.library.data.remote.api.parts.payments.paging.PaymentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.allocations.AllocationRM
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +21,9 @@ import javax.inject.Inject
  * Created by Niraj on 14/07/2025
  */
 class PaymentsRepository @Inject constructor(
-    private val paymentsApi: PaymentsApi
+    private val paymentsApi: PaymentsApi,
+
+    private val allocationApi: AllocationApi,
 ) {
 
     private val lastByStudentCache = mutableMapOf<Int, PaymentRM>()
@@ -109,4 +113,26 @@ class PaymentsRepository @Inject constructor(
                 onTotalAmountExtracted) }
         ).flow
     }
+
+
+    suspend fun getHistory(studentId: Int): DomainResult<List<AllocationRM>> {
+        val apiResult = allocationApi.getHistory(studentId)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+    }
+
 }

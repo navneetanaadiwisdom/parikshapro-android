@@ -36,7 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.parikshapro.library.data.dummy.DummyDataAllocation
+import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -211,7 +211,7 @@ fun SeatAllocationEditScreenPreview() {
 
 
     var formState = remember {
-        mutableStateOf(DummyDataAllocation.FORM_EDIT)
+        mutableStateOf(DummyDataSeatAllocation.FORM_EDIT)
     }
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {

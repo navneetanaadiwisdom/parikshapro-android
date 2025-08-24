@@ -93,6 +93,9 @@ class StudentDetailsViewModel @Inject constructor(
 //            editResultArgs = resultArgs,
             isUpdated = isUpdated
         )
+        if(isUpdated){
+            loadStates()
+        }
     }
 
     fun loadStates() {

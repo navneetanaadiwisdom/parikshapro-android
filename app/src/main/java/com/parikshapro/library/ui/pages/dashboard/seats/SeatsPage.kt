@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
-import com.parikshapro.library.data.dummy.DummyDataAllocation
+import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
@@ -49,7 +49,6 @@ import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
@@ -299,7 +298,7 @@ fun SeatsPreview() {
         SeatsScreen(
             uiState = SeatsUiState(
                 office = DummyDataOffice.OFFICE,
-                allocations = listOf(DummyDataAllocation.ALLOCATION),
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 shifts = DummyDataShift.SHIFTS
             )
         )

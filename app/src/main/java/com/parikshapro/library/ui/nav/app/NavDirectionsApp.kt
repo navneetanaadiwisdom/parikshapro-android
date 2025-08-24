@@ -27,6 +27,7 @@ import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
+import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
@@ -61,6 +62,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Payments : NavDirectionsApp("payments")
     object PaymentEditForStudent : NavDirectionsApp("payments_edit_by_student/")
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
+    object PaymentHistory : NavDirectionsApp("payment_history/")
 
 }
 
@@ -236,6 +238,27 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             id = if (id?.isNotBlank() == true) id else null;
 //            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
             SeatAllocationEditPage(hiltViewModel(it), id)
+        }
+
+        composable(
+            "${NavDirectionsApp.PaymentHistory.route}{studentId}",
+
+            arguments = listOf(
+                navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+
+            var studentId = it.arguments?.getString("studentId")
+
+            Timber.d("composable ${NavDirectionsApp.OfficeEdit.route}: ${studentId}")
+
+            studentId = if (studentId?.isNotBlank() == true) studentId else null;
+            Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${studentId}")
+            PaymentHistoryPage(hiltViewModel(it), studentId)
         }
     }
 }
