@@ -1,14 +1,13 @@
 package com.parikshapro.library.data.dummy
 
-import com.parikshapro.library.types.allocations.AllocationRM
-import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 
 
 /**
  * Created by Niraj on 24-08-2025
  */
 object DummyDataAllocation {
-    val ALLOCATION = AllocationRM(
+    val ALLOCATION = PaymentHistoryRM(
         id = 2486,
         officeId = 92,
         shiftId = "205",

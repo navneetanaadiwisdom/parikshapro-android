@@ -1,0 +1,109 @@
+package com.parikshapro.library.ui.pages.dashboard.home.parts
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.DummyDataPayment
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
+import com.parikshapro.library.ui.sections.payments.parts.StudentPendingPaymentItemCard
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.SeeAllButtonWidget
+import timber.log.Timber
+
+
+/**
+ * Created by Niraj on 25-08-2025
+ */
+@Composable
+fun StudentsPendingPaymentsWidget(
+    modifier: Modifier = Modifier,
+    entities: List<StudentPendingPaymentRM> = listOf(),
+
+    onStudentPaymentClick: (Int) -> Unit= {}
+) {
+    Timber.d("StudentsPendingPaymentsWidget entities: ${entities.size}")
+
+    Column(
+        modifier,
+
+        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
+    )
+    {
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(horizontal = TdResDimens.dp12)
+                .heightIn(min = 28.dp)
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "Payment Pending Students",
+                style = TdResTextStyles.h6Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+
+            SeeAllButtonWidget(
+                onClick = {}
+            )
+
+        }
+
+        entities.forEach {
+            StudentPendingPaymentItemCard(
+                Modifier.fillMaxWidth(),
+                it.id, entity = it,
+                onPaymentClick = {
+
+                    onStudentPaymentClick(it.id)
+                }
+            )
+
+        }
+
+
+    }
+}
+
+
+@Preview()
+@Composable
+fun StudentsPendingPaymentsWidgetPreview() {
+
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    ParikshaProLibraryTheme(
+        darkTheme = true,
+
+        dynamicColor = false,
+    ) {
+
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
+            StudentsPendingPaymentsWidget(
+                entities = listOf(
+                    DummyDataPayment.PENDING_PAYMENT
+                )
+
+            )
+
+        }
+    }
+}

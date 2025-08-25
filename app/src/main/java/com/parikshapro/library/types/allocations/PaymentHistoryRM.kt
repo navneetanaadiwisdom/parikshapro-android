@@ -13,7 +13,7 @@ import java.util.Locale
  */
 @Parcelize
 @JsonClass(generateAdapter = true)
-data class AllocationRM(
+data class PaymentHistoryRM(
     val id: Int,
     val officeId: Int,
     val shiftId: String,

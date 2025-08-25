@@ -1,8 +1,7 @@
 package com.parikshapro.library.data.remote.api.parts.allocations
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
-import com.parikshapro.library.types.allocations.AllocationRM
-import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -17,6 +16,6 @@ interface AllocationApiPoint {
     @GET("library/allocation/history/{studentId}")
     suspend fun getHistory(
         @Path("studentId") studentId: Int
-    ): Response<List<AllocationRM>>
+    ): Response<List<PaymentHistoryRM>>
 
 }

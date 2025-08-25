@@ -5,8 +5,14 @@ import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.api.parts.dasboard.dto.DashboardQueryDto
 import com.parikshapro.library.data.remote.base.handleApi
 import com.parikshapro.library.data.remote.base.handleApiForHeaders
+import com.parikshapro.library.utils.UtilDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
+import retrofit2.http.Query
+import timber.log.Timber
+import java.util.Calendar
+import java.util.Date
 import javax.inject.Inject
 
 
@@ -25,5 +31,15 @@ class DashboardApi @Inject constructor(
         ) { apiPoint.dashboardDetails(queryDto) }
     }
 
+    suspend fun pendingPayments(
+        size: Int =  DataConstants.Pagination.PAGE_SIZE_SMALLEST,
+        page: Int,
+        dueDate: String ,
+    )= withContext(Dispatchers.IO) {
+
+        Timber.d("pendingPayments dueDate: $dueDate")
+
+        return@withContext handleApi { apiPoint.pendingPayments(size, page, dueDate) }
+    }
 
 }

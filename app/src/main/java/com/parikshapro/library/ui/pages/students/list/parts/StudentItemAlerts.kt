@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,13 +114,13 @@ fun StudentItemAlerts(
                         student.getFirstAndLastName() to InlineTextContent(
                             Placeholder(
                                 width = 106.sp,
-                                height = 20.sp,
+                                height = 24.sp,
                                 placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
                             )
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
+                                    .fillMaxSize()
                                     .background(MaterialTheme.colorScheme.primary.copy(0.3f),
                                         shape = RoundedCornerShape(8.dp))
                                     .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(0.5f),

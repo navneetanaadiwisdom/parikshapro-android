@@ -241,7 +241,6 @@ fun PaymentHistoryScreen(
 
 
 @Preview(
-    heightDp = 1200
 )
 @Composable
 fun PaymentHistoryScreenPreview() {

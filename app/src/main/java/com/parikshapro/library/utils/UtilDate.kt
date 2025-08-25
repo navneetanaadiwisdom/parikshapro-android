@@ -79,6 +79,18 @@ object UtilDate {
         }
     }
 
+    fun formatUtc(date: Date): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+        sdf.timeZone = TimeZone.getTimeZone("UTC")
+        return sdf.format(date)
+    }
+
+    fun formatJsDate(date: Date): String {
+        val sdf = SimpleDateFormat("EEE MMM dd yyyy HH:mm:ss 'GMT'Z (zzzz)", Locale.ENGLISH)
+        sdf.timeZone = TimeZone.getDefault() // will print with your local TZ, e.g. +0530
+        return sdf.format(date)
+    }
+
 
     fun time(date: Date): String {
 

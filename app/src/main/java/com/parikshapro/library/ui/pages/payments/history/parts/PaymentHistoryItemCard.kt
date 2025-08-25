@@ -21,10 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataAllocation
-import com.parikshapro.library.data.dummy.DummyDataPayment
-import com.parikshapro.library.types.allocations.AllocationRM
-import com.parikshapro.library.types.payments.PaymentRM
-import com.parikshapro.library.ui.pages.payments.list.item.PaymentItemCard
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -36,7 +33,7 @@ import com.parikshapro.library.utils.orDash
  * Created by Niraj on 24-08-2025
  */
 @Composable
-fun PaymentHistoryItemCard(allocation: AllocationRM) {
+fun PaymentHistoryItemCard(allocation: PaymentHistoryRM) {
 
     Box(
     modifier = Modifier

@@ -14,6 +14,7 @@ object DataConstants {
 
     object Pagination {
         const val PAGE_SIZE = 20
+        const val PAGE_SIZE_SMALLEST = 5
     }
 
     object Authorization {

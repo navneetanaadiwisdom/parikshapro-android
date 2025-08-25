@@ -7,19 +7,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
-import com.parikshapro.library.types.allocations.AllocationRM
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.students.args.StudentResultArg
-import com.parikshapro.library.ui.pages.students.details.StudentDetailsUiState
-import com.parikshapro.library.ui.sections.students.selector.StudentSelectorUiState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -27,7 +21,6 @@ import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -44,7 +37,7 @@ data class PaymentHistoryUiState(
     val isInProgress: Boolean = false,
     val isEnabled: Boolean = true,
     val studentId: Int? = null,
-    val allocations: List<AllocationRM> = listOf<AllocationRM>(),
+    val allocations: List<PaymentHistoryRM> = listOf<PaymentHistoryRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
 )

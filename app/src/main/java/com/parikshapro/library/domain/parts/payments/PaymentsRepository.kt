@@ -4,16 +4,21 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.allocations.AllocationApi
+import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
+import com.parikshapro.library.data.remote.api.parts.dasboard.paging.StudentsPendingPaymentPagingSource
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApi
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
 import com.parikshapro.library.data.remote.api.parts.payments.paging.PaymentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.allocations.AllocationRM
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
+import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.payments.PaymentRM
-import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.utils.UtilDate
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
+import java.util.Calendar
 import javax.inject.Inject
 
 
@@ -23,6 +28,7 @@ import javax.inject.Inject
 class PaymentsRepository @Inject constructor(
     private val paymentsApi: PaymentsApi,
 
+    private val dashboardApi: DashboardApi,
     private val allocationApi: AllocationApi,
 ) {
 
@@ -31,7 +37,7 @@ class PaymentsRepository @Inject constructor(
         lastByStudentCache.clear()
     }
 
-    suspend fun create( createDto: PaymentEditDto): DomainResult<PaymentRM> {
+    suspend fun create(createDto: PaymentEditDto): DomainResult<PaymentRM> {
         val apiResult = paymentsApi.create(createDto)
 
         when (apiResult) {
@@ -53,22 +59,30 @@ class PaymentsRepository @Inject constructor(
 
     }
 
-    suspend fun lastByStudentIdPreferredType(studentId: Int, paymentType: String? = null, isLocalFirst: Boolean = false): DomainResult<PaymentRM> {
+    suspend fun lastByStudentIdPreferredType(
+        studentId: Int,
+        paymentType: String? = null,
+        isLocalFirst: Boolean = false
+    ): DomainResult<PaymentRM> {
         Timber.d("lastByStudentIdPreferredType")
 
         val firstResult = lastByStudentId(studentId, paymentType, isLocalFirst)
 
-        if( firstResult is DomainResult.Success || paymentType ==null){
-           return  firstResult
+        if (firstResult is DomainResult.Success || paymentType == null) {
+            return firstResult
         }
 
-       return lastByStudentId(studentId, null, isLocalFirst)
+        return lastByStudentId(studentId, null, isLocalFirst)
     }
 
-    suspend fun lastByStudentId(studentId: Int, paymentType: String? = null, isLocalFirst: Boolean = false): DomainResult<PaymentRM> {
+    suspend fun lastByStudentId(
+        studentId: Int,
+        paymentType: String? = null,
+        isLocalFirst: Boolean = false
+    ): DomainResult<PaymentRM> {
         Timber.d("lastByStudentId")
 
-        if(isLocalFirst && paymentType==null){
+        if (isLocalFirst && paymentType == null) {
             lastByStudentCache[studentId]?.let {
                 return DomainResult.Success(it)
             }
@@ -95,27 +109,33 @@ class PaymentsRepository @Inject constructor(
 
     }
 
-    fun searchAllPager(searchTerm: String? = null,
-                       startDate: String? = null,
-                       endDate: String? = null,
-                       month: Int? = null,
-                       year: String? = null,
-                       onTotalAmountExtracted: ((Int?) -> Unit)? =  null): Flow<PagingData<PaymentRM>> {
+    fun searchAllPager(
+        searchTerm: String? = null,
+        startDate: String? = null,
+        endDate: String? = null,
+        month: Int? = null,
+        year: String? = null,
+        onTotalAmountExtracted: ((Int?) -> Unit)? = null
+    ): Flow<PagingData<PaymentRM>> {
         return Pager(
             config = PagingConfig(
                 pageSize = PaymentsPagingSource.PAGE_SIZE
             ),
-            pagingSourceFactory = { PaymentsPagingSource(paymentsApi, searchTerm= searchTerm,
-                startDate = startDate,
-                endDate = endDate,
-                month = month,
-                year = year,
-                onTotalAmountExtracted) }
+            pagingSourceFactory = {
+                PaymentsPagingSource(
+                    paymentsApi, searchTerm = searchTerm,
+                    startDate = startDate,
+                    endDate = endDate,
+                    month = month,
+                    year = year,
+                    onTotalAmountExtracted
+                )
+            }
         ).flow
     }
 
 
-    suspend fun getHistory(studentId: Int): DomainResult<List<AllocationRM>> {
+    suspend fun getHistory(studentId: Int): DomainResult<List<PaymentHistoryRM>> {
         val apiResult = allocationApi.getHistory(studentId)
 
         when (apiResult) {
@@ -133,6 +153,49 @@ class PaymentsRepository @Inject constructor(
         }
 
         return DomainResult.Failure(Throwable("some"))
+    }
+
+
+    fun searchStudentsPendingAllPager(
+        dueDate: String =  UtilDate.formatUtc(Calendar.getInstance().time),
+    ): Flow<PagingData<StudentPendingPaymentRM>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = PaymentsPagingSource.PAGE_SIZE
+            ),
+            pagingSourceFactory = {
+                StudentsPendingPaymentPagingSource(
+                    dashboardApi,
+                    dueDate = dueDate
+                )
+            }
+        ).flow
+    }
+
+    suspend fun getStudentsPendingFirstPage(): DomainResult<List<StudentPendingPaymentRM>> {
+
+        val apiResult = dashboardApi.pendingPayments(page = 0, dueDate = UtilDate.formatJsDate(Calendar.getInstance().time))
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+       /* val officesResult = getPreloadedList(true)
+        if (officesResult is DomainResult.Success) {
+            return officesResult.value
+        }
+        return emptyList()*/
     }
 
 }

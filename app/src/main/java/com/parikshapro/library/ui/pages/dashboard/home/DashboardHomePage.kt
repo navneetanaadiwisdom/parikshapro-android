@@ -23,6 +23,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
+import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsPendingPaymentsWidget
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
@@ -70,7 +72,10 @@ fun DashboardHomePage(
 
 //    val lazyListState = rememberLazyListState()
 //    val snackbarHostState = remember { SnackbarHostState() }
-
+    LaunchedEffect(Unit) {
+//        viewModel.isOnboarding(onboarding)
+        viewModel.loadStates()
+    }
 
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
@@ -110,6 +115,9 @@ fun DashboardHomePage(
             },
             onAddShift = {
                 viewModel.navigateToAddShift()
+            },
+            onPaymentClick = {
+                viewModel.navigateToPaymentEdit(it)
             }
         )
 
@@ -137,7 +145,9 @@ fun DashboardHomeScreen(
         0.dp
     ),
     onAddOffice: () -> Unit = {},
-    onAddShift: () -> Unit = {}
+    onAddShift: () -> Unit = {},
+
+    onPaymentClick: (Int) -> Unit= {}
 ) {
 
     val lazyListState = rememberLazyListState()
@@ -197,6 +207,16 @@ fun DashboardHomeScreen(
         }
 
         item {
+            StudentsPendingPaymentsWidget(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                entities = uiState.studentsPendingPayments,
+                onStudentPaymentClick = {
+                    onPaymentClick(it)
+                }
+            )
+        }
+
+        item {
             Spacer(Modifier.height(0.dp))
         }
 
@@ -205,7 +225,9 @@ fun DashboardHomeScreen(
 
 }
 
-@Preview()
+@Preview(
+    heightDp = 1200
+)
 @Composable
 fun DashboardHomePreview() {
 //    var profileEditFormState = remember {

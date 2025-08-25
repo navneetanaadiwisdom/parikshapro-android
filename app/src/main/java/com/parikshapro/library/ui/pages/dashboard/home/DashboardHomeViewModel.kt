@@ -6,6 +6,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
+import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -23,6 +28,7 @@ import javax.inject.Named
  */
 data class DashboardHomeUiState(
     val state: Int = 0,
+    val studentsPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
     val isInProgress: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 
@@ -33,7 +39,8 @@ data class DashboardHomeUiState(
 
 @HiltViewModel
 class DashboardHomeViewModel @Inject constructor(
-    @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator
+    @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    val mPaymentsRepository: PaymentsRepository
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
 ) : ViewModel() {
@@ -52,6 +59,7 @@ class DashboardHomeViewModel @Inject constructor(
     fun loadStates() {
         viewModelScope.launch {
 //            loadAllocations()
+            loadStudentsPendingPayments()
         }
     }
 
@@ -68,7 +76,7 @@ class DashboardHomeViewModel @Inject constructor(
         )
     }
 
-    fun navigateToAddShift(){
+    fun navigateToAddShift() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsApp.ShiftEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
@@ -78,19 +86,37 @@ class DashboardHomeViewModel @Inject constructor(
         )
     }
 
+    fun navigateToPaymentEdit(studentId: Int) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
 
 
     /* ************************************************************************
      *                  Domain
      */
 
+    fun loadStudentsPendingPayments() {
+        viewModelScope.launch {
+
+            val studentPendingResult = mPaymentsRepository.getStudentsPendingFirstPage()
+            if (studentPendingResult is DomainResult.Success) {
+                uiState = uiState.copy(studentsPendingPayments = studentPendingResult.value)
+                return@launch
+            }
+
+        }
+    }
 
 
     /* *******************************************************************
      *                               Firebase
      */
-
-
 
 
     /* ******************************************************************************
@@ -105,9 +131,6 @@ class DashboardHomeViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
-
-
 
 
 }
