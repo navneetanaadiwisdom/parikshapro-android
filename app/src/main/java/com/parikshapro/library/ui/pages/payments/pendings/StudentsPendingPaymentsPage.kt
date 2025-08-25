@@ -20,17 +20,22 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
 import com.parikshapro.library.ui.pages.students.list.StudentsListUiState
 import com.parikshapro.library.ui.pages.students.list.StudentsListViewModel
 import com.parikshapro.library.ui.pages.students.list.parts.StudentItem
@@ -40,24 +45,57 @@ import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.sections.payments.parts.StudentPendingPaymentItemCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
+import com.parikshapro.library.ui.widgets.filters.FilterDateButtonWidget
+import com.parikshapro.library.ui.widgets.filters.FilterDateRangeWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import timber.log.Timber
+import java.util.Date
 
 
 /**
  * Created by Niraj on 25-08-2025
  */
 @Composable
-fun StudentsPendingPaymentsPage (viewModel: StudentsPendingPaymentsViewModel = hiltViewModel()) {
+fun StudentsPendingPaymentsPage(
+
+    entry: NavBackStackEntry,
+    viewModel: StudentsPendingPaymentsViewModel = hiltViewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     EventEffect(
-    event = viewModel.uiState.eventSnackbar,
-    onConsumed = viewModel::onConsumedEventSnackbar
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
     ) {
         snackbarHostState.showSnackbar(it)
+    }
+
+
+    val result =
+        entry.savedStateHandle.getLiveData<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("ShiftsPage rememberNavigationResult 1: ")
+        val observer = Observer<PaymentEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                Timber.d("Received shift: ${resultArgs.resultArg}")
+                Timber.d("Received shift: $resultArgs")
+                entry.savedStateHandle.remove<PaymentEditResultArg>(
+                    PaymentEditResultArg.RESULT_KEY
+                )
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates(isUpdated = true)
+                }
+
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+            Timber.d("ShiftsPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
     }
 
 
@@ -69,14 +107,17 @@ fun StudentsPendingPaymentsPage (viewModel: StudentsPendingPaymentsViewModel = h
     }
 
     StudentsPendingPaymentsScreen(
-    uiState = viewModel.uiState,
-    pagingStateFlow = viewModel.pagingDataState,
-    navigateBack = {
-        viewModel.navigateBack()
-    },
+        uiState = viewModel.uiState,
+        pagingStateFlow = viewModel.pagingDataState,
+        navigateBack = {
+            viewModel.navigateBack()
+        },
+        onFilterDueDate = {
+            viewModel.onFilterDueDateChange(it)
+        },
         onStudentPaymentClick = {
-        viewModel.navigateToPaymentEdit(it.id)
-    },
+            viewModel.navigateToPaymentEdit(it.id)
+        },
     )
 }
 
@@ -86,16 +127,17 @@ fun StudentsPendingPaymentsScreen(
     uiState: StudentsPendingPaymentsUiState,
     navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<StudentPendingPaymentRM>> = MutableStateFlow(value = PagingData.empty()),
-    onSearch: (String) -> Unit = {},
+    onFilterDueDate: (Date) -> Unit = {},
 
     onStudentPaymentClick: (StudentPendingPaymentRM) -> Unit = {},
 //    onEdit: (Shift) -> Unit
 ) {
-    val pagingItems: LazyPagingItems<StudentPendingPaymentRM> = pagingStateFlow.collectAsLazyPagingItems()
+    val pagingItems: LazyPagingItems<StudentPendingPaymentRM> =
+        pagingStateFlow.collectAsLazyPagingItems()
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Students") },
+                title = { Text("Pending Payments") },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -128,7 +170,14 @@ fun StudentsPendingPaymentsScreen(
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
             ) {
-                SearchInputWidget(Modifier.weight(1f))
+                FilterDateButtonWidget(
+                    modifier = Modifier.weight(1f),
+                    date = uiState.dueDate,
+
+
+                    ) {
+                    onFilterDueDate.invoke(it)
+                }/*(Modifier.weight(1f))*/
             }
             Spacer(Modifier.height(8.dp))
             LazyColumn(

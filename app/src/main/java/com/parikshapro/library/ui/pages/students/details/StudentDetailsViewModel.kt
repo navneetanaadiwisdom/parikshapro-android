@@ -72,10 +72,10 @@ class StudentDetailsViewModel @Inject constructor(
     )
         private set
 
-
-    var officeInfoFormState = mutableStateOf(OfficeInfoFormState())
-
-    var officeAddressFormState = mutableStateOf(OfficeAddressFormState())
+//
+//    var officeInfoFormState = mutableStateOf(OfficeInfoFormState())
+//
+//    var officeAddressFormState = mutableStateOf(OfficeAddressFormState())
 
 //    val id: String? = savedStateHandle["id"]
 
@@ -133,6 +133,14 @@ class StudentDetailsViewModel @Inject constructor(
             )
         }
 
+    }
+
+    fun navigateToPaymentHistory() {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.PaymentHistory.route}${uiState.studentId?: ""}",
+            popUpToRoute = null,
+            inclusive = false
+        )
     }
 
     fun navigateBack() {
@@ -234,6 +242,8 @@ class StudentDetailsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

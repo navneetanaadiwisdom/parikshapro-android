@@ -35,7 +35,8 @@ fun StudentsPendingPaymentsWidget(
     modifier: Modifier = Modifier,
     entities: List<StudentPendingPaymentRM> = listOf(),
 
-    onStudentPaymentClick: (Int) -> Unit= {}
+    onStudentPaymentClick: (Int) -> Unit = {},
+    onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
     Timber.d("StudentsPendingPaymentsWidget entities: ${entities.size}")
 
@@ -61,7 +62,7 @@ fun StudentsPendingPaymentsWidget(
 
 
             SeeAllButtonWidget(
-                onClick = {}
+                onClick = { onClickStudentPendingPaymentAll() }
             )
 
         }

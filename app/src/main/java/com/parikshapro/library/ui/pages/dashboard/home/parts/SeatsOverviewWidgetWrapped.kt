@@ -3,6 +3,7 @@ package com.parikshapro.library.ui.pages.dashboard.home.parts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.parikshapro.library.domain.parts.shared.states.rememberDashboardByQuery
+import com.parikshapro.library.types.shifts.ShiftRM
 
 
 /**
@@ -10,10 +11,12 @@ import com.parikshapro.library.domain.parts.shared.states.rememberDashboardByQue
  */
 @Composable
 fun SeatsOverviewWidgetWrapped(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeShifts: List<ShiftRM> = listOf()
 ) {
     val dashboardState = rememberDashboardByQuery(
         forShifts = true,
+        shiftIds = activeShifts.map { it.id }
     )
 
     val dashboard = dashboardState.value

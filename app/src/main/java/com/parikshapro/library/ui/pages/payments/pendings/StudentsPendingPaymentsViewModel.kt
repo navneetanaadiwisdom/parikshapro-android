@@ -92,6 +92,15 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
 
     }
 
+    fun loadStates(isUpdated: Boolean) {
+        uiState = uiState.copy(
+//            editResultArgs = resultArgs,
+            isUpdated = isUpdated
+        )
+        if(isUpdated){
+            loadStates()
+        }
+    }
 
     fun loadStates() {
         viewModelScope.launch {

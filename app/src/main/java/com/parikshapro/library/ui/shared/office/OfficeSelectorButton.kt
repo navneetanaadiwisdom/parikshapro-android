@@ -47,6 +47,7 @@ fun OfficeSelectorButton(
     office: OfficeRM? = null,
     isSolid: Boolean = true,
 
+    colorPrimary: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit = {}
 
 ) {
@@ -58,9 +59,10 @@ fun OfficeSelectorButton(
             onClick = onClick,
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = Color.Transparent, // Purple
-                contentColor = MaterialTheme.colorScheme.primary
+                contentColor = colorPrimary
             ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            border = BorderStroke(1.dp,
+                colorPrimary),
             modifier = modifier
                 .fillMaxWidth()
 //            .height(TdResDimens.dp44)
@@ -101,7 +103,7 @@ fun OfficeSelectorButton(
                     painterResource(R.drawable.ic_if_arrow_down),
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = colorPrimary
                 )
 
             }
@@ -125,7 +127,7 @@ fun OfficeSelectorButton(
 //            .height(TdResDimens.dp44)
                 .defaultMinSize(minWidth = TdResDimens.dp168)
                 .background(
-                    color = MaterialTheme.colorScheme.primary,
+                    color = colorPrimary,
 //            TdResDrawable.cameraLinearGradient,
                     shape = CircleShape//(20.dp)
                 ),

@@ -128,6 +128,9 @@ fun StudentDetailsPage(
             },
             onSeatAllocation = {
                 viewModel.navigateToSeatAllocation()
+            },
+            onClickPaymentHistoryAll = {
+                viewModel.navigateToPaymentHistory()
             }
 
 //            onSubmitInfo = {
@@ -166,7 +169,8 @@ fun StudentDetailsScreen(
     uiState: StudentDetailsUiState,
     navigateBack: () -> Unit = {},
     onEdit: () -> Unit = {},
-    onSeatAllocation: () ->  Unit = {}
+    onSeatAllocation: () ->  Unit = {},
+    onClickPaymentHistoryAll: () ->  Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -228,7 +232,10 @@ fun StudentDetailsScreen(
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)
                 StudentLastPaymentCard(
-                    studentId = uiState.studentId
+                    studentId = uiState.studentId,
+                    onClickPaymentHistoryAll = {
+                        onClickPaymentHistoryAll()
+                    }
                 )
             }
         }

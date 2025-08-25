@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,10 +42,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsPendingPaymentsWidget
+import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
+import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
@@ -84,24 +89,9 @@ fun DashboardHomePage(
         snackbarHostState.showSnackbar(it)
     }
 
-    val resultShift =
-        entry.savedStateHandle.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
-    DisposableEffect(resultShift) { // <- Tied to LiveData itself
-        val observer = Observer<ShiftEditResultArg?> { resultArgs ->
-            if (resultArgs != null) {
-                entry.savedStateHandle.remove<ShiftEditResultArg>(
-                    ShiftEditResultArg.RESULT_KEY
-                )
 
-                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
-                    viewModel.loadStates()
-                }
-            }
-        }
-        resultShift.observeForever(observer)
-        onDispose {
-            resultShift.removeObserver(observer)
-        }
+    DashboardArgsResultWatcher(entry) {
+        viewModel.loadStates()
     }
 
 
@@ -116,8 +106,14 @@ fun DashboardHomePage(
             onAddShift = {
                 viewModel.navigateToAddShift()
             },
-            onPaymentClick = {
+            onActiveShiftsChanged = {
+                viewModel.onActiveShiftsChanged(it)
+            },
+            onClickPayment = {
                 viewModel.navigateToPaymentEdit(it)
+            },
+            onClickStudentPendingPaymentAll = {
+                viewModel.navigateToPendingPayment()
             }
         )
 
@@ -147,12 +143,14 @@ fun DashboardHomeScreen(
     onAddOffice: () -> Unit = {},
     onAddShift: () -> Unit = {},
 
-    onPaymentClick: (Int) -> Unit= {}
+    onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
+    onClickPayment: (Int) -> Unit = {},
+    onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()
 
-    val selectedOffice by rememberActiveOffice()
+//    val selectedOffice by rememberActiveOffice()
 
 
     LazyColumn(
@@ -194,16 +192,32 @@ fun DashboardHomeScreen(
             }
         }*/
 
-        item {
-            SeatsOverviewWidgetWrapped(
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-        }
+        if (uiState.office?.shifts != null && uiState.office.shifts.isNotEmpty()) {
 
-        item {
-            StudentJoiningOverviewWidgetWrapped(
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
+            item {
+                SeatShiftsFilter(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    shifts = uiState.shifts,
+                    colorPrimary = MaterialTheme.colorScheme.primary,
+                    value = uiState.activeShifts,
+                    onValueChange = onActiveShiftsChanged,
+                )
+            }
+
+            item {
+                SeatsOverviewWidgetWrapped(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    activeShifts = uiState.activeShifts
+                )
+            }
+
+            item {
+                StudentJoiningOverviewWidgetWrapped(
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+            }
         }
 
         item {
@@ -211,7 +225,10 @@ fun DashboardHomeScreen(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.studentsPendingPayments,
                 onStudentPaymentClick = {
-                    onPaymentClick(it)
+                    onClickPayment(it)
+                },
+                onClickStudentPendingPaymentAll = {
+                    onClickStudentPendingPaymentAll()
                 }
             )
         }

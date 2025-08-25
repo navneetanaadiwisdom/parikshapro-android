@@ -44,6 +44,7 @@ import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
@@ -108,7 +109,7 @@ fun SeatsPage(
 
 
 
-    val resultShift =
+    /*val resultShift =
         entry.savedStateHandle.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
     DisposableEffect(resultShift) { // <- Tied to LiveData itself
         val observer = Observer<ShiftEditResultArg?> { resultArgs ->
@@ -127,7 +128,11 @@ fun SeatsPage(
             resultShift.removeObserver(observer)
         }
     }
+*/
 
+    DashboardArgsResultWatcher(entry) {
+        viewModel.loadStates()
+    }
 
     Box() {
 
@@ -218,7 +223,8 @@ fun SeatsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                onClickAdd = onAddOffice
+                onClickAdd = onAddOffice,
+                colorPrimary = MaterialTheme.colorScheme.secondary
             )
         }
 

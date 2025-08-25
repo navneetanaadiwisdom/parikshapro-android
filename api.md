@@ -446,3 +446,22 @@ true
 ```json
 true
 ```
+
+
+## google 
+
+- https://bk.parikshapro.com/users/google/login
+Request Method
+POST
+- x-library-tenant: lib123
+```json
+{"idToken":"eyJhbGciOiJSUzI1NiIsImtpZCI6IjE0OTljMTU0Y2NjOGEyNWUyNGQ4ZGU4YjFhOWY4NDVhZWZiNmYzY2EiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhenAiOiI1Mzk4Mjc2MzY0NDAtNWt1YXB2dnYyNDBucjVvaTFrOHM2ZDUxbXFoaG5zZTguYXBwcy5nb29nbGV1c2VyY29udGVudC5jb20iLCJhdWQiOiI1Mzk4Mjc2MzY0NDAtNWt1YXB2dnYyNDBucjVvaTFrOHM2ZDUxbXFoaG5zZTguYXBwcy5nb29nbGV1c2VyY29udGVudC5jb20iLCJzdWIiOiIxMDU4MzcwMTc0MDg4Mjg3MzIwODQiLCJlbWFpbCI6Imp1bmtpZWxhYnMudGVzdEBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmJmIjoxNzU2MTE2NDE5LCJuYW1lIjoiSnVua2llbGFicyBUZXN0IiwicGljdHVyZSI6Imh0dHBzOi8vbGgzLmdvb2dsZXVzZXJjb250ZW50LmNvbS9hL0FDZzhvY0ptUi1sQkJ6NGZRcnZOREl0Ty1WZndGU3Y2N3NVVkQ0dmZfSWJIZlpjT0hhM3l2dz1zOTYtYyIsImdpdmVuX25hbWUiOiJKdW5raWVsYWJzIiwiZmFtaWx5X25hbWUiOiJUZXN0IiwiaWF0IjoxNzU2MTE2NzE5LCJleHAiOjE3NTYxMjAzMTksImp0aSI6IjYyZTA2MjM0N2M2OTdlOTViM2RhYzY1MzYyOTI0ODJiZTFhMjgyZWIifQ.CoPd-grbz7g11u3f_f5De5HIt8pjA-4zTAZOkUMOA2O4QzPWZ9o_vbugFQUvw2JAkP91jnioYBoSywlTDGvF-Dl2WmotF6RPKCK5Mi0eal8LNRR5R2asvpom76Tc2FFc1r0CjAIrBWPuNYwV4rWZbCKiVY8dN353ZdeeK2KrVvwzB-e_ascflw8it9c6wE_rCvlWWOeZKDJzl4z2aYrNC_AS0cTJS2jrbOGUz6UxLEGYU_4vEYSR015g6fwSiB-zYSQZlOgg_j-0iGPz1nphW8-qPKXsiJ9mxF2W09FAnMIWZDr47sRyvHKc-nhuQrZi2TQuJeK8DVbEbc_CefxffQ"}
+```
+
+```json
+{
+    "name": "Junkielabs Test",
+    "message": "User junkielabs.test@gmail.com logged in",
+    "email": "junkielabs.test@gmail.com"
+}
+```

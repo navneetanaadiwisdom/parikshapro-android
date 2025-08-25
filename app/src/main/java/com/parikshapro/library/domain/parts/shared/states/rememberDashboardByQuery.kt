@@ -25,7 +25,7 @@ import dagger.hilt.android.EntryPointAccessors
 @Composable
 fun rememberDashboardByQuery(
     year: Int? = null,
-//    shiftIds: List<Int>? = null,
+    shiftIds: List<Int>? = null,
     forShifts: Boolean = false,
     month: Int? = null
 ): MutableState<DashboardRM?> {
@@ -48,8 +48,6 @@ fun rememberDashboardByQuery(
     }
 
 
-
-
     val selectedOffice by sharedRepository.selectedOfficeFlow.collectAsState(initial = null)
 
 
@@ -70,14 +68,14 @@ fun rememberDashboardByQuery(
     val dashboardState = remember { mutableStateOf<DashboardRM?>(null) }
 
 
-    LaunchedEffect(selectedOffice, year, forShifts, month) {
+    LaunchedEffect(selectedOffice, year, forShifts, month, shiftIds) {
         selectedOffice?.let { office ->
             val result = sharedRepository.dashboardDetails(
                 DashboardQueryDto(
                     year = year,
                     month = month,
                     officeId = office.id,
-                    shiftIds = if (forShifts) office.shifts?.map { (id) -> id } else null
+                    shiftIds = if (forShifts && !shiftIds.isNullOrEmpty()) shiftIds else if (forShifts) office.shifts?.map { (id) -> id } else null
                 )
             )
             if (result is DomainResult.Success) {

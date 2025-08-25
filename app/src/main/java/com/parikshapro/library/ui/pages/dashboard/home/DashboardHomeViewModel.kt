@@ -8,8 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -29,6 +32,11 @@ import javax.inject.Named
 data class DashboardHomeUiState(
     val state: Int = 0,
     val studentsPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
+
+    val office: OfficeRM? = null,
+
+    val shifts: List<ShiftRM> = emptyList(),
+    val activeShifts: List<ShiftRM> = emptyList(),
     val isInProgress: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 
@@ -40,6 +48,7 @@ data class DashboardHomeUiState(
 @HiltViewModel
 class DashboardHomeViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    val sharedRepository: SharedRepository,
     val mPaymentsRepository: PaymentsRepository
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
@@ -54,6 +63,32 @@ class DashboardHomeViewModel @Inject constructor(
 
 
         Timber.d("init DashboardHomeViewModel  : : $uiState")
+
+        viewModelScope.launch {
+            sharedRepository.selectedOfficeFlow.collect { result ->
+                uiState = uiState.copy(
+                    shifts = result?.shifts ?: emptyList(),
+                    activeShifts = result?.shifts ?: emptyList(),
+                    office = result,
+
+//                    selectedOffice = result
+                )
+
+               /* if (result != null) {
+                    loadStates()
+                } else {
+                    uiState = uiState.copy(
+                        allocations = emptyList()
+                    )
+
+                }*/
+
+
+                Timber.d("Office: .......... $result")
+
+
+            }
+        }
     }
 
     fun loadStates() {
@@ -93,6 +128,22 @@ class DashboardHomeViewModel @Inject constructor(
             startRoute = null,
             popUpToRoute = null,
             inclusive = false
+        )
+    }
+
+    fun navigateToPendingPayment() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.StudentsPendingPayments.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun onActiveShiftsChanged(activeShifts: List<ShiftRM>) {
+        uiState = uiState.copy(
+            activeShifts = activeShifts
         )
     }
 

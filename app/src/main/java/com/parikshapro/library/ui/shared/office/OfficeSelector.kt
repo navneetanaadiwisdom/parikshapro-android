@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.shared.office
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
@@ -23,6 +25,7 @@ fun OfficeSelector(
     modifier: Modifier = Modifier,
     isSolid: Boolean =true,
     isAddMode: Boolean = true,
+    colorPrimary: Color = MaterialTheme.colorScheme.primary,
     onClickAdd: () -> Unit = {}
 
 ) {
@@ -72,6 +75,7 @@ fun OfficeSelector(
         OfficeSelectorButton(
             modifier = modifier,
             selectedOffice,
+            colorPrimary = colorPrimary,
             isSolid = isSolid,
             onClick = {
 

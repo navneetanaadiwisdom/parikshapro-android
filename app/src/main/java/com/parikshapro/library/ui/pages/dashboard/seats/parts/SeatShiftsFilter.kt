@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataShift
@@ -29,6 +30,7 @@ fun SeatShiftsFilter(
 //    initialValue: List<ShiftRM> = emptyList(),
     value: List<ShiftRM> = emptyList(),
     onValueChange: (List<ShiftRM>) -> Unit = { },
+    colorPrimary: Color =MaterialTheme.colorScheme.secondary
 ) {
 
     Column(
@@ -53,7 +55,7 @@ fun SeatShiftsFilter(
                     InputChipSelectableWidget(
                         selected = selected,
 //                    enabled = !disabled,
-                        colorPrimary = MaterialTheme.colorScheme.secondary,
+                        colorPrimary = colorPrimary,
 
                         disableLabel = " Booked",
 //                    leadingIcon = if(selected),
