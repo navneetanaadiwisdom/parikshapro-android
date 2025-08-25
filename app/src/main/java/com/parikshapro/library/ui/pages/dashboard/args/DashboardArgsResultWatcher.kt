@@ -1,0 +1,77 @@
+package com.parikshapro.library.ui.pages.dashboard.args
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
+import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
+import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
+import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
+import timber.log.Timber
+
+
+/**
+ * Created by Niraj on 25-08-2025
+ */
+@Composable
+fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
+                               onReloadRequested: () -> Unit) {
+    val onReload by rememberUpdatedState(onReloadRequested)
+
+
+    DisposableEffect(entry) {
+        val saved = entry.savedStateHandle
+
+        val shiftLive =
+            saved.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
+        val shiftsLive =
+            saved.getLiveData<ShiftsResultArg>(ShiftsResultArg.RESULT_KEY)
+        val studentsPendingLive =
+            saved.getLiveData<StudentsPendingPaymentArgs>(StudentsPendingPaymentArgs.RESULT_KEY)
+
+
+        val shiftObserver = Observer<ShiftEditResultArg?> { result ->
+            if (result != null) {
+                saved.remove<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+        val shiftsObserver = Observer<ShiftsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<ShiftsResultArg>(ShiftsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+        val studentsPendingObserver = Observer<StudentsPendingPaymentArgs?> { result ->
+            if (result != null) {
+                // ✅ remove using correct key
+                saved.remove<StudentsPendingPaymentArgs>(StudentsPendingPaymentArgs.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+
+
+        shiftLive.observeForever(shiftObserver)
+        shiftsLive.observeForever(shiftsObserver)
+        studentsPendingLive.observeForever(studentsPendingObserver)
+
+        onDispose {
+            shiftLive.removeObserver(shiftObserver)
+            shiftsLive.removeObserver(shiftsObserver)
+            studentsPendingLive.removeObserver(studentsPendingObserver)
+        }
+    }
+}

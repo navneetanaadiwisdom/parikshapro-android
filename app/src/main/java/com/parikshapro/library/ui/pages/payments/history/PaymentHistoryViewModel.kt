@@ -121,7 +121,7 @@ class PaymentHistoryViewModel @Inject constructor(
         if(uiState.studentId==null)return
         var studentsResult = paymentsRepository.getHistory(uiState.studentId!!)
         if (studentsResult is DomainResult.Success) {
-            uiState.copy(
+           uiState = uiState.copy(
                 allocations = studentsResult.value
             )
         }

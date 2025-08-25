@@ -19,18 +19,23 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.parts.ShiftItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.ErrorMessage
@@ -50,6 +55,7 @@ import timber.log.Timber
 @Composable
 fun ShiftsPage(
 
+    entry: NavBackStackEntry,
     viewModel: ShiftsViewModel = hiltViewModel()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -68,6 +74,35 @@ fun ShiftsPage(
 
         viewModel.navigateBack()
     }
+
+    val result =
+        entry.savedStateHandle.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
+    DisposableEffect(result) { // <- Tied to LiveData itself
+        Timber.d("ShiftsPage rememberNavigationResult 1: ")
+        val observer = Observer<ShiftEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                Timber.d("Received shift: ${resultArgs.resultArg}")
+                Timber.d("Received shift: $resultArgs")
+                entry.savedStateHandle.remove<ShiftEditResultArg>(
+                    ShiftEditResultArg.RESULT_KEY
+                )
+
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadStates(isUpdated = true)
+                }
+
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+
+            Timber.d("ShiftsPage rememberNavigationResult 2: dispose")
+            result.removeObserver(observer)
+        }
+    }
+
+
+
     ShiftsScreen(
         uiState = viewModel.uiState,
         pagingStateFlow = viewModel.pagingDataState,

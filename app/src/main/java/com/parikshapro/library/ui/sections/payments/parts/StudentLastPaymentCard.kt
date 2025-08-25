@@ -43,6 +43,7 @@ fun StudentLastPaymentCard(
     studentId: Int?,
     paymentType: String? = null,
     initialPayment: PaymentRM? = null,
+    onClickPaymentHistoryAll: () -> Unit = {}
 ) {
 
     var payment by rememberLastPaymentByStudentId(
@@ -69,11 +70,9 @@ fun StudentLastPaymentCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                /*
-                TODO uncomment
                 SeeAllButtonWidget(
-                    onClick = {}
-                )*/
+                    onClick = {onClickPaymentHistoryAll()}
+                )
             }
 
 

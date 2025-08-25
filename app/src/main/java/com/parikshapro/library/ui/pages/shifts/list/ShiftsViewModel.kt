@@ -18,6 +18,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -39,6 +40,7 @@ data class ShiftsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
     val isEnabled: Boolean = true,
+    val isUpdated: Boolean = false,
     val selectedOffice: OfficeRM? = null,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
@@ -91,6 +93,16 @@ class ShiftsViewModel @Inject constructor(
 //        loadGamer()
     }
 
+    fun loadStates(isUpdated: Boolean) {
+        uiState = uiState.copy(
+//            editResultArgs = resultArgs,
+            isUpdated = isUpdated
+        )
+        if(isUpdated){
+            loadStates()
+        }
+    }
+
     fun loadStates() {
         viewModelScope.launch {
             // loadOffice()
@@ -100,10 +112,23 @@ class ShiftsViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>(
-//            result = getResultArgs(),
-//            resultKey = StudentEditResultArg.RESULT_KEY
+            result = getResultArgs(),
+            resultKey = ShiftsResultArg.RESULT_KEY
         )
 
+    }
+
+    fun getResultArgs(): ShiftsResultArg? {
+        return if (uiState.isUpdated) {
+
+            Timber.d("getResultArgs: ${uiState.isUpdated}")
+            ShiftsResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess,
+
+            )
+        } else {
+            null
+        }
     }
 
     fun navigateToEdit(shift: ShiftRM?) {

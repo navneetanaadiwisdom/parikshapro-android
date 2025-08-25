@@ -96,6 +96,16 @@ class DashboardHomeViewModel @Inject constructor(
         )
     }
 
+    fun navigateToPendingPayment() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.StudentsPendingPayments.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
 
     /* ************************************************************************
      *                  Domain

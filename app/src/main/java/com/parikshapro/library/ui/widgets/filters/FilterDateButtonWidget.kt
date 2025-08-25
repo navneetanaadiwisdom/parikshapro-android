@@ -40,7 +40,7 @@ import java.util.Date
 @Composable
 fun FilterDateButtonWidget(
     modifier: Modifier = Modifier,
-    defaultLabel: String = "Select Date Range",
+    defaultLabel: String = "Select Date",
     color: Color = MaterialTheme.colorScheme.onSurface,
     date: Date? = null,
     onDateChange: (date: Date) -> Unit = { }

@@ -42,9 +42,11 @@ import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsPendingPaymentsWidget
+import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
@@ -84,24 +86,9 @@ fun DashboardHomePage(
         snackbarHostState.showSnackbar(it)
     }
 
-    val resultShift =
-        entry.savedStateHandle.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
-    DisposableEffect(resultShift) { // <- Tied to LiveData itself
-        val observer = Observer<ShiftEditResultArg?> { resultArgs ->
-            if (resultArgs != null) {
-                entry.savedStateHandle.remove<ShiftEditResultArg>(
-                    ShiftEditResultArg.RESULT_KEY
-                )
 
-                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
-                    viewModel.loadStates()
-                }
-            }
-        }
-        resultShift.observeForever(observer)
-        onDispose {
-            resultShift.removeObserver(observer)
-        }
+    DashboardArgsResultWatcher(entry) {
+        viewModel.loadStates()
     }
 
 
@@ -116,8 +103,11 @@ fun DashboardHomePage(
             onAddShift = {
                 viewModel.navigateToAddShift()
             },
-            onPaymentClick = {
+            onClickPayment = {
                 viewModel.navigateToPaymentEdit(it)
+            },
+            onClickStudentPendingPaymentAll = {
+                viewModel.navigateToPendingPayment()
             }
         )
 
@@ -147,7 +137,8 @@ fun DashboardHomeScreen(
     onAddOffice: () -> Unit = {},
     onAddShift: () -> Unit = {},
 
-    onPaymentClick: (Int) -> Unit= {}
+    onClickPayment: (Int) -> Unit = {},
+    onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()
@@ -211,7 +202,10 @@ fun DashboardHomeScreen(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.studentsPendingPayments,
                 onStudentPaymentClick = {
-                    onPaymentClick(it)
+                    onClickPayment(it)
+                },
+                onClickStudentPendingPaymentAll = {
+                    onClickStudentPendingPaymentAll()
                 }
             )
         }

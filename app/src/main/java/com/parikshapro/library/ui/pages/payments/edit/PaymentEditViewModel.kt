@@ -28,6 +28,7 @@ import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -94,7 +95,7 @@ class PaymentEditViewModel @Inject constructor(
     init {
         observeFormChanges()
 
-        viewModelScope.launch {
+       /* viewModelScope.launch {
             sharedRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
@@ -121,7 +122,9 @@ class PaymentEditViewModel @Inject constructor(
 
 
             }
-        }
+        }*/
+
+        loadStates()
 
     }
 
@@ -146,6 +149,8 @@ class PaymentEditViewModel @Inject constructor(
                 initialStudentId = uiState.studentId
             )
             loadStudent()
+            loadOffice()
+            loadPaymentTypeSetting(paymentFormState.value.paymentType)
             loadLastPayment()
 
             uiState = uiState.copy(isInProgress = false)
@@ -234,7 +239,9 @@ class PaymentEditViewModel @Inject constructor(
 
     fun onPaymentTypeChanged(paymentType: String) {
         paymentFormState.value = paymentFormState.value.copy(paymentType = paymentType)
-        if (paymentFormState.value.paymentTypeSettings[paymentType] == null && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE) {
+        if (paymentFormState.value.paymentTypeSettings[paymentType] == null
+            && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE
+        ) {
             viewModelScope.launch { loadPaymentTypeSetting(paymentType) }
         } else {
             paymentFormState.value = paymentFormState.value.updateAmountForPaymentType(paymentType)
@@ -244,6 +251,14 @@ class PaymentEditViewModel @Inject constructor(
     /* **************************************************************************************
     *                                       navigation
     */
+
+    fun navigateToPaymentHistory() {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.PaymentHistory.route}${uiState.studentId ?: ""}",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
 
     fun onPopBackStack(entry: NavBackStackEntry?) {
         var resultArgs = if (uiState.isUpdated) {
@@ -293,7 +308,7 @@ class PaymentEditViewModel @Inject constructor(
 
 //        if (paymentType != null || uiState.office == null) return;
 
-        if(paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) return;
+        if (paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) return;
 
         val result = officesRepository.getPaymentSetting(
             uiState.office!!.id,
@@ -332,6 +347,32 @@ class PaymentEditViewModel @Inject constructor(
                 result.throwable?.printStackTrace()
 //                uiState.eventSnackbar
 //                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
+    private suspend fun loadOffice() {
+        if (uiState.student?.seatAllocation?.officeId == null) return;
+        var result = officesRepository.byId(uiState.student?.seatAllocation?.officeId!!)
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadOffice: ${result.value}")
+            uiState = uiState.copy(
+                shifts = result.value.shifts ?: emptyList(),
+                office = result.value,
+
+//                    selectedOffice = result
+            )
+//                paymentFormState.value = paymentFormState.value.copy(officeId = result?.id)
+            paymentFormState.value = paymentFormState.value.bindOffice(result.value)
+
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
     }

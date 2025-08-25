@@ -29,6 +29,7 @@ import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
 import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
+import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentsPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
@@ -63,7 +64,7 @@ sealed class NavDirectionsApp(val route: String) {
     object PaymentEditForStudent : NavDirectionsApp("payments_edit_by_student/")
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
     object PaymentHistory : NavDirectionsApp("payment_history/")
-
+    object StudentsPendingPayments : NavDirectionsApp("students_pending_payments/")
 }
 
 
@@ -104,7 +105,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Configure.route) { ConfigurePage(hiltViewModel(it)) }
 
-        composable(NavDirectionsApp.Shifts.route) { ShiftsPage(hiltViewModel(it)) }
+        composable(NavDirectionsApp.Shifts.route) { ShiftsPage(it, hiltViewModel(it)) }
 
 
         composable(
@@ -260,6 +261,14 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${studentId}")
             PaymentHistoryPage(hiltViewModel(it), studentId)
         }
+
+        composable(NavDirectionsApp.StudentsPendingPayments.route) {
+            StudentsPendingPaymentsPage(
+                it,
+                hiltViewModel(it)
+            )
+        }
+
     }
 }
 

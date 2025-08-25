@@ -135,6 +135,14 @@ class StudentDetailsViewModel @Inject constructor(
 
     }
 
+    fun navigateToPaymentHistory() {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.PaymentHistory.route}${uiState.studentId?: ""}",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateBack() {
         appNavigator.tryNavigateBack(
             result = getResultArgs(),
@@ -234,6 +242,8 @@ class StudentDetailsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

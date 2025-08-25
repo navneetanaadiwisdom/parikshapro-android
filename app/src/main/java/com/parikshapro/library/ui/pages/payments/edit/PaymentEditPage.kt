@@ -65,9 +65,9 @@ fun PaymentEditPage(
     val snackbarHostState = remember { SnackbarHostState() }
 
 
-    LaunchedEffect(Unit) {
+    /*LaunchedEffect(Unit) {
         viewModel.loadStates()
-    }
+    }*/
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
         onConsumed = viewModel::onConsumedEventSnackbar
@@ -100,6 +100,9 @@ fun PaymentEditPage(
             },
             onSubmit = {
                 viewModel.bFormSubmit()
+            },
+            onClickPaymentHistoryAll = {
+                viewModel.navigateToPaymentHistory()
             }
         )
 
@@ -134,6 +137,7 @@ fun PaymentEditScreen(
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
+    onClickPaymentHistoryAll: () ->  Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -194,7 +198,10 @@ fun PaymentEditScreen(
                     modifier = Modifier.padding(20.dp),
                     paymentType = paymentFormState.value.paymentType,
                     initialPayment = uiState.payment,
-                    studentId = uiState.studentId
+                    studentId = uiState.studentId,
+                    onClickPaymentHistoryAll = {
+                        onClickPaymentHistoryAll()
+                    }
                 )
             }
 
