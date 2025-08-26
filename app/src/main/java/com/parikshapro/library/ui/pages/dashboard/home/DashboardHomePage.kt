@@ -106,9 +106,12 @@ fun DashboardHomePage(
             onAddShift = {
                 viewModel.navigateToAddShift()
             },
+<<<<<<< HEAD
             onActiveShiftsChanged = {
                 viewModel.onActiveShiftsChanged(it)
             },
+=======
+>>>>>>> 9840d025684d190c54c606a212477277dc6beef2
             onClickPayment = {
                 viewModel.navigateToPaymentEdit(it)
             },
@@ -143,7 +146,10 @@ fun DashboardHomeScreen(
     onAddOffice: () -> Unit = {},
     onAddShift: () -> Unit = {},
 
+<<<<<<< HEAD
     onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
+=======
+>>>>>>> 9840d025684d190c54c606a212477277dc6beef2
     onClickPayment: (Int) -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
