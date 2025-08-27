@@ -68,5 +68,9 @@ class StudentsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getUnallocated() }
     }
 
+    suspend fun getLockerUnallocated() = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getLockerUnallocated() }
+    }
+
 
 }

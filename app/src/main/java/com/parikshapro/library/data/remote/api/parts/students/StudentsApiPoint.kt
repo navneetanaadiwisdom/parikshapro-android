@@ -25,7 +25,6 @@ import retrofit2.http.Query
 interface StudentsApiPoint {
 
 
-
     @Authorized
     @POST("students")
     suspend fun create(
@@ -36,7 +35,7 @@ interface StudentsApiPoint {
     @PUT("students/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body body: Map<String,@JvmSuppressWildcards Any?>
+        @Body body: Map<String, @JvmSuppressWildcards Any?>
 //        @Body() editDto: StudentsEditDto
     ): Response<StudentRM>
 
@@ -58,14 +57,17 @@ interface StudentsApiPoint {
     @Authorized
     @POST("students/search")
     suspend fun searchAll(
-
         @Body() body: StudentGetAllQueryDto,
-
-        ): Response<StudentGetAllDto>
+    ): Response<StudentGetAllDto>
 
     @Authorized
     @GET("students/unallocated")
     suspend fun getUnallocated(): Response<List<StudentRM>>
 
+
+
+    @Authorized
+    @GET("students/locker/unallocated")
+    suspend fun getLockerUnallocated(): Response<List<StudentRM>>
 
 }

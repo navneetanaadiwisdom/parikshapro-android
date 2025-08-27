@@ -186,4 +186,26 @@ class StudentsRepository @Inject constructor(
 
 
     }
+
+    suspend fun getLockerUnallocated(): DomainResult<List<StudentRM>> {
+        val apiResult = studentsApi.getLockerUnallocated()
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+
+    }
 }

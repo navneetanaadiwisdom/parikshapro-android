@@ -13,6 +13,7 @@ import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
@@ -78,6 +79,7 @@ class AccountViewModel @Inject constructor(
     val paymentsRepository: PaymentsRepository,
     val shiftsRepository: ShiftsRepository,
     val seatAllocationsRepository: SeatAllocationsRepository,
+    val lockerAllocationsRepository: LockerAllocationsRepository,
     val uploadImageRepository: UploadImageRepository,
 
     ) : ViewModel() {
@@ -501,6 +503,7 @@ class AccountViewModel @Inject constructor(
             paymentsRepository.clearAll()
             seatAllocationsRepository.clearAll()
             shiftsRepository.clearAll()
+            lockerAllocationsRepository.clearAll()
             navigateToLauncher()
         }
 
