@@ -18,4 +18,6 @@ interface LockerAllocationsApiPoint {
         @Path("officeId") officeId: Int,
         @Body() editDto: LockerAllocationCheckDto
     ): Response<Boolean>
+
+
 }
