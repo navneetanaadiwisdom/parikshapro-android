@@ -1,0 +1,150 @@
+package com.parikshapro.library.ui.pages.allocations.locker.edit.forms
+
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
+import timber.log.Timber
+
+
+/**
+ * Created by Niraj on 27-08-2025
+ */
+data class LockerAllocationFormState (
+//    val student: StudentRM? = null,
+//    val office: OfficeRM? = null,
+    val studentId: Int? = null,
+    val officeId: Int? = null,
+    val seatNumber: Int? = null,
+
+    val initialAllocationId: Int? = null,
+    val initialStudentId: Int? = null,
+    val initialLocker: Int? = null,
+
+    val isEnabled: Boolean = false,
+    val isDeleteEnabled: Boolean = false,
+    val submissionSuccess: Boolean = false
+) {
+   /* fun setInitialArgs(
+        selectedShiftIds: List<Int> = emptyList(),
+        seatNumber: Int): SeatAllocationFormState {
+        return copy(  selectedShiftIds = selectedShiftIds,
+            seatNumber = seatNumber,
+            initialShiftToSeat = selectedShiftIds.map { id ->
+                id to seatNumber
+            }
+        )
+    }
+
+    fun setInitialStudentIdArg(studentId: Int): SeatAllocationFormState {
+        return copy(  initialStudentId = studentId,
+            studentId = studentId
+        )
+    }
+
+    fun isValid(): Boolean {
+        return studentId != null &&
+                officeId != null &&
+
+                seatNumber != null
+    }
+
+    fun isForDelete(): Boolean {
+        return initialAllocationId != null &&
+                ( seatNumber == null)
+    }
+
+    fun canResetShiftSeatToInitial(): Boolean {
+        var needToChange = false;
+
+        if (selectedShiftIds.size != initialShiftToSeat.size) {
+            needToChange = true
+        }
+        for (pair in initialShiftToSeat) {
+            if (seatNumber != pair.second) {
+                needToChange = true
+            }
+            if (!selectedShiftIds.any { it == pair.first }) {
+                needToChange = true
+            }
+
+        }
+
+        if (needToChange) {
+            return true;
+        }
+        return false;
+
+    }
+
+
+    fun isModified(seat: SeatAllocationRM?): Boolean {
+        return seat?.let {
+            studentId != initialStudentId ||
+                    officeId != it.officeId ||
+                    selectedShiftIds.toSet() != it.shiftId?.split(",")
+                ?.mapNotNull { it.toIntOrNull() }?.toSet() ||
+                    seatNumber != it.seatNumber
+        } ?: true
+    }
+
+    fun bind(
+        seat: SeatAllocationRM,
+    ): SeatAllocationFormState {
+        return copy(
+//            student = student,
+//            office = office,
+            initialAllocationId = seat.seatAllocationId,
+            initialStudentId = seat.studentId,
+            studentId = seat.studentId,
+            officeId = seat.officeId,
+            selectedShiftIds = seat.getShiftIds(),
+            seatNumber = seat.seatNumber,
+            initialShiftToSeat = if (seat.shiftId != null && seat.seatNumber > 0)
+                seat.shiftId.split(",").mapNotNull { id ->
+                    id.toIntOrNull()?.let { it to seat.seatNumber }
+                } else emptyList()
+        )
+    }
+
+
+
+    fun toDto(): SeatAllocationEditDto? {
+        if (!isValid()) return null
+
+        return SeatAllocationEditDto(
+            studentId = studentId!!,
+            officeId = officeId!!,
+            shiftId = selectedShiftIds.joinToString(","),
+            seatNumber = seatNumber!!
+        )
+    }
+
+
+    fun setSelections(selectedShiftToSeats: List<Pair<Int, Int>>): SeatAllocationFormState {
+
+        Timber.d("setSelections : ${selectedShiftToSeats.toString()}")
+
+        val seatNumber = selectedShiftToSeats.firstOrNull()?.second;
+        if (seatNumber == null) {
+            return copy(
+                selectedShiftIds = emptyList(),
+                seatNumber = null
+            )
+        }
+        return copy(
+            selectedShiftIds = selectedShiftToSeats.filter { it.second == seatNumber }
+                .map { it.first },
+            seatNumber = seatNumber
+        )
+
+    }
+
+    fun getShiftsWithSeatSelections(): List<Pair<Int, Int>> {
+        if (seatNumber == null) {
+            return emptyList()
+        }
+
+        return selectedShiftIds.map { it to seatNumber }
+
+    }*/
+}
