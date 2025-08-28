@@ -1,0 +1,295 @@
+package com.parikshapro.library.ui.pages.allocations.locker.edit.forms
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
+import com.parikshapro.library.data.dummy.DummyDataShift
+import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
+import com.parikshapro.library.domain.parts.students.states.rememberStudentById
+import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.lockers.inputs.LockersInputField
+import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
+import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
+import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
+
+
+/**
+ * Created by Niraj on 28-08-2025
+ */
+@Composable
+fun LockerAllocationFormWidget(
+    modifier: Modifier = Modifier,
+    formState: MutableState<LockerAllocationFormState>,
+    shifts: List<ShiftRM> = emptyList(),
+    allocations: List<LockerAllocationRM> = emptyList(),
+//    seats: List<Int> =  emptyList(),
+    onStudentRefresh: () -> Unit = {},
+    onLockerRefresh: () -> Unit = {},
+    onCancel: () -> Unit = {},
+    onSubmit: () -> Unit = {},
+    onDelete: () -> Unit = {}
+) {
+//    val showStudentSelector = remember { mutableStateOf(false) }
+
+    val student by rememberStudentById(formState.value.studentId)
+    val office by rememberOfficeById(formState.value.officeId)
+//    if (showStudentSelector.value) {
+//        StudentSelectorModal(
+//            student = student,
+//            onDone = { selectedStudent ->
+//                formState.value = formState.value.copy(studentId = selectedStudent?.id)
+//                showStudentSelector.value = false
+//            }
+//        )
+//    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        // Student Info
+
+        StudentInputField(
+            onlyUnallocated = true,
+            value = student,
+            initialValueId = formState.value.initialStudentId,
+
+            onValueChange = {
+                formState.value = formState.value.copy(studentId = it?.id)
+            }
+
+
+        )
+//        OutlinedCard(
+//            modifier = Modifier.fillMaxWidth(),
+//            RoundedCornerShape(16.dp)
+//        ) {
+//            Row(
+//                modifier = Modifier
+//                    .padding(12.dp)
+//                    .fillMaxWidth(),
+//                horizontalArrangement = Arrangement.spacedBy(12.dp),
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//
+//                if (student != null) {
+//                    StudentAvatarWidget(
+//                        size = 40.dp,
+//                        photoPath = student?.photoPath,
+//                        name = student?.getFullName()
+//                    )
+//                }
+//                Column(Modifier.weight(1f)) {
+//                    Text(
+//                        text = student?.getFirstAndLastName() ?: "Select Student",
+//                        style = MaterialTheme.typography.titleMedium
+//                    )
+//                    student?.let {
+//                        Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
+//                    }
+//                }
+//                if (formState.value.initialStudentId == null) {
+//                    IconButton(onClick = {
+//                        showStudentSelector.value = true
+//                    }) {
+//                        Icon(
+//                            Icons.Default.KeyboardArrowDown,
+//                            contentDescription = "Refresh Student"
+//                        )
+//                    }
+//                }
+//            }
+//        }
+
+        // Office
+        TdOutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = office?.name ?: "",
+            onValueChange = {},
+            enabled = false,
+            label = "Office",
+            readOnly = true
+        )
+
+        // Shifts Selection
+
+
+//        Text(
+//            "Shift",
+//            style = TdResTextStyles.h6,
+//            color = MaterialTheme.colorScheme.onSurface
+//        )
+//
+//        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+//            shifts.forEach { shift ->
+//                val selected = formState.value.selectedShiftIds.contains(shift.id)
+//                InputChipSelectableWidget(
+//                    selected = selected,
+////                    leadingIcon = if(selected),
+//                    onClick = {
+//                        val updated = formState.value.selectedShiftIds.toMutableList()
+//                        if (selected) updated.remove(shift.id) else updated.add(shift.id)
+//                        formState.value = formState.value.copy(selectedShiftIds = updated)
+//                    },
+//                    label = shift.getTimeRange()
+//                )
+//            }
+//        }
+
+        // Locker
+        Column(
+            modifier = modifier
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                "Locker",
+                style = TdResTextStyles.h6,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            LockersInputField(
+
+                value = formState.value.getLockerSelections(),
+                totalLockersCount = office?.totalLocker ?: 0,
+                allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
+                initialValue = formState.value.initialLocker,
+                onValueChange = {
+                    formState.value = formState.value.setSelections(it)
+                }
+            )
+
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+        ) {
+            TdDatePickerField(
+                modifier = Modifier.weight(1f),
+                label = "Valid Form",
+
+                value = formState.value.validFrom,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(validFrom = it)
+                }
+            )
+            TdDatePickerField(
+                modifier = Modifier.weight(1f),
+                label = "Valid Till",
+
+                value = formState.value.validTo,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(validTo = it)
+                }
+            )
+        }
+
+//        OutlinedCard(
+//            modifier = Modifier.fillMaxWidth(),
+//            RoundedCornerShape(16.dp)
+//        ) {
+//            Row(
+//                modifier = Modifier
+//                    .padding(12.dp)
+//                    .fillMaxWidth(),
+//                horizontalArrangement = Arrangement.SpaceBetween,
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//                Row(verticalAlignment = Alignment.CenterVertically) {
+//                    formState.value.seatNumber?.let {
+//                        LockerBoxWidget(
+//                            seatState = LockerVisualState.SELECTED
+//                        )
+//                    } ?: Text("No seat selected")
+//                }
+//                IconButton(onClick = onLockerRefresh) {
+//                    Icon(Icons.Default.Refresh, contentDescription = "Refresh Locker")
+//                }
+//            }
+//        }
+
+        if (formState.value.isDeleteEnabled) {
+            DeleteButtonWidget(
+                submitLabel = "Delete",
+                isDeleteEnabled = formState.value.isDeleteEnabled,
+                onDelete = onDelete,
+                onCancel = {
+                    if (formState.value.canResetLockerToInitial()) {
+                        formState.value =
+                            formState.value.setSelections(formState.value.initialLocker)
+                    } else {
+                        onCancel()
+                    }
+                }
+
+            )
+        } else {
+
+            SubmitButtonWidget(
+                submitLabel = "Save",
+                isSubmitEnabled = formState.value.isEnabled,
+                onSubmit = onSubmit,
+                onCancel = {
+                    if (formState.value.canResetLockerToInitial()) {
+                        formState.value =
+                            formState.value.setSelections(formState.value.initialLocker)
+                    } else {
+                        onCancel()
+                    }
+                }
+
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LockerAllocationFormWidgetPreview() {
+    var state = remember {
+        mutableStateOf(DummyDataLockerAllocation.FORM_EDIT)
+    }
+    ParikshaProLibraryTheme(
+        darkTheme = true
+    ) {
+        Box(
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.surface
+                ),
+        ) {
+            LockerAllocationFormWidget(formState = state, shifts = DummyDataShift.SHIFTS)
+        }
+
+    }
+}

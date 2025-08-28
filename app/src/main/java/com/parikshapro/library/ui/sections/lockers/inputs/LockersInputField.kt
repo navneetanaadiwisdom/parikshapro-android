@@ -1,23 +1,38 @@
 package com.parikshapro.library.ui.sections.lockers.inputs
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.locker.LockerAllocationRM
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
-import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.lockers.box.LockerBoxWidget
+import com.parikshapro.library.ui.sections.lockers.box.LockerVisualState
+import com.parikshapro.library.ui.sections.lockers.selector.LockersSelectorWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.ui.widgets.chips.InputChipSelectableWidget
-import kotlin.collections.forEach
+import com.parikshapro.library.ui.widgets.buttons.CloseButtonWidget
 
 
 /**
@@ -25,64 +40,101 @@ import kotlin.collections.forEach
  */
 @Composable
 fun LockersInputField(
-    shifts: List<ShiftRM> = emptyList(),
+    modifier: Modifier = Modifier,
     allocations: List<LockerAllocationRM> = emptyList(),
-    initialValue: List<Pair<Int, Int>> = emptyList(),
-    value: List<Pair<Int, Int>> = emptyList(),
-    onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
+    value: Int? = null,
+    initialValue: Int? = null,
+    totalLockersCount: Int = 0,
+    onValueChange: (Int?) -> Unit = { },
 ) {
 
-    Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
-        Text(
-            "Shift",
-            style = TdResTextStyles.h6,
-            color = MaterialTheme.colorScheme.onSurface
-        )
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            shifts.forEach { shift ->
-                val selected = value.any({ it.first == shift.id })
-                val disabled = false// allocations.any({ it.getShiftIds().contains(shift.id) &&  value.any { it1->it.seatNumber == it1.second }})
-//                val selected = formState.value.selectedShiftIds.contains(shift.id)
-                InputChipSelectableWidget(
-                    selected = selected,
-                    enabled = !disabled,
-
-                    disableLabel = " Booked",
-//                    leadingIcon = if(selected),
-                    onClick = {
+    // Derived initial state (expanded if both lists are empty)
+    val shouldStartExpanded = remember(initialValue, value) {
+        initialValue == null && value == null
+    }
 
 
-                        if (selected) {
-                            onValueChange(
-                                value
-                                    .filter { it1 -> it1.first != shift.id })
-//                            Timber.d("onSeatToggled: ${it} ${isSelected} ${shift.id}")
-                        } else {
+    var expandedState by remember(shouldStartExpanded) { mutableStateOf(false) }
+//    LaunchedEffect(initialValue, value) {
+//        if (initialValue.isEmpty() && value.isEmpty()) {
+//            expandedState = true
+//        }
+//    }
 
-                            val foundAny = value.firstOrNull()
 
-                            if (foundAny != null) {
-                                onValueChange(
-                                    value
-                                        .filter { it1 -> (it1.first != shift.id && it1.second == foundAny.second) } + (shift.id to foundAny.second))
+    OutlinedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { expandedState = !expandedState },
+        RoundedCornerShape(16.dp)
+    ) {
+
+        if (expandedState && totalLockersCount > 0) {
+
+            LockersSelectorWidget(
+                modifier = Modifier.fillMaxWidth(),
+                totalLockersCount = totalLockersCount,
+                selectedLocker = value,
+                onSelectedLocker = onValueChange,
+                allocations = allocations,
+                showFilter = false,
+                leadingHeader = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CloseButtonWidget(
+                            onClick = {
+                                expandedState = !expandedState
 
                             }
+                        )
+                        Text("Select Locker")
+                    }
+                }
+
+            )
+
+        } else {
+            Row(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+
+                    if (value != null) {
 
 
-                        }
+                        LockerBoxWidget(
+                            lockerState = LockerVisualState.SELECTED,
+                            lockerNumber = value
+                        )
+                    } else {
+                        Text("Click to select seat")
+                    }
+                }
 
-
-//                        val updated = formState.value.selectedShiftIds.toMutableList()
-//                        if (selected) updated.remove(shift.id) else updated.add(shift.id)
-//                        formState.value = formState.value.copy(selectedShiftIds = updated)
-                    },
-                    label = shift.getTimeRange()
-                )
+                if (value != initialValue) {
+                    IconButton(onClick = { onValueChange.invoke(initialValue) }) {
+//                Box(Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Default.Refresh,
+//                        modifier = Modifier.align(alignment = Alignment.Center),
+                            contentDescription = "Refresh Locker"
+                        )
+                    }
+                }
             }
         }
     }
+
 }
+
 
 @Preview()
 @Composable
@@ -97,23 +149,21 @@ fun LockersInputFieldPreview() {
     ) {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
-            LockersInputField()
+            LockersInputField(totalLockersCount = 20)
             LockersInputField(
-                shifts = DummyDataShift.SHIFTS,
-
-                value = listOf(Pair(204, 12))
+                totalLockersCount = 20,
+                value = 12
             )
             LockersInputField(
-                shifts = DummyDataShift.SHIFTS,
+                totalLockersCount = 20,
 
-                initialValue = listOf(Pair(204, 12))
+                initialValue = 12
             )
             LockersInputField(
+                totalLockersCount = 20,
+                value = 12,
 
-                shifts = DummyDataShift.SHIFTS,
-                value = listOf(Pair(204, 12)),
-
-                initialValue = listOf(Pair(204, 12))
+                initialValue = 12
             )
         }
     }

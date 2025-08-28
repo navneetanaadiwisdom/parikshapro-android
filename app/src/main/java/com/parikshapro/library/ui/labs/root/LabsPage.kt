@@ -95,7 +95,7 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
      */
     LabsScreen(
         uiState = viewModel.uiState,
-        onLogout =  {
+        onLogout = {
             viewModel.logout()
         },
         navigateToOffice = {
@@ -114,6 +114,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         navigateToSeatAllocationEdit = {
             viewModel.navigateToSeatAllocationEdit()
         },
+        navigateToLockerAllocationEdit = {
+            viewModel.navigateToLockerAllocationEdit()
+        },
         navigateToPaymentEdit = {
             viewModel.navigateToPaymentEdit()
         }
@@ -128,13 +131,14 @@ fun LabsScreen(
 
     modifier: Modifier = Modifier,
     uiState: LabsUiState,
-    onLogout:() ->  Unit = {},
+    onLogout: () -> Unit = {},
     navigateToOffice: () -> Unit = {},
     navigateToShiftEdit: () -> Unit = {},
     navigateToStudentDetails: () -> Unit = {},
-            navigateToStudentEdit: () -> Unit = {},
+    navigateToStudentEdit: () -> Unit = {},
     navigateToSeatAllocationEdit: () -> Unit = {},
-    navigateToPaymentEdit:() -> Unit = {}
+    navigateToLockerAllocationEdit: () -> Unit = {},
+    navigateToPaymentEdit: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -197,7 +201,7 @@ fun LabsScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
 
-            Spacer(modifier = Modifier.height(30.dp))
+//            Spacer(modifier = Modifier.height(30.dp))
             Spacer(modifier = Modifier.height(20.dp))
 
             /* Column(
@@ -259,7 +263,8 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.dashboardNavigation.setStartDestination(
-                        NavDirectionsDashboard.Home.route)
+                        NavDirectionsDashboard.Home.route
+                    )
                     LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsApp.Dashboard.route)
 //                    LocalNavigationState.dashboardNavigation.setStartDestination(
 //                        NavDirectionsDashboard.Root.route
@@ -354,7 +359,8 @@ fun LabsScreen(
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
 
             FilterIconBadgeWidget(
-                modifier = Modifier.align(Alignment.CenterHorizontally),8)
+                modifier = Modifier.align(Alignment.CenterHorizontally), 8
+            )
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
@@ -586,6 +592,25 @@ fun LabsScreen(
 
             Button(
                 onClick = {
+
+
+                    /*LocalNavigationState.rootNavigation.getNavController.navigate(
+                        "${NavDirectionsApp.OfficeEdit.route}92"
+                    )*/
+                    navigateToLockerAllocationEdit()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Locker Allocation 90")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+
+            Button(
+                onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
                         NavDirectionsApp.Payments.route
                     )
@@ -688,8 +713,10 @@ fun LabsScreen(
     }
 }
 
-@Preview(showBackground = true,
-    heightDp = 2000)
+@Preview(
+    showBackground = true,
+    heightDp = 2000
+)
 @Composable
 fun LabsPreview() {
     ParikshaProLibraryTheme(darkTheme = true) {

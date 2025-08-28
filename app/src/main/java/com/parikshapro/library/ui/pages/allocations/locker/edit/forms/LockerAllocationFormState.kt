@@ -1,21 +1,26 @@
 package com.parikshapro.library.ui.pages.allocations.locker.edit.forms
 
-import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
-import com.parikshapro.library.types.seats.SeatAllocationRM
-import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
+import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationEditDto
+import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
+import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
+
 import timber.log.Timber
+import java.util.Date
 
 
 /**
  * Created by Niraj on 27-08-2025
  */
-data class LockerAllocationFormState (
+data class LockerAllocationFormState(
 //    val student: StudentRM? = null,
 //    val office: OfficeRM? = null,
     val studentId: Int? = null,
     val officeId: Int? = null,
-    val seatNumber: Int? = null,
-
+    val lockerNumber: Int? = null,
+    val validFrom: Date? = null,
+    val validTo: Date? = null,
     val initialAllocationId: Int? = null,
     val initialStudentId: Int? = null,
     val initialLocker: Int? = null,
@@ -24,19 +29,18 @@ data class LockerAllocationFormState (
     val isDeleteEnabled: Boolean = false,
     val submissionSuccess: Boolean = false
 ) {
-   /* fun setInitialArgs(
-        selectedShiftIds: List<Int> = emptyList(),
-        seatNumber: Int): SeatAllocationFormState {
-        return copy(  selectedShiftIds = selectedShiftIds,
-            seatNumber = seatNumber,
-            initialShiftToSeat = selectedShiftIds.map { id ->
-                id to seatNumber
-            }
+    fun setInitialArgs(
+        lockerNumber: Int
+    ): LockerAllocationFormState {
+        return copy(
+            lockerNumber = lockerNumber,
+            initialLocker = lockerNumber
         )
     }
 
-    fun setInitialStudentIdArg(studentId: Int): SeatAllocationFormState {
-        return copy(  initialStudentId = studentId,
+    fun setInitialStudentIdArg(studentId: Int): LockerAllocationFormState {
+        return copy(
+            initialStudentId = studentId,
             studentId = studentId
         )
     }
@@ -44,29 +48,20 @@ data class LockerAllocationFormState (
     fun isValid(): Boolean {
         return studentId != null &&
                 officeId != null &&
-
-                seatNumber != null
+                lockerNumber != null
     }
+
 
     fun isForDelete(): Boolean {
         return initialAllocationId != null &&
-                ( seatNumber == null)
+                (lockerNumber == null)
     }
 
-    fun canResetShiftSeatToInitial(): Boolean {
+    fun canResetLockerToInitial(): Boolean {
         var needToChange = false;
 
-        if (selectedShiftIds.size != initialShiftToSeat.size) {
+        if (lockerNumber != initialLocker) {
             needToChange = true
-        }
-        for (pair in initialShiftToSeat) {
-            if (seatNumber != pair.second) {
-                needToChange = true
-            }
-            if (!selectedShiftIds.any { it == pair.first }) {
-                needToChange = true
-            }
-
         }
 
         if (needToChange) {
@@ -77,74 +72,72 @@ data class LockerAllocationFormState (
     }
 
 
-    fun isModified(seat: SeatAllocationRM?): Boolean {
-        return seat?.let {
+    fun isModified(locker: LockerAllocationRM?): Boolean {
+        return locker?.let {
             studentId != initialStudentId ||
                     officeId != it.officeId ||
-                    selectedShiftIds.toSet() != it.shiftId?.split(",")
-                ?.mapNotNull { it.toIntOrNull() }?.toSet() ||
-                    seatNumber != it.seatNumber
+                    lockerNumber != it.lockerNumber ||
+                    it.validFrom.fromIsoToDateOrNull()?.time != validFrom?.time ||
+                    it.validTo.fromIsoToDateOrNull()?.time != validTo?.time
         } ?: true
     }
 
     fun bind(
-        seat: SeatAllocationRM,
-    ): SeatAllocationFormState {
+        locker: LockerAllocationRM,
+    ): LockerAllocationFormState {
         return copy(
 //            student = student,
 //            office = office,
-            initialAllocationId = seat.seatAllocationId,
-            initialStudentId = seat.studentId,
-            studentId = seat.studentId,
-            officeId = seat.officeId,
-            selectedShiftIds = seat.getShiftIds(),
-            seatNumber = seat.seatNumber,
-            initialShiftToSeat = if (seat.shiftId != null && seat.seatNumber > 0)
-                seat.shiftId.split(",").mapNotNull { id ->
-                    id.toIntOrNull()?.let { it to seat.seatNumber }
-                } else emptyList()
+            initialAllocationId = locker.lockerAllocationId,
+            initialStudentId = locker.studentId,
+            studentId = locker.studentId,
+            officeId = locker.officeId,
+            lockerNumber = locker.lockerNumber,
+            initialLocker = locker.lockerNumber,
+            validFrom = locker.validFrom.fromIsoToDateOrNull(),
+            validTo = locker.validTo.fromIsoToDateOrNull(),
         )
     }
 
 
-
-    fun toDto(): SeatAllocationEditDto? {
+    fun toDto(): LockerAllocationEditDto? {
         if (!isValid()) return null
+        if (lockerNumber == null) return null;
 
-        return SeatAllocationEditDto(
+        return LockerAllocationEditDto(
             studentId = studentId!!,
             officeId = officeId!!,
-            shiftId = selectedShiftIds.joinToString(","),
-            seatNumber = seatNumber!!
+
+            lockerNumber = lockerNumber,
+
+            validFrom = validFrom?.toIsoStringOrNull(),
+            validTo = validTo?.toIsoStringOrNull(),
         )
     }
 
 
-    fun setSelections(selectedShiftToSeats: List<Pair<Int, Int>>): SeatAllocationFormState {
+    fun setSelections(selectedLocker: Int?): LockerAllocationFormState {
 
-        Timber.d("setSelections : ${selectedShiftToSeats.toString()}")
+        Timber.d("setSelections : ${selectedLocker.toString()}")
 
-        val seatNumber = selectedShiftToSeats.firstOrNull()?.second;
-        if (seatNumber == null) {
+        if (selectedLocker == null) {
             return copy(
-                selectedShiftIds = emptyList(),
-                seatNumber = null
+
+                lockerNumber = null
             )
         }
         return copy(
-            selectedShiftIds = selectedShiftToSeats.filter { it.second == seatNumber }
-                .map { it.first },
-            seatNumber = seatNumber
+            lockerNumber = selectedLocker
         )
 
     }
 
-    fun getShiftsWithSeatSelections(): List<Pair<Int, Int>> {
-        if (seatNumber == null) {
-            return emptyList()
+    fun getLockerSelections(): Int? {
+        if (lockerNumber == null) {
+            return null
         }
 
-        return selectedShiftIds.map { it to seatNumber }
+        return lockerNumber
 
-    }*/
+    }
 }

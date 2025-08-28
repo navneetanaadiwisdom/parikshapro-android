@@ -21,6 +21,7 @@ import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 import com.parikshapro.library.ui.pages.account.AccountPage
+import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditPage
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.configure.ConfigurePage
 import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
@@ -65,6 +66,7 @@ sealed class NavDirectionsApp(val route: String) {
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
     object PaymentHistory : NavDirectionsApp("payment_history/")
     object StudentsPendingPayments : NavDirectionsApp("students_pending_payments/")
+    object LockerAllocationEdit : NavDirectionsApp("locker_allocation_edit/")
 }
 
 
@@ -254,9 +256,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         ) {
 
             var studentId = it.arguments?.getString("studentId")
-
             Timber.d("composable ${NavDirectionsApp.OfficeEdit.route}: ${studentId}")
-
             studentId = if (studentId?.isNotBlank() == true) studentId else null;
             Timber.d("composable 2: ${NavDirectionsApp.OfficeEdit.route}: ${studentId}")
             PaymentHistoryPage(hiltViewModel(it), studentId)
@@ -267,6 +267,34 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
                 it,
                 hiltViewModel(it)
             )
+        }
+
+
+        composable(
+            "${NavDirectionsApp.LockerAllocationEdit.route}{id}?lockerNumber={lockerNumber}&studentId={studentId}",
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("lockerNumber") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            var id = it.arguments?.getString("id")
+//            Timber.d("composable ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+            id = if (id?.isNotBlank() == true) id else null;
+//            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
+            LockerAllocationEditPage(hiltViewModel(it), id)
         }
 
     }

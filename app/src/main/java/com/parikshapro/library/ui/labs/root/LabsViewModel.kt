@@ -127,6 +127,14 @@ class LabsViewModel @Inject constructor(
         )
     }
 
+    fun navigateToLockerAllocationEdit(){
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.LockerAllocationEdit.route}90",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateToPaymentEdit(){
         appNavigator.tryNavigateToInApp(
             "${NavDirectionsApp.PaymentEditForStudent.route}962",

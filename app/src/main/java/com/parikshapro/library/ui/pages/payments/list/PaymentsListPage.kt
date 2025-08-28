@@ -55,6 +55,8 @@ fun PaymentsListPage(viewModel: PaymentsListViewModel = hiltViewModel()) {
 fun PaymentsListScreen(
     uiState: PaymentsListUiState,
     pagingStateFlow: MutableStateFlow<PagingData<PaymentRM>> = MutableStateFlow(value = PagingData.empty()),
+
+    navigateBack: () -> Unit = {},
     onSearch: (String) -> Unit = {},
     onAdd: () -> Unit = {},
 //    onEdit: (Shift) -> Unit
@@ -65,7 +67,7 @@ fun PaymentsListScreen(
             TopAppBar(
                 title = { Text("Payments") },
                 navigationIcon = {
-                    IconButton(onClick = { /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

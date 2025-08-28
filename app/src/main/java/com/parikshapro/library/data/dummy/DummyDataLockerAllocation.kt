@@ -2,6 +2,9 @@ package com.parikshapro.library.data.dummy
 
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.ui.pages.allocations.locker.edit.forms.LockerAllocationFormState
+import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
+import java.util.Date
 
 
 /**
@@ -38,5 +41,16 @@ object DummyDataLockerAllocation {
             validFrom = "2025-08-26T18:30:00.000+0000",
             isActive = true
         )
+    )
+
+    val FORM_EDIT = LockerAllocationFormState(
+//        office = DummyDataOffice.OFFICE,
+        studentId = DummyDataStudent.STUDENT.id,
+        officeId = DummyDataOffice.OFFICE.id,
+        lockerNumber = 4,
+        validFrom = Date(1717170600000),   // 2025-05-31T18:30:00.000+0000
+        validTo = Date(1722297000000),     // 2025-06-29T18:30:00.000+0000
+        isEnabled = true,
+        submissionSuccess = false
     )
 }
