@@ -50,7 +50,7 @@ fun SeatsSelectorWidget(
 ) {
     var selectedFilter by remember { mutableStateOf(SeatFilterOption.ALL) }
 
-    var isUnifiedView by remember { mutableStateOf(true) }
+    var isUnifiedView by remember { mutableStateOf(false) }
 
 
     Column(modifier = modifier) {

@@ -58,7 +58,8 @@ data class PaymentEditUiState(
     val payment: PaymentRM? = null,
     val student: StudentRM? = null,
     val lastPayment: PaymentRM? = null,
-    val office: OfficeRM? = null,
+    val seatOffice: OfficeRM? = null,
+    val lockerOffice: OfficeRM? = null,
     val shifts: List<ShiftRM> = emptyList(),
 
     val isInProgress: Boolean = false,
@@ -95,34 +96,34 @@ class PaymentEditViewModel @Inject constructor(
     init {
         observeFormChanges()
 
-       /* viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
-                uiState = uiState.copy(
-                    shifts = result?.shifts ?: emptyList(),
-                    office = result,
+        /* viewModelScope.launch {
+             sharedRepository.selectedOfficeFlow.collect { result ->
+                 uiState = uiState.copy(
+                     shifts = result?.shifts ?: emptyList(),
+                     office = result,
 
-//                    selectedOffice = result
-                )
-//                paymentFormState.value = paymentFormState.value.copy(officeId = result?.id)
-                result?.let { paymentFormState.value = paymentFormState.value.bindOffice(it) }
+ //                    selectedOffice = result
+                 )
+ //                paymentFormState.value = paymentFormState.value.copy(officeId = result?.id)
+                 result?.let { paymentFormState.value = paymentFormState.value.bindOffice(it) }
 
-                loadPaymentTypeSetting(paymentFormState.value.paymentType)
+                 loadPaymentTypeSetting(paymentFormState.value.paymentType)
 
-//                if (result != null) {
-//                    loadOfficeDetails()
-//                }else {
-//                    uiState = uiState.copy(
-//                        allocations = emptyList()
-//                    )
-//
-//                }
-
-
-                Timber.d("Office 1: .......... $result")
+ //                if (result != null) {
+ //                    loadOfficeDetails()
+ //                }else {
+ //                    uiState = uiState.copy(
+ //                        allocations = emptyList()
+ //                    )
+ //
+ //                }
 
 
-            }
-        }*/
+                 Timber.d("Office 1: .......... $result")
+
+
+             }
+         }*/
 
         loadStates()
 
@@ -239,6 +240,8 @@ class PaymentEditViewModel @Inject constructor(
 
     fun onPaymentTypeChanged(paymentType: String) {
         paymentFormState.value = paymentFormState.value.copy(paymentType = paymentType)
+
+        // TODO LOAD_OFFICE
         if (paymentFormState.value.paymentTypeSettings[paymentType] == null
             && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE
         ) {
@@ -309,20 +312,19 @@ class PaymentEditViewModel @Inject constructor(
 //        if (paymentType != null || uiState.office == null) return;
 
         if (paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) return;
+        val office =
+            if (paymentType == DataConstants.Payment.TYPE_LOCKER_FEE) uiState.lockerOffice else uiState.seatOffice
+        if (office == null) return;
 
         val result = officesRepository.getPaymentSetting(
-            uiState.office!!.id,
-            paymentType
+            office.id, paymentType
         )
 
         if (result is DomainResult.Success) {
             Timber.d("loadSeatAllocation: ${result.value}")
             addPaymentSetting(result.value)
-
-
         } else {
             if (result is DomainResult.Failure) {
-
                 result.throwable?.printStackTrace()
 //                uiState.eventSnackbar
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
@@ -352,28 +354,46 @@ class PaymentEditViewModel @Inject constructor(
     }
 
     private suspend fun loadOffice() {
-        if (uiState.student?.seatAllocation?.officeId == null) return;
-        var result = officesRepository.byId(uiState.student?.seatAllocation?.officeId!!)
+        if (uiState.student?.seatAllocation?.officeId != null) {
 
-        if (result is DomainResult.Success) {
-            Timber.d("loadOffice: ${result.value}")
-            uiState = uiState.copy(
-                shifts = result.value.shifts ?: emptyList(),
-                office = result.value,
+            val resultOfficeSeat =
+                officesRepository.byId(uiState.student?.seatAllocation?.officeId!!)
 
-//                    selectedOffice = result
-            )
-//                paymentFormState.value = paymentFormState.value.copy(officeId = result?.id)
-            paymentFormState.value = paymentFormState.value.bindOffice(result.value)
-
-
-        } else {
-            if (result is DomainResult.Failure) {
-
-                result.throwable?.printStackTrace()
-//                uiState.eventSnackbar
-                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            if (resultOfficeSeat is DomainResult.Success) {
+                Timber.d("PaymentEditViewModel loadOffice: ${resultOfficeSeat.value}")
+                uiState = uiState.copy(
+                    shifts = resultOfficeSeat.value.shifts ?: emptyList(),
+                    seatOffice = resultOfficeSeat.value,
+                )
+                paymentFormState.value = paymentFormState.value.bindOffice(resultOfficeSeat.value)
+            } else {
+                if (resultOfficeSeat is DomainResult.Failure) {
+                    resultOfficeSeat.throwable?.printStackTrace()
+                    resultOfficeSeat.throwable?.message?.let { triggerEventSnackbar(it) }
+                }
             }
+        }
+
+        if (uiState.student?.lockerAllocation?.officeId != null) {
+
+            val resultOfficeLocker =
+                officesRepository.byId(uiState.student?.lockerAllocation?.officeId!!)
+
+            if (resultOfficeLocker is DomainResult.Success) {
+                Timber.d("PaymentEditViewModel loadOffice: ${resultOfficeLocker.value}")
+                uiState = uiState.copy(
+                    shifts = resultOfficeLocker.value.shifts ?: emptyList(),
+                    lockerOffice = resultOfficeLocker.value
+                )
+                paymentFormState.value = paymentFormState.value.bindOffice(resultOfficeLocker.value)
+            } else {
+                if (resultOfficeLocker is DomainResult.Failure) {
+                    resultOfficeLocker.throwable?.printStackTrace()
+                    resultOfficeLocker.throwable?.message?.let { triggerEventSnackbar(it) }
+                }
+            }
+
+
         }
     }
 

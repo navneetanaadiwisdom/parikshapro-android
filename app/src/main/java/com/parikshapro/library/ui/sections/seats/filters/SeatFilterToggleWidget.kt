@@ -126,24 +126,6 @@ fun ViewToggle(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
-                .background(if (isUnified) selectedColor else Color.Transparent)
-                .clickable { onToggle(true) }
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_if_box), // Replace with your own icon
-                contentDescription = "Unified View",
-                tint = iconColor,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        // Split View
-        Box(
-            modifier = Modifier
-
-                .clip(RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp))
                 .background(if (!isUnified) selectedColor else Color.Transparent)
                 .clickable { onToggle(false) }
                 .padding(horizontal = 12.dp, vertical = 4.dp),
@@ -155,6 +137,25 @@ fun ViewToggle(
                 tint = iconColor,
                 modifier = Modifier.size(20.dp)
             )
+        }
+
+        // Split View
+        Box(
+            modifier = Modifier
+
+                .clip(RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp))
+                .background(if (isUnified) selectedColor else Color.Transparent)
+                .clickable { onToggle(true) }
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_if_box), // Replace with your own icon
+                contentDescription = "Unified View",
+                tint = iconColor,
+                modifier = Modifier.size(20.dp)
+            )
+
         }
     }
 

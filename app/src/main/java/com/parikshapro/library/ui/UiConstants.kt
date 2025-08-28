@@ -3,6 +3,7 @@ package com.parikshapro.library.ui
 import com.parikshapro.library.R
 import com.parikshapro.library.ui.UiConstants.DashboardRoutes.CONFIGURE
 import com.parikshapro.library.ui.UiConstants.DashboardRoutes.HOME
+import com.parikshapro.library.ui.UiConstants.DashboardRoutes.LOCKERS
 import com.parikshapro.library.ui.UiConstants.DashboardRoutes.OFFICES
 import com.parikshapro.library.ui.UiConstants.DashboardRoutes.PAYMENTS
 import com.parikshapro.library.ui.UiConstants.DashboardRoutes.SEATS
@@ -31,6 +32,7 @@ object UiConstants {
 
         const val SHIFTS = "shifts"
         const val OFFICES = "offices"
+        const val LOCKERS = "lockers"
         const val CONFIGURE = "configure"
 
 
@@ -42,6 +44,7 @@ object UiConstants {
 
             SHIFTS to "Shifts",
             OFFICES to "Offices",
+            LOCKERS to "Lockers",
             CONFIGURE to "Configure"
         )
 
@@ -53,6 +56,7 @@ object UiConstants {
             PAYMENTS to R.drawable.ic_if_payments,
             SHIFTS to R.drawable.ic_if_timer,
             OFFICES to R.drawable.ic_if_book_saved,
+            LOCKERS to R.drawable.ic_if_lock,
             CONFIGURE to R.drawable.ic_if_setting_2
 
             )
@@ -143,6 +147,11 @@ object UiConstants {
                 label = DashboardRoutes.ROUTE_NAMES.getOrDefault(OFFICES, ""),
                 inApp = false,
                 route = OFFICES
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(LOCKERS, ""),
+                inApp = false,
+                route = LOCKERS
             ),
             DashboardNavigationItem(
                 label = DashboardRoutes.ROUTE_NAMES.getOrDefault(CONFIGURE, ""),

@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -147,11 +149,83 @@ fun DashboardHomeScreen(
     onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
 
-    val lazyListState = rememberLazyListState()
+//    val lazyListState = rememberLazyListState()
 
 //    val selectedOffice by rememberActiveOffice()
 
 
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .consumeWindowInsets(paddingValues) // same as in LazyColumn
+            .padding(paddingValues)             // replaces contentPadding
+            .verticalScroll(scrollState)
+        // .imePadding()                     // add if you need IME avoidance
+        ,
+        verticalArrangement = Arrangement.spacedBy(32.dp)
+    ) {
+
+        Spacer(modifier = Modifier.height(1.dp))
+        OfficeSelector(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            onClickAdd = onAddOffice
+        )
+
+        if (uiState.office?.shifts != null && uiState.office.shifts.isNotEmpty()) {
+
+            SeatShiftsFilter(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                shifts = uiState.shifts,
+                colorPrimary = MaterialTheme.colorScheme.primary,
+                value = uiState.activeShifts,
+                onValueChange = onActiveShiftsChanged,
+            )
+            SeatsOverviewWidgetWrapped(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                activeShifts = uiState.activeShifts
+            )
+            StudentJoiningOverviewWidgetWrapped(
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+        }
+
+        StudentsPendingPaymentsWidget(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            entities = uiState.studentsPendingPayments,
+            onStudentPaymentClick = {
+                onClickPayment(it)
+            },
+            onClickStudentPendingPaymentAll = {
+                onClickStudentPendingPaymentAll()
+            }
+        )
+        Spacer(Modifier.height(0.dp))
+
+    }
+
+
+}
+
+
+@Composable
+fun DashboardHomeLazyScroll(
+    uiState: DashboardHomeUiState,
+    paddingValues: PaddingValues = PaddingValues(
+        0.dp
+    ),
+    onAddOffice: () -> Unit = {},
+    onAddShift: () -> Unit = {},
+    onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
+    onClickPayment: (Int) -> Unit = {},
+    onClickStudentPendingPaymentAll: () -> Unit = {}
+) {
+
+    val lazyListState = rememberLazyListState()
     LazyColumn(
 
         modifier = Modifier
@@ -237,8 +311,6 @@ fun DashboardHomeScreen(
         }
 
     }
-
-
 }
 
 @Preview(

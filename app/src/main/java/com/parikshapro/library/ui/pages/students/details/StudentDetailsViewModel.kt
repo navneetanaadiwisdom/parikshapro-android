@@ -135,6 +135,22 @@ class StudentDetailsViewModel @Inject constructor(
 
     }
 
+    fun navigateToLockerAllocation() {
+        if(uiState.student?.lockerAllocation!=null){
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }else {
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }
+    }
+
     fun navigateToPaymentHistory() {
         appNavigator.tryNavigateToInApp(
             "${NavDirectionsApp.PaymentHistory.route}${uiState.studentId?: ""}",

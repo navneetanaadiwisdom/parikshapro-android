@@ -47,6 +47,7 @@ import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
 import com.parikshapro.library.ui.pages.students.parts.StudentExamCard
 import com.parikshapro.library.ui.pages.students.parts.StudentInfoCard
 import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
+import com.parikshapro.library.ui.sections.students.parts.StudentLockerAllocationCard
 import com.parikshapro.library.ui.sections.students.parts.StudentSeatAllocationCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import timber.log.Timber
@@ -129,6 +130,9 @@ fun StudentDetailsPage(
             onSeatAllocation = {
                 viewModel.navigateToSeatAllocation()
             },
+            onLockerAllocation = {
+                viewModel.navigateToLockerAllocation()
+            },
             onClickPaymentHistoryAll = {
                 viewModel.navigateToPaymentHistory()
             }
@@ -170,6 +174,7 @@ fun StudentDetailsScreen(
     navigateBack: () -> Unit = {},
     onEdit: () -> Unit = {},
     onSeatAllocation: () ->  Unit = {},
+    onLockerAllocation: () ->  Unit = {},
     onClickPaymentHistoryAll: () ->  Unit = {}
 ) {
     Scaffold(
@@ -228,6 +233,11 @@ fun StudentDetailsScreen(
                 StudentSeatAllocationCard(
                     student = uiState.student,
                     onSeatAllocation = onSeatAllocation
+                )
+                StudentLockerAllocationCard(
+                    student = uiState.student,
+                    onLockerAllocation = onLockerAllocation,
+
                 )
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)

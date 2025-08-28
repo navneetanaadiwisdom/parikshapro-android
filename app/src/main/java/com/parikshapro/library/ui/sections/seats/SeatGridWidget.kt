@@ -66,7 +66,7 @@ fun SeatGridWidget(
 
 
 
-    Column(modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
             availableShifts.isEmpty() -> {
 
@@ -102,50 +102,54 @@ fun SeatGridWidget(
             }
             else -> {
                 availableShifts.forEach { shift ->
-                    SingleShiftHeader(
-                        shift,
-                        shiftId = shift.id
-                    )
 
-                    SingleShiftSeatGrid(
-                        shiftIds = listOf(shift.id),
-                        allocations = allocations,
-                        totalSeatsCount = totalSeatsCount,
-                        restrictForSelectedSeat = if (selectedSeatRestriction != null && selectedSeatRestriction.first != shift.id) {
-                            selectedSeatRestriction.second
-                        } else null,
-                        selectedSeat = selectedShiftWithSeats.firstOrNull { it.first == shift.id }?.second,
-    //                    onSeatSelected = { it ->
-    //
-    //                        onSelectedShiftWithSeat(
-    //                            selectedShiftWithSeats
-    //                                .filter { it1 -> it1.second == it } + (shift.id to it))
-    //
-    //                    },
-                        onSeatToggled =if(onlyClick) null else { it, isSelected ->
+                    Column {
+                        SingleShiftHeader(
+                            modifier = Modifier.padding(bottom = 8.dp),
+                            shift,
+                            shiftId = shift.id
+                        )
 
-                            if (isSelected) {
+                        SingleShiftSeatGrid(
+                            shiftIds = listOf(shift.id),
+                            allocations = allocations,
+                            totalSeatsCount = totalSeatsCount,
+                            restrictForSelectedSeat = if (selectedSeatRestriction != null && selectedSeatRestriction.first != shift.id) {
+                                selectedSeatRestriction.second
+                            } else null,
+                            selectedSeat = selectedShiftWithSeats.firstOrNull { it.first == shift.id }?.second,
+                            //                    onSeatSelected = { it ->
+                            //
+                            //                        onSelectedShiftWithSeat(
+                            //                            selectedShiftWithSeats
+                            //                                .filter { it1 -> it1.second == it } + (shift.id to it))
+                            //
+                            //                    },
+                            onSeatToggled = if (onlyClick) null else { it, isSelected ->
 
-                                Timber.d("onSeatToggled: ${it} ${isSelected} ${shift.id}")
-                                onSelectedShiftWithSeat(
-                                    selectedShiftWithSeats
-                                        .filter { it1 -> (it1.first != shift.id && it1.second == it) } + (shift.id to it))
-                            } else {
+                                if (isSelected) {
 
-                                onSelectedShiftWithSeat(
-                                    selectedShiftWithSeats
-                                        .filter { it1 -> it1.first != shift.id })
-                            }
+                                    Timber.d("onSeatToggled: ${it} ${isSelected} ${shift.id}")
+                                    onSelectedShiftWithSeat(
+                                        selectedShiftWithSeats
+                                            .filter { it1 -> (it1.first != shift.id && it1.second == it) } + (shift.id to it))
+                                } else {
 
-                        },
+                                    onSelectedShiftWithSeat(
+                                        selectedShiftWithSeats
+                                            .filter { it1 -> it1.first != shift.id })
+                                }
 
-                        onSeatClicked = {
-                            onSelectedShiftWithSeat( listOf(Pair(shift.id, it)) )
-                        },
-                        filter = filter,
-                        seatSize = seatSize,
-                        seatSpacing = seatSpacing,
-                    )
+                            },
+
+                            onSeatClicked = {
+                                onSelectedShiftWithSeat(listOf(Pair(shift.id, it)))
+                            },
+                            filter = filter,
+                            seatSize = seatSize,
+                            seatSpacing = seatSpacing,
+                        )
+                    }
                 }
             }
         }
@@ -155,6 +159,7 @@ fun SeatGridWidget(
 
 @Composable
 fun SingleShiftHeader(
+    modifier: Modifier = Modifier,
     initialShift: ShiftRM? = null,
     shiftId: Int
 ) {
@@ -163,7 +168,7 @@ fun SingleShiftHeader(
 
     Text(
         text = "Shift : ${shift?.getDetailLine() ?: ""}",
-        modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+        modifier = modifier.padding(start = 8.dp, top = 12.dp),
         style = TdResTextStyles.h6,
         color = MaterialTheme.colorScheme.onSurface
     )

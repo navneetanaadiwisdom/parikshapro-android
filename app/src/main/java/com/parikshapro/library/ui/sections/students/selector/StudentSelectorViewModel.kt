@@ -37,7 +37,8 @@ data class StudentSelectorUiState(
     val students: List<StudentRM> = listOf<StudentRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
-    val unallocated: List<StudentRM> = emptyList()
+    val unallocated: List<StudentRM> = emptyList(),
+    val forLocker: Boolean = false
 )
 
 @HiltViewModel
@@ -79,15 +80,21 @@ class StudentSelectorViewModel @Inject constructor(
 //        loadGamer()
     }
 
-    fun loadStates(student: StudentRM?, onlyUnallocated: Boolean) {
+    fun loadStates(student: StudentRM?, onlyUnallocated: Boolean, forLocker: Boolean) {
         uiState = uiState.copy(
             selectedStudent = student,
             onlyUnallocated = onlyUnallocated,
+            forLocker = forLocker
         )
         viewModelScope.launch {
             // loadOffice()
             if (uiState.onlyUnallocated) {
-                loadUnallocated()
+                if(uiState.forLocker){
+                    loadLockerUnallocated()
+                }else {
+                    loadUnallocated()
+                }
+
             } else {
                 loadPager()
             }
@@ -104,7 +111,7 @@ class StudentSelectorViewModel @Inject constructor(
     fun onSelected(student: StudentRM?) {
         viewModelScope.launch {
 //            sharedRepository.setStudentSelected(office)
-            uiState = uiState.copy(selectedStudent = student)
+            uiState = uiState.copy(selectedStudent = student,)
         }
 
     }
@@ -128,8 +135,17 @@ class StudentSelectorViewModel @Inject constructor(
     private suspend fun loadUnallocated() {
         var studentsResult = studentRepository.getUnallocated()
         if (studentsResult is DomainResult.Success) {
-            uiState.copy(
-                unallocated = studentsResult.value
+            uiState = uiState.copy(
+                unallocated = studentsResult.value,
+            )
+        }
+    }
+
+    private suspend fun loadLockerUnallocated() {
+        var studentsResult = studentRepository.getLockerUnallocated()
+        if (studentsResult is DomainResult.Success) {
+            uiState = uiState.copy(
+                unallocated = studentsResult.value,
             )
         }
     }
@@ -144,7 +160,7 @@ class StudentSelectorViewModel @Inject constructor(
     }
 
     fun triggerEventSnackbar(message: String) {
-        uiState = uiState.copy(eventSnackbar = triggered(message))
+        uiState = uiState.copy(eventSnackbar = triggered(message),)
     }
 
 }

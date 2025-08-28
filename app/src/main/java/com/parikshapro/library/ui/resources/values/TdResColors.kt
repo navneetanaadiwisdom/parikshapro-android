@@ -125,6 +125,21 @@ object TdResColors {
 
 
 
+    val ParikshaProCyan = Color(0xFF0C61B1)
+//    val ParikshaProCyan10 = Color(0xFF3B060E)
+//    val ParikshaProCyan20 = Color(0xFF6B071E)
+//    val ParikshaProCyan30 = Color(0xFFa91a3a)
+//    val ParikshaProCyan40 = Color(0xFFF22654)
+    val ParikshaProCyan50 = Color(0xFF0C61B1)
+//    val ParikshaProCyan60 = Color(0xFFf56787)
+//    val ParikshaProCyan70 = Color(0xFFf892a9)
+//    val ParikshaProCyan80 = Color(0xFFf9a8ba)
+//    val ParikshaProCyan90 = Color(0xFFfbbdcb)
+//    val ParikshaProCyan95 = Color(0xFFfde9ed)
+//    val ParikshaProCyan99 = Color(0xFFfef4f6)
+
+
+
     val ParikshaProRed40 = Color(0xFFA71A11)
     val ParikshaProRed50 = Color(0xFFC9271C)
 

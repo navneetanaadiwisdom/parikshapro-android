@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,12 +48,11 @@ import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
-import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditResultArg
 import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.lockers.selector.LockersSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -65,9 +66,9 @@ import timber.log.Timber
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun  LockersPage (
-    snackbarHostState: SnackbarHostState,
-
     entry: NavBackStackEntry,
+//    snackbarHostState: SnackbarHostState,
+
     viewModel: LockersViewModel = hiltViewModel()
 
 ) {
@@ -76,7 +77,7 @@ fun  LockersPage (
     val context = LocalContext.current
 
 //    val lazyListState = rememberLazyListState()
-//    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember { SnackbarHostState() }
 
 
     EventEffect(
@@ -144,6 +145,7 @@ fun  LockersPage (
 
         LockersScreen(
             viewModel.uiState,
+            snackbarHostState = snackbarHostState,
             navigateBack = {
                 viewModel.navigateBack()
             },
@@ -184,7 +186,10 @@ fun  LockersPage (
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LockersScreen(
+
     uiState: LockersUiState,
+    snackbarHostState: SnackbarHostState,
+
     navigateBack: () -> Unit = {},
     paddingValues: PaddingValues = PaddingValues(
         0.dp
@@ -199,9 +204,11 @@ fun LockersScreen(
     val lazyListState = rememberLazyListState()
     val selectedOffice by rememberActiveOffice()
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+
         topBar = {
             TopAppBar(
-                title = { Text("Payments") },
+                title = { Text("Lockers") },
                 navigationIcon = {
                     IconButton(onClick = {  /* Back */ }) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
@@ -285,6 +292,18 @@ fun LockersScreen(
                         )
                     }
                 }
+            }else {
+
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                            shape = RoundedCornerShape(TdResDimens.dp20)
+                        ).padding( 20.dp)
+                    ) {
+                        Text("No Locker facility Available")
+                    }
+                }
             }
 
         }
@@ -302,6 +321,7 @@ fun LockersPreview() {
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
         LockersScreen(
+            snackbarHostState = snackbarHostState,
             uiState = LockersUiState(
                 office = DummyDataOffice.OFFICE,
                 allocations = listOf(DummyDataLockerAllocation.ALLOCATION),

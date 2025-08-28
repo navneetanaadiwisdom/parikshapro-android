@@ -42,7 +42,7 @@ data class LockersUiState(
 
 @HiltViewModel
 class LockersViewModel @Inject constructor(
-    @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     val sharedRepository: SharedRepository,
     val allocationsRepository: LockerAllocationsRepository,
 //    private val authVerifyUseCase: AuthVerifyUseCase
@@ -141,6 +141,7 @@ class LockersViewModel @Inject constructor(
     fun navigateToAllocationEdit(
         allocationId: Int? = null, lockerNumber: Int? = null,
     ) {
+        Timber.d("navigateToAllocationEdit : ${allocationId} ${lockerNumber}")
         /*savedStateHandle.consumeResultOnce<OfficeEditResultArg> (
             UiConstants.NavigationResultArgs.RESULT_KEY
         ){
@@ -148,18 +149,15 @@ class LockersViewModel @Inject constructor(
             Timber.d("OfficeEditResultArg 2: ${it}")
         }*/
         if (allocationId != null) {
-            appNavigator.tryNavigateToOtherApp(
+            appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.LockerAllocationEdit.route}$allocationId",
-                startRoute = null,
-                appRoute = UiConstants.AppRoute.ROOT,
+
                 popUpToRoute = null,
                 inclusive = false
             )
         } else {
-            appNavigator.tryNavigateToOtherApp(
+            appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.LockerAllocationEdit.route}${""}?lockerNumber=${lockerNumber}",
-                startRoute = null,
-                appRoute = UiConstants.AppRoute.ROOT,
                 popUpToRoute = null,
                 inclusive = false
             )
@@ -170,6 +168,8 @@ class LockersViewModel @Inject constructor(
 
     fun onSelectedLocker(selectedLocker: Int?) {
 
+
+        Timber.d("onSelectedLocker: ${selectedLocker}")
         val lockerNumber = selectedLocker;
         if (lockerNumber == null) {
             return;

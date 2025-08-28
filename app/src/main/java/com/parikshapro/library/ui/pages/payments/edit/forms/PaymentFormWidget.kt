@@ -32,6 +32,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.payments.inputs.PaymentModeInputField
 import com.parikshapro.library.ui.sections.payments.inputs.PaymentTypeInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
+import com.parikshapro.library.ui.sections.students.parts.StudentLockerAllocationCard
 import com.parikshapro.library.ui.sections.students.parts.StudentSeatAllocationCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
@@ -106,11 +107,21 @@ fun PaymentFormWidget(
             )
         }
 
-        if (student != null && formState.value.paymentType != DataConstants.Payment.TYPE_LOCKER_FEE) {
+        if (student != null) {
+            if (formState.value.paymentType == DataConstants.Payment.TYPE_LOCKER_FEE) {
 
-            StudentSeatAllocationCard(
+                StudentLockerAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
-                student = student!!)
+                    student = student!!,
+                    strictMode = true
+                )
+            }else  {
+
+                StudentSeatAllocationCard(
+//                modifier = Modifier.padding(horizontal = 20.dp),
+                    student = student!!
+                )
+            }
         }
 
         TdOutlinedTextField(

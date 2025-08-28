@@ -1,7 +1,6 @@
 package com.parikshapro.library.ui.sections.students.selector
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,10 +45,8 @@ import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
-import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.sections.students.selector.item.StudentSelectorItem
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.chips.InputChipSelectableWidget
@@ -70,6 +65,7 @@ fun StudentSelectorModal(
     dismissTouchOutside: () -> Unit = {},
     student: StudentRM? = null,
     onlyUnallocated: Boolean =  false,
+    forLocker: Boolean = false,
 
     onDone: (student: StudentRM?) -> Unit = {},
     viewModel: StudentSelectorViewModel = hiltViewModel()
@@ -78,8 +74,8 @@ fun StudentSelectorModal(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    LaunchedEffect(student, onlyUnallocated) {
-        viewModel.loadStates(student, onlyUnallocated)
+    LaunchedEffect(student, onlyUnallocated, forLocker) {
+        viewModel.loadStates(student, onlyUnallocated, forLocker)
     }
     ModalBottomSheet(
         sheetState = sheetState,

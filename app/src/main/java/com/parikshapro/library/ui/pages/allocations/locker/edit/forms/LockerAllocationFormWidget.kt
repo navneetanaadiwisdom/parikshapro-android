@@ -74,6 +74,7 @@ fun LockerAllocationFormWidget(
         // Student Info
 
         StudentInputField(
+            forLocker = true,
             onlyUnallocated = true,
             value = student,
             initialValueId = formState.value.initialStudentId,

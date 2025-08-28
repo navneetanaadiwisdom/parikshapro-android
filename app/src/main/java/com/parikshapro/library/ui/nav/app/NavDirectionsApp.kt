@@ -25,6 +25,7 @@ import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocation
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.configure.ConfigurePage
 import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
+import com.parikshapro.library.ui.pages.lockers.LockersPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
@@ -67,6 +68,7 @@ sealed class NavDirectionsApp(val route: String) {
     object PaymentHistory : NavDirectionsApp("payment_history/")
     object StudentsPendingPayments : NavDirectionsApp("students_pending_payments/")
     object LockerAllocationEdit : NavDirectionsApp("locker_allocation_edit/")
+    object Lockers : NavDirectionsApp(UiConstants.DashboardRoutes.LOCKERS)
 }
 
 
@@ -296,6 +298,9 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 //            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
             LockerAllocationEditPage(hiltViewModel(it), id)
         }
+
+        composable(NavDirectionsApp.Lockers.route) { LockersPage(it, hiltViewModel(it)) }
+
 
     }
 }
