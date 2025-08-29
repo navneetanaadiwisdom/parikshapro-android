@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +47,9 @@ import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftsByIdStr
+import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItemAlerts
 import com.parikshapro.library.ui.pages.offices.list.parts.rememberOfficeItemController
@@ -55,6 +58,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.info.InfoRow
+import com.parikshapro.library.ui.widgets.line.DottedLine
 import com.parikshapro.library.utils.orDash
 
 
@@ -90,17 +94,6 @@ fun StudentItem(
     var expandedMenu by remember { mutableStateOf(false) }
 
 
-
-    var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList())
-    var office by rememberOfficeById(student.seatAllocation?.officeId, officeRM)
-
-//    val libraryName =
-//        student.officeId?.let { "Common Library" } // Replace with actual mapping if needed
-    val seatNo = student.seatAllocation?.seatNumber
-//    val shifts = student.seatAllocation?.shiftId
-//        ?.split(",")
-//        ?.map { shiftId -> shiftId.trim() } ?: emptyList()
-//    val lockerNo = student.lockerAllocation?.lockerNumber
 
     val hasAllocation = student.seatAllocation != null || student.lockerAllocation != null
 
@@ -197,65 +190,31 @@ fun StudentItem(
                 ) {
                     Column(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
 
                     ) {
 
-                        if(office!=null){
-                            Text(
-                                office?.name ?: "",
-                                style = TdResTextStyles.h5Medium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
                         if (student.seatAllocation != null) {
-
-
-
-                            InfoRow(
-                                label = "Seat No",
-                                value = "$seatNo"
+                            StudentItemSeatAllocation(
+                                modifier = Modifier.fillMaxWidth(),
+                                seatAllocation = student.seatAllocation
                             )
-
-                            InfoRow(
-                                label = "Shift",
-                                value = shifts.joinToString(", ") { shift -> "${shift.shiftName} (${shift.getTimeRange()})" }
+                        }
+                        if (student.seatAllocation != null && student.lockerAllocation!=null) {
+                            DottedLine(
+                                Modifier.fillMaxWidth(0.5f),
+                                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.3f)
                             )
-
-/*                            Row {
-                                Text(
-                                    "Shift     : ",
-                                    style = TdResTextStyles.h6,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                )
-
-                                Text(
-                                    shifts.joinToString(", "),
-                                    style = TdResTextStyles.h6,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                            }*/
                         }
 
-//                        if (student.lockerAllocation != null) {
-//                            Row {
-//                                Text(
-//                                    "Locker No  : ",
-//                                    style = TdResTextStyles.h6,
-//                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-//                                )
-//                                Text(
-//                                    "$lockerNo",
-//                                    style = TdResTextStyles.h6,
-//                                    color = MaterialTheme.colorScheme.onSurface
-//                                )
-//
-//                            }
-//                        }
+                        if(student.lockerAllocation!=null){
+                            StudentItemLockerAllocation(
+                                modifier = Modifier.fillMaxWidth(),
+                                lockerAllocation = student.lockerAllocation
+                            )
+                        }
+
 
                     }
 
@@ -315,6 +274,120 @@ fun StudentItem(
 }
 
 
+@Composable
+fun StudentItemSeatAllocation(
+    modifier: Modifier = Modifier,
+    seatAllocation: SeatAllocationRM?,
+) {
+    var office by rememberOfficeById(seatAllocation?.officeId, null)
+    var shifts by rememberShiftsByIdStr(seatAllocation?.shiftId, emptyList())
+
+    Column(
+        modifier = modifier
+
+    ) {
+
+        if (office != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+            ) {
+                Icon(
+                    painterResource(id = R.drawable.ic_if_book_saved),
+
+                    modifier = Modifier.size(16.dp),
+                    contentDescription = null,
+                    tint = Color.White
+                )
+                Text(
+                    office?.name ?: "",
+                    style = TdResTextStyles.h6Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        if (seatAllocation != null) {
+
+//            StudentItemSeatAllocation(
+//                modifier = Modifier.fillMaxWidth(),
+//                seatAllocation = seatAllocation
+//            )
+
+            InfoRow(
+                label = "Seat No",
+                value = "${seatAllocation.seatNumber}"
+            )
+
+            InfoRow(
+                label = "Shift",
+                value = shifts.joinToString(", ") { shift -> shift.getTimeRange() }
+            )
+        }
+
+    }
+
+
+}
+
+
+
+@Composable
+fun StudentItemLockerAllocation(
+    modifier: Modifier = Modifier,
+    lockerAllocation: LockerAllocationRM?,
+) {
+    var office by rememberOfficeById(lockerAllocation?.officeId, null)
+
+    Column(
+        modifier = modifier
+
+    ) {
+
+        if (office != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+            ) {
+                Icon(
+                    painterResource(id = R.drawable.ic_if_lock),
+
+                    modifier = Modifier.size(16.dp),
+                    contentDescription = null,
+                    tint = Color.White
+                )
+                Text(
+                    office?.name ?: "",
+                    style = TdResTextStyles.h6Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(2.dp))
+
+        if (lockerAllocation != null) {
+
+//            StudentItemSeatAllocation(
+//                modifier = Modifier.fillMaxWidth(),
+//                seatAllocation = seatAllocation
+//            )
+
+            InfoRow(
+                label = "Locker No",
+                value = "${lockerAllocation.lockerNumber}"
+            )
+
+
+        }
+
+    }
+
+
+}
+
 @Preview()
 @Composable
 fun StudentItemPreview() {
@@ -332,7 +405,9 @@ fun StudentItemPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
             StudentItem(
                 student = student,
-                officeRM = DummyDataOffice.OFFICE
+            )
+            StudentItem(
+                student = DummyDataStudent.STUDENT_LOCKER_ALLOCATION,
             )
             StudentItem(
                 student = DummyDataStudent.STUDENT_NO_ALLOCATION

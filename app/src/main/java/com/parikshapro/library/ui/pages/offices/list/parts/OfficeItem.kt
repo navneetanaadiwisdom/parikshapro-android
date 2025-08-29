@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.offices.list.parts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,7 +79,9 @@ fun OfficeItem(
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(
                 color = MaterialTheme.colorScheme.surface
-            ) // Round top corners
+            ).clickable {
+                onEdit.invoke()
+            }
             .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,

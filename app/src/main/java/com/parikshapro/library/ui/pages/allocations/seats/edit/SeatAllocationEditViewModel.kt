@@ -271,11 +271,11 @@ class SeatAllocationEditViewModel @Inject constructor(
 
     fun bFormDelete() {
         viewModelScope.launch {
-            var dto = seatAllocationFormState.value.toDto()
+//            var dto = seatAllocationFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
             var result: Boolean? = null
-            if (uiState.seatAllocationId != null && dto != null) {
+            if (uiState.seatAllocationId != null) {
                 result = deleteSeatAllocation(uiState.seatAllocationId!!)
             }
             uiState = uiState.copy(

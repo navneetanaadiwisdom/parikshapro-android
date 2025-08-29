@@ -44,8 +44,9 @@ data class PaymentFormState(
     fun isValid(): Boolean {
         return studentId != null &&
                 officeId != null &&
-                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE)
-                        || (paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE)) &&
+                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE)||
+                    (lockerNumber!=null && paymentType == DataConstants.Payment.TYPE_LOCKER_FEE)
+                        || (paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE)) &&
                 transactionAmount != null &&
                 paymentDate != null &&
                 validFrom != null &&

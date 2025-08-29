@@ -189,10 +189,15 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         composable(NavDirectionsApp.Payments.route) { PaymentsListPage() }
 
         composable(
-            "${NavDirectionsApp.PaymentEditForStudent.route}{studentId}",
+            "${NavDirectionsApp.PaymentEditForStudent.route}{studentId}?paymentType={paymentType}",
 
             arguments = listOf(
                 navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                        navArgument("paymentType") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -206,7 +211,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
             studentId = if (studentId?.isNotBlank() == true) studentId else null;
 //            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
-            PaymentEditPage(hiltViewModel(it), null, studentId)
+            PaymentEditPage(it, hiltViewModel(it), null, studentId)
         }
 
         composable(

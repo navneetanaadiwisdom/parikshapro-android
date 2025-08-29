@@ -3,6 +3,7 @@ package com.parikshapro.library.ui.pages.shifts.list.parts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +50,12 @@ import com.parikshapro.library.ui.widgets.line.DottedLine
  * Created by Niraj on 26/06/2025
  */
 @Composable
-fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {}, onDelete: () -> Unit = {}) {
+fun ShiftItem(
+    shift: ShiftRM,
+    office: OfficeRM? = null,
+    onEdit: () -> Unit = {},
+    onDelete: () -> Unit = {}
+) {
 
     val controller = rememberShiftItemController(
         shift = shift,
@@ -75,8 +81,11 @@ fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {},
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(
                 color = MaterialTheme.colorScheme.surface
-            ) // Round top corners
-            .padding(horizontal =  TdResDimens.dp20, vertical = TdResDimens.dp20),
+            )
+            .clickable {
+                onEdit.invoke()
+            }
+            .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
     ) {
@@ -96,7 +105,7 @@ fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {},
 
                 Box {
                     IconButton(
-                        modifier =  Modifier
+                        modifier = Modifier
                             .size(32.dp)
                             .padding(all = 0.dp),
 
@@ -175,8 +184,10 @@ fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {},
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
             ) {
-                Text(shift.startTime.toString(),
-                    style = TdResTextStyles.h5.copy(color = MaterialTheme.colorScheme.onSurface))
+                Text(
+                    shift.startTime.toString(),
+                    style = TdResTextStyles.h5.copy(color = MaterialTheme.colorScheme.onSurface)
+                )
 
                 Image(
                     painter = painterResource(id = R.drawable.illustration_time_steps),
@@ -186,8 +197,10 @@ fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {},
                     colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
 //                    .scale(scale = scaleAnimation.value),
                 )
-                Text(shift.endTime.toString(),
-                    style = TdResTextStyles.h5.copy(color = MaterialTheme.colorScheme.onSurface))
+                Text(
+                    shift.endTime.toString(),
+                    style = TdResTextStyles.h5.copy(color = MaterialTheme.colorScheme.onSurface)
+                )
             }
 
             Column {
@@ -198,9 +211,11 @@ fun ShiftItem(shift: ShiftRM, office: OfficeRM?  =null, onEdit: () -> Unit = {},
                     )
                 )
 
-                Text("₹${shift.amountPerMonth}", style =TdResTextStyles.h5.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ))
+                Text(
+                    "₹${shift.amountPerMonth}", style = TdResTextStyles.h5.copy(
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
             }
 
         }

@@ -282,6 +282,7 @@ fun StudentsScreen(
                         onDelete = { onDelete.invoke(entity) },
                         onSeatAllocation = { onSeatAllocation.invoke(entity) },
 
+
                         onPaymentEdit = { onPaymentEdit.invoke(entity) })
 
 //                    Spacer(Modifier.height(12.dp))

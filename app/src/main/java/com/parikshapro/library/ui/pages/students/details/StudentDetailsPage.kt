@@ -254,7 +254,7 @@ fun StudentDetailsScreen(
 
 
 @Preview(
-    heightDp = 1200
+    heightDp = 1400
 )
 @Composable
 fun StudentDetailsScreenPreview() {

@@ -125,12 +125,40 @@ class PaymentEditViewModel @Inject constructor(
              }
          }*/
 
-        loadStates()
+        var paymentType = savedStateHandle.getNonBlankOrNullString(
+            "paymentType"
+        )
+        viewModelScope.launch {
+            loadStates()
+            if(!paymentType.isNullOrEmpty()){
+                onPaymentTypeChanged(paymentType)
+            }
+
+        }
+
 
     }
 
+    fun loadStates(isUpdated: Boolean) {
+        uiState = uiState.copy(
+//            editResultArgs = resultArgs,
+            isUpdated = isUpdated
+        )
+        if(isUpdated){
+            viewModelScope.launch {
+                val paymentType = paymentFormState.value.paymentType
+                loadStates()
+                if(paymentFormState.value.paymentType!=paymentType){
 
-    fun loadStates() {
+                    onPaymentTypeChanged(paymentType)
+                }
+            }
+
+        }
+    }
+
+
+    suspend fun loadStates() {
 
 //        Timber.d("loadStates: ${uiState.seatAllocationId}")
         /*viewModelScope.launch {
@@ -141,7 +169,6 @@ class PaymentEditViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = false)
         }*/
 
-        viewModelScope.launch {
             // loadSeatAllocation()
             uiState = uiState.copy(isInProgress = true)
 //            loadSeatAllocation()
@@ -155,7 +182,7 @@ class PaymentEditViewModel @Inject constructor(
             loadLastPayment()
 
             uiState = uiState.copy(isInProgress = false)
-        }
+
     }
 
 
@@ -169,6 +196,7 @@ class PaymentEditViewModel @Inject constructor(
                 .collect { newState ->
                     paymentFormState.value = newState
                     Timber.d("#101 observeFormChanges collect: ${newState}")
+
 
 //             TODO       loadPaymentTypeSetting(paymentFormState.value.paymentType)
                 }
@@ -263,8 +291,43 @@ class PaymentEditViewModel @Inject constructor(
         )
     }
 
+
+    fun navigateToSeatAllocation() {
+
+        if(uiState.student?.seatAllocation!=null){
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }else {
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }
+
+    }
+
+    fun navigateToLockerAllocation() {
+        if(uiState.student?.lockerAllocation!=null){
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }else {
+            appNavigator.tryNavigateToInApp(
+                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                popUpToRoute = null,
+                inclusive = false
+            )
+        }
+    }
+
     fun onPopBackStack(entry: NavBackStackEntry?) {
-        var resultArgs = if (uiState.isUpdated) {
+        val resultArgs = if (uiState.isUpdated) {
 
             PaymentEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,

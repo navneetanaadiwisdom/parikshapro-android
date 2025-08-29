@@ -50,6 +50,8 @@ fun PaymentFormWidget(
     formState: MutableState<PaymentFormState>,
     student: StudentRM? = null,
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
+    onSeatAllocation: () ->  Unit = {},
+    onLockerAllocation: () ->  Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {}
 ) {
@@ -113,13 +115,15 @@ fun PaymentFormWidget(
                 StudentLockerAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
                     student = student!!,
-                    strictMode = true
+                    strictMode = true,
+                    onLockerAllocation = onLockerAllocation
                 )
             }else  {
 
                 StudentSeatAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
-                    student = student!!
+                    student = student!!,
+                    onSeatAllocation = onSeatAllocation
                 )
             }
         }

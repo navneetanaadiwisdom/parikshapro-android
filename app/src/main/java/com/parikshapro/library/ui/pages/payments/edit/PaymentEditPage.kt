@@ -38,8 +38,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -55,6 +57,8 @@ import timber.log.Timber
  */
 @Composable
 fun PaymentEditPage(
+
+    entry: NavBackStackEntry,
     viewModel: PaymentEditViewModel = hiltViewModel(),
     id: String? = null,
     studentId: String? = null
@@ -73,6 +77,10 @@ fun PaymentEditPage(
         onConsumed = viewModel::onConsumedEventSnackbar
     ) {
         snackbarHostState.showSnackbar(it)
+    }
+
+    PaymentsArgsResultWatcher(entry) {
+        viewModel.loadStates(true)
     }
 
     BackHandler(enabled = true) {
@@ -103,6 +111,12 @@ fun PaymentEditPage(
             },
             onClickPaymentHistoryAll = {
                 viewModel.navigateToPaymentHistory()
+            },
+            onSeatAllocation = {
+                viewModel.navigateToSeatAllocation()
+            },
+            onLockerAllocation = {
+                viewModel.navigateToLockerAllocation()
             }
         )
 
@@ -134,6 +148,8 @@ fun PaymentEditScreen(
 //    onEdit: (Shift) -> Unit,
     navigateBack: () -> Unit = {},
 
+    onSeatAllocation: () ->  Unit = {},
+    onLockerAllocation: () ->  Unit = {},
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
@@ -233,6 +249,8 @@ fun PaymentEditScreen(
                     formState = paymentFormState,
                     student = uiState.student,
                     onPaymentTypeChanged = onPaymentTypeChanged,
+                    onLockerAllocation = onLockerAllocation,
+                    onSeatAllocation = onSeatAllocation,
                     onSubmit = onSubmit,
                 )
 

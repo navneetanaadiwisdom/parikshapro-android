@@ -250,11 +250,11 @@ class LockerAllocationEditViewModel  @Inject constructor(
 
     fun bFormDelete() {
         viewModelScope.launch {
-            var dto = lockerAllocationFormState.value.toDto()
+//            var dto = lockerAllocationFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
             var result: Boolean? = null
-            if (uiState.lockerAllocationId != null && dto != null) {
+            if (uiState.lockerAllocationId != null) {
                 result = deleteLockerAllocation(uiState.lockerAllocationId!!)
             }
             uiState = uiState.copy(
