@@ -109,6 +109,9 @@ fun PaymentEditPage(
             onSubmit = {
                 viewModel.bFormSubmit()
             },
+            onCancel = {
+                viewModel.navigateBack()
+            },
             onClickPaymentHistoryAll = {
                 viewModel.navigateToPaymentHistory()
             },
@@ -167,7 +170,7 @@ fun PaymentEditScreen(
             TopAppBar(
                 title = { Text("Add Payment") },
                 navigationIcon = {
-                    IconButton(onClick = { navigateBack }) {
+                    IconButton(onClick = { navigateBack() }) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }
@@ -252,6 +255,7 @@ fun PaymentEditScreen(
                     onLockerAllocation = onLockerAllocation,
                     onSeatAllocation = onSeatAllocation,
                     onSubmit = onSubmit,
+                    onCancel = onCancel
                 )
 
 

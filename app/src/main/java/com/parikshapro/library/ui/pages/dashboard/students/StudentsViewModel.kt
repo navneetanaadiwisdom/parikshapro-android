@@ -152,11 +152,14 @@ class StudentsViewModel @Inject constructor(
 
             val result = removeStudent(entity)
 //            uiState = uiState.copy(  isUpdated = result!=null)
-            if (result) {
-                sharedRepository.reloadOffice()
-            }
+//            if (result) {
+//                sharedRepository.reloadOffice()
+//            }
             uiState = uiState.copy(isInProgress = false)
-
+            if(result){
+//                sharedRepository.reloadOffice()
+                loadStates()
+            }
         }
     }
 

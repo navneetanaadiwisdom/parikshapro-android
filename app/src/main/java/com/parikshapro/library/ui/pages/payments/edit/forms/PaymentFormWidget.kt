@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastRoundToInt
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
@@ -131,7 +132,7 @@ fun PaymentFormWidget(
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = "Amount",
-            value = formState.value.transactionAmount?.toString() ?: "",
+            value = formState.value.transactionAmount?.fastRoundToInt()?.toString()?:"",
             onValueChange = {
                 formState.value =
                     formState.value.copy(transactionAmount = it.toDoubleOrNull())
@@ -198,8 +199,12 @@ fun PaymentFormWidget(
         SubmitButtonWidget(
             submitLabel = "Save",
             isSubmitEnabled = formState.value.isEnabled,
+
             onSubmit = onSubmit,
-            onCancel = onCancel
+//            onCancel = {
+//                formState.value = formState.value.resetDto()
+//            }
+            onCancel = onCancel,
 
         )
     }

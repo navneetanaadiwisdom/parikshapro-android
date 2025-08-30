@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastRoundToInt
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.datetime.DateTimeEntity
@@ -76,7 +77,7 @@ fun ShiftFormWidget(
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = "Amount",
-            value = formState.value.amountPerMonth?.toString() ?: "",
+            value = formState.value.amountPerMonth?.fastRoundToInt()?.toString()?:"",
             onValueChange = {
                 formState.value =
                     formState.value.copy(amountPerMonth = it.toDoubleOrNull())
@@ -168,7 +169,11 @@ fun ShiftFormWidget(
         SubmitButtonWidget(
             submitLabel = "Save",
             isSubmitEnabled = formState.value.isEnabled,
-            onSubmit = onSubmit
+            isCancelVisible = formState.value.isModified(shift = formState.value.shift),
+            onSubmit = onSubmit,
+            onCancel = {
+                formState.value = formState.value.resetDto()
+            },
 
         )
 

@@ -10,6 +10,8 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class ShiftGetAllDto(
     var totalCount: Int,
-    var data: List<ShiftRM>
+    var data: List<ShiftRM>?
 ) {
+    val safeData: List<ShiftRM>
+        get() = data ?: emptyList()
 }

@@ -153,11 +153,12 @@ class ShiftsViewModel @Inject constructor(
 
             var result = removeShift(shift)
 //            uiState = uiState.copy(  isUpdated = result!=null)
-            if(result){
-                sharedRepository.reloadOffice()
-            }
-            uiState = uiState.copy(isInProgress = false)
 
+            uiState = uiState.copy(isInProgress = false)
+            if(result){
+//                sharedRepository.reloadOffice()
+                loadStates(true)
+            }
         }
     }
 

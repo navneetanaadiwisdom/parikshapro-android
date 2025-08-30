@@ -3,6 +3,7 @@ package com.parikshapro.library.ui.pages.shifts.edit.forms
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.types.datetime.DateTimeEntity
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
 import com.parikshapro.library.utils.isEqualTo
 import timber.log.Timber
 
@@ -52,6 +53,7 @@ data class ShiftFormState(
 
     fun bind(shift: ShiftRM): ShiftFormState {
         return copy(
+            shift = shift,
             shiftName = shift.shiftName ?: "",
             amountPerMonth = shift.amountPerMonth,
             startTime = DateTimeEntity.fromDto(shift.startTime),
@@ -120,6 +122,15 @@ data class ShiftFormState(
             startTime = startTime?.toFormattedDtoTime(),
             endTime = endTime?.toFormattedDtoTime()
         )
+    }
+
+    fun resetDto(): ShiftFormState {
+
+        return if (this.shift != null) {
+            bind(this.shift)
+        } else {
+            ShiftFormState()
+        }
     }
 
     private fun shiftsOverlap(

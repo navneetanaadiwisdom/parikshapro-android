@@ -30,7 +30,7 @@ class ShiftPagingSource(
             when (apiResult) {
                 is ApiResult.Success -> {
 
-                    var dataList = apiResult.data.data
+                    var dataList = apiResult.data.safeData
 //                    for (i in dataList.indices){
 //                        dataList[i].rank = (i+ 1)+ (params.key?:0)
 //                    }

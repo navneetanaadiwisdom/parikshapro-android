@@ -11,7 +11,8 @@ data class ShiftEditDto(
     val shiftName: String?,// "dsds",
     val startTime: String?,// "09:53",
     val endTime: String?,// "04:53",
-    val amountPerMonth: Double?
+    val amountPerMonth: Double?,
+    val officeId: Int? = null
 ) {
 
     /*

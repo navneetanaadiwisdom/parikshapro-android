@@ -40,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
 import com.parikshapro.library.domain.parts.auth.states.rememberLibraryId
+import com.parikshapro.library.domain.parts.tenants.states.rememberTenantById
 import com.parikshapro.library.domain.parts.users.states.rememberActiveUserDetails
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.resources.values.TdResColors
@@ -61,10 +62,12 @@ fun DashboardScaffoldDrawer(
 
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
     tabList: List<DashboardNavigationItem> = listOf(),
-    onClickInstruction: ()->Unit ={},
+    onClickInstruction: () -> Unit = {},
 ) {
 
-   var tenantId by rememberLibraryId()
+    var tenantId by rememberLibraryId()
+    var tenant by rememberTenantById(tenantId, isLocalFirst = true)
+
 
     var userDetails by rememberActiveUserDetails()
     ModalDrawerSheet {
@@ -103,17 +106,20 @@ fun DashboardScaffoldDrawer(
                 // Profile
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StudentAvatarWidget(
-                        size = 64.dp
+                        size = 64.dp,
+                        photoPath = tenant?.logoPath,
+                        name = tenant?.organizationName
+
                     )
                     Spacer(Modifier.width(12.dp))
                     Column {
 
                         Text(
-                            userDetails?.getFirstAndLastName()?:"", style = TdResTextStyles.h5,
+                            userDetails?.getFirstAndLastName() ?: "", style = TdResTextStyles.h5,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            tenantId?:"",
+                            tenant?.organizationName ?: tenantId ?: "",
                             style = TdResTextStyles.h5,
                             color = MaterialTheme.colorScheme.onSurface.copy(0.7f)
                         )
@@ -196,14 +202,17 @@ fun DashboardScaffoldDrawer(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFFFF4D6D),
-                        RoundedCornerShape(20.dp))
+                    .background(
+                        Color(0xFFFF4D6D),
+                        RoundedCornerShape(20.dp)
+                    )
 
-                    .clickable{
+                    .clickable {
                         onClickInstruction()
-                    }.padding(16.dp)
+                    }
+                    .padding(16.dp)
             ) {
-                
+
                 Column {
                     Image(
                         painter = painterResource(id = R.drawable.illustration_eye),
@@ -238,7 +247,7 @@ fun DashboardScaffoldDrawer(
                                 .background(Color.White)
                                 .padding(all = 0.dp),
 
-                            onClick = {  },
+                            onClick = { },
 
 
                             ) {
@@ -246,7 +255,8 @@ fun DashboardScaffoldDrawer(
                                 painterResource(id = R.drawable.ic_if_arrow_right),
 
                                 modifier = Modifier.size(20.dp),
-                                contentDescription = null, tint = MaterialTheme.colorScheme.secondary
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary
                             )
                         }
                     }
@@ -259,7 +269,6 @@ fun DashboardScaffoldDrawer(
 
             Spacer(Modifier.height(12.dp))
         }
-
 
 
     }

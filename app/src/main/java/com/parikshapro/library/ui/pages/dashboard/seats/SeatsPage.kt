@@ -50,6 +50,7 @@ import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
@@ -106,7 +107,6 @@ fun SeatsPage(
             result.removeObserver(observer)
         }
     }
-
 
 
     /*val resultShift =
@@ -240,8 +240,20 @@ fun SeatsScreen(
             }
         }*/
 
-        if (selectedOffice?.shifts != null && !selectedOffice?.shifts.isNullOrEmpty()) {
-
+//        if (selectedOffice?.shifts != null && !selectedOffice?.shifts.isNullOrEmpty()) {
+        if (uiState.office?.shifts.isNullOrEmpty()) {
+            item {
+                AddButtonWidget(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    label = "Add Shift",
+                    color = MaterialTheme.colorScheme.secondary,
+                    
+                    onClick = onAddShift
+                )
+            }
+        } else {
             item {
                 SeatShiftsFilter(
                     modifier = Modifier
@@ -286,6 +298,7 @@ fun SeatsScreen(
                     )
                 }
             }
+//                }
         }
 
     }

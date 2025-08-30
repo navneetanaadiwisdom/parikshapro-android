@@ -174,8 +174,16 @@ fun DashboardHomeScreen(
             onClickAdd = onAddOffice
         )
 
-        if (uiState.office?.shifts != null && uiState.office.shifts.isNotEmpty()) {
 
+        if(uiState.office?.shifts.isNullOrEmpty()){
+            AddButtonWidget(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                label = "Add Shift",
+                onClick = onAddShift
+            )
+        }else {
             SeatShiftsFilter(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -193,17 +201,18 @@ fun DashboardHomeScreen(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
         }
-
-        StudentsPendingPaymentsWidget(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            entities = uiState.studentsPendingPayments,
-            onStudentPaymentClick = {
-                onClickPayment(it)
-            },
-            onClickStudentPendingPaymentAll = {
-                onClickStudentPendingPaymentAll()
-            }
-        )
+        if(uiState.studentsPendingPayments.isNotEmpty()) {
+            StudentsPendingPaymentsWidget(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                entities = uiState.studentsPendingPayments,
+                onStudentPaymentClick = {
+                    onClickPayment(it)
+                },
+                onClickStudentPendingPaymentAll = {
+                    onClickStudentPendingPaymentAll()
+                }
+            )
+        }
         Spacer(Modifier.height(0.dp))
 
     }
@@ -293,17 +302,20 @@ fun DashboardHomeLazyScroll(
             }
         }
 
-        item {
-            StudentsPendingPaymentsWidget(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                entities = uiState.studentsPendingPayments,
-                onStudentPaymentClick = {
-                    onClickPayment(it)
-                },
-                onClickStudentPendingPaymentAll = {
-                    onClickStudentPendingPaymentAll()
-                }
-            )
+
+        if(uiState.studentsPendingPayments.isNotEmpty()) {
+            item {
+                StudentsPendingPaymentsWidget(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    entities = uiState.studentsPendingPayments,
+                    onStudentPaymentClick = {
+                        onClickPayment(it)
+                    },
+                    onClickStudentPendingPaymentAll = {
+                        onClickStudentPendingPaymentAll()
+                    }
+                )
+            }
         }
 
         item {

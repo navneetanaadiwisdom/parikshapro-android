@@ -205,7 +205,7 @@ class ShiftEditViewModel  @Inject constructor(
             if (uiState.shiftId != null) {
                 result = updateShift(uiState.shiftId!!, dto)
             }else {
-                result = createShift(dto)
+                result = createShift(dto.copy(officeId = uiState.office?.id))
             }
             uiState = uiState.copy( shift = result ?: uiState.shift,
 

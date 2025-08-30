@@ -42,7 +42,8 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun AddButtonWidget(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
-    label: String? = null
+    label: String? = null,
+    color: Color = MaterialTheme.colorScheme.primary
 ) {
     Row(
         modifier = modifier
@@ -56,13 +57,13 @@ fun AddButtonWidget(
             .then(
                 if (label != null) {
                     Modifier
-                        .background(MaterialTheme.colorScheme.primary.copy(0.1f))
+                        .background(color.copy(0.1f))
                         .border(
-                            width = 1.dp, color = MaterialTheme.colorScheme.primary,
+                            width = 1.dp, color = color,
                             shape = RoundedCornerShape(28.dp)
                         )
                 } else {
-                    Modifier.background(MaterialTheme.colorScheme.primary)
+                    Modifier.background(color)
 
                 }
             )
@@ -80,14 +81,14 @@ fun AddButtonWidget(
         horizontalArrangement = if (label == null) Arrangement.Center else Arrangement.SpaceBetween
     ) {
         if (label != null) {
-            Text(label, style = TdResTextStyles.button, color = MaterialTheme.colorScheme.primary)
+            Text(label, style = TdResTextStyles.button, color = color)
             Spacer(Modifier.width(20.dp))
         }
         Icon(
             imageVector = Icons.Default.Add,
             contentDescription = "Add",
             tint = if (label != null) {
-                MaterialTheme.colorScheme.primary
+                color
             } else Color.White
         )
     }

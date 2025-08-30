@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastRoundToInt
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -106,7 +107,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
             TdOutlinedTextField(
                 modifier = Modifier.weight(1f),
                 label = "Registration Fee*",
-                value = formState.value.registrationFee?.toString() ?: "",
+                value = formState.value.registrationFee?.fastRoundToInt()?.toString()?:"",
                 onValueChange = {
                     formState.value =
                         formState.value.copy(registrationFee = it.toDoubleOrNull())
@@ -203,7 +204,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
                 TdOutlinedTextField(
                     modifier = Modifier.weight(1f),
                     label = "Locker Fee",
-                    value = formState.value.lockerFee?.toString() ?: "",
+                    value = formState.value.lockerFee?.fastRoundToInt()?.toString()?:"",
                     onValueChange = {
                         formState.value =
                             formState.value.copy(lockerFee = it.toDoubleOrNull())
