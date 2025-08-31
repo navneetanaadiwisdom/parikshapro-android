@@ -222,7 +222,7 @@ class LockerAllocationEditViewModel  @Inject constructor(
 
                 val availabilityResult = checkAvailability(availabilityDto)
 
-                if (availabilityResult == null) {
+                if (availabilityResult == null || availabilityResult.availability) {
                     uiState = uiState.copy(
                         isInProgress = false
                     )

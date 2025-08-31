@@ -106,6 +106,10 @@ fun PaymentEditPage(
             onPaymentTypeChanged = {
                 viewModel.onPaymentTypeChanged(it)
             },
+            onPaymentModeChanged = {
+                viewModel.onPaymentModeChanged(it)
+
+            },
             onSubmit = {
                 viewModel.bFormSubmit()
             },
@@ -154,6 +158,7 @@ fun PaymentEditScreen(
     onSeatAllocation: () ->  Unit = {},
     onLockerAllocation: () ->  Unit = {},
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
+    onPaymentModeChanged: (paymentMode: String) -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onClickPaymentHistoryAll: () ->  Unit = {}
@@ -252,6 +257,7 @@ fun PaymentEditScreen(
                     formState = paymentFormState,
                     student = uiState.student,
                     onPaymentTypeChanged = onPaymentTypeChanged,
+                    onPaymentModeChanged = onPaymentModeChanged,
                     onLockerAllocation = onLockerAllocation,
                     onSeatAllocation = onSeatAllocation,
                     onSubmit = onSubmit,

@@ -114,6 +114,15 @@ https://bk.parikshapro.com/users/signup
   ```json
   true
   ```
+  
+### Signup resend
+- GET https://bk.parikshapro.com/users/resend/code/libt1
+
+- response
+  ```json
+     true
+  ```
+
 
 ### verification PUT
 

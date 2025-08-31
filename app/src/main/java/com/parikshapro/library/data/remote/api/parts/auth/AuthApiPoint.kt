@@ -64,6 +64,12 @@ interface AuthApiPoint {
         @Body() body: UserSignupDto
     ): Response<Boolean>
 
+    @OnlyTenant
+    @GET("users/resend/code/{username}")
+    suspend fun signupResendCode(
+        @Path("username") username: String
+    ): Response<Boolean>
+
 
     @OnlyTenant
     @PUT("users/activate/{code}")

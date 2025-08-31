@@ -24,6 +24,7 @@ data class PaymentFormState(
 
     val selectedShiftIds: List<Int> = emptyList(),
     val transactionAmount: Double? = null,
+    val transactionId: String? = null,
     val paymentMode: String = DataConstants.Payment.MODE_CASH,
     val paymentDate: Date? = null,
     val validFrom: Date? = null,
@@ -44,10 +45,11 @@ data class PaymentFormState(
     fun isValid(): Boolean {
         return studentId != null &&
                 officeId != null &&
-                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE)||
-                    (lockerNumber!=null && paymentType == DataConstants.Payment.TYPE_LOCKER_FEE)
+                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) ||
+                        (lockerNumber != null && paymentType == DataConstants.Payment.TYPE_LOCKER_FEE)
                         || (paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE)) &&
                 transactionAmount != null &&
+                ((transactionId != null && paymentMode == DataConstants.Payment.MODE_UPI) || paymentMode == DataConstants.Payment.MODE_CASH) &&
                 paymentDate != null &&
                 validFrom != null &&
                 validTo != null &&
@@ -63,6 +65,7 @@ data class PaymentFormState(
                     seatNumber != it.seatNumber ||
                     lockerNumber != it.lockerNumber ||
                     transactionAmount != it.transactionAmount ||
+                    transactionId != it.transactionId ||
                     paymentMode != it.paymentMode ||
                     it.paymentDate.fromIsoToDateOrNull()?.time != paymentDate?.time ||
                     it.validFrom.fromIsoToDateOrNull()?.time != validFrom?.time ||
@@ -80,6 +83,7 @@ data class PaymentFormState(
             seatNumber = payment.seatNumber,
             lockerNumber = payment.lockerNumber,
             transactionAmount = payment.transactionAmount,
+            transactionId = payment.transactionId,
             paymentMode = payment.paymentMode,
             paymentDate = payment.paymentDate.fromIsoToDateOrNull(),
             validFrom = payment.validFrom.fromIsoToDateOrNull(),
@@ -117,7 +121,7 @@ data class PaymentFormState(
                 paymentType
             )
         Timber.d("#101 bindOffice: ${result}")
-        return  result
+        return result
 
     }
 
@@ -129,6 +133,7 @@ data class PaymentFormState(
             seatNumber = seatNumber,
             lockerNumber = lockerNumber,
             transactionAmount = transactionAmount ?: 0.0,
+            transactionId = if(paymentMode == DataConstants.Payment.MODE_UPI) transactionId else null,
             paymentMode = paymentMode,
             paymentDate = paymentDate?.toIsoStringOrNull(),
             validFrom = validFrom?.toIsoStringOrNull(),
@@ -173,7 +178,7 @@ data class PaymentFormState(
         }
         val setting = paymentTypeSettings[paymentType]
         if (setting != null) {
-            return copy( transactionAmount =  setting.amount)
+            return copy(transactionAmount = setting.amount)
         }
         return this
     }

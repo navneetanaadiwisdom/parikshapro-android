@@ -31,6 +31,7 @@ import com.parikshapro.library.ui.widgets.info.TdInfoColumn
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.readableDate
 import com.parikshapro.library.utils.orDash
+import com.parikshapro.library.utils.orDashIfBlank
 
 
 /**
@@ -76,8 +77,8 @@ fun UserInfoCard(
                 TdInfoColumn(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    label = "Organization Name",
-                    value = userDetail?.getFullName().orDash())
+                    label = "Name",
+                    value = userDetail?.getFullName().orDashIfBlank())
                 HorizontalDivider(
 
                 )

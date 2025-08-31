@@ -50,7 +50,7 @@ fun AuthChangePasswordFormWidget (
         verticalArrangement = Arrangement.SpaceBetween,
 //        horizontalAlignment =
     ) {
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
 
 

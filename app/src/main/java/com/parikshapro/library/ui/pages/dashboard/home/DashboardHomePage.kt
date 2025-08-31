@@ -175,7 +175,7 @@ fun DashboardHomeScreen(
         )
 
 
-        if(uiState.office?.shifts.isNullOrEmpty()){
+        if(uiState.office!=null && uiState.office.shifts.isNullOrEmpty()){
             AddButtonWidget(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -183,7 +183,9 @@ fun DashboardHomeScreen(
                 label = "Add Shift",
                 onClick = onAddShift
             )
-        }else {
+        }
+
+        if(!uiState.office?.shifts.isNullOrEmpty()) {
             SeatShiftsFilter(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -201,6 +203,8 @@ fun DashboardHomeScreen(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
         }
+
+
         if(uiState.studentsPendingPayments.isNotEmpty()) {
             StudentsPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),

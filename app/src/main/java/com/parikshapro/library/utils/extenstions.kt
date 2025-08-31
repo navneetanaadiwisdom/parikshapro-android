@@ -16,3 +16,5 @@ fun Double.isEqualTo(other: Double?, epsilon: Double = 0.0001): Boolean {
 }
 
 fun String?.orDash(): String = this ?: "-"
+fun String?.orDashIfBlank(): String = this.takeIf { !it.isNullOrBlank() } ?: "-"
+fun String?.orDefaultIfBlank(defaultT: String ): String = this.takeIf { !it.isNullOrBlank() } ?: defaultT

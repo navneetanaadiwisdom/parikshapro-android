@@ -50,14 +50,16 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 
 @Composable
-fun DocumentPickerWidget (
+fun DocumentPickerWidget(
     modifier: Modifier = Modifier,
     imageUrl: String? = null,
-                          imageUri: Uri? = null,
+//    uploadLabel: String = ""
+    imageUri: Uri? = null,
 //                          size: Dp = 56.dp,
-                          contentScale: ContentScale =  ContentScale.Fit,
-                          borderRadius : Dp = 24.dp,
-                          onPicked: (uris: Uri?) -> Unit = {}) {
+    contentScale: ContentScale = ContentScale.Fit,
+    borderRadius: Dp = 24.dp,
+    onPicked: (uris: Uri?) -> Unit = {}
+) {
 
 
     val context = LocalContext.current
@@ -74,7 +76,7 @@ fun DocumentPickerWidget (
 //        if (photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + photoPath else null
     Box(
         modifier = modifier
-            .aspectRatio(16.0f/9.0f, matchHeightConstraintsFirst = false)
+            .aspectRatio(16.0f / 9.0f, matchHeightConstraintsFirst = false)
             .clip(RoundedCornerShape(borderRadius))
             .border(
                 1.dp, MaterialTheme.colorScheme.onSurface,
@@ -118,7 +120,7 @@ fun DocumentPickerWidget (
 
             Box(
                 modifier = Modifier
-                    .matchParentSize() ,
+                    .matchParentSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(

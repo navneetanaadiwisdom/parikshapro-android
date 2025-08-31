@@ -10,7 +10,7 @@ data class PaymentEditDto(
     val shiftId: String?,
     val seatNumber: Int? = null,
     val lockerNumber: Int? = null,
-
+    val transactionId: String? = null,
     val transactionAmount: Double?,
     val paymentMode: String,
     val paymentDate: String?, // ISO 8601 string (e.g. 2025-07-26T10:30:00Z)

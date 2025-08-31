@@ -9,6 +9,8 @@ import com.parikshapro.library.data.remote.base.handleApi
 import com.parikshapro.library.data.remote.base.handleApiForHeaders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
+import retrofit2.http.Path
 import javax.inject.Inject
 
 /**
@@ -47,6 +49,11 @@ class AuthApi @Inject constructor(
 
     suspend fun signup(body: UserSignupDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.signup(body) }
+    }
+
+    suspend fun signupResendCode(username: String
+    )= withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.signupResendCode(username) }
     }
 
     suspend fun userActivate(code: String) = withContext(Dispatchers.IO) {

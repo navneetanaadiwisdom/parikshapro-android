@@ -146,6 +146,27 @@ class AuthRepository @Inject constructor(
 
 
 
+     suspend fun  signupResendCode(username: String): DomainResult<Boolean> {
+
+        val apiResult = authApi.signupResendCode(username)
+        when (apiResult) {
+            is ApiResult.Success -> {
+//                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+                 return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
 
     private suspend fun signupUserActivate(otpCode: String): DomainResult<Boolean> {
 

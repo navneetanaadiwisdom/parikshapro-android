@@ -22,6 +22,8 @@ import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.readableDate
+import com.parikshapro.library.utils.orDashIfBlank
+import com.parikshapro.library.utils.orDefaultIfBlank
 
 
 /**
@@ -46,12 +48,12 @@ fun UserDetailsHeaderCard(userDetail: UserDetailRM, modifier: Modifier = Modifie
             verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)
         ) {
             Text(
-                userDetail.getFirstAndLastName(),
+                userDetail.getFirstAndLastName().orDefaultIfBlank("Unknown"),
                 style = TdResTextStyles.h4Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                "${userDetail.contact.orEmpty()}, ${userDetail.emailId.orEmpty()}",
+                userDetail.getContactAndEmail().orDashIfBlank(),
                 style = TdResTextStyles.h5,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )

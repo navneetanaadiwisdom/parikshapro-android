@@ -68,7 +68,7 @@ fun TenantDocumentFormWidget(
 
         Spacer(Modifier.height(16.dp))
         Text(
-            "Qr Code",
+            "QR Code",
             style = TdResTextStyles.h6,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -102,24 +102,30 @@ fun TenantDocumentFormWidget(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true,
+    heightDp = 1000)
 @Composable
 fun TenantDocumentFormWidgetPreview() {
     var state = remember {
         mutableStateOf(DummyDataTenant.FORM_DOCUMENT)
     }
+    var state2 = remember {
+        mutableStateOf(DummyDataTenant.FORM_DOCUMENT_EMPTY)
+    }
     ParikshaProLibraryTheme(
         darkTheme = true
     ) {
-        Box(
+        Column(
 
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
                     color = MaterialTheme.colorScheme.surface
                 ),
+            verticalArrangement = Arrangement.spacedBy(32.dp)
         ) {
             TenantDocumentFormWidget(formState = state)
+            TenantDocumentFormWidget(formState = state2)
         }
 
     }

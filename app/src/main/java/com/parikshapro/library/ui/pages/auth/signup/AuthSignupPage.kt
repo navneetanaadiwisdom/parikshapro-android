@@ -23,10 +23,14 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -94,7 +98,7 @@ fun AuthSignupPage(
             snackbarHostState = snackbarHostState,
             viewModel.signupEditFormState,
             otpVerifyFormState = viewModel.otpVerifyFormState,
-            onBackPress = { viewModel.onBackPress() },
+            navigateBack = { viewModel.onBackPress() },
             onClickSubmitSignup = {
                 viewModel.bSubmitSignup()
             },
@@ -106,7 +110,9 @@ fun AuthSignupPage(
             },
             onClickLogin = {
                 viewModel.navigateToLogin()
-
+            },
+            onClickResendCode = {
+                viewModel.bResendCode()
             },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
@@ -144,14 +150,15 @@ fun AuthSignupScreen(
     signupFormState: MutableState<AuthSignupFormState>,
 
     otpVerifyFormState: MutableState<AuthOtpVerifyFormState>,
-    onBackPress: () -> Unit = {},
 
+    navigateBack: () -> Unit = {},
     onClickSubmitSignup: () -> Unit = {},
     onClickSubmitOtp: () -> Unit = {},
 
     onClickCancelOtp: () -> Unit = {},
 
     onClickLogin: () -> Unit = {},
+    onClickResendCode:() ->  Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -181,9 +188,11 @@ fun AuthSignupScreen(
 //                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
 //                    titleContentColor = MaterialTheme.colorScheme.onSurface,
 //                ),
-                navigationIcon = { },
-
-
+                navigationIcon = {
+                    IconButton(onClick = navigateBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    }
+                },
                 title = {
 //                    Text("Top app bar")
                 }
@@ -198,7 +207,9 @@ fun AuthSignupScreen(
                 editFormState = otpVerifyFormState,
                 snackbarHostState = snackbarHostState,
                 onBackPress = {},
-
+                onClickResendCode = {
+                    onClickResendCode()
+                },
                 onClickSubmit = {onClickSubmitOtp()},
                 onClickCancel = {onClickCancelOtp()},
                 onSnackbar = {}

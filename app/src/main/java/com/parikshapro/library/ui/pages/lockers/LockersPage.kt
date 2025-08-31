@@ -210,7 +210,7 @@ fun LockersScreen(
             TopAppBar(
                 title = { Text("Lockers") },
                 navigationIcon = {
-                    IconButton(onClick = {  /* Back */ }) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }

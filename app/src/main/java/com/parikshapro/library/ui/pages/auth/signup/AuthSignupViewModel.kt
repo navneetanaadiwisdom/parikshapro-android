@@ -77,7 +77,7 @@ class AuthSignupViewModel @Inject constructor(
     fun navigateToLogin() {
         appNavigator.tryNavigateToInApp(
             NavDirectionsAuth.Login.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsAuth.Signup.route,
             inclusive = true
         )
     }
@@ -173,6 +173,18 @@ class AuthSignupViewModel @Inject constructor(
         submitOtp()
     }
 
+    fun bResendCode(){
+
+        viewModelScope.launch {
+
+            val username = signupEditFormState.value.username
+            uiState = uiState.copy(isInProgress = true)
+            resendCode(username)
+            uiState = uiState.copy(isInProgress = false)
+
+        }
+    }
+
     private fun activateOtpVerify() {
 
 
@@ -252,7 +264,6 @@ class AuthSignupViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
 //            Timber.d("validateTenant: ${result.value}")
-
             return true
 
         } else {
@@ -267,6 +278,24 @@ class AuthSignupViewModel @Inject constructor(
         return false
     }
 
+
+    private suspend fun resendCode(username: String): Boolean {
+        var result = authRepository.signupResendCode(username)
+
+        if (result is DomainResult.Success) {
+//            Timber.d("validateTenant: ${result.value}")
+            return true
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
+    }
 
     /*  *********************************************************
      *

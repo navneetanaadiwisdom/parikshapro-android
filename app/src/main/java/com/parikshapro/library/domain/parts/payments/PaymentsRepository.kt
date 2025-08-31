@@ -111,6 +111,7 @@ class PaymentsRepository @Inject constructor(
 
     fun searchAllPager(
         searchTerm: String? = null,
+         officeId: Int? = null,
         startDate: String? = null,
         endDate: String? = null,
         month: Int? = null,
@@ -124,6 +125,7 @@ class PaymentsRepository @Inject constructor(
             pagingSourceFactory = {
                 PaymentsPagingSource(
                     paymentsApi, searchTerm = searchTerm,
+                    officeId =   officeId,
                     startDate = startDate,
                     endDate = endDate,
                     month = month,

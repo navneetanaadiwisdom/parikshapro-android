@@ -45,7 +45,7 @@ object DummyDataPayment {
         seatNumber = null,
         lockerNumber = null,
         transactionAmount = 400.0,
-        paymentMode = "CASH",
+        paymentMode = "UPI",
         paymentDate = Date(1720559400000), // 2025-07-09T18:30:00.000+0000
         validFrom = Date(1717170600000),   // 2025-05-31T18:30:00.000+0000
         validTo = Date(1722297000000),     // 2025-06-29T18:30:00.000+0000

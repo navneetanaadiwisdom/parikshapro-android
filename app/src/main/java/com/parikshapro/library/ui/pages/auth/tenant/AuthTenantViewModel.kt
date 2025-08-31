@@ -75,8 +75,8 @@ class AuthTenantViewModel @Inject constructor(
 //        NavDirectionsAuth.
         appNavigator.tryNavigateToInApp(
             NavDirectionsAuth.Login.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
-            inclusive = true
+//            popUpToRoute = NavDirectionsApp.Auth.route,
+//            inclusive = true
         )
     }
 

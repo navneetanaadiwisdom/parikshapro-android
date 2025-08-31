@@ -4,30 +4,39 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastRoundToInt
+import com.parikshapro.library.R
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
+import com.parikshapro.library.domain.parts.auth.states.rememberLibraryId
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
+import com.parikshapro.library.domain.parts.tenants.states.rememberTenantById
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.payments.inputs.PaymentModeInputField
@@ -35,6 +44,7 @@ import com.parikshapro.library.ui.sections.payments.inputs.PaymentTypeInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
 import com.parikshapro.library.ui.sections.students.parts.StudentLockerAllocationCard
 import com.parikshapro.library.ui.sections.students.parts.StudentSeatAllocationCard
+import com.parikshapro.library.ui.shared.photo.PhotoButtonWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
@@ -51,14 +61,18 @@ fun PaymentFormWidget(
     formState: MutableState<PaymentFormState>,
     student: StudentRM? = null,
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
-    onSeatAllocation: () ->  Unit = {},
-    onLockerAllocation: () ->  Unit = {},
+    onPaymentModeChanged: (paymentMode: String) -> Unit = {},
+    onSeatAllocation: () -> Unit = {},
+    onLockerAllocation: () -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {}
 ) {
     val state = formState.value
 
     val student by rememberStudentById(formState.value.studentId)
+    var tenantId by rememberLibraryId()
+    var tenant by rememberTenantById(tenantId, isLocalFirst = true)
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -77,7 +91,6 @@ fun PaymentFormWidget(
         )
 
         // Amount
-
 
 
         Row(
@@ -101,7 +114,7 @@ fun PaymentFormWidget(
                 modifier = Modifier.weight(2f),
                 value = formState.value.paymentMode,
                 onValueChange = {
-                    onPaymentTypeChanged.invoke(it)
+                    onPaymentModeChanged.invoke(it)
 //                    formState.value = formState.value.copy(
 //                        paymentMode = it
 //                    )
@@ -110,17 +123,49 @@ fun PaymentFormWidget(
             )
         }
 
+//        if()
+        if (formState.value.paymentMode == DataConstants.Payment.MODE_UPI) {
+            Row(modifier = Modifier.fillMaxWidth()
+                .height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(
+                TdResDimens.dp12), verticalAlignment = Alignment.Bottom) {
+
+                if(tenant?.qrCodePath!=null) {
+
+                    PhotoButtonWidget(
+                        Modifier
+                            .height(TextFieldDefaults.MinHeight)// 👈 will match the TextField height
+                            .aspectRatio(1f),
+                        iconSize = TdResDimens.dp28,
+                        localIcon = R.drawable.ic_round_qr_code_2_24,
+                        onlyIconInButton = true,
+                        photoPath = tenant?.qrCodePath
+
+                    )
+                }
+                TdOutlinedTextField(
+                    modifier = Modifier.weight(1f),
+                    label = "Transaction Id*",
+                    value = formState.value.transactionId ?: "",
+                    onValueChange = {
+                        formState.value =
+                            formState.value.copy(transactionId = it.trimStart().trimEnd())
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                )
+            }
+
+
+        }
+
         if (student != null) {
             if (formState.value.paymentType == DataConstants.Payment.TYPE_LOCKER_FEE) {
-
                 StudentLockerAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
                     student = student!!,
                     strictMode = true,
                     onLockerAllocation = onLockerAllocation
                 )
-            }else  {
-
+            } else {
                 StudentSeatAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
                     student = student!!,
@@ -132,7 +177,7 @@ fun PaymentFormWidget(
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = "Amount",
-            value = formState.value.transactionAmount?.fastRoundToInt()?.toString()?:"",
+            value = formState.value.transactionAmount?.fastRoundToInt()?.toString() ?: "",
             onValueChange = {
                 formState.value =
                     formState.value.copy(transactionAmount = it.toDoubleOrNull())
@@ -145,7 +190,7 @@ fun PaymentFormWidget(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
 
-        if(formState.value.paymentType != DataConstants.Payment.TYPE_REGISTRATION_FEE) {
+        if (formState.value.paymentType != DataConstants.Payment.TYPE_REGISTRATION_FEE) {
             TdDateRangePickerField(
                 modifier = Modifier.fillMaxWidth(),
                 label = "Period",
@@ -206,7 +251,7 @@ fun PaymentFormWidget(
 //            }
             onCancel = onCancel,
 
-        )
+            )
     }
 }
 

@@ -239,7 +239,7 @@ fun PaymentsScreen(
                         modifier = Modifier.weight(1f),
                         filters = uiState.filters,
                         onFiltersChanged = {
-                            onFiltersChanged?.invoke(it)
+                            onFiltersChanged.invoke(it)
                         },
 
 

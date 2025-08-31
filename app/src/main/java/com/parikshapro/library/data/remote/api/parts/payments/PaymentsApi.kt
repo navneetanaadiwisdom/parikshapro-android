@@ -45,6 +45,7 @@ class PaymentsApi @Inject constructor(
         searchTerm: String? = null,
         startDate: String? = null,
         endDate: String? = null,
+        officeId: Int? = null,
         month: Int? = null,
         year: String? = null,
     ) = withContext(Dispatchers.IO) {
@@ -52,6 +53,7 @@ class PaymentsApi @Inject constructor(
             apiPoint.searchAll(
                 PaymentGetAllQueryDto(
                     size, page, searchTerm,
+                    officeId = officeId,
                     startDate = startDate,
                     endDate = endDate,
                     month = month,

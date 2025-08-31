@@ -47,6 +47,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
+import com.parikshapro.library.ui.shared.photo.PhotoWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.line.DottedLine
 
@@ -105,12 +106,16 @@ fun DashboardScaffoldDrawer(
 
                 // Profile
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    StudentAvatarWidget(
+                    PhotoWidget(
+                        size = 64.dp,
+                        localIcon = R.drawable.ic_round_apartment_24,
+                        name = tenant?.organizationName
+                    )
+                    /*StudentAvatarWidget(
                         size = 64.dp,
                         photoPath = tenant?.logoPath,
                         name = tenant?.organizationName
-
-                    )
+                    )*/
                     Spacer(Modifier.width(12.dp))
                     Column {
 

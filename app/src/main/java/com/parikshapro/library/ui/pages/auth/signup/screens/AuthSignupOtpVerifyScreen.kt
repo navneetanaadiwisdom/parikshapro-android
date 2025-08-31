@@ -67,6 +67,7 @@ fun AuthSignupOtpVerifyScreen(
 
     onClickSubmit: () -> Unit = {},
     onClickCancel: () -> Unit = {},
+    onClickResendCode: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -156,9 +157,7 @@ fun AuthSignupOtpVerifyScreen(
                 )
 
 
-                /**
 
-                 TODO uncomment
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -195,6 +194,7 @@ fun AuthSignupOtpVerifyScreen(
                         shape = RoundedCornerShape(TdResDimens.dp20),
 
                         onClick = {
+                            onClickResendCode()
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),
@@ -208,7 +208,7 @@ fun AuthSignupOtpVerifyScreen(
 
 
                 }
-                */
+
             }
 
         }

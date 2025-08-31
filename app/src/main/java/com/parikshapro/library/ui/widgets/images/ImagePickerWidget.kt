@@ -49,6 +49,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun ImagePickerWidget(imageUrl: String? = null,
                       imageUri: Uri? = null, size: Dp = 100.dp,
+                      labelAddImage: String = "Add Image",
                       onPicked: (uris: Uri?) -> Unit = {}) {
 
 
@@ -155,7 +156,7 @@ fun ImagePickerWidget(imageUrl: String? = null,
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    "Add Image",
+                    labelAddImage,
                     modifier = Modifier
                         .clip(RoundedCornerShape(TdResDimens.dp12))
 

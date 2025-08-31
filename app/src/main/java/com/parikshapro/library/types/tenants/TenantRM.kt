@@ -29,4 +29,9 @@ data class TenantRM(
     fun sameAsContact(): Boolean{
         return whatsAppContact==contact && contact?.isNotBlank()== true
     }
+
+    fun getContactAndEmail(): String {
+        return listOfNotNull(contact?.takeIf { it.isNotBlank() }, emailId?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
 }

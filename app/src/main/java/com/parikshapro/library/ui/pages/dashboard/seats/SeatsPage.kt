@@ -241,7 +241,7 @@ fun SeatsScreen(
         }*/
 
 //        if (selectedOffice?.shifts != null && !selectedOffice?.shifts.isNullOrEmpty()) {
-        if (uiState.office?.shifts.isNullOrEmpty()) {
+        if(uiState.office!=null  && uiState.office.shifts.isNullOrEmpty()){
             item {
                 AddButtonWidget(
                     modifier = Modifier
@@ -253,7 +253,8 @@ fun SeatsScreen(
                     onClick = onAddShift
                 )
             }
-        } else {
+        }
+        if(!uiState.office?.shifts.isNullOrEmpty()) {
             item {
                 SeatShiftsFilter(
                     modifier = Modifier

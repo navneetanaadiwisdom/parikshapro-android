@@ -27,10 +27,14 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -99,7 +103,7 @@ fun AuthLoginPage(
             viewModel.uiState,
             viewModel.loginEditFormState,
             snackbarHostState = snackbarHostState,
-            onBackPress = { viewModel.onBackPress() },
+            navigateBack = { viewModel.onBackPress() },
             onClickSubmit = {
                 viewModel.bSubmit()
 
@@ -147,7 +151,7 @@ fun AuthLoginScreen(
     uiSate: AuthLoginUiState,
     loginEditFormState: MutableState<AuthLoginFormState>,
     snackbarHostState: SnackbarHostState,
-    onBackPress: () -> Unit = {},
+    navigateBack: () -> Unit = {},
     onClickForgotPassword:() ->  Unit = {},
     onClickSubmit: () -> Unit = {},
     onClickSignup: () -> Unit = {},
@@ -180,7 +184,11 @@ fun AuthLoginScreen(
 //                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
 //                    titleContentColor = MaterialTheme.colorScheme.onSurface,
 //                ),
-                navigationIcon = { },
+                navigationIcon = {
+                    IconButton(onClick = navigateBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    }
+                },
 //                    {
 //
 //

@@ -21,6 +21,7 @@ import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.readableDate
+import com.parikshapro.library.utils.orDashIfBlank
 
 
 /**
@@ -50,7 +51,7 @@ fun TenantDetailsHeaderCard(tenant: TenantRM, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                "${tenant.contact.orEmpty()}, ${tenant.emailId.orEmpty()}",
+                tenant.getContactAndEmail().orDashIfBlank(),
                 style = TdResTextStyles.h5,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )

@@ -279,6 +279,18 @@ class PaymentEditViewModel @Inject constructor(
         }
     }
 
+    fun onPaymentModeChanged(paymentMode: String) {
+        paymentFormState.value = paymentFormState.value.copy(paymentMode = paymentMode)
+
+        /*if (paymentFormState.value.paymentTypeSettings[paymentMode] == null
+            && paymentMode != DataConstants.Payment.TYPE_MONTHLY_FEE
+        ) {
+            viewModelScope.launch { loadPaymentTypeSetting(paymentMode) }
+        } else {
+            paymentFormState.value = paymentFormState.value.updateAmountForPaymentType(paymentMode)
+        }*/
+    }
+
     /* **************************************************************************************
     *                                       navigation
     */

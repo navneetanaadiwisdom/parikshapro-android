@@ -71,7 +71,7 @@ class AuthLoginViewModel @Inject constructor(
     fun navigateToForgotPassword() {
         appNavigator.tryNavigateToInApp(
             NavDirectionsAuth.ForgotPassword.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsAuth.Login.route,
             inclusive = true
         )
     }
@@ -80,7 +80,7 @@ class AuthLoginViewModel @Inject constructor(
     fun navigateToSignup() {
         appNavigator.tryNavigateToInApp(
             NavDirectionsAuth.Signup.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsAuth.Login.route,
             inclusive = true
         )
     }

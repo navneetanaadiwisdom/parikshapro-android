@@ -11,7 +11,6 @@ import androidx.paging.cachedIn
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.ui.sections.payments.filters.PaymentFilters
-import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -110,10 +109,11 @@ class PaymentsViewModel @Inject constructor(
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            var month = uiState.filters.dateRange.getMonth()
-            var year = uiState.filters.dateRange.getYear()
+            val month = uiState.filters.dateRange.getMonth()
+            val year = uiState.filters.dateRange.getYear()
             val result = paymentsRepository.searchAllPager(
                 uiState.searchQuery.ifBlank { null },
+                officeId = uiState.filters.office?.id,
                 month = month,
                 year = year?.toString(),
                 startDate = if (month == null && year == null) uiState.filters.dateRange.getDateFrom() else null,

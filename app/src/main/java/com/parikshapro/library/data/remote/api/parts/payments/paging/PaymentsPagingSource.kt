@@ -18,6 +18,7 @@ class PaymentsPagingSource (
 
     var searchTerm: String? = null,
 
+    var officeId: Int? = null,
     var startDate: String? = null,
     var endDate: String? = null,
     var month: Int? = null,
@@ -35,6 +36,7 @@ class PaymentsPagingSource (
             val page = params.key ?: 0
 //            val pageSize = params.loadSize
             val apiResult = paymentsApi.searchAll( PAGE_SIZE, page,
+                officeId= officeId,
                 searchTerm = searchTerm,
                 startDate = startDate,
                 endDate = endDate,

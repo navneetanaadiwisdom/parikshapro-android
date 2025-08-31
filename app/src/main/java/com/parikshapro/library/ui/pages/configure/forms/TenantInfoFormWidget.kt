@@ -82,6 +82,7 @@ fun TenantInfoFormWidget(
             size = TdResDimens.dp108,
             imageUrl = if (formState.value.logoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + formState.value.logoPath else null,
             imageUri = formState.value.avatarUri,
+            labelAddImage = "Upload Logo",
 
             onPicked = {
                 if (it != null) {

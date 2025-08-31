@@ -40,9 +40,12 @@ data class UserDetailRM( val id: Int,
     }
 
 
-
     fun getFirstAndLastName(): String {
         return listOfNotNull(firstName, lastName?.takeIf { it.isNotBlank() })
+            .joinToString(" ")
+    }
+    fun getContactAndEmail(): String {
+        return listOfNotNull(contact?.takeIf { it.isNotBlank() }, emailId?.takeIf { it.isNotBlank() })
             .joinToString(" ")
     }
 
