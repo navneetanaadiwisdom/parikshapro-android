@@ -41,14 +41,16 @@ fun rememberLastPaymentByStudentId(
         }
 //
 //
-        LaunchedEffect(studentId) {
-            if (studentId != null && paymentState.value == null) {
-                when (val result = paymentsRepository.lastByStudentIdPreferredType(studentId, paymentType)) {
+        LaunchedEffect(studentId, paymentType) {
+            Timber.d("#22 rememberLastPaymentByStudentId: ${paymentType}")
+            if (studentId != null && paymentType!=null) {
+                when (val result = paymentsRepository.lastByStudentId(studentId, paymentType)) {
                     is DomainResult.Success -> {
                         paymentState.value = result.value
                     }
 
                     is DomainResult.Failure -> {
+                        paymentState.value = null;
                         Timber.e(
                             result.throwable,
                             "Failed to fetch payment by studentID: $studentId"

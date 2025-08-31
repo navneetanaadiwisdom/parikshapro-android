@@ -129,10 +129,11 @@ class PaymentEditViewModel @Inject constructor(
             "paymentType"
         )
         viewModelScope.launch {
-            loadStates()
-            if(!paymentType.isNullOrEmpty()){
-                onPaymentTypeChanged(paymentType)
-            }
+            Timber.d("#22 loadStatesForPaymentType: ${paymentType}")
+            loadStatesForPaymentType(paymentType)
+            /* if(!paymentType.isNullOrEmpty()){
+                 onPaymentTypeChanged(paymentType)
+             }*/
 
         }
 
@@ -144,21 +145,20 @@ class PaymentEditViewModel @Inject constructor(
 //            editResultArgs = resultArgs,
             isUpdated = isUpdated
         )
-        if(isUpdated){
+        if (isUpdated) {
             viewModelScope.launch {
                 val paymentType = paymentFormState.value.paymentType
-                loadStates()
-                if(paymentFormState.value.paymentType!=paymentType){
-
+                loadStatesForPaymentType(paymentType)
+                /*if(paymentFormState.value.paymentType!=paymentType){
                     onPaymentTypeChanged(paymentType)
-                }
+                }*/
             }
 
         }
     }
 
 
-    suspend fun loadStates() {
+    suspend fun loadStatesForPaymentType(paymentType: String?) {
 
 //        Timber.d("loadStates: ${uiState.seatAllocationId}")
         /*viewModelScope.launch {
@@ -169,19 +169,22 @@ class PaymentEditViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = false)
         }*/
 
-            // loadSeatAllocation()
-            uiState = uiState.copy(isInProgress = true)
+        // loadSeatAllocation()
+        uiState = uiState.copy(isInProgress = true)
 //            loadSeatAllocation()
-            paymentFormState.value = paymentFormState.value.copy(
-                uiState.studentId,
-                initialStudentId = uiState.studentId
-            )
-            loadStudent()
-            loadOffice()
-            loadPaymentTypeSetting(paymentFormState.value.paymentType)
-            loadLastPayment()
+        paymentFormState.value = paymentFormState.value.copy(
+            uiState.studentId,
+            initialStudentId = uiState.studentId
+        )
+        loadStudent()
+        loadOffice()
+        //paymentType
+        onPaymentTypeChanged(paymentType ?: paymentFormState.value.paymentType)
+//        loadPaymentTypeSetting(paymentType ?: paymentFormState.value.paymentType)
+//            loadPaymentTypeSetting(paymentFormState.value.paymentType)
 
-            uiState = uiState.copy(isInProgress = false)
+
+        uiState = uiState.copy(isInProgress = false)
 
     }
 
@@ -267,15 +270,19 @@ class PaymentEditViewModel @Inject constructor(
     }
 
     fun onPaymentTypeChanged(paymentType: String) {
-        paymentFormState.value = paymentFormState.value.copy(paymentType = paymentType)
+        viewModelScope.launch {
+            paymentFormState.value = paymentFormState.value.copy(paymentType = paymentType)
 
-        // TODO LOAD_OFFICE
-        if (paymentFormState.value.paymentTypeSettings[paymentType] == null
-            && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE
-        ) {
-            viewModelScope.launch { loadPaymentTypeSetting(paymentType) }
-        } else {
-            paymentFormState.value = paymentFormState.value.updateAmountForPaymentType(paymentType)
+            // TODO LOAD_OFFICE
+            if (paymentFormState.value.paymentTypeSettings[paymentType] == null
+                && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE
+            ) {
+                loadPaymentTypeSetting(paymentType)
+            } else {
+                paymentFormState.value =
+                    paymentFormState.value.updateAmountForPaymentType(paymentType)
+            }
+            loadLastPayment()
         }
     }
 
@@ -306,13 +313,13 @@ class PaymentEditViewModel @Inject constructor(
 
     fun navigateToSeatAllocation() {
 
-        if(uiState.student?.seatAllocation!=null){
+        if (uiState.student?.seatAllocation != null) {
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
                 popUpToRoute = null,
                 inclusive = false
             )
-        }else {
+        } else {
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
                 popUpToRoute = null,
@@ -323,13 +330,13 @@ class PaymentEditViewModel @Inject constructor(
     }
 
     fun navigateToLockerAllocation() {
-        if(uiState.student?.lockerAllocation!=null){
+        if (uiState.student?.lockerAllocation != null) {
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
                 popUpToRoute = null,
                 inclusive = false
             )
-        }else {
+        } else {
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
                 popUpToRoute = null,
@@ -409,6 +416,16 @@ class PaymentEditViewModel @Inject constructor(
 
     private suspend fun loadLastPayment() {
         if (uiState.studentId == null) return;
+
+        var paymentType = paymentFormState.value.paymentType.ifBlank { null }
+
+        Timber.d("#22 loadLastPayment ${paymentType}")
+        if (paymentType == null) {
+            uiState = uiState.copy(
+                lastPayment = null
+            )
+            return;
+        }
         var result = paymentsRepository.lastByStudentIdPreferredType(
             uiState.studentId!!,
             paymentFormState.value.paymentType.ifBlank { null })

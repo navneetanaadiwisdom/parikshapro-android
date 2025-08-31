@@ -20,7 +20,9 @@ import timber.log.Timber
  */
 @Composable
 fun rememberShiftById(shiftId: Int?,
-                        initialShift: ShiftRM? = null): MutableState<ShiftRM?> {
+                        initialShift: ShiftRM? = null,
+                      isLocalFirst: Boolean = false
+                      ): MutableState<ShiftRM?> {
 
     val isInPreview = LocalInspectionMode.current
     val shiftState = remember { mutableStateOf(initialShift) }
@@ -37,7 +39,7 @@ fun rememberShiftById(shiftId: Int?,
 //
         LaunchedEffect(shiftId) {
             if (shiftId != null && shiftState.value == null) {
-                when (val result = shiftsRepository.byId(shiftId)) {
+                when (val result = shiftsRepository.byId(shiftId, isLocalFirst = isLocalFirst)) {
                     is DomainResult.Success -> {
                         shiftState.value = result.value
                     }

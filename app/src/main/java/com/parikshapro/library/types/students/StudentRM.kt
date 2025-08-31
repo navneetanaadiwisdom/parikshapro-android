@@ -29,7 +29,7 @@ data class StudentRM(
     val state: String?,
     val country: String?,
     val zipcode: String?,
-    val registrationDate: String, // or LocalDateTime if you're parsing
+    val registrationDate: String?, // or LocalDateTime if you're parsing
     val exam: String?,
     val guardianName: String?,
     val relation: String?,

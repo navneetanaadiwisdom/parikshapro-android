@@ -62,7 +62,7 @@ fun StudentPendingPaymentItemCard(
 ) {
     val student by rememberStudentById(studentId)
 
-    var shifts by rememberShiftsByIdStr(entity.shiftIds, emptyList())
+    var shifts by rememberShiftsByIdStr(entity.shiftIds, emptyList(),isLocalFirst = true)
 
     Box(
         modifier = modifier

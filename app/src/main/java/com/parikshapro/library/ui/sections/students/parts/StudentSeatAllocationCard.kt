@@ -55,7 +55,7 @@ fun StudentSeatAllocationCard(
     student: StudentRM,
     onSeatAllocation: (() -> Unit )?= null,
 ) {
-    var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList())
+    var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList(), )
     val office by rememberOfficeById(student.seatAllocation?.officeId)
     if (student.seatAllocation != null) {
         Box(

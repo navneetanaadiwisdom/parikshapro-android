@@ -38,6 +38,7 @@ import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
+import com.parikshapro.library.ui.sections.payments.parts.StudentLockerPendingPaymentItemCard
 import com.parikshapro.library.ui.sections.payments.parts.StudentPendingPaymentItemCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.filters.FilterDateButtonWidget
@@ -180,7 +181,7 @@ fun StudentsLockerPendingPaymentsScreen(
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { entity ->
 
-                        StudentPendingPaymentItemCard(
+                        StudentLockerPendingPaymentItemCard(
                             Modifier.fillMaxWidth(),
                             entity.id, entity = entity,
                             onPaymentClick = {

@@ -19,7 +19,7 @@ import timber.log.Timber
  * Created by Niraj on 12/07/2025
  */
 @Composable
-fun  rememberShiftsByIdStr(shiftIdStr: String?, shifts: List<ShiftRM>): MutableState<List<ShiftRM>> {
+fun  rememberShiftsByIdStr(shiftIdStr: String?, shifts: List<ShiftRM>, isLocalFirst: Boolean = false): MutableState<List<ShiftRM>> {
     val isInPreview = LocalInspectionMode.current
     val shiftsState = remember { mutableStateOf(shifts) }
 
@@ -41,7 +41,7 @@ fun  rememberShiftsByIdStr(shiftIdStr: String?, shifts: List<ShiftRM>): MutableS
 
                 val loadedShifts = mutableListOf<ShiftRM>()
                 for (shiftId in shiftIds) {
-                    when (val result = shiftsRepository.byId(shiftId)) {
+                    when (val result = shiftsRepository.byId(shiftId, isLocalFirst = isLocalFirst)) {
                         is DomainResult.Success -> loadedShifts.add(result.value)
                         is DomainResult.Failure -> Timber.e(
                             result.throwable,
