@@ -54,6 +54,7 @@ data class StudentPendingPaymentRM(
     val relation: String?
 ) : Parcelable{
 
+
     companion object {
         private const val serverFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSZ"
         private val displayFormat = SimpleDateFormat("d MMM", Locale.getDefault())

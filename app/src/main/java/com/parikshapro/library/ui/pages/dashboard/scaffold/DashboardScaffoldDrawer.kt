@@ -252,7 +252,9 @@ fun DashboardScaffoldDrawer(
                                 .background(Color.White)
                                 .padding(all = 0.dp),
 
-                            onClick = { },
+                            onClick = {
+                                onClickInstruction()
+                            },
 
 
                             ) {

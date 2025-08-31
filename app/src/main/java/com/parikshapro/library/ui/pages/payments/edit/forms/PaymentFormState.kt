@@ -10,6 +10,7 @@ import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
 import timber.log.Timber
 import java.util.Date
+import java.util.UUID
 
 
 /**
@@ -133,7 +134,7 @@ data class PaymentFormState(
             seatNumber = seatNumber,
             lockerNumber = lockerNumber,
             transactionAmount = transactionAmount ?: 0.0,
-            transactionId = if(paymentMode == DataConstants.Payment.MODE_UPI) transactionId else null,
+            transactionId = if (paymentMode == DataConstants.Payment.MODE_UPI) transactionId else if (paymentMode == DataConstants.Payment.MODE_CASH) "pp_cash_${UUID.randomUUID()}" else null,
             paymentMode = paymentMode,
             paymentDate = paymentDate?.toIsoStringOrNull(),
             validFrom = validFrom?.toIsoStringOrNull(),

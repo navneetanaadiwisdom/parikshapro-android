@@ -34,8 +34,8 @@ fun BarChartWidget(
     modifier: Modifier= Modifier,
     filled: Int,
     vacant: Int,
-    filledColor: Color = MaterialTheme.colorScheme.surface,
-    vacantColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+    filledColor: Color = MaterialTheme.colorScheme.onSurface,
+    vacantColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
 ) {
     val max = maxOf(filled, vacant).takeIf { it > 0 } ?: 1
 

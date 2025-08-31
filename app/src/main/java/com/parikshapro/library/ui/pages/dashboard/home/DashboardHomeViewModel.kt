@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
@@ -32,6 +33,7 @@ import javax.inject.Named
 data class DashboardHomeUiState(
     val state: Int = 0,
     val studentsPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
+    val lockerPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
 
     val office: OfficeRM? = null,
 
@@ -95,6 +97,7 @@ class DashboardHomeViewModel @Inject constructor(
         viewModelScope.launch {
 //            loadAllocations()
             loadStudentsPendingPayments()
+            loadLockerPendingPayments()
         }
     }
 
@@ -123,7 +126,17 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}",
+            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToLockerPaymentEdit(studentId: Int) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -134,6 +147,16 @@ class DashboardHomeViewModel @Inject constructor(
     fun navigateToPendingPayment() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsApp.StudentsPendingPayments.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToLockerPendingPayment(){
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.StudentsLockerPendingPayments.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -164,6 +187,18 @@ class DashboardHomeViewModel @Inject constructor(
         }
     }
 
+    fun loadLockerPendingPayments() {
+        viewModelScope.launch {
+
+            val lockerPendingResult = mPaymentsRepository.getStudentsLockerPendingFirstPage()
+            if (lockerPendingResult is DomainResult.Success) {
+                uiState = uiState.copy(lockerPendingPayments = lockerPendingResult.value)
+                return@launch
+            }
+
+        }
+    }
+
 
     /* *******************************************************************
      *                               Firebase
@@ -182,6 +217,8 @@ class DashboardHomeViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

@@ -99,8 +99,8 @@ fun AccountPage(
 
 
     EventEffect(
-    event = viewModel.uiState.eventSnackbar,
-    onConsumed = viewModel::onConsumedEventSnackbar
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
     ) {
         snackbarHostState.showSnackbar(it)
     }
@@ -140,13 +140,12 @@ fun AccountPage(
             onSubmitAddress = {
                 viewModel.bFormSubmitAddress()
             },
-            onClickLogout= {
+            onClickLogout = {
                 viewModel.bLogout()
             },
             onClickForgotPassword = {
                 viewModel.bChangePassword()
             }
-
 
 
         )
@@ -187,8 +186,8 @@ fun AccountEditScreen(
     onCancelAddress: () -> Unit = {},
     onSubmitInfo: () -> Unit = {},
     onSubmitAddress: () -> Unit = {},
-    onClickLogout:() -> Unit = {},
-    onClickForgotPassword: () ->  Unit = {}
+    onClickLogout: () -> Unit = {},
+    onClickForgotPassword: () -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -277,7 +276,7 @@ fun AccountEditScreen(
                     Spacer(
                         Modifier
                             .fillMaxWidth()
-                            .height( TdResDimens.dp20)
+                            .height(TdResDimens.dp20)
                     )
                 }
                 item {
@@ -289,37 +288,32 @@ fun AccountEditScreen(
 //                        onSubmit = onSubmitAddress
 //                    )
 
-                        if (uiState.userId!=null && !uiState.isEditingAddress) {
-//                        Box(
-//                            Modifier
-//                                .matchParentSize()
-//                                .background(Color.Transparent)
-//                                .clickable(enabled = true) { }
-//                        )
-                            UserAddressCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = TdResDimens.dp20),
-                                userDetail = uiState.userDetail,
-                                isForEdit = !uiState.isRestrictedAddress,
-                                onEdit = {
-                                    onUpdateUiState.invoke(
-                                        uiState.copy(
-                                            isEditingAddress = true,
-                                            isRestrictedInfo = true,
-                                            isRestrictedDocument = true
-                                        )
-                                    )
-                                }
-                            )
-                        } else {
-                            UserAddressFormWidget(
-                                formState = userAddressFormState,
-                                onSubmit = onSubmitAddress,
-                                onCancel = onCancelAddress
+                        /* if (uiState.userId!=null && !uiState.isEditingAddress) {
 
-                            )
-                        }
+                             UserAddressCard(
+                                 modifier = Modifier
+                                     .fillMaxWidth()
+                                     .padding(horizontal = TdResDimens.dp20),
+                                 userDetail = uiState.userDetail,
+                                 isForEdit = !uiState.isRestrictedAddress,
+                                 onEdit = {
+                                     onUpdateUiState.invoke(
+                                         uiState.copy(
+                                             isEditingAddress = true,
+                                             isRestrictedInfo = true,
+                                             isRestrictedDocument = true
+                                         )
+                                     )
+                                 }
+                             )
+                         } else {
+                             UserAddressFormWidget(
+                                 formState = userAddressFormState,
+                                 onSubmit = onSubmitAddress,
+                                 onCancel = onCancelAddress
+
+                             )
+                         }*/
 //
 //                    if (uiState.isRestrictedAddress) {
 //                        Box(

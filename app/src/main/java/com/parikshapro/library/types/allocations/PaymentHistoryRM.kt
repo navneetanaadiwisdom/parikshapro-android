@@ -16,8 +16,8 @@ import java.util.Locale
 data class PaymentHistoryRM(
     val id: Int,
     val officeId: Int,
-    val shiftId: String,
-    val seatNumber: Int,
+    val shiftId: String?,
+    val seatNumber: Int?,
     val lockerNumber: Int?,
     val studentId: Int,
     val paymentId: Int,

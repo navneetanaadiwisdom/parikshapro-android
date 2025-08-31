@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.shared.SharedRepository
@@ -105,6 +106,18 @@ class StudentsViewModel @Inject constructor(
     }
 
     fun navigateToPaymentEdit(entity: StudentRM) {
+
+        if(entity.lockerAllocation!=null && entity.seatAllocation==null){
+            appNavigator.tryNavigateToOtherApp(
+                "${NavDirectionsApp.PaymentEditForStudent.route}${entity.id}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+                appRoute = UiConstants.AppRoute.ROOT,
+                startRoute = null,
+                popUpToRoute = null,
+                inclusive = false
+            )
+
+            return
+        }
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsApp.PaymentEditForStudent.route}${entity.id}",
             appRoute = UiConstants.AppRoute.ROOT,

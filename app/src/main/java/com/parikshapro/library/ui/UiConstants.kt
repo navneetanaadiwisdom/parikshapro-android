@@ -45,7 +45,7 @@ object UiConstants {
             SHIFTS to "Shifts",
             OFFICES to "Offices",
             LOCKERS to "Lockers",
-            CONFIGURE to "Configure"
+            CONFIGURE to "Settings"
         )
 
 

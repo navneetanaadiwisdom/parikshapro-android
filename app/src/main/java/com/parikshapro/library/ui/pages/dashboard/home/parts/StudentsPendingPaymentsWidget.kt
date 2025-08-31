@@ -56,7 +56,7 @@ fun StudentsPendingPaymentsWidget(
         ) {
             Text(
                 modifier = Modifier.weight(1f),
-                text = "Payment Pending Students",
+                text = "Pending Monthly Payment",
                 style = TdResTextStyles.h6Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )

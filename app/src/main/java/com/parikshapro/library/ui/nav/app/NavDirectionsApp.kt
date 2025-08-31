@@ -31,7 +31,8 @@ import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
 import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
-import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentsPage
+import com.parikshapro.library.ui.pages.payments.pendings.locker.StudentsLockerPendingPaymentsPage
+import com.parikshapro.library.ui.pages.payments.pendings.monthly.StudentsPendingPaymentsPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
@@ -67,6 +68,7 @@ sealed class NavDirectionsApp(val route: String) {
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
     object PaymentHistory : NavDirectionsApp("payment_history/")
     object StudentsPendingPayments : NavDirectionsApp("students_pending_payments/")
+    object StudentsLockerPendingPayments : NavDirectionsApp("students_locker_pending_payments/")
     object LockerAllocationEdit : NavDirectionsApp("locker_allocation_edit/")
     object Lockers : NavDirectionsApp(UiConstants.DashboardRoutes.LOCKERS)
 }
@@ -271,6 +273,13 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.StudentsPendingPayments.route) {
             StudentsPendingPaymentsPage(
+                it,
+                hiltViewModel(it)
+            )
+        }
+
+        composable(NavDirectionsApp.StudentsLockerPendingPayments.route) {
+            StudentsLockerPendingPaymentsPage(
                 it,
                 hiltViewModel(it)
             )

@@ -31,4 +31,14 @@ interface DashboardApiPoint {
         @Query("page") page: Int,
         @Query("dueDate") dueDate: String?,
         ): Response<StudentPendingPaymentGetAllDto>
+
+
+
+    @Authorized
+    @GET("library/dashboard/locker/pending/payment")
+    suspend fun lockerPendingPayments(
+        @Query("size") size: Int,
+        @Query("page") page: Int,
+        @Query("dueDate") dueDate: String?,
+    ): Response<StudentPendingPaymentGetAllDto>
 }

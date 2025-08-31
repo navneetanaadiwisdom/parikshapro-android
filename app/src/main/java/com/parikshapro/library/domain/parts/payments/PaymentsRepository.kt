@@ -5,6 +5,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.allocations.AllocationApi
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
+import com.parikshapro.library.data.remote.api.parts.dasboard.paging.StudentsLockerPendingPaymentPagingSource
 import com.parikshapro.library.data.remote.api.parts.dasboard.paging.StudentsPendingPaymentPagingSource
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApi
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
@@ -163,10 +164,26 @@ class PaymentsRepository @Inject constructor(
     ): Flow<PagingData<StudentPendingPaymentRM>> {
         return Pager(
             config = PagingConfig(
-                pageSize = PaymentsPagingSource.PAGE_SIZE
+                pageSize = StudentsPendingPaymentPagingSource.PAGE_SIZE
             ),
             pagingSourceFactory = {
                 StudentsPendingPaymentPagingSource(
+                    dashboardApi,
+                    dueDate = dueDate
+                )
+            }
+        ).flow
+    }
+
+    fun searchStudentsLockerPendingAllPager(
+        dueDate: String =  UtilDate.formatUtc(Calendar.getInstance().time),
+    ): Flow<PagingData<StudentPendingPaymentRM>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = StudentsLockerPendingPaymentPagingSource.PAGE_SIZE
+            ),
+            pagingSourceFactory = {
+                StudentsLockerPendingPaymentPagingSource(
                     dashboardApi,
                     dueDate = dueDate
                 )
@@ -198,6 +215,32 @@ class PaymentsRepository @Inject constructor(
             return officesResult.value
         }
         return emptyList()*/
+    }
+
+    suspend fun getStudentsLockerPendingFirstPage(): DomainResult<List<StudentPendingPaymentRM>> {
+
+        val apiResult = dashboardApi.lockerPendingPayments(page = 0, dueDate = UtilDate.formatJsDate(Calendar.getInstance().time))
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+        /* val officesResult = getPreloadedList(true)
+         if (officesResult is DomainResult.Success) {
+             return officesResult.value
+         }
+         return emptyList()*/
     }
 
 }

@@ -176,7 +176,7 @@ fun OfficeSelectorScreen(
             }
         }
 
-        if (uiState.selectedOffice != null) {
+        if (!uiState.isGlobal && uiState.selectedOffice != null) {
             TextButton(
                 onClick = { onSelected(null) },
                 modifier = Modifier

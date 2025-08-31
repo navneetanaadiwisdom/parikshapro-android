@@ -174,10 +174,7 @@ class AccountViewModel @Inject constructor(
         viewModelScope.launch {
             snapshotFlow { userDetailInfoFormState.value }
                 .map { state ->
-
                     formValidateInfo(state, uiState.userDetail)
-
-
                 }
                 .distinctUntilChanged()
                 .collect { newState ->
@@ -185,19 +182,18 @@ class AccountViewModel @Inject constructor(
                 }
         }
 //
+        /*
         viewModelScope.launch {
             snapshotFlow { userDetailAddressFormState.value }
                 .map { state ->
-
                     formValidateAddress(state, uiState.userDetail)
-
-
                 }
                 .distinctUntilChanged()
                 .collect { newState ->
                     userDetailAddressFormState.value = newState
                 }
         }
+        */
 
 
     }
@@ -223,7 +219,6 @@ class AccountViewModel @Inject constructor(
     }
 
 
-
     fun formCancelInfo() {
 
         if (uiState.userDetail != null) {
@@ -243,8 +238,6 @@ class AccountViewModel @Inject constructor(
         }
         releaseAddressEdit()
     }
-
-
 
 
     fun formValidateInfo(state: UserInfoFormState, userDetail: UserDetailRM?): UserInfoFormState {
@@ -285,8 +278,6 @@ class AccountViewModel @Inject constructor(
 //                        usernameError = usernameError
         )
     }
-
-
 
 
     private fun bindForm(userDetail: UserDetailRM) {
@@ -374,8 +365,6 @@ class AccountViewModel @Inject constructor(
 
         }
     }
-
-
 
 
     /* ********************************************************************

@@ -17,45 +17,29 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
-import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
+import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsLockerPendingPaymentsWidget
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsPendingPaymentsWidget
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
-import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
-import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
-import com.parikshapro.library.ui.resources.drawable.TdResDrawable
-import com.parikshapro.library.ui.resources.extends.modifier.innerShadow
-import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
@@ -114,8 +98,15 @@ fun DashboardHomePage(
             onClickPayment = {
                 viewModel.navigateToPaymentEdit(it)
             },
+            onClickLockerPayment = {
+                viewModel.navigateToLockerPaymentEdit(it)
+            },
             onClickStudentPendingPaymentAll = {
                 viewModel.navigateToPendingPayment()
+            },
+            onClickLockerPendingPaymentAll = {
+                viewModel.navigateToLockerPendingPayment()
+
             }
         )
 
@@ -146,7 +137,9 @@ fun DashboardHomeScreen(
     onAddShift: () -> Unit = {},
     onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
     onClickPayment: (Int) -> Unit = {},
-    onClickStudentPendingPaymentAll: () -> Unit = {}
+    onClickLockerPayment: (Int) -> Unit = {},
+    onClickStudentPendingPaymentAll: () -> Unit = {},
+    onClickLockerPendingPaymentAll:() -> Unit = {}
 ) {
 
 //    val lazyListState = rememberLazyListState()
@@ -214,6 +207,19 @@ fun DashboardHomeScreen(
                 },
                 onClickStudentPendingPaymentAll = {
                     onClickStudentPendingPaymentAll()
+                }
+            )
+        }
+
+        if(uiState.lockerPendingPayments.isNotEmpty()) {
+            StudentsLockerPendingPaymentsWidget(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                entities = uiState.lockerPendingPayments,
+                onStudentPaymentClick = {
+                    onClickLockerPayment(it)
+                },
+                onClickStudentPendingPaymentAll = {
+                    onClickLockerPendingPaymentAll()
                 }
             )
         }

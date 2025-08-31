@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.pendings
+package com.parikshapro.library.ui.pages.payments.pendings.monthly
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -9,15 +9,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
-import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
-import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.utils.UtilDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -111,7 +111,7 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
 
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}",
+            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
