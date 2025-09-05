@@ -297,7 +297,7 @@ fun StudentItemSeatAllocation(
 
                     modifier = Modifier.size(16.dp),
                     contentDescription = null,
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     office?.name ?: "",
@@ -356,7 +356,7 @@ fun StudentItemLockerAllocation(
 
                     modifier = Modifier.size(16.dp),
                     contentDescription = null,
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     office?.name ?: "",
