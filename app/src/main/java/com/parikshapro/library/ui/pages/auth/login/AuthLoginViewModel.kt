@@ -10,6 +10,9 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
+import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -48,6 +51,8 @@ class AuthLoginViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     private var authRepository: AuthRepository,
+    private val subscriptionsRepository: SubscriptionsRepository,
+    private val sharedRepository: SharedRepository,
 ) : ViewModel() {
 
 
@@ -95,6 +100,17 @@ class AuthLoginViewModel @Inject constructor(
             appRoute = UiConstants.AppRoute.DASHBOARD,
             popUpToRoute = NavDirectionsApp.Auth.route,
             inclusive = true,
+
+            )
+    }
+
+    private fun navigateToSubscriptionPackages() {
+
+        appNavigator.tryNavigateToInApp(
+//            NavDirectionsApp.Dashboard.route,
+            NavDirectionsApp.SubscriptionPackages.route,
+            popUpToRoute = NavDirectionsApp.Auth.route,
+            inclusive = true
 
             )
     }
@@ -164,12 +180,18 @@ class AuthLoginViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = true)
 
             var isSubmitted = login(username, password)
+            var subscriptionStats = loadSubscriptionStats()
 
             uiState = uiState.copy(isInProgress = false)
             if (isSubmitted) {
 
+                if(subscriptionStats?.isActive() ==  true) {
+
 //                    navigateToSignup()
-                navigateToHome()
+                    navigateToHome()
+                }else {
+                    navigateToSubscriptionPackages()
+                }
 
             }
 
@@ -199,6 +221,27 @@ class AuthLoginViewModel @Inject constructor(
         }
 
         return false
+    }
+
+    private suspend fun loadSubscriptionStats(): ClientSubscriptionRM? {
+        var result = subscriptionsRepository.clientSubscription()
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            sharedRepository.setCurrentClientSubscription(result.value)
+
+            return result.value
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
     }
 
 

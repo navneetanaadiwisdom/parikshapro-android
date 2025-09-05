@@ -437,7 +437,7 @@ fun StudentEditScreen(
 
 @Preview(
 
-    heightDp = 2000
+    heightDp = 1200
 )
 @Composable
 fun StudentEditScreenPreview() {

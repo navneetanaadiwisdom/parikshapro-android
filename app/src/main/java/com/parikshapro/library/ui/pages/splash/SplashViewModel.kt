@@ -11,6 +11,8 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
+import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -48,7 +50,9 @@ class SplashViewModel @Inject constructor(
 
     private var authRepository: AuthRepository,
     private val officesRepository: OfficesRepository,
-    private val sharedRepository: SharedRepository
+    private val sharedRepository: SharedRepository,
+
+    private val subscriptionsRepository: SubscriptionsRepository,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(SplashUiState())
@@ -105,6 +109,17 @@ class SplashViewModel @Inject constructor(
 
     }
 
+    private fun navigateToSubscriptionPackages() {
+
+        appNavigator.tryNavigateToInApp(
+//            NavDirectionsApp.Dashboard.route,
+            NavDirectionsApp.SubscriptionPackages.route,
+            popUpToRoute = NavDirectionsApp.Splash.route,
+            inclusive = true
+
+        )
+    }
+
 
     /*private fun navigateToHome() {
 
@@ -125,14 +140,42 @@ class SplashViewModel @Inject constructor(
     private suspend fun validateLoggedIn(): Boolean {
         if (authRepository.hasAccount()) {
 
-            preloadData()
-            navigateToHome()
+            var subscriptionStats = loadSubscriptionStats()
+            if(subscriptionStats!=null && subscriptionStats.isActive()){
+                preloadData()
+                navigateToHome()
+
+            }else {
+                navigateToSubscriptionPackages()
+            }
+
             return true
 
         }
         authRepository.logout()
         return false
 
+    }
+
+    private suspend fun loadSubscriptionStats(): ClientSubscriptionRM? {
+        var result = subscriptionsRepository.clientSubscription()
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            sharedRepository.setCurrentClientSubscription(result.value)
+
+            return result.value
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
     }
 
     private suspend fun preloadData() {

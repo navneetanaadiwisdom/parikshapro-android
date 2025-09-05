@@ -4,6 +4,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAllocationsApi
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
@@ -34,8 +35,8 @@ import kotlin.printStackTrace
 @Singleton
 class OfficesRepository @Inject constructor(
     private val officesApi: OfficesApi,
-//    private val mPreferenceStorage: PreferenceStorage,
 
+    private val mPreferenceStorage: PreferenceStorage,
     private val lockerAllocationsApi: LockerAllocationsApi,
     private val seatAllocationsApi: SeatAllocationsApi,
     private val appScope: CoroutineScope
@@ -249,6 +250,27 @@ class OfficesRepository @Inject constructor(
             isPreloaded = true
 
             return DomainResult.Success(apiResult.data.data)
+        } else if (apiResult is ApiResult.Exception) {
+            apiResult.throwable.printStackTrace()
+        } else if (apiResult is ApiResult.Message) {
+            return DomainResult.Failure(Throwable("${apiResult.message}"))
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+
+    suspend fun getAllClientForTenant(): DomainResult<List<OfficeRM>> {
+        val tenantId = mPreferenceStorage.tenantId.first()
+        if(tenantId==null) {
+            return DomainResult.Failure(Throwable("some"))
+        }
+
+        val apiResult = officesApi.getAllClientForTenant(tenantId)
+        if (apiResult is ApiResult.Success) {
+
+            return DomainResult.Success(apiResult.data)
         } else if (apiResult is ApiResult.Exception) {
             apiResult.throwable.printStackTrace()
         } else if (apiResult is ApiResult.Message) {

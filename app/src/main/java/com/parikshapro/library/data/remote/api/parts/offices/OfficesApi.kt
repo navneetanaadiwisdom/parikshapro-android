@@ -42,7 +42,10 @@ class OfficesApi @Inject constructor(
         withContext(Dispatchers.IO) {
             return@withContext handleApi { apiPoint.getAll(size, page) }
         }
-
+    suspend fun getAllClientForTenant(tenantId: String) =
+        withContext(Dispatchers.IO) {
+            return@withContext handleApi { apiPoint.getAllClientForTenant(tenantId) }
+        }
     suspend fun getPaymentSetting(
        officeId: Int,
         paymentType: String

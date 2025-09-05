@@ -60,6 +60,13 @@ interface OfficesApiPoint {
 
 
     @Authorized
+    @GET("library/office/client/{tenantId}")
+    suspend fun getAllClientForTenant(
+        @Path("tenantId") tenantId: String
+    ): Response<List<OfficeRM>>
+
+
+    @Authorized
     @GET("library/office/payment/setting")
     suspend fun getPaymentSetting(
         @Query("officeId") officeId: Int,

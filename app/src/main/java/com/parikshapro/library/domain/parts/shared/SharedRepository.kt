@@ -9,6 +9,7 @@ import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.dashboard.DashboardRM
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -34,14 +35,22 @@ class SharedRepository @Inject constructor(
 ) {
 
 
-    var mDashboardDetails: DashboardRM? = null
-        private set
+//    var mDashboardDetails: DashboardRM? = null
+//        private set
+//
+
+
 
 
     private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>(replay = 1)
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
 
-//    private val _selectedOfficeIdFlow = MutableSharedFlow<Int?>(replay = 1)
+        var mClientSubscription: ClientSubscriptionRM? = null
+        private set
+    private val _clientSubscriptionFlow = MutableSharedFlow<ClientSubscriptionRM?>(replay = 1)
+    val clientSubscriptionFlow: SharedFlow<ClientSubscriptionRM?> = _clientSubscriptionFlow
+
+    //    private val _selectedOfficeIdFlow = MutableSharedFlow<Int?>(replay = 1)
 //    val selectedOfficeIdFlow: SharedFlow<Int?> = _selectedOfficeIdFlow
     init {
         appScope.launch {
@@ -84,12 +93,18 @@ class SharedRepository @Inject constructor(
 
     }
 
+    suspend fun setCurrentClientSubscription(clientSubscription: ClientSubscriptionRM?) {
+//        _selectedOfficeIdFlow.emit(office?.id)
+        _clientSubscriptionFlow.emit(clientSubscription)
+        mClientSubscription = clientSubscription;
+    }
+
 
     suspend fun dashboardDetails(queryDto: DashboardQueryDto): DomainResult<DashboardRM> {
 
         val apiResult = dashboardApi.details(queryDto)
         if (apiResult is ApiResult.Success) {
-            mDashboardDetails = apiResult.data
+//            mDashboardDetails = apiResult.data
 
             return DomainResult.Success(apiResult.data)
         } else if (apiResult is ApiResult.Exception) {
@@ -163,8 +178,10 @@ class SharedRepository @Inject constructor(
 
     suspend fun clearAll() {
 
-        mDashboardDetails = null
+//        mDashboardDetails = null
         _selectedOfficeFlow.emit(null)
+        _clientSubscriptionFlow.emit(null)
+        mClientSubscription =  null
 
     }
 

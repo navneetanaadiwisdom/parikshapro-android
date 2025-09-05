@@ -1,0 +1,151 @@
+package com.parikshapro.library.ui.pages.subscriptions.packages
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
+import com.parikshapro.library.domain.parts.students.StudentsRepository
+import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
+import com.parikshapro.library.domain.parts.upload.UploadImageRepository
+import com.parikshapro.library.domain.parts.users.UsersRepository
+import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.students.args.StudentResultArg
+import com.parikshapro.library.ui.pages.students.list.StudentsListUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
+
+
+/**
+ * Created by Niraj on 05-09-2025
+ */
+data class SubscriptionPackagesUiState(
+    val state: Int = 0,
+
+//    val office: OfficeRM? = null,
+    val clientSubscription: ClientSubscriptionRM? = null,
+    val isInProgress: Boolean = false,
+    val isUpdated: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed(),
+//    val editResultArgs: StudentResultArg? = null
+
+)
+
+@HiltViewModel
+class SubscriptionPackagesViewModel @Inject constructor(
+
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    @ApplicationContext var context: Context,
+
+    savedStateHandle: SavedStateHandle,
+    val subscriptionsRepository: SubscriptionsRepository,
+    val authRepository: AuthRepository,
+    val usersRepository: UsersRepository,
+    val sharedRepository: SharedRepository,
+    val studentsRepository: StudentsRepository,
+    val officesRepository: OfficesRepository,
+    val paymentsRepository: PaymentsRepository,
+    val shiftsRepository: ShiftsRepository,
+    val seatAllocationsRepository: SeatAllocationsRepository,
+    val lockerAllocationsRepository: LockerAllocationsRepository,
+    val uploadImageRepository: UploadImageRepository,
+
+    ) : ViewModel() {
+
+    var uiState by mutableStateOf(SubscriptionPackagesUiState())
+        private set
+
+    fun loadStates() {
+        viewModelScope.launch {
+            // loadOffice()
+            loadSubscriptionStats()
+        }
+    }
+
+    private fun navigateToLauncher() {
+
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsApp.Splash.route,
+//            startRoute = null,// NavDirectionsApp.Splash.route,
+//            appRoute = UiConstants.AppRoute.ROOT,
+            popUpToRoute = NavDirectionsApp.Dashboard.route,
+            inclusive = true,
+        )
+    }
+
+    fun bLogout() {
+        viewModelScope.launch {
+            authRepository.logout()
+            sharedRepository.clearAll()
+            usersRepository.clearAll()
+            studentsRepository.clearAll()
+            officesRepository.clearAll()
+            paymentsRepository.clearAll()
+            seatAllocationsRepository.clearAll()
+            shiftsRepository.clearAll()
+            lockerAllocationsRepository.clearAll()
+            navigateToLauncher()
+        }
+
+    }
+    /* ***********************************************************************
+     *                                        Domain
+     */
+
+    private suspend fun loadSubscriptionStats(): ClientSubscriptionRM? {
+        var result = subscriptionsRepository.clientSubscription()
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            sharedRepository.setCurrentClientSubscription(result.value)
+            uiState = uiState.copy(
+                clientSubscription = result.value
+            )
+            return result.value
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+    /*  *********************************************************
+     *
+     */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
+
+}
