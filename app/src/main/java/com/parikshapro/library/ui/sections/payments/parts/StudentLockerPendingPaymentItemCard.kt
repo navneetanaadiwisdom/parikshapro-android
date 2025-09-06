@@ -60,7 +60,7 @@ fun StudentLockerPendingPaymentItemCard(
             .background(
                 color = MaterialTheme.colorScheme.surface
             ).clickable { onPaymentClick() } // Round top corners
-            .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
+            .padding(horizontal = TdResDimens.dp12, vertical = TdResDimens.dp12),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
     ) {
@@ -104,7 +104,7 @@ fun StudentLockerPendingPaymentItemCard(
                 lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
             )*/
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(4.dp))
 
 
             Row(

@@ -152,6 +152,9 @@ object TdResColors {
     val StateErrorRed80 = Color(0xFFFCA39F)
     val StateErrorRed90 = Color(0xFFFFDEDC)
 
+
+    val StateSand = Color(0xFFE87F1A)
+
     val CameraGreen = Color(0xFF20CDC3)
     val CameraBlue = Color(0xFF137EE1)
     val CameraBlueShadow = Color(0xFF1F63C7)

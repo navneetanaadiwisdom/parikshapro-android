@@ -109,7 +109,7 @@ fun StudentItem(
             .clickable {
                 onDetail.invoke(student)
             }
-            .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
+            .padding(horizontal = TdResDimens.dp12, vertical = TdResDimens.dp12),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
     ) {
@@ -242,7 +242,7 @@ fun StudentItem(
                     style = TdResTextStyles.h6,
                     color = Color.Gray
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

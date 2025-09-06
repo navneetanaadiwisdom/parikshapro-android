@@ -1,6 +1,10 @@
 package com.parikshapro.library.data
 
+import androidx.compose.material3.MaterialTheme
 import com.parikshapro.library.BuildConfig
+import com.parikshapro.library.data.DataConstants.Payment.TYPE_LOCKER_FEE
+import com.parikshapro.library.data.DataConstants.Payment.TYPE_MONTHLY_FEE
+import com.parikshapro.library.data.DataConstants.Payment.TYPE_REGISTRATION_FEE
 
 
 /**
@@ -56,6 +60,50 @@ object DataConstants {
             TYPE_MONTHLY_FEE to "Monthly Fee",
             TYPE_LOCKER_FEE to "Locker Fee",
         )
+    }
+
+    object SubscriptionPackage {
+        const val PLAN_TYPE_FREE = "FREE"
+        const val PLAN_TYPE_MONTHLY = "MONTHLY"
+        const val PLAN_TYPE_YEARLY = "YEARLY"
+
+
+        val PLAN_TYPES_FEATURE_MAP = mapOf(
+            PLAN_TYPE_MONTHLY to listOf(
+                "Shift & Office Entry Feature",
+                "Student Entry Feature",
+                "Payment & Due Entry Feature",
+                "Expense Entry Feature",
+                "Dashboard for Analytics Feature",
+                "Seat Allocation Feature",
+                "Access for 1 month"
+            ),
+            PLAN_TYPE_YEARLY to listOf(
+                "Shift & Office Entry Feature",
+                "Student Entry Feature",
+                "Payment & Due Entry Feature",
+                "Expense Entry Feature",
+                "Dashboard for Analytics Feature",
+                "Seat Allocation Feature",
+                "16.67% Saving"
+            )
+        )
+
+        val PLAN_TYPES_ACTION_LABEL_MAP = mapOf(
+            PLAN_TYPE_MONTHLY to "Begin Monthly Plan",
+            PLAN_TYPE_YEARLY to "Unlock Yearly Access"
+        )
+
+        val PLAN_TYPES_BADGE_LABEL_MAP = mapOf(
+            PLAN_TYPE_MONTHLY to "Standard",
+            PLAN_TYPE_YEARLY to "Most Popular"
+        )
+
+        val PLAN_TYPES_METRIC_MAP = mapOf(
+            PLAN_TYPE_MONTHLY to "/seat/month",
+            PLAN_TYPE_YEARLY to "/seat/year"
+        )
+
     }
 
 

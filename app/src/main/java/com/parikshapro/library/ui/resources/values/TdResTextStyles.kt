@@ -134,6 +134,13 @@ object TdResTextStyles {
         fontSize = TdResDimens.sp16
     )
 
+    val h6SemiBold = TextStyle(
+        fontFamily = fontsAlbert,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = TdResDimens.sp16
+    )
+
+
     val p1 = TextStyle(
         fontFamily = fontsAlbert,
         fontWeight = FontWeight.Normal,

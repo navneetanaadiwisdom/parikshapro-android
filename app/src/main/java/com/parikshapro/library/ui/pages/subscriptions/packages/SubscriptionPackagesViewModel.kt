@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
@@ -20,8 +21,10 @@ import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.domain.parts.users.UsersRepository
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
+import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
@@ -45,6 +48,9 @@ data class SubscriptionPackagesUiState(
 
 //    val office: OfficeRM? = null,
     val clientSubscription: ClientSubscriptionRM? = null,
+    val packages: List<SubscriptionPackageRM> = listOf(),
+
+    val offices: List<OfficeRM> = listOf(),
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -79,8 +85,21 @@ class SubscriptionPackagesViewModel @Inject constructor(
     fun loadStates() {
         viewModelScope.launch {
             // loadOffice()
+            uiState = uiState.copy(isInProgress = true)
             loadSubscriptionStats()
+            loadOffices()
+            loadPackages()
+            uiState = uiState.copy(isInProgress = false)
         }
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack<Any>(
+//            result = getResultArgs(),
+
+//            resultKey = StudentResultArg.RESULT_KEY
+        )
+
     }
 
     private fun navigateToLauncher() {
@@ -135,6 +154,53 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
         return null
     }
+
+
+    private suspend fun loadPackages(): List<SubscriptionPackageRM>? {
+        var result = subscriptionsRepository.packages()
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            uiState = uiState.copy(
+                packages = result.value.filter { it.planType == DataConstants.SubscriptionPackage.PLAN_TYPE_YEARLY || it.planType == DataConstants.SubscriptionPackage.PLAN_TYPE_MONTHLY }
+            )
+            return result.value
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+
+    private suspend fun loadOffices(): List<OfficeRM>? {
+        var result = officesRepository.getAllClientForTenant()
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            uiState = uiState.copy(
+                offices = result.value
+            )
+            return result.value
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
 
     /*  *********************************************************
      *
