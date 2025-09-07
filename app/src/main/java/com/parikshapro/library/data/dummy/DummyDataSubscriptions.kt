@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.dummy
 
+import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
 import com.parikshapro.library.types.tenants.TenantRM
 
@@ -27,6 +28,17 @@ object DummyDataSubscriptions {
             price = 10.00,
             durationInDays = 365
         )
+    )
+
+
+    val clientSubscription = ClientSubscriptionRM(
+        clientId = 912,
+        clientSubscriptionId = 21,
+        endDate = "2025-09-10T00:00:00.000+0000",
+        startDate = "2025-06-12T00:00:00.000+0000",
+
+        subscriptionId = 1,
+        tenantId = "demolib"
     )
 
 

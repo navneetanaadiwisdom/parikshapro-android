@@ -18,7 +18,7 @@ class ClientSubscriptionRM (
     val clientSubscriptionId: Int,
     val endDate: String,
     val startDate: String,
-    val subscriptionDto: SubscriptionPackageRM?,
+    val subscriptionDto: SubscriptionPackageRM? = null,
     val subscriptionId: Int,
     val tenantId: String
 ) : Parcelable {

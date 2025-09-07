@@ -1,5 +1,7 @@
 package com.parikshapro.library.ui.pages.subscriptions.packages
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -65,6 +68,7 @@ import com.parikshapro.library.ui.widgets.line.DottedLine
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 import kotlin.math.roundToInt
+import androidx.core.net.toUri
 
 
 /**
@@ -72,7 +76,8 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun SubscriptionPackagesPage(
-    viewModel: SubscriptionPackagesViewModel = hiltViewModel(), id: String? = null
+    viewModel: SubscriptionPackagesViewModel = hiltViewModel(), id: String? = null,
+
 ) {
 
     var showSubscriptionDialog by remember { mutableStateOf<SubscriptionPackageRM?>(null) }
@@ -80,13 +85,22 @@ fun SubscriptionPackagesPage(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val context = LocalContext.current
 
-
-    if (showSubscriptionDialog!=null) {
-        SubscriptionDialog(onDismissRequest = { showSubscriptionDialog = null },
+    if (showSubscriptionDialog != null) {
+        SubscriptionDialog(
+            onDismissRequest = { showSubscriptionDialog = null },
             subscriptionPackage = showSubscriptionDialog,
             offices = viewModel.uiState.offices,
-            onPayClick = {})
+            onPayClick = {
+//                viewModel.bLaunchWebsite()
+                showSubscriptionDialog=null
+
+                val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com/library".toUri()).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                context.startActivity(intent)
+            })
 
     }
 
@@ -125,13 +139,13 @@ fun SubscriptionPackagesPage(
 
 //            student = viewModel.uiState.student,
             onClickSubscriptionPackage = {
-                showSubscriptionDialog =  it
+                showSubscriptionDialog = it
             },
             onClickLogout = {
                 viewModel.bLogout()
             },
             navigateBack = {
-//                viewModel.navigateBack()
+                viewModel.navigateBack()
             },
 
 
@@ -163,7 +177,7 @@ fun SubscriptionPackagesPage(
 fun SubscriptionPackagesScreen(
     uiState: SubscriptionPackagesUiState,
     snackbarHostState: SnackbarHostState,
-    onClickSubscriptionPackage: (SubscriptionPackageRM) ->  Unit = {},
+    onClickSubscriptionPackage: (SubscriptionPackageRM) -> Unit = {},
     onClickLogout: () -> Unit = {},
 //    student: StudentRM? = null,
     onUpdateUiState: (uiState: SubscriptionPackagesUiState) -> Unit = {},
@@ -182,35 +196,39 @@ fun SubscriptionPackagesScreen(
             TopAppBar(
                 title = { Text("Subscribe") },
                 navigationIcon = {
-                    /*IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
-                    }*/
+                    if (uiState.clientSubscription?.isActive() == true) {
+                        IconButton(onClick = navigateBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                        }
+                    }
                 },
                 actions = {
-                    Box(
-                        modifier = Modifier
-                            .padding(end = TdResDimens.dp20)
-                            .wrapContentWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(
-                                MaterialTheme.colorScheme.onSurface.copy(
-                                    alpha = 0.04f
+                    if (uiState.clientSubscription?.isActive() != true) {
+                        Box(
+                            modifier = Modifier
+                                .padding(end = TdResDimens.dp20)
+                                .wrapContentWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    MaterialTheme.colorScheme.onSurface.copy(
+                                        alpha = 0.04f
+                                    )
                                 )
-                            )
-                            .clickable { onClickLogout() }
-                            .padding(16.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.wrapContentWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceAround
+                                .clickable { onClickLogout() }
+                                .padding(16.dp)
                         ) {
-                            Text(
-                                "logout",
-                                color = TdResColors.StateRed,
-                                style = TdResTextStyles.buttonSmall
-                            )
+                            Row(
+                                modifier = Modifier.wrapContentWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceAround
+                            ) {
+                                Text(
+                                    "logout",
+                                    color = TdResColors.StateRed,
+                                    style = TdResTextStyles.buttonSmall
+                                )
 
+                            }
                         }
                     }
                 }
@@ -260,7 +278,7 @@ fun SubscriptionPackagesScreen(
                     ctaText = DataConstants.SubscriptionPackage.PLAN_TYPES_ACTION_LABEL_MAP[subscriptionPackage.planType]
                         ?: "Select",
                     badgeText = DataConstants.SubscriptionPackage.PLAN_TYPES_BADGE_LABEL_MAP[subscriptionPackage.planType],
-                    priceText = "\u20B9${(subscriptionPackage.price?:0.0).roundToInt()}${DataConstants.SubscriptionPackage.PLAN_TYPES_METRIC_MAP[subscriptionPackage.planType]}",
+                    priceText = "\u20B9${(subscriptionPackage.price ?: 0.0).roundToInt()}${DataConstants.SubscriptionPackage.PLAN_TYPES_METRIC_MAP[subscriptionPackage.planType]}",
                     onClickButton = {
                         onClickSubscriptionPackage(subscriptionPackage)
                     }

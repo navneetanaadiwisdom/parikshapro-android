@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.subscriptions.packages
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -93,6 +94,14 @@ class SubscriptionPackagesViewModel @Inject constructor(
         }
     }
 
+    /*fun bLaunchWebsite() {
+//        TODO("Not yet implemented")
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        context.startActivity(intent)
+    }*/
+
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>(
 //            result = getResultArgs(),
@@ -108,7 +117,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
             route = NavDirectionsApp.Splash.route,
 //            startRoute = null,// NavDirectionsApp.Splash.route,
 //            appRoute = UiConstants.AppRoute.ROOT,
-            popUpToRoute = NavDirectionsApp.Dashboard.route,
+            popUpToRoute = NavDirectionsApp.SubscriptionPackages.route,
             inclusive = true,
         )
     }
@@ -213,5 +222,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 }

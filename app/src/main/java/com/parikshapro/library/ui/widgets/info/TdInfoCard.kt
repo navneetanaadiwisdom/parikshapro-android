@@ -34,7 +34,7 @@ fun TdInfoCard(
     isForEdit: Boolean = false,
     headerLabel: String? = null,
     onEdit: () -> Unit = {},
-
+    editContent: @Composable (() -> Unit)? = null,
     content: @Composable (() -> Unit) = {}
 ) {
 
@@ -53,7 +53,7 @@ fun TdInfoCard(
                 style = TdResTextStyles.h5Medium, color = MaterialTheme.colorScheme.onSurface
             )
             if (isForEdit)
-                EditButtonWidget(
+                if(editContent!=null)editContent() else EditButtonWidget(
                     onClick = onEdit
                 )
         }

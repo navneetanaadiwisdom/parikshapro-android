@@ -44,6 +44,7 @@ import com.parikshapro.library.ui.pages.account.forms.UserAddressFormWidget
 import com.parikshapro.library.ui.pages.account.forms.UserInfoFormState
 import com.parikshapro.library.ui.pages.account.forms.UserInfoFormWidget
 import com.parikshapro.library.ui.pages.account.parts.AccountActionsWidget
+import com.parikshapro.library.ui.pages.account.parts.AccountSubscriptionCard
 import com.parikshapro.library.ui.pages.account.parts.UserAddressCard
 import com.parikshapro.library.ui.pages.account.parts.UserInfoCard
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -140,6 +141,10 @@ fun AccountPage(
             onSubmitAddress = {
                 viewModel.bFormSubmitAddress()
             },
+            onClickSubscriptionEdit = {
+                viewModel.bOnClickSubscriptionEdit()
+
+            },
             onClickLogout = {
                 viewModel.bLogout()
             },
@@ -186,6 +191,7 @@ fun AccountEditScreen(
     onCancelAddress: () -> Unit = {},
     onSubmitInfo: () -> Unit = {},
     onSubmitAddress: () -> Unit = {},
+    onClickSubscriptionEdit: () -> Unit = {},
     onClickLogout: () -> Unit = {},
     onClickForgotPassword: () -> Unit = {}
 ) {
@@ -244,7 +250,7 @@ fun AccountEditScreen(
                                     uiState.copy(
                                         isEditingInfo = true,
                                         isRestrictedAddress = true,
-                                        isRestrictedDocument = true
+                                        isRestrictedOthers = true
                                     )
                                 )
                             }
@@ -348,10 +354,29 @@ fun AccountEditScreen(
 
 
             }
+
             item {
 
                 Box {
-                    if (!uiState.isRestrictedDocument) {
+                    if (!uiState.isRestrictedOthers) {
+                        AccountSubscriptionCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            clientSubscription = uiState.clientSubscription,
+                            onEdit = {
+                                onClickSubscriptionEdit.invoke()
+                            }
+                        )
+                    }
+                }
+
+            }
+
+            item {
+
+                Box {
+                    if (!uiState.isRestrictedOthers) {
                         AccountActionsWidget(
                             modifier = Modifier
                                 .fillMaxWidth()

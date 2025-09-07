@@ -20,8 +20,10 @@ import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
+import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
 import com.parikshapro.library.domain.parts.users.UsersRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
+import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -50,13 +52,14 @@ import javax.inject.Named
 
 data class AccountEditUiState(
     val state: Int = 0,
+    val clientSubscription: ClientSubscriptionRM? = null,
     val userId: Int? = null,
     val userDetailId: Int? = null,
 
     val userDetail: UserDetailRM? = null,
     val isRestrictedInfo: Boolean = false,
     val isRestrictedAddress: Boolean = false,
-    val isRestrictedDocument: Boolean = false,
+    val isRestrictedOthers: Boolean = false,
     val isEditingInfo: Boolean = false,
     val isEditingAddress: Boolean = false,
     val isEditingDocument: Boolean = false,
@@ -71,6 +74,7 @@ class AccountViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
+    val subscriptionsRepository: SubscriptionsRepository,
     val authRepository: AuthRepository,
     val usersRepository: UsersRepository,
     val sharedRepository: SharedRepository,
@@ -116,8 +120,21 @@ class AccountViewModel @Inject constructor(
                 userId = sharedRepository.getUserId()
             )
             loadUser()
+//            loadSubscriptionStats()
 
         }
+    }
+    fun bOnClickSubscriptionEdit() {
+        navigateToSubscriptionPackages()
+    }
+
+    private fun navigateToSubscriptionPackages() {
+
+        appNavigator.tryNavigateToInApp(
+//            NavDirectionsApp.Dashboard.route,
+            NavDirectionsApp.SubscriptionPackages.route,
+
+        )
     }
 
     private fun navigateToLauncher() {
@@ -206,7 +223,7 @@ class AccountViewModel @Inject constructor(
         uiState = uiState.copy(
             isEditingInfo = false,
             isRestrictedAddress = false,
-            isRestrictedDocument = false
+            isRestrictedOthers = false
         )
     }
 
@@ -214,7 +231,7 @@ class AccountViewModel @Inject constructor(
         uiState = uiState.copy(
             isEditingAddress = false,
             isRestrictedInfo = false,
-            isRestrictedDocument = false
+            isRestrictedOthers = false
         )
     }
 
@@ -371,6 +388,29 @@ class AccountViewModel @Inject constructor(
     *                              Domain
     */
 
+    private suspend fun loadSubscriptionStats(): ClientSubscriptionRM? {
+        var result = subscriptionsRepository.clientSubscription()
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+            sharedRepository.setCurrentClientSubscription(result.value)
+            uiState = uiState.copy(
+                clientSubscription = result.value
+            )
+            return result.value
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
     private suspend fun loadUser() {
         if (uiState.userDetailId == null) return;
 
@@ -380,7 +420,8 @@ class AccountViewModel @Inject constructor(
         if (result is DomainResult.Success) {
             Timber.d("loadStudent: ${result.value}")
             uiState = uiState.copy(
-                userDetail = result.value
+                userDetail = result.value,
+                 clientSubscription = result.value.clientSubscriptionDto
             )
             bindForm(userDetail = result.value)
 
@@ -497,6 +538,8 @@ class AccountViewModel @Inject constructor(
         }
 
     }
+
+
 
 
 }
