@@ -73,7 +73,7 @@ data class ShiftFormState(
         return copy(otherShiftTimings = otherShifts)
     }
 
-    fun canSetTime(time: DateTimeEntity):  Boolean{
+ /*   fun canSetTime(time: DateTimeEntity):  Boolean{
 
         // TODO return true if time is not between the timing of any other shift
         return otherShiftTimings.none { (start, end) ->
@@ -87,9 +87,26 @@ data class ShiftFormState(
             }
         }
 
-    }
+    }*/
 
     fun canSetTime(startTime: DateTimeEntity?, endTime: DateTimeEntity?): Boolean {
+
+        if (startTime == null && endTime == null) return true
+
+        return otherShiftTimings.none { (otherStart, otherEnd) ->
+            when {
+                startTime != null && endTime != null -> {
+                    shiftsExactSame(startTime, endTime, otherStart, otherEnd)
+                }
+                else -> false
+            }
+//            shiftsOverlap(startTime, endTime, otherStart, otherEnd)
+        }
+    }
+
+
+
+    fun canSetTimeCheckOverlap(startTime: DateTimeEntity?, endTime: DateTimeEntity?): Boolean {
 
         if (startTime == null && endTime == null) return true
 
@@ -110,10 +127,6 @@ data class ShiftFormState(
         }
     }
 
-
-
-
-
     fun toDto(): ShiftEditDto {
 
         return ShiftEditDto(
@@ -131,6 +144,16 @@ data class ShiftFormState(
         } else {
             ShiftFormState()
         }
+    }
+
+    private fun shiftsExactSame(
+        start1: DateTimeEntity, end1: DateTimeEntity,
+        start2: DateTimeEntity, end2: DateTimeEntity
+    ): Boolean {
+        val (s1, e1) = normalizeShift(start1, end1)
+        val (s2, e2) = normalizeShift(start2, end2)
+
+        return s1 == s2 && e1 == e2
     }
 
     private fun shiftsOverlap(
@@ -161,5 +184,13 @@ data class ShiftFormState(
         if (endSec <= startSec) endSec += 24 * 3600 // Overnight shift
 
         return startSec to endSec
+    }
+
+    private fun normalizeShiftMinute(start: DateTimeEntity, end: DateTimeEntity): Pair<Int, Int> {
+        val startMin = start.toMinutes()
+        var endMin = end.toMinutes()
+        if (endMin <= startMin) endMin += 24 * 60 // Overnight shift
+
+        return startMin to endMin
     }
 }

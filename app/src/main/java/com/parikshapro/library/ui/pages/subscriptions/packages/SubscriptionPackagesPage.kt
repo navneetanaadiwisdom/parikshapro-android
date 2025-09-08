@@ -96,7 +96,7 @@ fun SubscriptionPackagesPage(
 //                viewModel.bLaunchWebsite()
                 showSubscriptionDialog=null
 
-                val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com/library".toUri()).apply {
+                val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 }
                 context.startActivity(intent)

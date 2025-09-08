@@ -9,11 +9,12 @@ import java.util.Locale
 /**
  * Created by Niraj on 7/07/2025
  */
-data class DateTimeEntity(val hour: Int, val minute: Int, val second: Int = 0): Comparable<DateTimeEntity> {
+data class DateTimeEntity(val hour: Int, val minute: Int, val second: Int = 0) :
+    Comparable<DateTimeEntity> {
 
-    companion object{
-        fun fromDto(formattedText: String?) :DateTimeEntity? {
-            if(formattedText==null){
+    companion object {
+        fun fromDto(formattedText: String?): DateTimeEntity? {
+            if (formattedText == null) {
                 return null;
             }
 
@@ -32,7 +33,6 @@ data class DateTimeEntity(val hour: Int, val minute: Int, val second: Int = 0): 
 
         }
     }
-
 
 
     fun timeToMinutes(): Int = hour * 60 + minute
@@ -61,7 +61,11 @@ data class DateTimeEntity(val hour: Int, val minute: Int, val second: Int = 0): 
         return toSeconds().compareTo(other.toSeconds())
     }
 
-     fun toSeconds(): Int {
+    fun toSeconds(): Int {
         return hour * 3600 + minute * 60 + second
+    }
+
+    fun toMinutes(): Int {
+        return hour * 3600 + minute * 60
     }
 }

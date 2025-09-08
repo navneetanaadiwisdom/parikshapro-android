@@ -202,7 +202,7 @@ fun TenantEditScreen(
 
         topBar = {
             TopAppBar(
-                title = { Text("Configure") },
+                title = { Text("Settings") },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
