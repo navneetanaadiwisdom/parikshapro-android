@@ -50,11 +50,12 @@ fun SubscriptionDialog(
      }.getOrNull() ?: 0*/
 
     var seatMetric: String = "";
-    var seatPrice: Double = subscriptionPackage?.price?:0.0;
+    var seatPrice: Double = subscriptionPackage?.price ?: 0.0;
 
 //    seatCostText: String = "\u20B910/seat/year",
-    var seatsCount: Int = offices.fold(0) { c, office -> c + (office.totalSeat?:0) };
-    var primaryColor: Color = if(subscriptionPackage?.planType == DataConstants.SubscriptionPackage.PLAN_TYPE_MONTHLY) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary;
+    var seatsCount: Int = offices.fold(0) { c, office -> c + (office.totalSeat ?: 0) };
+    var primaryColor: Color =
+        if (subscriptionPackage?.planType == DataConstants.SubscriptionPackage.PLAN_TYPE_MONTHLY) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary;
 
     val seatCostText = "\u20B9${seatPrice}${seatMetric}";
 
@@ -160,7 +161,11 @@ fun SubscriptionDialog(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "yearly",
+                                text = when (subscriptionPackage?.planType) {
+                                    DataConstants.SubscriptionPackage.PLAN_TYPE_YEARLY -> "yearly"
+                                    DataConstants.SubscriptionPackage.PLAN_TYPE_MONTHLY -> "monthly"
+                                    else -> ""
+                                },
                                 style = TdResTextStyles.caption,
                                 color = MaterialTheme.colorScheme.onSurface.copy(0.7f)
                             )
