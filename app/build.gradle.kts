@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.google.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.googleServices)
 //    id("dagger.hilt.android.plugin")
 }
 apply(from = "signing-tasks.gradle.kts")
@@ -153,6 +154,9 @@ dependencies {
     // coil
     implementation(libs.coil3.compose)
     implementation(libs.coil3.okhttp)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
 
 
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
