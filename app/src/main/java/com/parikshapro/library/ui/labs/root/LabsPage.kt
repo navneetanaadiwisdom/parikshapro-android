@@ -1,5 +1,9 @@
 package com.parikshapro.library.ui.labs.root
 
+import android.app.Activity
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +21,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.providers.google.GoogleSignInProvider2
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -41,6 +47,7 @@ import com.parikshapro.library.ui.sections.students.filters.StudentFiltersModal
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.FilterIconBadgeWidget
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 /**
@@ -50,9 +57,12 @@ import timber.log.Timber
 @Composable
 fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntry) {
 
-    val context = LocalContext.current
     val configuration = LocalConfiguration.current
+//    val composeContext = LocalContext.current
 
+    val activity = LocalActivity.current
+//    val activity = remember(composeContext) { composeContext as? Activity }
+    val scope = rememberCoroutineScope()
     val result =
         entry.savedStateHandle.getLiveData<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
 //    LaunchedEffect(Unit) {
@@ -66,6 +76,17 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
 //            }
 //        }
 //    }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+
+        scope.launch {
+            viewModel.handleSignInResult(data)
+        }
+    }
+
 
     DisposableEffect(result) { // <- Tied to LiveData itself
         Timber.d("LabsPage rememberNavigationResult 1: ")
@@ -97,6 +118,27 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         uiState = viewModel.uiState,
         onLogout = {
             viewModel.logout()
+        },
+        onClickGoogleLogin = {
+            scope.launch {
+                try {
+                    // call the viewModel suspend function with the Activity context
+
+                    if(activity!=null){
+                        var done =viewModel.launchCredentialManager(activity)
+
+                        if(!done){
+                            launcher.launch(viewModel.getGoogleSignInIntent())
+                        }
+                    }
+
+
+//                    activity?.let { viewModel.onClickGoogleLogin(it) }
+                } catch (e: Exception) {
+                    // handle exceptions (show UI feedback if needed)
+                    Timber.e(e, "Error launching credential manager")
+                }
+            }
         },
         navigateToOffice = {
             viewModel.navigateToOfficeEdit()
@@ -131,6 +173,7 @@ fun LabsScreen(
 
     modifier: Modifier = Modifier,
     uiState: LabsUiState,
+    onClickGoogleLogin:() -> Unit = {},
     onLogout: () -> Unit = {},
     navigateToOffice: () -> Unit = {},
     navigateToShiftEdit: () -> Unit = {},
@@ -399,6 +442,18 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Login")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    onClickGoogleLogin()
+
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Google Login")
             }
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(

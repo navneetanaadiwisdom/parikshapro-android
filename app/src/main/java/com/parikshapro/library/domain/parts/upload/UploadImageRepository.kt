@@ -14,12 +14,14 @@ import kotlinx.coroutines.Dispatchers
 import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.collections.get
 
 
 /**
  * Created by Niraj on 17-07-2025
  */
+@Singleton
 class UploadImageRepository @Inject constructor(
 
     @ApplicationContext private val context: Context,

@@ -12,7 +12,28 @@
           "package_name": "com.parikshapro.library"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "149390075418-f27vldupa3us6u6941udivl29tdavlq9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.parikshapro.library",
+            "certificate_hash": "7b22e8e42e2e9ea4a1e91618d1ebb5aaabbab9ea"
+          }
+        },
+        {
+          "client_id": "149390075418-i2950rc9fkk4052ie1nibs577jikaju0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.parikshapro.library",
+            "certificate_hash": "1d0373b5614ba0c849bba04a760e5a6a4fe89a7e"
+          }
+        },
+        {
+          "client_id": "149390075418-l0r53juapb97a33gmv8sjdotr2cd3t29.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCobic2n_IL8uMtUHB3nTc8653erjHSYso"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "149390075418-l0r53juapb97a33gmv8sjdotr2cd3t29.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

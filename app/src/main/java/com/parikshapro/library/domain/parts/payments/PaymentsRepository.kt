@@ -21,11 +21,13 @@ import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
 import java.util.Calendar
 import javax.inject.Inject
+import javax.inject.Singleton
 
 
 /**
  * Created by Niraj on 14/07/2025
  */
+@Singleton
 class PaymentsRepository @Inject constructor(
     private val paymentsApi: PaymentsApi,
 

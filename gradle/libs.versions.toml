@@ -1,5 +1,5 @@
 [versions]
-agp = "8.7.3"
+agp = "8.11.1"
 composeStateEvents = "2.2.0"
 coreSplashscreen = "1.0.1"
 hiltAndroid = "2.55"
@@ -24,7 +24,10 @@ paging = "3.3.6"
 coil3 = "3.2.0"
 firebaseBom = "34.2.0"
 googleServicesPlugin = "4.4.3"
-
+credentials = "1.5.0"
+googleid = "1.1.1"
+#playservices_auth = "21.4.0"      # or latest
+#playservices_identity = "18.1.0"   # optional if you prefer identity artifact
 
 
 
@@ -73,6 +76,17 @@ coil3-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = 
 # firebase
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" } # No version needed if using BOM
+firebase-auth = { module = "com.google.firebase:firebase-auth" } # version comes from BoM
+
+# Play Services BOM (controls all com.google.android.gms versions)
+#play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playservices_auth" }
+#play-services-identity = { module = "com.google.android.gms:play-services-identity", version.ref = "playservices_identity" }
+
+# credentials
+androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+google-identity = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
+
 
 
 [plugins]

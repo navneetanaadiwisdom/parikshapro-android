@@ -1,6 +1,8 @@
 package com.parikshapro.library.ui.labs.root
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.media.MediaPlayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +13,8 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.providers.google.GoogleSignInLegacy
+import com.parikshapro.library.providers.google.GoogleSignInProvider
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,6 +44,8 @@ class LabsViewModel @Inject constructor(
     val authRepository: AuthRepository,
 
    var savedStateHandle: SavedStateHandle,
+    var googleSignInProvider: GoogleSignInProvider,
+    var googleSignInLegacy: GoogleSignInLegacy
 ) : ViewModel() {
 
     var isPlaying = false
@@ -65,10 +71,34 @@ class LabsViewModel @Inject constructor(
 //        }
     }
 
+
+    fun getGoogleSignInIntent() = googleSignInLegacy.getSignInIntent()
+
+    suspend fun handleSignInResult(data: Intent?) {
+        val idToken = googleSignInLegacy.handleSignInResult(data)
+        if (!idToken.isNullOrEmpty()) {
+            // send to server
+            Timber.d("Signed in!")
+//            uiState = uiState.copy(message = "Signed in!")
+        } else {
+            Timber.d("Google sign-in failed")
+//            uiState = uiState.copy(error = "Google sign-in failed")
+        }
+    }
+
+
+
     fun logout(){
         viewModelScope.launch {
             authRepository.logout()
         }
+
+    }
+
+    suspend fun launchCredentialManager(context : Activity): Boolean {
+//        viewModelScope.launch {
+         return   googleSignInProvider.launchCredentialManager(context)
+//        }
 
     }
 
@@ -142,6 +172,8 @@ class LabsViewModel @Inject constructor(
             inclusive = false
         )
     }
+
+
 
 
 }

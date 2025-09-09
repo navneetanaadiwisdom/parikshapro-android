@@ -23,7 +23,7 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.parikshapro.library"
-    compileSdk = 35
+    compileSdk = 36
 
 //    composeOptions {
 //        kotlinCompilerExtensionVersion = "1.5.15"
@@ -113,6 +113,8 @@ dependencies {
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.androidx.core.splashscreen)
 
+    implementation("com.google.android.gms:play-services-auth:21.4.0")
+    implementation("com.google.android.gms:play-services-identity:18.1.0")
     // adaptive
     implementation(libs.androidx.material3.adaptive.navigation.suite)
 
@@ -155,8 +157,23 @@ dependencies {
     implementation(libs.coil3.compose)
     implementation(libs.coil3.okhttp)
 
+    // firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.auth)
+
+    // Play Services Auth (resolves BeginSignInRequest crash)
+//    implementation(libs.play.services.auth)
+//    implementation(libs.play.services.identity)
+
+
+// Add Play Services BOM so all com.google.android.gms libs are aligned
+//    implementation(platform(libs.play.services.bom))
+    // credentials
+    implementation(libs.androidx.credentials)
+    // Android 13 and below.
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.google.identity)
 
 
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
