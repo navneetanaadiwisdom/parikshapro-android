@@ -11,6 +11,10 @@ import androidx.credentials.exceptions.ClearCredentialException
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.CreateCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -43,7 +47,7 @@ class GoogleSignInProvider @Inject constructor(
     // [END declare_credential_manager]
 
 
-    suspend fun launchCredentialManager(context: Activity) : Boolean {
+    suspend fun launchCredentialManager(context: Activity) : GoogleCredentialSignInResult {
         if (auth == null) {
             auth = Firebase.auth
         }
@@ -73,28 +77,49 @@ class GoogleSignInProvider @Inject constructor(
         // [END create_credential_manager_request]
 
         if (credentialManager == null) {
-            return false;
+            return GoogleCredentialSignInResult.Error("invalid credential");
         }
 //        appScope.launch {
         try {
             // Launch Credential Manager UI
-            val result = credentialManager?.getCredential(
+            val result = credentialManager!!.getCredential(
                 context = context,
                 request = request
             )
 
             // Extract credential from the result returned by Credential Manager
-            result?.credential?.let { handleSignIn(it) }
+            return handleSignIn(result.credential)
         } catch (e: GetCredentialException) {
+
             Timber.e("Couldn't retrieve user's credentials: ${e.localizedMessage}")
-            return false
+
+            when (e) {
+                is GetCredentialCancellationException -> {
+                    // ✅ User cancelled the sign-in flow
+
+                    return GoogleCredentialSignInResult.Cancelled;
+                }
+                is GetCredentialProviderConfigurationException -> {
+                    // Provider misconfigured
+                    Timber.e("Provider misconfigured")
+                }
+                is GetCredentialUnsupportedException -> {
+                    // API not supported
+                    Timber.e("API not supported")
+                }
+                else -> {
+                    // Some other error
+                    Timber.e("Some other error")
+
+                }
+            }
+            return GoogleCredentialSignInResult.Error(e.localizedMessage);
         }
 //        }
-        return true
 
     }
 
-    private fun handleSignIn(credential: Credential) {
+    private fun handleSignIn(credential: Credential) : GoogleCredentialSignInResult{
         // Check if credential is of type Google ID
         if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
             Timber.d("Create Google ID Token")
@@ -102,16 +127,26 @@ class GoogleSignInProvider @Inject constructor(
             val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
             Timber.d("IdToken:")
             Timber.d(googleIdTokenCredential.idToken)
+            if(googleIdTokenCredential.idToken.isNotBlank()){
+                return  GoogleCredentialSignInResult.Success(idToken = googleIdTokenCredential.idToken)
+            }
 
             // Sign in to Firebase with using the token
 //            firebaseAuthWithGoogle(googleIdTokenCredential.idToken)
         } else {
             Timber.w("Credential is not of type Google ID!")
+            return  GoogleCredentialSignInResult.Error(message = "Credential is not of type Google ID!")
+
         }
+        return  GoogleCredentialSignInResult.Error(message = "some")
+
+
     }
 
+
+
     // [START sign_out]
-    private suspend fun signOut() {
+     suspend fun signOut() {
         // Firebase sign out
 //        auth.signOut()
 
@@ -129,4 +164,10 @@ class GoogleSignInProvider @Inject constructor(
     // [END sign_out]
 
 
+}
+
+sealed class GoogleCredentialSignInResult {
+    data class Success(val idToken: String) : GoogleCredentialSignInResult()
+    object Cancelled : GoogleCredentialSignInResult()
+    data class Error(val message: String?) : GoogleCredentialSignInResult()
 }

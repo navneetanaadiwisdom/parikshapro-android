@@ -27,6 +27,10 @@ class DataStorePreferenceStorage @Inject constructor(
 
     /* ---------- write ops ---------- */
 
+    override suspend fun setSignInType(type: Int?) {
+        save(PreferenceKeys.SIGN_IN_TYPE, type)
+    }
+
     override suspend fun setAccessToken(accessToken: String?) {
         save(PreferenceKeys.ACCESS_TOKEN, accessToken)
     }
@@ -58,6 +62,7 @@ class DataStorePreferenceStorage @Inject constructor(
 
     /* ---------- read ops ---------- */
 
+    override val signInType: Flow<Int?> get() = flow(PreferenceKeys.SIGN_IN_TYPE)
     override val accessToken: Flow<String?> get() = flow(PreferenceKeys.ACCESS_TOKEN)
     override val tenantId: Flow<String?> get() = flow(PreferenceKeys.TENANT_ID)
 
@@ -83,6 +88,7 @@ class DataStorePreferenceStorage @Inject constructor(
         val USERNAME = stringPreferencesKey("USERNAME")
         val PASSWORD = stringPreferencesKey("PASSWORD")
         val OFFICE_ID = intPreferencesKey("OFFICE_ID1")
+        val SIGN_IN_TYPE = intPreferencesKey("SIGN_IN_TYPE")
     }
 
     companion object {

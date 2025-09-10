@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.providers.google.GoogleSignInLegacy
 import com.parikshapro.library.providers.google.GoogleSignInProvider
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -95,7 +96,7 @@ class LabsViewModel @Inject constructor(
 
     }
 
-    suspend fun launchCredentialManager(context : Activity): Boolean {
+    suspend fun launchCredentialManager(context : Activity): GoogleCredentialSignInResult {
 //        viewModelScope.launch {
          return   googleSignInProvider.launchCredentialManager(context)
 //        }

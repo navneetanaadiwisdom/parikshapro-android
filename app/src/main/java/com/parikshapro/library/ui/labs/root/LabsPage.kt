@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.providers.google.GoogleSignInProvider2
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
@@ -127,7 +128,7 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
                     if(activity!=null){
                         var done =viewModel.launchCredentialManager(activity)
 
-                        if(!done){
+                        if(done is GoogleCredentialSignInResult.Error){
                             launcher.launch(viewModel.getGoogleSignInIntent())
                         }
                     }

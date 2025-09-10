@@ -1,9 +1,11 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
+import androidx.browser.trusted.Token
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
+import com.parikshapro.library.data.remote.api.parts.auth.dto.UserGoogleLoginDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.base.handleApi
 import com.parikshapro.library.data.remote.base.handleApiForHeaders
@@ -36,6 +38,10 @@ class AuthApi @Inject constructor(
                 DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
             )
         ) { apiPoint.createTenant(TenantCreateDto(tenantId)) }
+    }
+
+    suspend fun googleLogin(idToken: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi{ apiPoint.googleLogin(UserGoogleLoginDto(idToken = idToken)) }
     }
 
     suspend fun login(username: String, password: String) = withContext(Dispatchers.IO) {

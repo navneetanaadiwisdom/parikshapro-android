@@ -10,6 +10,7 @@ import java.util.Date
  */
 interface PreferenceStorage {
 
+    suspend fun setSignInType(type: Int?)
     suspend fun setAccessToken(accessToken: String?)
     suspend fun setTenantId(tenantId: String?)
     suspend fun setUserId(userId: Int?)
@@ -18,6 +19,7 @@ interface PreferenceStorage {
     suspend fun setPassword(password: String?)
     suspend fun setDefaultOfficeId(officeId: Int?)
 
+    val signInType: Flow<Int?>
     val accessToken: Flow<String?>
     val userId: Flow<Int?>
     val userDetailId: Flow<Int?>

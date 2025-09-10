@@ -12,6 +12,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
@@ -27,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -76,6 +78,42 @@ class GoogleSignInLegacy  @Inject constructor(
             null
         }
     }
+
+
+
+    suspend fun silentSignIn(): String? = withContext(Dispatchers.IO) {
+        try {
+            // Fast path: last signed in account (no network)
+            val lastAccount: GoogleSignInAccount? = GoogleSignIn.getLastSignedInAccount(appContext)
+            if (lastAccount != null) {
+                Timber.d("Silent sign-in (fast) found account, idToken=${lastAccount.idToken}")
+                // If idToken is null here, you may need to call silentSignIn() to request fresh token.
+                if (!lastAccount.idToken.isNullOrEmpty()) return@withContext lastAccount.idToken
+            }
+
+            // Slow path: request silentSignIn task (may perform network)
+            val silentTask = googleSignInClient.silentSignIn()
+            val account = try {
+                silentTask.await() // suspends until completed or throws
+            } catch (e: Exception) {
+                Timber.w(e, "silentSignIn task failed")
+                null
+            }
+
+            if (account != null) {
+                Timber.d("Silent sign-in (slow) succeeded, idToken=${account.idToken}")
+                return@withContext account.idToken
+            }
+
+            // nothing available
+            Timber.d("Silent sign-in: no account/token available")
+            null
+        } catch (e: Exception) {
+            Timber.e(e, "silentSignIn exception")
+            null
+        }
+    }
+
 
     /**
      * Sign out the currently signed-in user.

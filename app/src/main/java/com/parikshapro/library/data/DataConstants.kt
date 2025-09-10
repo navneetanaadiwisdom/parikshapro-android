@@ -25,6 +25,11 @@ object DataConstants {
         const val HEADER_X_AUTH_TOKEN = "X-Auth-Token" //Token.X_AUTH_TOKEN
         const val HEADER_X_LIBRARY_TENANT = "X-Library-Tenant"// Token.X_LIBRARY_TENANT
 
+        const val SIGN_IN_TYPE_DEFAULT = 1
+        const val SIGN_IN_TYPE_GOOGLE_LEGACY = 2
+
+        const val SIGN_IN_TYPE_GOOGLE_CREDENTIAL = 3
+
     }
 
     object TokenType {

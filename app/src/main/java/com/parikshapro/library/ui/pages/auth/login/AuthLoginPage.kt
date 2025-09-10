@@ -1,5 +1,8 @@
 package com.parikshapro.library.ui.pages.auth.login
 
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -48,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -59,13 +63,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
+import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.ui.pages.auth.common.AuthTenantOverview
 import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
 import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.GoogleButtonWidget
 import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 
@@ -83,6 +90,17 @@ fun AuthLoginPage(
     Timber.d("AuthLoginPage onboarding: $onboarding")
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val activity = LocalActivity.current
+    val scope = rememberCoroutineScope()
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+
+        scope.launch {
+            viewModel.handleGoogleSignInResult(data)
+        }
+    }
 
 //    val imeVisible = rememberImeVisible()
 
@@ -119,6 +137,30 @@ fun AuthLoginPage(
             },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
+            },
+            onClickGoogleLogin = {
+                scope.launch {
+                    try {
+                        // call the viewModel suspend function with the Activity context
+
+                        if(activity!=null){
+                            var result =viewModel.launchCredentialManager(activity)
+
+                            if(result is GoogleCredentialSignInResult.Error){
+                                launcher.launch(viewModel.getGoogleSignInIntent())
+                            }else if(result is GoogleCredentialSignInResult.Success){
+                                viewModel.loginWithGoogleIdToken(result.idToken)
+                            }
+
+                        }
+
+
+//                    activity?.let { viewModel.onClickGoogleLogin(it) }
+                    } catch (e: Exception) {
+                        // handle exceptions (show UI feedback if needed)
+                        Timber.e(e, "Error launching credential manager")
+                    }
+                }
             }
         )
 
@@ -154,6 +196,7 @@ fun AuthLoginScreen(
     navigateBack: () -> Unit = {},
     onClickForgotPassword:() ->  Unit = {},
     onClickSubmit: () -> Unit = {},
+    onClickGoogleLogin: () -> Unit = {},
     onClickSignup: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
@@ -284,6 +327,18 @@ fun AuthLoginScreen(
                         )
 
                 }
+            }
+
+            item {
+
+                GoogleButtonWidget(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    onSubmit = {
+                        onClickGoogleLogin()
+                    }
+                )
+
+
             }
 
             item {

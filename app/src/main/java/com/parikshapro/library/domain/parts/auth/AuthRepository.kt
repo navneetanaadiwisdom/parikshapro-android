@@ -1,5 +1,7 @@
 package com.parikshapro.library.domain.parts.auth
 
+import android.app.Activity
+import android.content.Intent
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
@@ -8,7 +10,11 @@ import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.base.ApiResult
 
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
+import com.parikshapro.library.providers.google.GoogleSignInLegacy
+import com.parikshapro.library.providers.google.GoogleSignInProvider
 import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.types.users.AuthUserRM
 import kotlinx.coroutines.flow.first
 import timber.log.Timber
@@ -22,6 +28,9 @@ import javax.inject.Singleton
 class AuthRepository @Inject constructor(
     private val authApi: AuthApi,
     private val mPreferenceStorage: PreferenceStorage,
+
+    private var googleSignInProvider: GoogleSignInProvider,
+    private var googleSignInLegacy: GoogleSignInLegacy
 
     ) {
 
@@ -81,7 +90,9 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun login(username: String, password: String): DomainResult<AuthUserRM> {
+    suspend fun login(username: String,
+                      password: String,
+                      signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT): DomainResult<AuthUserRM> {
 
         val apiResult = authApi.login(
             username, password
@@ -94,6 +105,8 @@ class AuthRepository @Inject constructor(
             mPreferenceStorage.setUserDetailId(apiResult.data.userDetailId)
             mPreferenceStorage.setUsername(apiResult.data.username)
             mPreferenceStorage.setPassword(password)
+            mPreferenceStorage.setSignInType(signInType)
+
             var authToken =
                 apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
 
@@ -103,6 +116,28 @@ class AuthRepository @Inject constructor(
             }
             mUser = apiResult.data
             mSignupDto = null
+
+            return DomainResult.Success(apiResult.data)
+        } else if (apiResult is ApiResult.Exception) {
+            apiResult.throwable.printStackTrace()
+        } else if (apiResult is ApiResult.Message) {
+            return DomainResult.Failure(Throwable("${apiResult.message}"))
+        }
+
+        return DomainResult.Failure(Throwable("some"))
+
+    }
+
+    suspend fun googleLogin(idToken: String): DomainResult<AuthGoogleUserRM> {
+
+        val apiResult = authApi.googleLogin(
+            idToken
+        )
+        if (apiResult is ApiResult.Success) {
+            Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+
+//            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+
 
             return DomainResult.Success(apiResult.data)
         } else if (apiResult is ApiResult.Exception) {
@@ -310,6 +345,40 @@ class AuthRepository @Inject constructor(
 
     }
 
+    /* **************************************************************************************
+     *                                         google
+     */
+
+    fun getGoogleLegacySignInIntent() = googleSignInLegacy.getSignInIntent()
+
+
+    suspend fun handleGoogleLegacySignInResult(data: Intent?): String? {
+        val idToken = googleSignInLegacy.handleSignInResult(data)
+        if (!idToken.isNullOrEmpty()) {
+            // send to server
+            Timber.d("Signed in!")
+//            loginWithGoogleIdToken(
+//                idToken,
+//                signInType = DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY
+//            )
+            return idToken
+//            uiState = uiState.copy(message = "Signed in!")
+        } else {
+            Timber.d("Google sign-in failed")
+//            uiState = uiState.copy(error = "Google sign-in failed")
+
+        }
+
+        return null
+    }
+
+    suspend fun launchGoogleCredentialManager(context: Activity): GoogleCredentialSignInResult {
+//        viewModelScope.launch {
+        return googleSignInProvider.launchCredentialManager(context)
+//        }
+
+    }
+
 
     suspend fun hasAccount(
     ): Boolean {
@@ -326,6 +395,12 @@ class AuthRepository @Inject constructor(
     suspend fun logout(
     ): Boolean {
 //        box.removeAllObjects()
+        val signInType = mPreferenceStorage.signInType.first()
+        if(signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY){
+            googleSignInLegacy.signOut()
+        } else if(signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL){
+            googleSignInProvider.signOut()
+        }
         mPreferenceStorage.clearAll()
 //        App.instance?.storage?.clearPreferences()
 

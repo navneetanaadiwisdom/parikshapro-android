@@ -2,10 +2,12 @@ package com.parikshapro.library.data.remote.api.parts.auth
 
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
+import com.parikshapro.library.data.remote.api.parts.auth.dto.UserGoogleLoginDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.types.users.AuthUserRM
 import retrofit2.Response
 import retrofit2.http.Body
@@ -41,6 +43,12 @@ interface AuthApiPoint {
         @Field("username") username: String,
         @Field("password") password: String
     ): Response<AuthUserRM>
+
+    @OnlyTenant
+    @POST("users/google/login")
+    suspend fun googleLogin(
+        @Body() body: UserGoogleLoginDto
+    ): Response<AuthGoogleUserRM>
 
     /**
      * if (response.isSuccessful) {
