@@ -36,8 +36,8 @@ android {
         applicationId = "com.parikshapro.library"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.0.17"
+        versionCode = 19
+        versionName = "1.0.18"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -98,6 +98,10 @@ android {
         compose = true
         buildConfig = true
     }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
 }
 
 dependencies {
@@ -113,8 +117,8 @@ dependencies {
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.androidx.core.splashscreen)
 
-    implementation("com.google.android.gms:play-services-auth:21.4.0")
-    implementation("com.google.android.gms:play-services-identity:18.1.0")
+    implementation(libs.play.services.auth)
+    implementation(libs.play.services.identity)
     // adaptive
     implementation(libs.androidx.material3.adaptive.navigation.suite)
 

@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "149390075418-boe8l46vgo05am7vu7aqn80kv04k46fq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.parikshapro.library",
+            "certificate_hash": "c401f5a9dcdc1eb1ea65c6cb99d3d54144e4b84d"
+          }
+        },
+        {
           "client_id": "149390075418-f27vldupa3us6u6941udivl29tdavlq9.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
