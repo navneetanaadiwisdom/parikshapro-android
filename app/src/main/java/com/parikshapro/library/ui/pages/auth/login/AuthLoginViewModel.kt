@@ -211,6 +211,34 @@ class AuthLoginViewModel @Inject constructor(
      *                                         google
      */
 
+    fun loginWithGoogleIdToken(
+        idToken: String,
+        signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL
+    ) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val googleUser = googleLogin(idToken)
+            if (googleUser == null) {
+                uiState = uiState.copy(isInProgress = false)
+                return@launch
+            }
+            var isSubmitted =  login(username = googleUser.email, password = googleUser.email, signInType)
+            var subscriptionStats = loadSubscriptionStats()
+            uiState = uiState.copy(isInProgress = false)
+            if (isSubmitted) {
+
+                if (subscriptionStats?.isActive() == true) {
+
+//                    navigateToSignup()
+                    navigateToHome()
+                } else {
+                    navigateToSubscriptionPackages()
+                }
+
+            }
+        }
+    }
+
     fun getGoogleSignInIntent() = authRepository.getGoogleLegacySignInIntent()
 
 
@@ -241,17 +269,7 @@ class AuthLoginViewModel @Inject constructor(
     *                                               Domain
     */
 
-    fun loginWithGoogleIdToken(
-        idToken: String,
-        signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL
-    ) {
-        viewModelScope.launch {
-            val googleUser = googleLogin(idToken)
-            if (googleUser == null) return@launch
-            login(username = googleUser.email, password = googleUser.email, signInType)
 
-        }
-    }
 
     private suspend fun googleLogin(idToken: String): AuthGoogleUserRM? {
         var result = authRepository.googleLogin(idToken)

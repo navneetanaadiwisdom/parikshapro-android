@@ -121,7 +121,10 @@ class GoogleSignInLegacy  @Inject constructor(
     fun signOut() {
         appScope.launch(Dispatchers.IO) {
             try {
-                googleSignInClient.signOut().await()
+                googleSignInClient.signOut().await()      // clears last signed in account
+                googleSignInClient.revokeAccess().await() // removes granted consent; forces chooser
+
+//                googleSignInClient.signOut().await()
                 Timber.d("Signed out from Google")
             } catch (e: Exception) {
                 Timber.e(e, "Google sign out failed")

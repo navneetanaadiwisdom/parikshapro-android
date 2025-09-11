@@ -1,5 +1,8 @@
 package com.parikshapro.library.ui.pages.auth.signup
 
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.ui.pages.auth.common.AuthTenantOverview
 import com.parikshapro.library.ui.pages.auth.common.forms.AuthOtpVerifyFormState
 import com.parikshapro.library.ui.pages.auth.signup.form.AuthSignupFormState
@@ -61,6 +66,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 
@@ -79,6 +85,18 @@ fun AuthSignupPage(
     val snackbarHostState = remember { SnackbarHostState() }
 
 //    val imeVisible = rememberImeVisible()
+    val activity = LocalActivity.current
+
+    val scope = rememberCoroutineScope()
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+
+        scope.launch {
+            viewModel.handleGoogleSignInResult(data)
+        }
+    }
 
     LaunchedEffect(Unit) {
 //        viewModel.isOnboarding(onboarding)
@@ -113,6 +131,30 @@ fun AuthSignupPage(
             },
             onClickResendCode = {
                 viewModel.bResendCode()
+            },
+            onClickGoogleLogin = {
+                scope.launch {
+                    try {
+                        // call the viewModel suspend function with the Activity context
+
+                        if(activity!=null){
+                            var result =viewModel.launchCredentialManager(activity)
+
+                            if(result is GoogleCredentialSignInResult.Error){
+                                launcher.launch(viewModel.getGoogleSignInIntent())
+                            }else if(result is GoogleCredentialSignInResult.Success){
+                                viewModel.loginWithGoogleIdToken(result.idToken)
+                            }
+
+                        }
+
+
+//                    activity?.let { viewModel.onClickGoogleLogin(it) }
+                    } catch (e: Exception) {
+                        // handle exceptions (show UI feedback if needed)
+                        Timber.e(e, "Error launching credential manager")
+                    }
+                }
             },
             onSnackbar = {
                 viewModel.triggerEventSnackbar(it)
@@ -158,6 +200,8 @@ fun AuthSignupScreen(
     onClickCancelOtp: () -> Unit = {},
 
     onClickLogin: () -> Unit = {},
+
+    onClickGoogleLogin: () -> Unit = {},
     onClickResendCode:() ->  Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
@@ -224,6 +268,7 @@ fun AuthSignupScreen(
 
                 onClickSubmit = {onClickSubmitSignup()},
                 onClickLogin = {onClickLogin()},
+                onClickGoogleLogin = {onClickGoogleLogin()},
                 onSnackbar = {}
             )
         }

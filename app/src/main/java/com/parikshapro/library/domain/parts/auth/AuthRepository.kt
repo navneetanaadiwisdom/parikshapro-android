@@ -397,6 +397,7 @@ class AuthRepository @Inject constructor(
 //        box.removeAllObjects()
         val signInType = mPreferenceStorage.signInType.first()
         if(signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY){
+            Timber.d("#logout -- legacy")
             googleSignInLegacy.signOut()
         } else if(signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL){
             googleSignInProvider.signOut()

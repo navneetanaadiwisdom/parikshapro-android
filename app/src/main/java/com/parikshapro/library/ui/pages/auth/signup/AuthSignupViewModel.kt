@@ -1,17 +1,22 @@
 package com.parikshapro.library.ui.pages.auth.signup
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
@@ -235,9 +240,111 @@ class AuthSignupViewModel @Inject constructor(
     }
 
 
+
+    /* **************************************************************************************
+     *                                         google
+     */
+
+    fun loginWithGoogleIdToken(
+        idToken: String,
+        signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL
+    ) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val googleUser = googleLogin(idToken)
+            if (googleUser == null) {
+                uiState = uiState.copy(isInProgress = false)
+                return@launch
+            }
+            var isSubmitted =  login(username = googleUser.email, password = googleUser.email, signInType)
+//            var subscriptionStats = loadSubscriptionStats()
+            uiState = uiState.copy(isInProgress = false)
+            if (isSubmitted) {
+                navigateToHome()
+                /*if (subscriptionStats?.isActive() == true) {
+
+//                    navigateToSignup()
+                    navigateToHome()
+                } else {
+                    navigateToSubscriptionPackages()
+                }*/
+
+            }
+        }
+    }
+
+    fun getGoogleSignInIntent() = authRepository.getGoogleLegacySignInIntent()
+
+
+    suspend fun handleGoogleSignInResult(data: Intent?) {
+        val idToken = authRepository.handleGoogleLegacySignInResult(data)
+        if (!idToken.isNullOrEmpty()) {
+            // send to server
+            Timber.d("Signed in!")
+            loginWithGoogleIdToken(
+                idToken,
+                signInType = DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY
+            )
+//            uiState = uiState.copy(message = "Signed in!")
+        } else {
+            Timber.d("Google sign-in failed")
+//            uiState = uiState.copy(error = "Google sign-in failed")
+        }
+    }
+
+    suspend fun launchCredentialManager(context: Activity): GoogleCredentialSignInResult {
+//        viewModelScope.launch {
+        return authRepository.launchGoogleCredentialManager(context)
+//        }
+
+    }
+
     /* ******************************************************
     *                                               Domain
     */
+
+    private suspend fun googleLogin(idToken: String): AuthGoogleUserRM? {
+        var result = authRepository.googleLogin(idToken)
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+
+            return result.value;
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+    private suspend fun login(
+        username: String, password: String,
+        signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT
+    ): Boolean {
+        var result = authRepository.login(username, password, signInType)
+
+        if (result is DomainResult.Success) {
+            Timber.d("validateTenant: ${result.value}")
+
+            return true
+
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
+    }
 
     private suspend fun signup(dto: UserSignupDto): Boolean {
         var result = authRepository.signup(dto)

@@ -47,6 +47,7 @@ import com.parikshapro.library.ui.pages.auth.signup.form.AuthSignupFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.GoogleButtonWidget
 
 
 /**
@@ -65,6 +66,7 @@ fun AuthSignupSubScreen(
     onClickSubmit: () -> Unit = {},
 
     onClickLogin: () -> Unit = {},
+    onClickGoogleLogin: () -> Unit = {},
     onSnackbar: (message: String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
@@ -144,6 +146,18 @@ fun AuthSignupSubScreen(
                     )
 
             }
+        }
+
+        item {
+
+            GoogleButtonWidget(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                onSubmit = {
+                    onClickGoogleLogin()
+                }
+            )
+
+
         }
 
         item {
