@@ -570,3 +570,22 @@ true
 ]
 
 ```
+## share bill
+
+```
+
+*Js Hdhh* (_Payment Receipt_)
+
+Office: dsds
+Locker No: 5
+Valid From: Aug 1, 2025
+Valid To: Aug 31, 2025
+Payment Mode: CASH
+Payment Id: pp_cash_20bc7001-2b1d-4e92-a502-f5a2a4094c0b
+Payment Date: Aug 29, 2025
+Paid Amount: ₹90.00
+
+This is computer generated invoice hence signature is not required.
+
+
+```
