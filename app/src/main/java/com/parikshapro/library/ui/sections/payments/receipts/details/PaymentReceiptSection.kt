@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.sections.payments.receipts.details
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.parikshapro.library.types.allocations.PaymentHistoryRM
@@ -31,8 +33,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.DummyDataOffice
+import com.parikshapro.library.data.dummy.DummyDataPayment
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.data.dummy.DummyDataTenant
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.types.tenants.TenantRM
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.shared.photo.PhotoWidget
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.line.DottedLine
+import com.parikshapro.library.utils.orDash
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -41,184 +56,199 @@ import java.util.Locale
  */
 @Composable
 fun PaymentReceiptSection(
+    modifier: Modifier = Modifier,
     payment: PaymentHistoryRM,
-    customerName: String = "Js Hdhh",
-    modifier: Modifier = Modifier
+    tenant: TenantRM,
+    student: StudentRM,
+    office: OfficeRM?
+//    customerName: String = "Js Hdhh",
 ) {
-    val amountText = remember(payment.transactionAmount) {
-        NumberFormat.getCurrencyInstance(Locale("en", "IN"))
-            .format(payment.transactionAmount)
-    }
 
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(18.dp),
-        color = Color(0xFFF8F8FB)
-    ) {
 
-        Box(modifier = Modifier.fillMaxWidth()) {
-            // Watermark (faded large letter/logo)
-            Text(
-                text = "P",
-                fontSize = 120.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF6A39E6),
+
+
+
+        Column(modifier = Modifier.padding(24.dp)) {
+            // Header - logo + title centered
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Replace with your logo resource
+
+                PhotoWidget(
+                    size = 72.dp,
+                    localIcon = R.drawable.ic_round_apartment_24,
+                    name = tenant?.organizationName,
+                    photoPath = tenant?.logoPath
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = tenant.organizationName.orDash(),
+                    color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+                    style = TdResTextStyles.h3SemiBold
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Payment Receipt #",
+                    color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+                    style = TdResTextStyles.h5
+                )
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // dashed divider
+            DottedLine(
+                Modifier
+                    .fillMaxWidth()
+
+                    .padding(vertical = TdResDimens.dp6),
+                dash = 8f,
+                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // Details two-column
+
+            Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
+                // Watermark (faded large letter/logo)
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .alpha(0.12f),
+                    verticalArrangement = Arrangement.spacedBy(32.dp)
+                ) {
+                    PhotoWidget(
+                        size = 120.dp,
+                        localIcon = R.drawable.ic_round_apartment_24,
+                        name = tenant.organizationName,
+                        photoPath = tenant.logoPath
+                    )
+
+                    Text(
+                        text = tenant.organizationName.orDash(),
+                        color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+                        style = TdResTextStyles.h2SemiBold,
+                        modifier= Modifier.align(Alignment.CenterHorizontally)
+                    )
+
+                }
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    ReceiptRow(label = "Name", value = student.getFullName())
+                    ReceiptRow(label = "Email-ID", value = student.emailId.orDash())
+                    ReceiptRow(label = "Contact No", value = student.contact.orDash())
+                    if (office != null) {
+                        ReceiptRow(label = "Office", value = office.name.orDash())
+                    }
+                    if (payment.seatNumber != null) {
+                        ReceiptRow(label = "Seat No", value = payment.seatNumber.toString() ?: "-")
+                    }
+                    if (payment.shiftId != null) {
+                        ReceiptRow(label = "Shift", value = payment.shiftId)
+                    }
+                    if (payment.lockerNumber != null) {
+                        ReceiptRow(
+                            label = "Locker No",
+                            value = payment.lockerNumber.toString()
+                        )
+
+                    }
+
+                    ReceiptRow(label = "Valid From", value = payment.validFrom ?: "-")
+                    ReceiptRow(label = "Valid To", value = payment.validTo ?: "-")
+                    ReceiptRow(label = "Payment Mode", value = payment.paymentMode)
+                    ReceiptRow(label = "Payment Id", value = payment.transactionId)
+                    ReceiptRow(label = "Payment Date", value = payment.paymentDate)
+
+
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+            DottedLine(
+                Modifier
+                    .fillMaxWidth()
+
+                    .padding(vertical = TdResDimens.dp6),
+                dash = 8f,
+                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            // Paid amount box
+            Row(
                 modifier = Modifier
-                    .align(Alignment.Center)
-                    .alpha(0.06f),
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(
+                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
+                    )
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Paid Amount",
+                    modifier = Modifier
+                        .weight(1f),
+                    style = TdResTextStyles.h5SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Text(
+                    text = payment.amountFormatted, // small formatting tweak
+
+                    style = TdResTextStyles.h5SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.56f),
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // note footer
+            Text(
+                text = "This is computer generated invoice hence signature is not required.",
+                color = TdResColors.StateRed,
+                style = TdResTextStyles.caption,
+                modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
 
-            Column(modifier = Modifier.padding(28.dp)) {
-                // Header - logo + title centered
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    // Replace with your logo resource
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF6A39E6)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "P",
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 36.sp
-                        )
-                    }
+            Spacer(modifier = Modifier.height(8.dp))
 
-                    Spacer(modifier = Modifier.height(12.dp))
 
-                    Text(text = customerName, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(text = "Payment Receipt #", color = Color.Gray, fontSize = 13.sp)
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                // dashed divider
-                DottedLine(
-                    Modifier
-                        .fillMaxWidth()
-
-                        .padding(vertical = TdResDimens.dp6),
-                    dash = 8f,
-                    lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                // Details two-column
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        ReceiptRow(label = "Name", value = "Xgcfhb")
-                        ReceiptRow(label = "Email-ID", value = "bsnn@hdk.ci")
-                        ReceiptRow(label = "Contact No", value = "8292353893")
-                        ReceiptRow(label = "Office", value = "dsds")
-                        ReceiptRow(label = "Shift", value = payment.shiftId ?: "-")
-                        ReceiptRow(label = "Seat No", value = payment.seatNumber?.toString() ?: "-")
-                        ReceiptRow(label = "Valid From", value = payment.validFrom ?: "-")
-                        ReceiptRow(label = "Valid To", value = payment.validTo ?: "-")
-                        ReceiptRow(label = "Payment Mode", value = payment.paymentMode)
-                        ReceiptRow(label = "Payment Id", value = payment.transactionId)
-                        ReceiptRow(label = "Payment Date", value = payment.paymentDate)
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    // right side summary column (can be smaller)
-                    Column(
-                        modifier = Modifier
-                            .width(120.dp)
-                            .align(Alignment.Top)
-                    ) {
-                        // optionally add small items or QR etc
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-                DottedLine(
-                    Modifier
-                        .fillMaxWidth()
-
-                        .padding(vertical = TdResDimens.dp6),
-                    dash = 8f,
-                    lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                // Paid amount box
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFFF2F6F4))
-                            .padding(14.dp)
-                    ) {
-                        Text(
-                            text = "Paid Amount",
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF333333)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Text(
-                        text = amountText.replace("₹", "RS. "), // small formatting tweak
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1B8F3E),
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // note footer
-                Text(
-                    text = "This is computer generated invoice hence signature is not required.",
-                    color = Color(0xFFD33B3B),
-                    fontSize = 12.sp,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-        }
     }
-
 }
 
 
 @Composable
 private fun ReceiptRow(label: String, value: String, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.padding(vertical = 6.dp)) {
+    Row(
+        modifier = modifier
+            .padding(vertical = 8.dp)
+//            .background(color = MaterialTheme.colorScheme.secondary)
+    ) {
         Text(
             text = label,
-            fontSize = 12.sp,
-            color = Color(0xFF666666),
-            modifier = Modifier.width(110.dp),
-            fontWeight = FontWeight.Medium
+            color = MaterialTheme.colorScheme.onSurface,
+
+            modifier = Modifier.width(152.dp),
+            style = TdResTextStyles.h5SemiBold,
         )
         Text(
             text = value,
-            fontSize = 13.sp,
-            color = Color(0xFF222222),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = TdResTextStyles.h5,
             modifier = Modifier.weight(1f)
         )
     }
@@ -228,27 +258,14 @@ private fun ReceiptRow(label: String, value: String, modifier: Modifier = Modifi
 @Preview(showBackground = true, widthDp = 800, heightDp = 1100)
 @Composable
 fun PaymentReceiptPreview() {
-    val sample = PaymentHistoryRM(
-        id = 1,
-        officeId = 10,
-        shiftId = "dsdse, tyte",
-        seatNumber = 1,
-        lockerNumber = null,
-        studentId = 100,
-        paymentId = 200,
-        allocationDate = "2025-08-01",
-        transactionId = "pp_cash_b7dac487-ad53-4195-b87a-d33768e0d3fa",
-        transactionAmount = 800.0,
-        paymentMode = "CASH",
-        paymentDate = "Aug 25, 2025",
-        validTo = "Aug 26, 2025",
-        validFrom = "Aug 3, 2025",
-        createdDate = null,
-        updatedDate = null,
-        paymentType = "ONE_TIME"
-    )
+    val sample = DummyDataPayment.PAYMENT_HISTORY
 
-    MaterialTheme {
-        PaymentReceiptSection(payment = sample)
+    ParikshaProLibraryTheme {
+        PaymentReceiptSection(
+            payment = sample,
+            tenant = DummyDataTenant.TENANT,
+            office = DummyDataOffice.OFFICE,
+            student = DummyDataStudent.STUDENT
+        )
     }
 }

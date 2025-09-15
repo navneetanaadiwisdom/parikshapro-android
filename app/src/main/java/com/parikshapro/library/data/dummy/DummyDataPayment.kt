@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.dummy
 
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.payments.PaymentRM
@@ -151,6 +152,26 @@ object DummyDataPayment {
         exam = "BA",
         educationalQualification = "Baceg",
         relation = "f"
+    )
+
+    val PAYMENT_HISTORY = PaymentHistoryRM(
+        id = 1,
+        officeId = 10,
+        shiftId = "dsdse, tyte",
+        seatNumber = 1,
+        lockerNumber = null,
+        studentId = 100,
+        paymentId = 200,
+        allocationDate = "2025-08-01",
+        transactionId = "pp_cash_b7dac487-ad53-4195-b87a-d33768e0d3fa",
+        transactionAmount = 800.0,
+        paymentMode = "CASH",
+        paymentDate = "Aug 25, 2025",
+        validTo = "Aug 26, 2025",
+        validFrom = "Aug 3, 2025",
+        createdDate = null,
+        updatedDate = null,
+        paymentType = "ONE_TIME"
     )
 
 }

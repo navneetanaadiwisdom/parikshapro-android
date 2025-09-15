@@ -11,6 +11,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.parikshapro.library.ui.labs.labsGraph
 import com.parikshapro.library.BuildConfig
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.MultiNavigationStates
@@ -33,6 +34,7 @@ import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
 import com.parikshapro.library.ui.pages.payments.pendings.locker.StudentsLockerPendingPaymentsPage
 import com.parikshapro.library.ui.pages.payments.pendings.monthly.StudentsPendingPaymentsPage
+import com.parikshapro.library.ui.pages.payments.receipt.PaymentReceiptPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
@@ -40,6 +42,7 @@ import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
 import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
 import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
+import com.parikshapro.library.utils.getParcelableSafe
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import timber.log.Timber
@@ -73,6 +76,8 @@ sealed class NavDirectionsApp(val route: String) {
     object LockerAllocationEdit : NavDirectionsApp("locker_allocation_edit/")
     object Lockers : NavDirectionsApp(UiConstants.DashboardRoutes.LOCKERS)
     object SubscriptionPackages : NavDirectionsApp("subscription_packages/")
+    object PaymentReceipt : NavDirectionsApp("payment_receipt/")
+
 }
 
 
@@ -201,7 +206,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
                     nullable = true
                     defaultValue = null
                 },
-                        navArgument("paymentType") {
+                navArgument("paymentType") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -317,9 +322,25 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Lockers.route) { LockersPage(it, hiltViewModel(it)) }
 
-        composable(NavDirectionsApp.SubscriptionPackages.route) { SubscriptionPackagesPage( hiltViewModel(it)) }
+        composable(NavDirectionsApp.SubscriptionPackages.route) {
+            SubscriptionPackagesPage(
+                hiltViewModel(it)
+            )
+        }
 
-
+        composable(
+            route = NavDirectionsApp.PaymentReceipt.route,
+            arguments = listOf(
+                navArgument("payment") {
+                    type = NavType.ParcelableType(PaymentHistoryRM::class.java)
+                }
+            )
+        ) {
+            val payment = it.arguments?.getParcelableSafe<PaymentHistoryRM>("payment")
+            if (payment != null) {
+                PaymentReceiptPage(it, hiltViewModel(it))
+            }
+        }
     }
 }
 

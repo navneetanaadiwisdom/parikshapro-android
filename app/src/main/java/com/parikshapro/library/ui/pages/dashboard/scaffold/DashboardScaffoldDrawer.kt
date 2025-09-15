@@ -109,7 +109,8 @@ fun DashboardScaffoldDrawer(
                     PhotoWidget(
                         size = 64.dp,
                         localIcon = R.drawable.ic_round_apartment_24,
-                        name = tenant?.organizationName
+                        name = tenant?.organizationName,
+                        photoPath = tenant?.logoPath
                     )
                     /*StudentAvatarWidget(
                         size = 64.dp,
