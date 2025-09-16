@@ -36,8 +36,10 @@ class PaymentsRepository @Inject constructor(
 ) {
 
     private val lastByStudentCache = mutableMapOf<Int, PaymentRM>()
+    private val historyByStudentCache = mutableMapOf<Int, List<PaymentHistoryRM>>()
     fun clearAll() {
         lastByStudentCache.clear()
+        historyByStudentCache.clear()
     }
 
     suspend fun create(createDto: PaymentEditDto): DomainResult<PaymentRM> {
@@ -138,13 +140,38 @@ class PaymentsRepository @Inject constructor(
             }
         ).flow
     }
+    suspend fun getHistoryById(studentId: Int, paymentHistoryId: Int): DomainResult<PaymentHistoryRM> {
+        var history = historyByStudentCache[studentId]?.firstOrNull{
+            it.id == paymentHistoryId
+        }
+        if(history!=null){
+            return  DomainResult.Success( history)
+        }
 
+        var result = getHistory(studentId)
+
+        if(result is DomainResult.Success){
+           history = result.value.firstOrNull{
+                it.id == paymentHistoryId
+            }
+            if(history!=null){
+                return  DomainResult.Success( history)
+            }
+        }else {
+            return DomainResult.Failure((result as DomainResult.Failure).throwable);
+        }
+
+
+
+        return DomainResult.Failure(Throwable("some"))
+    }
 
     suspend fun getHistory(studentId: Int): DomainResult<List<PaymentHistoryRM>> {
         val apiResult = allocationApi.getHistory(studentId)
 
         when (apiResult) {
             is ApiResult.Success -> {
+                historyByStudentCache.put(studentId, apiResult.data)
                 return DomainResult.Success(apiResult.data)
             }
 

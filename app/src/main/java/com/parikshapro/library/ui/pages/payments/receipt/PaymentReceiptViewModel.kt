@@ -45,6 +45,7 @@ data class PaymentReceiptUiState(
     val officeId: Int? = null,
     val office: OfficeRM? = null,
 
+    val paymentHistoryId: Int? =null,
     val payment: PaymentHistoryRM? = null,
     val tenant: TenantRM? = null,
     val student: StudentRM? = null,
@@ -62,27 +63,36 @@ class PaymentReceiptViewModel @Inject constructor(
     val studentsRepository: StudentsRepository,
     val officesRepository: OfficesRepository,
     val tenantsRepository: TenantsRepository,
+    val paymentsRepository: PaymentsRepository,
     val sharedRepository: SharedRepository,
 ) : ViewModel() {
 
-    private val paymentArg: PaymentHistoryRM? = savedStateHandle.get<PaymentHistoryRM>("payment")
+//    private val paymentArg: PaymentHistoryRM? = savedStateHandle.get<PaymentHistoryRM>("payment")
 
     var uiState by mutableStateOf(
         PaymentReceiptUiState(
-            payment = paymentArg,
-            studentId = paymentArg?.studentId,
-            officeId =  paymentArg?.officeId
+            paymentHistoryId = savedStateHandle.getNonBlankOrNullString(
+                "paymentHistoryId"
+            )?.toIntOrNull(),
+            studentId = savedStateHandle.getNonBlankOrNullString(
+                "studentId"
+            )?.toIntOrNull(),
+//            payment = paymentArg,
+//            studentId = paymentArg?.studentId,
+//            officeId =  paymentArg?.officeId
         )
     )
         private set
 
     fun loadStates() {
 
+        Timber.d("PaymentReceiptViewModel: ${uiState.studentId} ${uiState.paymentHistoryId}")
             viewModelScope.launch {
 //                val paymentType = paymentFormState.value.paymentType
                 uiState = uiState.copy(isLoading = true,
                     tenantId = sharedRepository.getTenantId(),
                     )
+                loadPaymentHistory()
                 loadOffice()
                 loadStudent()
                 loadTenant()
@@ -116,7 +126,7 @@ class PaymentReceiptViewModel @Inject constructor(
         )
 
         if (result is DomainResult.Success) {
-            Timber.d("loadSeatAllocation: ${result.value}")
+            Timber.d("loadOffice: ${result.value}")
             uiState = uiState.copy(
                 office = result.value
             )
@@ -130,6 +140,31 @@ class PaymentReceiptViewModel @Inject constructor(
             }
         }
     }
+
+    private suspend fun loadPaymentHistory() {
+        if (uiState.paymentHistoryId == null || uiState.studentId==null) return;
+        var result = paymentsRepository.getHistoryById(
+            uiState.studentId!!,
+            uiState.paymentHistoryId!!
+        )
+
+        if (result is DomainResult.Success) {
+            Timber.d("loadPaymentHistory: ${result.value}")
+            uiState = uiState.copy(
+                payment = result.value,
+                officeId = result.value.officeId
+            )
+//            bindForm(student = result.value)
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+    }
+
     private suspend fun loadStudent() {
         if (uiState.studentId == null) return;
         var result = studentsRepository.byId(
@@ -138,7 +173,7 @@ class PaymentReceiptViewModel @Inject constructor(
         )
 
         if (result is DomainResult.Success) {
-            Timber.d("loadSeatAllocation: ${result.value}")
+            Timber.d("loadStudent: ${result.value}")
             uiState = uiState.copy(
                 student = result.value
             )

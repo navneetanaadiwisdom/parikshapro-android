@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.sections.payments.parts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.domain.parts.payments.states.rememberLastPaymentByStudentId
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -43,7 +45,7 @@ fun StudentLastPaymentCard(
     studentId: Int?,
     paymentType: String? = null,
     initialPayment: PaymentRM? = null,
-    onClickPaymentHistoryAll: () -> Unit = {}
+    onClickPaymentHistoryAll: () -> Unit = {},
 ) {
 
     var payment by rememberLastPaymentByStudentId(

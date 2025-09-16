@@ -68,7 +68,7 @@ fun PaymentReceiptSection(
 
 
 
-        Column(modifier = Modifier.padding(24.dp)) {
+        Column(modifier = modifier.padding(24.dp)) {
             // Header - logo + title centered
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -86,7 +86,7 @@ fun PaymentReceiptSection(
 
                 Text(
                     text = tenant.organizationName.orDash(),
-                    color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(0.9f),
                     style = TdResTextStyles.h3SemiBold
                 )
 

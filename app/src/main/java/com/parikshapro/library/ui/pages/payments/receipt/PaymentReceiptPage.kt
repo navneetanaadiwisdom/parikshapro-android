@@ -1,6 +1,9 @@
 package com.parikshapro.library.ui.pages.payments.receipt
 
+import android.os.Environment
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,8 +32,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,8 +55,10 @@ import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditUiState
 import com.parikshapro.library.ui.sections.payments.receipts.details.PaymentReceiptSection
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.utilities.pdf.createPdfAndSaveToDownloads
 import com.parikshapro.library.ui.utilities.pdf.createPdfFromComposable
 import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.File
 
@@ -69,6 +76,11 @@ fun PaymentReceiptPage(
 
     val context = LocalContext.current
 
+    val activity = (LocalActivity.current)
+    val coroutineScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        viewModel.loadStates()
+    }
 
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
@@ -101,35 +113,98 @@ fun PaymentReceiptPage(
                 val tenant = viewModel.uiState.tenant
 
                 val student = viewModel.uiState.student
-                if (payment == null || tenant == null || student==null) {
+                Timber.d("onClickDownload: 1")
+
+                if (payment == null || tenant == null || student == null || activity == null) {
                     return@PaymentReceiptScreen
                 }
-                val file = File(context.getExternalFilesDir(null), "${payment.studentId}.pdf")
 
-                createPdfFromComposable(
+                Timber.d("onClickDownload: 2")
+                /*val downloads =
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+*/
+                val fileName = "${
+                    student.getFullName().replace(" ", "-")
+                }_${payment.entryDateDisplay.replace(" ", "-")}.pdf"
+
+
+                /* val file = File(
+                     downloads,
+                     fileName
+                 )*/
+
+
+//                val file = File(context.getExternalFilesDir(null), "${payment.studentId}.pdf")
+
+                coroutineScope.launch {
+                    try {
+                        val path = createPdfAndSaveToDownloads(
+                            activity = activity,
+                            widthPx = 800, // convert dp to px if you prefer
+
+                            composable = {
+//                                Surface(
+//                                    modifier = Modifier
+////                                            .width(800.dp)
+//                                        .fillMaxWidth(),
+//                                    color = MaterialTheme.colorScheme.surface
+//                                ) {
+//                                Box(modifier = Modifier.fillMaxWidth().background(color = ),) {
+                                    PaymentReceiptSection(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        payment = payment,
+                                        tenant = tenant,
+                                        office = viewModel.uiState.office,
+                                        student = student
+
+                                    )
+//                                }
+
+//                                }
+
+                            },
+                            fileName = fileName,
+                            forceLightTheme = true
+                        )
+                        if (path != null) {
+//                            Timber.d("PDF created at: ${file.absolutePath}")
+                            Toast.makeText(context, "PDF saved: $path", Toast.LENGTH_LONG)
+                                .show()
+
+                        }
+                    } catch (e: Exception) {
+                        Timber.e(e, "Failed to generate PDF")
+                        Toast.makeText(context, "Failed to generate PDF", Toast.LENGTH_LONG).show()
+                    }
+                }
+                /*createPdfFromComposable(
                     context,
                     {
-                        // your Composable content here
-                        Surface(
-                            modifier = Modifier.width(800.dp)
-                                .fillMaxWidth()
-                                .padding(18.dp),
-                            color = MaterialTheme.colorScheme.surface
+                        ParikshaProLibraryTheme(
+                            darkTheme = false
                         ) {
-                            Column {
-                                PaymentReceiptSection(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    payment = payment,
-                                    tenant = tenant,
-                                    office = viewModel.uiState.office,
-                                    student = student
+                            // your Composable content here
+                            Surface(
+                                modifier = Modifier.width(800.dp)
+                                    .fillMaxWidth()
+                                    .padding(18.dp),
+                                color = MaterialTheme.colorScheme.surface
+                            ) {
+                                Column {
+                                    PaymentReceiptSection(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        payment = payment,
+                                        tenant = tenant,
+                                        office = viewModel.uiState.office,
+                                        student = student
 
-                                )
+                                    )
+                                }
                             }
                         }
                     },
                     file
-                )
+                )*/
             }
 
             /*onPaymentTypeChanged = {
@@ -205,6 +280,7 @@ fun PaymentReceiptScreen(
                             .padding(all = 0.dp),
 
                         onClick = {
+                            onClickDownload()
 
 
 //                            onEdit?.invoke()

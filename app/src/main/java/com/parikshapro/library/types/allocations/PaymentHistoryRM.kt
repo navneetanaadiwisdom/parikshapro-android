@@ -57,6 +57,8 @@ data class PaymentHistoryRM(
 
     val entryDateDisplay: String
         get() = createdDate.toDateOrNull()?.let { displayFormat.format(it) } ?: "-"
+    val entryDateDisplayFull: String
+        get() = createdDate.toDateOrNull()?.let { fullFormat.format(it) } ?: "-"
 
     val paidOnDisplay: String
         get() = paymentDate.toDateOrNull()?.let { displayFormat.format(it) } ?: "-"

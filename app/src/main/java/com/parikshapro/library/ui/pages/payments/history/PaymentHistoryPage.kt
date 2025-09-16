@@ -50,6 +50,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataAllocation
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.ui.pages.payments.history.parts.PaymentHistoryItemCard
@@ -104,6 +105,9 @@ fun PaymentHistoryPage(
             navigateBack = {
                 viewModel.navigateBack()
             },
+            onClickItem = {
+                viewModel.navigateToReceipt(it)
+            }
 
 
             )
@@ -134,7 +138,7 @@ fun PaymentHistoryScreen(
     uiState: PaymentHistoryUiState,
     navigateBack: () -> Unit = {},
     onEdit: () -> Unit = {},
-    onSeatAllocation: () -> Unit = {}
+    onClickItem: (PaymentHistoryRM) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     val student by rememberStudentById(uiState.studentId)
@@ -217,7 +221,11 @@ fun PaymentHistoryScreen(
 
                 val entity = uiState.allocations[index];
                 PaymentHistoryItemCard(
-                    entity
+                    entity,
+                    onClick = {
+                        onClickItem?.invoke(entity)
+
+                    }
                 )
             }
         }

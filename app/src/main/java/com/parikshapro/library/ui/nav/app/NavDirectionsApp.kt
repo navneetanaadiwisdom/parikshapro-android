@@ -329,17 +329,35 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         }
 
         composable(
-            route = NavDirectionsApp.PaymentReceipt.route,
+            route = "${NavDirectionsApp.PaymentReceipt.route}{studentId}/{paymentHistoryId}",
             arguments = listOf(
-                navArgument("payment") {
-                    type = NavType.ParcelableType(PaymentHistoryRM::class.java)
+
+                navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                        navArgument("paymentHistoryId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 }
+                /*navArgument("payment") {
+                    type = NavType.ParcelableType(PaymentHistoryRM::class.java)
+                }*/
             )
         ) {
-            val payment = it.arguments?.getParcelableSafe<PaymentHistoryRM>("payment")
-            if (payment != null) {
+
+            var studentId = it.arguments?.getString("studentId")
+            studentId = if (studentId?.isNotBlank() == true) studentId else null;
+
+            var paymentHistoryId = it.arguments?.getString("paymentHistoryId")
+            paymentHistoryId = if (paymentHistoryId?.isNotBlank() == true) paymentHistoryId else null;
+
+//            val payment = it.arguments?.getParcelableSafe<PaymentHistoryRM>("payment")
+//            if (payment != null) {
                 PaymentReceiptPage(it, hiltViewModel(it))
-            }
+//            }
         }
     }
 }

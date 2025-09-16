@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.payments.history.parts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,16 +34,22 @@ import com.parikshapro.library.utils.orDash
  * Created by Niraj on 24-08-2025
  */
 @Composable
-fun PaymentHistoryItemCard(allocation: PaymentHistoryRM) {
+fun PaymentHistoryItemCard(allocation: PaymentHistoryRM,
+                           onClick: () -> Unit = {}) {
 
     Box(
-    modifier = Modifier
-    .fillMaxWidth()
-    .clip(RoundedCornerShape(TdResDimens.dp20))
-    .background(
-    color = MaterialTheme.colorScheme.surface
-    ) // Round top corners
-    .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(TdResDimens.dp20))
+            .background(
+                color = MaterialTheme.colorScheme.surface
+            ) // Round top corners
+            .clickable {
+                onClick()
+
+            }
+
+            .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
     ) {
@@ -51,11 +58,11 @@ fun PaymentHistoryItemCard(allocation: PaymentHistoryRM) {
 
                 Column {
 
-                        Text(
-                            text = allocation?.rangeDisplay ?: "",
-                            style = TdResTextStyles.h4Medium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                    Text(
+                        text = allocation?.rangeDisplay ?: "",
+                        style = TdResTextStyles.h4Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
 
 
                 }
