@@ -53,7 +53,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun DocumentPickerWidget(
     modifier: Modifier = Modifier,
     imageUrl: String? = null,
-//    uploadLabel: String = ""
+    uploadLabel: String = "Upload Document",
     imageUri: Uri? = null,
 //                          size: Dp = 56.dp,
     contentScale: ContentScale = ContentScale.Fit,
@@ -165,7 +165,7 @@ fun DocumentPickerWidget(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    "Upload Document",
+                    uploadLabel,
                     modifier = Modifier
                         .clip(RoundedCornerShape(TdResDimens.dp12))
 

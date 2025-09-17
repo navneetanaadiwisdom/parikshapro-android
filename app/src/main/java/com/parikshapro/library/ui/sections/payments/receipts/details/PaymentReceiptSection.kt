@@ -48,6 +48,7 @@ import com.parikshapro.library.ui.shared.photo.PhotoWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.line.DottedLine
 import com.parikshapro.library.utils.orDash
+import timber.log.Timber
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -65,166 +66,178 @@ fun PaymentReceiptSection(
 ) {
 
 
+    Column(modifier = modifier.padding(24.dp)) {
+        // Header - logo + title centered
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            // Replace with your logo resource
 
+            PhotoWidget(
+                size = 72.dp,
+                heightIn = 72.dp,
+                widthIn = 134.dp,
+                contentScale = ContentScale.Fit,
+                localIcon = R.drawable.ic_round_apartment_24,
+                name = tenant?.organizationName,
+                photoPath = tenant?.logoPath
+            )
+            Spacer(modifier = Modifier.height(12.dp))
 
+            Text(
+                text = tenant.organizationName.orDash(),
+                color = MaterialTheme.colorScheme.onSurface.copy(0.9f),
+                style = TdResTextStyles.h3SemiBold
+            )
 
-        Column(modifier = modifier.padding(24.dp)) {
-            // Header - logo + title centered
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Payment Receipt #",
+                color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+                style = TdResTextStyles.h5
+            )
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        // dashed divider
+        DottedLine(
+            Modifier
+                .fillMaxWidth()
+
+                .padding(vertical = TdResDimens.dp6),
+            dash = 8f,
+            lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+        )
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        // Details two-column
+
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .wrapContentHeight()) {
+            // Watermark (faded large letter/logo)
+
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .alpha(0.12f),
+                verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
-                // Replace with your logo resource
-
                 PhotoWidget(
-                    size = 72.dp,
+                    size = 120.dp,
+                    heightIn = 120.dp,
+                    widthIn = 224.dp,
+                    contentScale = ContentScale.Fit,
                     localIcon = R.drawable.ic_round_apartment_24,
-                    name = tenant?.organizationName,
-                    photoPath = tenant?.logoPath
+                    name = tenant.organizationName,
+                    photoPath = tenant.logoPath
                 )
-                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = tenant.organizationName.orDash(),
-                    color = MaterialTheme.colorScheme.onSurface.copy(0.9f),
-                    style = TdResTextStyles.h3SemiBold
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Payment Receipt #",
                     color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
-                    style = TdResTextStyles.h5
+                    style = TdResTextStyles.h2SemiBold,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
+
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ReceiptRow(label = "Name", value = student.getFullName())
+                ReceiptRow(label = "Email-ID", value = student.emailId.orDash())
+                ReceiptRow(label = "Contact No", value = student.contact.orDash())
+                if (office != null) {
+                    ReceiptRow(label = "Office", value = office.name.orDash())
+                }
+                if (payment.seatNumber != null) {
+                    ReceiptRow(label = "Seat No", value = payment.seatNumber.toString() ?: "-")
+                }
+                if (payment.shiftId != null && office != null) {
+                    val shiftIds = payment.getShiftIds()
+                    Timber.d("payment.shiftId : ${payment.shiftId} ${shiftIds} ${office.shifts}")
+                    Timber.d("payment shift filter : ${office.shifts?.filter { shiftIds.contains(it.id) }?.map { it.getTimeRange() }}")
 
-            // dashed divider
-            DottedLine(
-                Modifier
-                    .fillMaxWidth()
-
-                    .padding(vertical = TdResDimens.dp6),
-                dash = 8f,
-                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // Details two-column
-
-            Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
-                // Watermark (faded large letter/logo)
-
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .alpha(0.12f),
-                    verticalArrangement = Arrangement.spacedBy(32.dp)
-                ) {
-                    PhotoWidget(
-                        size = 120.dp,
-                        localIcon = R.drawable.ic_round_apartment_24,
-                        name = tenant.organizationName,
-                        photoPath = tenant.logoPath
+                    ReceiptRow(label = "Shift",
+                        value = office.shifts?.filter { shiftIds.contains(it.id) }
+                            ?.joinToString(", ") { it.getTimeRange() } ?: ""
                     )
-
-                    Text(
-                        text = tenant.organizationName.orDash(),
-                        color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
-                        style = TdResTextStyles.h2SemiBold,
-                        modifier= Modifier.align(Alignment.CenterHorizontally)
+                }
+                if (payment.lockerNumber != null) {
+                    ReceiptRow(
+                        label = "Locker No",
+                        value = payment.lockerNumber.toString()
                     )
 
                 }
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    ReceiptRow(label = "Name", value = student.getFullName())
-                    ReceiptRow(label = "Email-ID", value = student.emailId.orDash())
-                    ReceiptRow(label = "Contact No", value = student.contact.orDash())
-                    if (office != null) {
-                        ReceiptRow(label = "Office", value = office.name.orDash())
-                    }
-                    if (payment.seatNumber != null) {
-                        ReceiptRow(label = "Seat No", value = payment.seatNumber.toString() ?: "-")
-                    }
-                    if (payment.shiftId != null) {
-                        ReceiptRow(label = "Shift", value = payment.shiftId)
-                    }
-                    if (payment.lockerNumber != null) {
-                        ReceiptRow(
-                            label = "Locker No",
-                            value = payment.lockerNumber.toString()
-                        )
-
-                    }
-
-                    ReceiptRow(label = "Valid From", value = payment.validFrom ?: "-")
-                    ReceiptRow(label = "Valid To", value = payment.validTo ?: "-")
-                    ReceiptRow(label = "Payment Mode", value = payment.paymentMode)
-                    ReceiptRow(label = "Payment Id", value = payment.transactionId)
-                    ReceiptRow(label = "Payment Date", value = payment.paymentDate)
+                ReceiptRow(label = "Valid From", value = payment.validFrom ?: "-")
+                ReceiptRow(label = "Valid To", value = payment.validTo ?: "-")
+                ReceiptRow(label = "Payment Mode", value = payment.paymentMode)
+                ReceiptRow(label = "Payment Id", value = payment.transactionId)
+                ReceiptRow(label = "Payment Date", value = payment.paymentDate)
 
 
-                }
             }
+        }
 
-            Spacer(modifier = Modifier.height(18.dp))
-            DottedLine(
-                Modifier
-                    .fillMaxWidth()
+        Spacer(modifier = Modifier.height(18.dp))
+        DottedLine(
+            Modifier
+                .fillMaxWidth()
 
-                    .padding(vertical = TdResDimens.dp6),
-                dash = 8f,
-                lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
-            )
+                .padding(vertical = TdResDimens.dp6),
+            dash = 8f,
+            lineColor = MaterialTheme.colorScheme.onSurface.copy(0.4f)
+        )
 
-            Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
-            // Paid amount box
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
-                    )
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Paid Amount",
-                    modifier = Modifier
-                        .weight(1f),
-                    style = TdResTextStyles.h5SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+        // Paid amount box
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)
                 )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Text(
-                    text = payment.amountFormatted, // small formatting tweak
-
-                    style = TdResTextStyles.h5SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.56f),
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // note footer
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = "This is computer generated invoice hence signature is not required.",
-                color = TdResColors.StateRed,
-                style = TdResTextStyles.caption,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
+                text = "Paid Amount",
+                modifier = Modifier
+                    .weight(1f),
+                style = TdResTextStyles.h5SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Text(
+                text = payment.amountFormatted, // small formatting tweak
+
+                style = TdResTextStyles.h5SemiBold,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.56f),
+                modifier = Modifier.align(Alignment.CenterVertically)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // note footer
+        Text(
+            text = "This is computer generated invoice hence signature is not required.",
+            color = TdResColors.StateRed,
+            style = TdResTextStyles.caption,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
 
 
     }

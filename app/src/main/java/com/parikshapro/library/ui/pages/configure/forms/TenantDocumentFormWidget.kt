@@ -76,6 +76,7 @@ fun TenantDocumentFormWidget(
         DocumentPickerWidget(
             imageUrl = if (formState.value.qrCodePath?.isNotBlank() == true) DataConstants.URLS.PHOTO + formState.value.qrCodePath else null,
             imageUri = formState.value.qrCodeUri,
+            uploadLabel="Upload QR Code",
 
             onPicked = {
                 if(it!=null) {

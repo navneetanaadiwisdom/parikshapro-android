@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +52,12 @@ fun PhotoWidget(
     name: String? = null,
     localIcon: Int? = null,
     size: Dp = 56.dp,
+    heightIn: Dp? = null,
+    widthIn: Dp? = null,
     iconSize: Dp = 24.dp,
     onlyIcon: Boolean = false,
-    isCircular: Boolean = false
+    isCircular: Boolean = false,
+    contentScale: ContentScale = ContentScale.Crop,
 ) {
 
 //    var showImageViewer by remember { mutableStateOf(false) }
@@ -63,42 +69,70 @@ fun PhotoWidget(
     }
     val imageUrl =
         if (photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + photoPath else null
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (!onlyIcon && !imageUrl.isNullOrBlank()) {
+
+    if (!onlyIcon && !imageUrl.isNullOrBlank()) {
+        Box(
+            modifier = modifier
+                .wrapContentSize()
+                .then(
+                    if (contentScale != ContentScale.Fit) Modifier
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)) else Modifier
+                ),
+            contentAlignment = Alignment.Center
+        ) {
             AsyncImage(
                 model = imageUrl,
                 contentDescription = null,
                 modifier = Modifier
-                    .size(size)
-                    .clip(shape)
-                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), shape),
-                contentScale = ContentScale.Crop
+                    .then(
+                        if (contentScale == ContentScale.Fit && heightIn != null && widthIn != null) Modifier
+                            .heightIn(max = heightIn)
+                            .widthIn(max = widthIn)
+                        else if (contentScale == ContentScale.Fit && heightIn != null) Modifier.heightIn(
+                            max = heightIn,
+                        )
+                        else if (contentScale == ContentScale.Fit && widthIn != null) Modifier.widthIn(
+                            max = widthIn
+                        ) else Modifier
+                            .size(size)
+                            .clip(shape)
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                shape
+                            )
+                    ),
+                contentScale = contentScale
             )
-        } else if (name != null && name.isNotBlank()) {
-
-            Text(
-                text = name.trimEnd().trimStart().firstOrNull()?.uppercase() ?: "",
-                style = TdResTextStyles.h5Medium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-        } else {
-
-            AsyncImage(
-                modifier = Modifier.size(iconSize),
-                contentScale = ContentScale.FillBounds,
-                model = localIcon ?: R.drawable.ic_round_image_24,
-                contentDescription = "Photo",
-                colorFilter = ColorFilter.tint(Color.White)
-            )
-
         }
+    } else {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center
+        ) {
+
+            if (name != null && name.isNotBlank()) {
+                Text(
+                    text = name.trimEnd().trimStart().firstOrNull()?.uppercase() ?: "",
+                    style = TdResTextStyles.h5Medium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            } else {
+
+                AsyncImage(
+                    modifier = Modifier.size(iconSize),
+                    contentScale = ContentScale.FillBounds,
+                    model = localIcon ?: R.drawable.ic_round_image_24,
+                    contentDescription = "Photo",
+                    colorFilter = ColorFilter.tint(Color.White)
+                )
+            }
+        }
+
     }
 
 
@@ -122,6 +156,12 @@ fun PhotoWidgetPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
             PhotoWidget(
                 photoPath = student.photoPath
+            )
+
+            PhotoWidget(
+                photoPath = student.photoPath,
+                heightIn = 56.dp,
+                contentScale = ContentScale.Fit
             )
 
             PhotoWidget()

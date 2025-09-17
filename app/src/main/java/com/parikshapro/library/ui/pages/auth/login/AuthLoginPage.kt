@@ -348,7 +348,7 @@ fun AuthLoginScreen(
 
                         .fillMaxWidth()
                         .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
-                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
 //        horizontalAlignment =
                 ) {
                     AuthLoginFormWidget(
@@ -412,6 +412,7 @@ fun AuthLoginScreen(
             item {
                 Row(
                     modifier = Modifier
+                        .padding(top = 16.dp)
                         .fillMaxWidth()
                         .padding(horizontal = TdResDimens.dp24),
                     horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),

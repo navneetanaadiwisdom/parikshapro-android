@@ -42,6 +42,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.images.DocumentPickerWidget
 import com.parikshapro.library.ui.widgets.images.ImagePickerWidget
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 import timber.log.Timber
@@ -78,7 +79,23 @@ fun TenantInfoFormWidget(
 
         Spacer(Modifier.height(16.dp))
 
-        ImagePickerWidget(
+        DocumentPickerWidget(
+            imageUrl = if (formState.value.logoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + formState.value.logoPath else null,
+            imageUri = formState.value.avatarUri,
+            uploadLabel="Upload Logo",
+
+            onPicked = {
+                if(it!=null) {
+                    Timber.d("Image Picked ${it.path}")
+                    formState.value = formState.value.copy(
+                        avatarUri = it,
+                        avatarSynced = false
+                    )
+                }
+            }
+        )
+
+        /*ImagePickerWidget(
             size = TdResDimens.dp108,
             imageUrl = if (formState.value.logoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + formState.value.logoPath else null,
             imageUri = formState.value.avatarUri,
@@ -93,7 +110,7 @@ fun TenantInfoFormWidget(
                     )
                 }
             }
-        )
+        )*/
 
 
 
