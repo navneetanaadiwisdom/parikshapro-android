@@ -134,7 +134,7 @@ fun PaymentReceiptPage(
                     try {
                         val path = capturePreviewToDownload(
                             activity = activity,
-                            widthPx = 800, // convert dp to px if you prefer
+                            widthInDp = 524.dp, // convert dp to px if you prefer
                             composable = {
                                 PaymentReceiptSection(
                                     modifier = Modifier.fillMaxWidth(),

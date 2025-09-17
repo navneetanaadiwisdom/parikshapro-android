@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.Dp
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
@@ -51,8 +52,8 @@ import kotlin.coroutines.resumeWithException
 
 suspend fun capturePreviewToDownload(
     activity: Activity,
-    widthPx: Int,
-    heightPx: Int? = null,
+    widthInDp: Dp,
+    heightInDp: Dp? = null,
     composable: @Composable () -> Unit,
 //    file: File,
     fileName: String,
@@ -75,13 +76,20 @@ suspend fun capturePreviewToDownload(
         // fall back to display metrics if parent not laid out yet
         activity.resources.displayMetrics.widthPixels
     }
+
+  /*  Timber.d("#preview parentWidthPx: ${parentWidthPx} ${ parent.width} ${activity.resources.displayMetrics.widthPixels}")
+    Timber.d("#preview widthPx: ${widthPx} ")
+
     val scale = if (widthPx != parentWidthPx) {
         parentWidthPx.toFloat() / widthPx.toFloat()
     } else {
         1f
     }
+
+    Timber.d("#preview scale:${scale}, ${parentWidthPx} ${widthPx} ")
+
     // scaled pixel width we'll actually render to
-    val scaledWidthPx = (widthPx * scale).toInt()
+    val scaledWidthPx = (widthPx * scale).toInt()*/
 
 
 //    val widthDp = (widthPx / density)
@@ -110,10 +118,27 @@ suspend fun capturePreviewToDownload(
         }
         setContent {
             val density = LocalDensity.current
-            val scaledWidthDp = with(density) { scaledWidthPx.toDp() }
+
+
             val parentWidthDp = with(density) { parentWidthPx.toDp() }
-            val widthDp = with(density) { widthPx.toDp() }
-            Timber.d("widthDp: ${widthDp} ${density}");
+            Timber.d("#preview parentWidthPx: ${parentWidthPx} ${ parent.width} ${activity.resources.displayMetrics.widthPixels}")
+            Timber.d("#preview widthInDp: ${widthInDp} ${parentWidthDp} ")
+
+            val scale = if (widthInDp != parentWidthDp) {
+                parentWidthDp.div(widthInDp)
+            } else {
+                1f
+            }
+
+            Timber.d("#preview scale:${scale}, ${parentWidthDp} ${widthInDp} ")
+
+            // scaled pixel width we'll actually render to
+//            val scaledWidthPx = (widthPx * scale).toInt()
+
+            Timber.d("#preview density: ${density}")
+//            val scaledWidthDp = with(density) { scaledWidthPx.toDp() }
+//            val widthDp = with(density) { widthPx.toDp() }
+//            Timber.d("widthDp: ${widthDp} ${density}");
             if (forceLightTheme) {
                 ParikshaProLibraryTheme(
                     darkTheme = false,
@@ -127,7 +152,7 @@ suspend fun capturePreviewToDownload(
 
                         Box(
                             modifier = Modifier
-                                .requiredWidth(widthDp)
+                                .requiredWidth(widthInDp)
                                 .scale(scale)
                         ) {
                             composable()
@@ -140,7 +165,7 @@ suspend fun capturePreviewToDownload(
                     .background(color = MaterialTheme.colorScheme.surface)) {
                     Box(
                         modifier = Modifier
-                            .width(widthDp)
+                            .width(widthInDp)
                             .scale(scale)
                     ) {
                         composable()
@@ -156,10 +181,18 @@ suspend fun capturePreviewToDownload(
     try {
         // Measure: width EXACT, height EXACT or UNSPECIFIED (wrap)
         val widthSpec = android.view.View.MeasureSpec.makeMeasureSpec(
-            widthPx,
+            parentWidthPx,
             android.view.View.MeasureSpec.EXACTLY
         )
-        val heightSpec = if (heightPx != null) {
+        val heightSpec =
+            android.view.View.MeasureSpec.makeMeasureSpec(
+                0,
+                android.view.View.MeasureSpec.UNSPECIFIED
+            )
+
+
+        /*
+        * val heightSpec = if (heightPx != null) {
             android.view.View.MeasureSpec.makeMeasureSpec(
                 heightPx,
                 android.view.View.MeasureSpec.EXACTLY
@@ -170,6 +203,7 @@ suspend fun capturePreviewToDownload(
                 android.view.View.MeasureSpec.UNSPECIFIED
             )
         }
+        * */
         composeView.measure(widthSpec, heightSpec)
 
         val measuredWidth = composeView.measuredWidth
