@@ -45,6 +45,7 @@ import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatche
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.line.DottedLine
@@ -94,6 +95,23 @@ fun PaymentEditPage(
         viewModel.navigateBack()
     }
 
+    if (viewModel.uiState.isOfficeSelectorOpen) {
+        val office = viewModel.paymentFormState.value.office
+        OfficeSelectorModal(
+            selectedOffice = office,
+            isGlobal = false,
+            dismissTouchOutside = {
+                viewModel.closeOfficeSelector()
+            },
+            onDone = {
+                viewModel.closeOfficeSelector()
+                viewModel.formSetCurrentOffice(it)
+//                viewModel.paymentFormState.value.se(it)
+            }
+        )
+
+    }
+
     Box {
         PaymentEditScreen(
             uiState = viewModel.uiState,
@@ -109,6 +127,9 @@ fun PaymentEditPage(
             onPaymentModeChanged = {
                 viewModel.onPaymentModeChanged(it)
 
+            },
+            onClickOpenOffice = {
+              viewModel.openOfficeSelector()
             },
             onSubmit = {
                 viewModel.bFormSubmit()
@@ -159,6 +180,7 @@ fun PaymentEditScreen(
     onLockerAllocation: () ->  Unit = {},
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
     onPaymentModeChanged: (paymentMode: String) -> Unit = {},
+    onClickOpenOffice:() -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onClickPaymentHistoryAll: () ->  Unit = {}
@@ -259,6 +281,7 @@ fun PaymentEditScreen(
                     onPaymentTypeChanged = onPaymentTypeChanged,
                     onPaymentModeChanged = onPaymentModeChanged,
                     onLockerAllocation = onLockerAllocation,
+                    onClickOpenOffice = onClickOpenOffice,
                     onSeatAllocation = onSeatAllocation,
                     onSubmit = onSubmit,
                     onCancel = onCancel

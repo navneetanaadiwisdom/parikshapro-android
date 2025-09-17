@@ -94,6 +94,11 @@ class LockerAllocationEditViewModel  @Inject constructor(
         var studentId = savedStateHandle.getNonBlankOrNullString(
             "studentId"
         )?.toIntOrNull()
+
+
+        var officeId = savedStateHandle.getNonBlankOrNullString(
+            "officeId"
+        )?.toIntOrNull()
 //             ?:lockerAllocationFormState.value.lockerNumber
 
 
@@ -107,6 +112,12 @@ class LockerAllocationEditViewModel  @Inject constructor(
             lockerAllocationFormState.value = lockerAllocationFormState.value.setInitialStudentIdArg(
                 studentId = studentId,
 
+                )
+        }
+
+        if(officeId!=null){
+            lockerAllocationFormState.value = lockerAllocationFormState.value.copy(
+                officeId = officeId,
                 )
         }
 

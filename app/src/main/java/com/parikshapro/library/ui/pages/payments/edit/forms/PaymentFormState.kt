@@ -44,6 +44,32 @@ data class PaymentFormState(
 
 
     fun isValid(): Boolean {
+
+        Timber.d(
+            "#paymentEdit isValid: alloc: ${
+                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) ||
+                        (lockerNumber != null && paymentType == DataConstants.Payment.TYPE_LOCKER_FEE)
+                        || (paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE))
+            }"
+        )
+
+
+        Timber.d("#paymentEdit isValid: transactionAmount: ${transactionAmount != null}")
+        Timber.d(
+            "#paymentEdit isValid: transaction: ${
+                ((transactionId != null && paymentMode == DataConstants.Payment.MODE_UPI) || paymentMode == DataConstants.Payment.MODE_CASH)
+            }"
+        )
+        Timber.d("#paymentEdit isValid: paymentDate: ${paymentDate != null}")
+        Timber.d(
+            "#paymentEdit isValid: Valid: ${
+                (paymentType != DataConstants.Payment.TYPE_REGISTRATION_FEE && (validFrom != null &&
+                        validTo != null))
+            }"
+        )
+        Timber.d("#paymentEdit isValid: paymentType: ${paymentType.isNotBlank()}")
+
+
         return studentId != null &&
                 officeId != null &&
                 ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) ||
@@ -52,8 +78,8 @@ data class PaymentFormState(
                 transactionAmount != null &&
                 ((transactionId != null && paymentMode == DataConstants.Payment.MODE_UPI) || paymentMode == DataConstants.Payment.MODE_CASH) &&
                 paymentDate != null &&
-                validFrom != null &&
-                validTo != null &&
+                (paymentType != DataConstants.Payment.TYPE_REGISTRATION_FEE && (validFrom != null &&
+                        validTo != null) || paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE) &&
                 paymentType.isNotBlank()
     }
 
@@ -115,9 +141,12 @@ data class PaymentFormState(
         )
     }
 
-    fun bindOffice(office: OfficeRM): PaymentFormState {
+    fun bindOffice(office: OfficeRM?): PaymentFormState {
 
-        var result = copy(office = office, officeId = office.id)
+        val result = copy(
+            office = office,
+            officeId = office?.id
+        )
             .updateAmountForPaymentTypeInternal(
                 paymentType
             )
@@ -130,7 +159,7 @@ data class PaymentFormState(
         return PaymentEditDto(
             studentId = studentId!!,
             officeId = officeId!!,
-            shiftId = shiftId!!,
+            shiftId = shiftId,
             seatNumber = seatNumber,
             lockerNumber = lockerNumber,
             transactionAmount = transactionAmount ?: 0.0,

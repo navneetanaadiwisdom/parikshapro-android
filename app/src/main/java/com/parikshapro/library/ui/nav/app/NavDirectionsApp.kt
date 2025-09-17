@@ -224,7 +224,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         }
 
         composable(
-            "${NavDirectionsApp.SeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}&studentId={studentId}",
+            "${NavDirectionsApp.SeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}&studentId={studentId}&officeId={officeId}",
 
             arguments = listOf(
                 navArgument("id") {
@@ -243,6 +243,12 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
                     defaultValue = null
                 },
                 navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+
+                navArgument("officeId") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -294,7 +300,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
 
         composable(
-            "${NavDirectionsApp.LockerAllocationEdit.route}{id}?lockerNumber={lockerNumber}&studentId={studentId}",
+            "${NavDirectionsApp.LockerAllocationEdit.route}{id}?lockerNumber={lockerNumber}&studentId={studentId}&officeId={officeId}",
             arguments = listOf(
                 navArgument("id") {
                     type = NavType.StringType
@@ -310,7 +316,14 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
+                },
+
+                navArgument("officeId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 }
+
             )
         ) {
             var id = it.arguments?.getString("id")

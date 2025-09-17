@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.payments.edit
 
 import android.content.Context
+import android.widget.Toast
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +62,7 @@ data class PaymentEditUiState(
     val seatOffice: OfficeRM? = null,
     val lockerOffice: OfficeRM? = null,
     val shifts: List<ShiftRM> = emptyList(),
-
+    val isOfficeSelectorOpen: Boolean = false,
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -180,6 +181,9 @@ class PaymentEditViewModel @Inject constructor(
         loadOffice()
         //paymentType
         onPaymentTypeChanged(paymentType ?: paymentFormState.value.paymentType)
+        if(paymentFormState.value.office==null && uiState.lastPayment?.officeId!=null){
+            loadOffice(officeId = uiState.lastPayment!!.officeId)
+        }
 //        loadPaymentTypeSetting(paymentType ?: paymentFormState.value.paymentType)
 //            loadPaymentTypeSetting(paymentFormState.value.paymentType)
 
@@ -258,10 +262,22 @@ class PaymentEditViewModel @Inject constructor(
                 isUpdated = uiState.isUpdated || result != null
             )
             result?.let {
+
+                Toast.makeText(context, "Payment Done", Toast.LENGTH_SHORT).show()
                 paymentFormState.value = formValidate(paymentFormState.value, it)
                 navigateBack()
             }
         }
+    }
+    fun formSetCurrentOffice(office: OfficeRM?) {
+        paymentFormState.value = paymentFormState.value.bindOffice(office)
+    }
+    fun openOfficeSelector() {
+        uiState = uiState.copy(isOfficeSelectorOpen = true)
+    }
+
+    fun closeOfficeSelector() {
+        uiState = uiState.copy(isOfficeSelectorOpen = false)
     }
 
 
@@ -435,6 +451,8 @@ class PaymentEditViewModel @Inject constructor(
             uiState = uiState.copy(
                 lastPayment = result.value
             )
+
+
 //            bindForm(payment = result.value)
         } else {
             if (result is DomainResult.Failure) {
@@ -443,6 +461,22 @@ class PaymentEditViewModel @Inject constructor(
 //                result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
+    }
+
+    private suspend fun loadOffice(officeId: Int) {
+
+            val resultOffice =
+                officesRepository.byId(officeId)
+
+            if (resultOffice is DomainResult.Success) {
+                paymentFormState.value = paymentFormState.value.bindOffice(resultOffice.value)
+            } else {
+                if (resultOffice is DomainResult.Failure) {
+                    resultOffice.throwable?.printStackTrace()
+                    resultOffice.throwable?.message?.let { triggerEventSnackbar(it) }
+                }
+            }
+
     }
 
     private suspend fun loadOffice() {
@@ -575,6 +609,8 @@ class PaymentEditViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
+
 
 
 }

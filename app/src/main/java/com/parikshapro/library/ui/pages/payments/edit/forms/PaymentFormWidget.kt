@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.payments.edit.forms
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -64,6 +69,7 @@ fun PaymentFormWidget(
     onPaymentModeChanged: (paymentMode: String) -> Unit = {},
     onSeatAllocation: () -> Unit = {},
     onLockerAllocation: () -> Unit = {},
+    onClickOpenOffice:() -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {}
 ) {
@@ -125,11 +131,15 @@ fun PaymentFormWidget(
 
 //        if()
         if (formState.value.paymentMode == DataConstants.Payment.MODE_UPI) {
-            Row(modifier = Modifier.fillMaxWidth()
-                .height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(
-                TdResDimens.dp12), verticalAlignment = Alignment.Bottom) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(
+                    TdResDimens.dp12
+                ), verticalAlignment = Alignment.Bottom
+            ) {
 
-                if(tenant?.qrCodePath!=null) {
+                if (tenant?.qrCodePath != null) {
 
                     PhotoButtonWidget(
                         Modifier
@@ -165,14 +175,43 @@ fun PaymentFormWidget(
                     strictMode = true,
                     onLockerAllocation = onLockerAllocation
                 )
-            } else {
+            } else if (formState.value.paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) {
                 StudentSeatAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
                     student = student!!,
                     onSeatAllocation = onSeatAllocation
                 )
+            } else {
+                // Office
+                TdOutlinedTextField(
+//                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onClickOpenOffice() },
+                    value = formState.value.office?.name ?: "",
+                    onValueChange = {},
+//                    enabled = false,
+                    label = if(formState.value.office?.name!=null) "Office" else "",
+                    placeholder = {
+                        Text(
+                            "Select Office",
+                            style = TdResTextStyles.h5,
+                            color = MaterialTheme.colorScheme.onSurface.copy(0.6f)
+                        )
+                    },
+//                    readOnly = true,
+                    disableTypingForClick = true,
+
+                    trailingIcon = {
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+                    }
+                )
+
             }
         }
+
+        // TODO attach office
+
 
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -254,6 +293,7 @@ fun PaymentFormWidget(
             )
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable

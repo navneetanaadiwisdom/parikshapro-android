@@ -44,6 +44,7 @@ data class PaymentReceiptUiState(
     val studentId: Int? = null,
     val officeId: Int? = null,
     val office: OfficeRM? = null,
+    val shifts: List<ShiftRM>? = null,
 
     val paymentHistoryId: Int? =null,
     val payment: PaymentHistoryRM? = null,
@@ -128,7 +129,8 @@ class PaymentReceiptViewModel @Inject constructor(
         if (result is DomainResult.Success) {
             Timber.d("loadOffice: ${result.value}")
             uiState = uiState.copy(
-                office = result.value
+                office = result.value,
+//                shifts = uiState.payment.paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE
             )
 //            bindForm(student = result.value)
         } else {
