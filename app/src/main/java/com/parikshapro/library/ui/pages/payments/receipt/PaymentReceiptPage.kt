@@ -1,6 +1,5 @@
 package com.parikshapro.library.ui.pages.payments.receipt
 
-import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -28,12 +27,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -51,16 +48,13 @@ import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.data.dummy.DummyDataTenant
-import com.parikshapro.library.types.allocations.PaymentHistoryRM
-import com.parikshapro.library.ui.pages.payments.edit.PaymentEditUiState
 import com.parikshapro.library.ui.sections.payments.receipts.details.PaymentReceiptSection
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.ui.utilities.pdf.createPdfAndSaveToDownloads
-import com.parikshapro.library.ui.utilities.pdf.createPdfFromComposable
+import com.parikshapro.library.ui.utilities.capture.FilesUtilities
+import com.parikshapro.library.ui.utilities.capture.capturePreviewToDownload
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.io.File
 
 
 /**
@@ -107,7 +101,7 @@ fun PaymentReceiptPage(
             navigateBack = {
                 viewModel.navigateBack()
             },
-            onClickDownload = {
+            onClickDownload = { isSharing ->
 
                 val payment = viewModel.uiState.payment
                 val tenant = viewModel.uiState.tenant
@@ -138,38 +132,34 @@ fun PaymentReceiptPage(
 
                 coroutineScope.launch {
                     try {
-                        val path = createPdfAndSaveToDownloads(
+                        val path = capturePreviewToDownload(
                             activity = activity,
                             widthPx = 800, // convert dp to px if you prefer
-
                             composable = {
-//                                Surface(
-//                                    modifier = Modifier
-////                                            .width(800.dp)
-//                                        .fillMaxWidth(),
-//                                    color = MaterialTheme.colorScheme.surface
-//                                ) {
-//                                Box(modifier = Modifier.fillMaxWidth().background(color = ),) {
-                                    PaymentReceiptSection(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        payment = payment,
-                                        tenant = tenant,
-                                        office = viewModel.uiState.office,
-                                        student = student
-
-                                    )
-//                                }
-
-//                                }
-
+                                PaymentReceiptSection(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    payment = payment,
+                                    tenant = tenant,
+                                    office = viewModel.uiState.office,
+                                    student = student
+                                )
                             },
                             fileName = fileName,
+                            asPdf = !isSharing,
                             forceLightTheme = true
                         )
                         if (path != null) {
 //                            Timber.d("PDF created at: ${file.absolutePath}")
-                            Toast.makeText(context, "PDF saved: $path", Toast.LENGTH_LONG)
-                                .show()
+
+                            if(isSharing){
+                                FilesUtilities.shareFileViaWhatsApp(
+                                    context, path, "image/png", phoneNumber = student.whatsAppContact?:student.contact
+                                )
+
+                            }else {
+                                Toast.makeText(context, "PDF saved: $path", Toast.LENGTH_LONG)
+                                    .show()
+                            }
 
                         }
                     } catch (e: Exception) {
@@ -248,7 +238,7 @@ fun PaymentReceiptScreen(
     snackbarHostState: SnackbarHostState,
 
     navigateBack: () -> Unit = {},
-    onClickDownload: () -> Unit = {}
+    onClickDownload: (isSharing: Boolean) -> Unit = {}
 ) {
 
     Scaffold(
@@ -280,19 +270,36 @@ fun PaymentReceiptScreen(
                             .padding(all = 0.dp),
 
                         onClick = {
-                            onClickDownload()
-
-
-//                            onEdit?.invoke()
+                            onClickDownload(false)
                         },
-
-
                         ) {
                         Icon(
                             painterResource(id = R.drawable.ic_round_download_24),
-
                             modifier = Modifier.size(20.dp),
                             contentDescription = null, tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    IconButton(
+                        modifier = Modifier
+                            .padding(end = 20.dp)
+                            .size(32.dp) // adjust size as needed
+                            .clip(
+                                RoundedCornerShape(
+                                    8.dp
+                                )
+                            )
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(all = 0.dp),
+
+                        onClick = {
+                            onClickDownload(true)
+                        },) {
+                        Icon(
+                            painterResource(id = R.drawable.ic_if_whatsapp_filled),
+                            modifier = Modifier.size(20.dp),
+                            tint = null,
+                            contentDescription = null
                         )
                     }
                 }

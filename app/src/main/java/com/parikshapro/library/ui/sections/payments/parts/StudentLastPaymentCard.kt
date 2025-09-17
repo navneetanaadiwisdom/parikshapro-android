@@ -45,13 +45,15 @@ fun StudentLastPaymentCard(
     studentId: Int?,
     paymentType: String? = null,
     initialPayment: PaymentRM? = null,
+    optionalPaymentType: Boolean = false,
     onClickPaymentHistoryAll: () -> Unit = {},
 ) {
 
     var payment by rememberLastPaymentByStudentId(
         studentId,
         paymentType,
-        initialPayment = initialPayment
+        initialPayment = initialPayment,
+        optionalPaymentType
     );
 
     if (payment != null) {

@@ -241,11 +241,14 @@ fun StudentDetailsScreen(
                 )
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)
+
+
                 StudentLastPaymentCard(
                     studentId = uiState.studentId,
                     onClickPaymentHistoryAll = {
                         onClickPaymentHistoryAll()
-                    }
+                    },
+                    optionalPaymentType = true
                 )
             }
         }

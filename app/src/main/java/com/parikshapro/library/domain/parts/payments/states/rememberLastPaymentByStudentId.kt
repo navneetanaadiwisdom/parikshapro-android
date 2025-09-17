@@ -25,7 +25,8 @@ import timber.log.Timber
 fun rememberLastPaymentByStudentId(
     studentId: Int?,
     paymentType: String? = null,
-    initialPayment: PaymentRM? = null
+    initialPayment: PaymentRM? = null,
+    optionalPaymentType: Boolean = false
 ): MutableState<PaymentRM?> {
 
     val isInPreview = LocalInspectionMode.current
@@ -41,10 +42,11 @@ fun rememberLastPaymentByStudentId(
         }
 //
 //
-        LaunchedEffect(studentId, paymentType) {
+        LaunchedEffect(studentId, paymentType, optionalPaymentType) {
             Timber.d("#22 rememberLastPaymentByStudentId: ${paymentType}")
-            if (studentId != null && paymentType!=null) {
-                when (val result = paymentsRepository.lastByStudentId(studentId, paymentType)) {
+            if (studentId != null && (optionalPaymentType || paymentType!=null)) {
+                when (val result = paymentsRepository.lastByStudentId(studentId,
+                    paymentType)) {
                     is DomainResult.Success -> {
                         paymentState.value = result.value
                     }

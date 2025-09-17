@@ -96,9 +96,9 @@ class PaymentsRepository @Inject constructor(
         val apiResult = paymentsApi.lastByStudentId(studentId, paymentType)
         when (apiResult) {
             is ApiResult.Success -> {
-                val office = apiResult.data;
-                lastByStudentCache[studentId] = office
-                return DomainResult.Success(office)
+                val payment = apiResult.data;
+                lastByStudentCache[studentId] = payment
+                return DomainResult.Success(payment)
             }
 
             is ApiResult.Exception -> {
