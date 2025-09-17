@@ -67,22 +67,7 @@ suspend fun capturePreviewToDownload(
         ?: throw IllegalStateException("Activity has no decorView to attach to")
 
     // make a clean container that will NOT get unexpected padding from decorView
-    /* val container = FrameLayout(activity).apply {
-         // absolutely no padding/margins
-         setPadding(0, 0, 0, 0)
-         clipToPadding = false
 
-         // consume window insets so children aren't pushed by system bars
-         ViewCompat.setOnApplyWindowInsetsListener(this) { _, _ -> WindowInsetsCompat.CONSUMED }
-
-         // defensive: ensure no default layout params margins will be applied
-         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-             ViewGroup.LayoutParams.WRAP_CONTENT)
-     }*/
-
-// Convert px -> dp for constraining the composable width inside setContent
-//    val density = activity.resources.displayMetrics.density
-    // 1) compute device window width and scale factor
 //    val windowWidthPx = activity.resources.displayMetrics.widthPixels
     val parentWidthPx = if (parent.width > 0) {
         parent.width
@@ -123,15 +108,6 @@ suspend fun capturePreviewToDownload(
             bottomMargin = 0
             gravity = Gravity.TOP or Gravity.START
         }
-//        layoutParams = ViewGroup.MarginLayoutParams(
-//            marginEnd =0,
-//            marginStart=0,
-//            marginTop=0,
-//            marginBottom = 0
-//        )
-//        ViewCompat.setOnApplyWindowInsetsListener(this) { _, _ -> WindowInsetsCompat.CONSUMED }
-
-
         setContent {
             val density = LocalDensity.current
             val scaledWidthDp = with(density) { scaledWidthPx.toDp() }
@@ -174,18 +150,7 @@ suspend fun capturePreviewToDownload(
         }
     }
 
-// Add to decor view with exact width; height wrap or exact
-    /*val lp = FrameLayout.LayoutParams(
-        widthPx,
-        heightPx ?: FrameLayout.LayoutParams.WRAP_CONTENT,
-
-    ).apply {
-        leftMargin = 0
-        rightMargin = 0
-        topMargin = 0
-        bottomMargin = 0
-        gravity = Gravity.TOP or Gravity.START
-    }*/
+//
     parent.addView(composeView)
 
     try {
@@ -321,20 +286,7 @@ suspend fun capturePreviewToDownload(
             }
         }
 
-       /* // Build PDF page
-        val pdf = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create()
-        val page = pdf.startPage(pageInfo)
-        page.canvas.drawBitmap(bitmap, 0f, 0f, null)
-        pdf.finishPage(page)
 
-        // Save
-        val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            savePdfToDownloadsApi29Plus(activity, fileName, pdf)
-        } else {
-            savePdfToDownloadsLegacy(fileName, pdf)
-        }
-        pdf.close()*/
 
         val path = FilesUtilities.saveBitmapToDownloads(activity, bitmap,fileName, asPdf = asPdf, asImage = !asPdf)
 
