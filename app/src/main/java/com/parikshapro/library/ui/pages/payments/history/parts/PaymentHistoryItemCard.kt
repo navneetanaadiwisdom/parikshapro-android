@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.payments.history.parts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +43,14 @@ fun PaymentHistoryItemCard(allocation: PaymentHistoryRM,
             .fillMaxWidth()
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(
-                color = MaterialTheme.colorScheme.surface
-            ) // Round top corners
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+            )
+            .border(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                shape = RoundedCornerShape(TdResDimens.dp20),
+                width = 1.dp
+            )
+                // Round top corners
             .clickable {
                 onClick()
 

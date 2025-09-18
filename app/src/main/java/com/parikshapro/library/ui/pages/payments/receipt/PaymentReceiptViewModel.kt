@@ -23,8 +23,8 @@ import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
-import com.parikshapro.library.ui.pages.payments.edit.PaymentEditUiState
 import com.parikshapro.library.utils.getNonBlankOrNullString
+import com.parikshapro.library.utils.orDash
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -46,7 +46,7 @@ data class PaymentReceiptUiState(
     val office: OfficeRM? = null,
     val shifts: List<ShiftRM>? = null,
 
-    val paymentHistoryId: Int? =null,
+    val paymentHistoryId: Int? = null,
     val payment: PaymentHistoryRM? = null,
     val tenant: TenantRM? = null,
     val student: StudentRM? = null,
@@ -88,22 +88,23 @@ class PaymentReceiptViewModel @Inject constructor(
     fun loadStates() {
 
         Timber.d("PaymentReceiptViewModel: ${uiState.studentId} ${uiState.paymentHistoryId}")
-            viewModelScope.launch {
+        viewModelScope.launch {
 //                val paymentType = paymentFormState.value.paymentType
-                uiState = uiState.copy(isLoading = true,
-                    tenantId = sharedRepository.getTenantId(),
-                    )
-                loadPaymentHistory()
-                loadOffice()
-                loadStudent()
-                loadTenant()
-                uiState = uiState.copy(
-                    isLoading = false,
-                )
-                    /*if(paymentFormState.value.paymentType!=paymentType){
-                        onPaymentTypeChanged(paymentType)
-                    }*/
-            }
+            uiState = uiState.copy(
+                isLoading = true,
+                tenantId = sharedRepository.getTenantId(),
+            )
+            loadPaymentHistory()
+            loadOffice()
+            loadStudent()
+            loadTenant()
+            uiState = uiState.copy(
+                isLoading = false,
+            )
+            /*if(paymentFormState.value.paymentType!=paymentType){
+                onPaymentTypeChanged(paymentType)
+            }*/
+        }
 
 
     }
@@ -112,6 +113,57 @@ class PaymentReceiptViewModel @Inject constructor(
         appNavigator.tryNavigateBack<Any>(
             resultKey = PaymentEditResultArg.RESULT_KEY
         )
+
+    }
+
+    fun getShareableMessage(): String? {
+        var payment: PaymentHistoryRM = uiState.payment ?: return null
+        var tenant: TenantRM = uiState.tenant ?: return null
+        var student: StudentRM = uiState.student ?: return null
+        var office: OfficeRM = uiState.office ?: return null
+
+        var breakdown = "*${tenant.organizationName ?: tenant.tenantId}* (_Payment Receipt_)\n\n";
+
+        breakdown += "Name: ${student.getFullName()}\n"
+        breakdown += "Email-ID: ${student.emailId.orDash()}\n"
+        breakdown += "Contact No: ${student.contact.orDash()}\n"
+
+        breakdown += "Office: ${office.name}\n"
+
+        if (payment.seatNumber != null) {
+            breakdown += "Seat No: ${payment.seatNumber}\n"
+        }
+
+        if (payment.shiftId != null) {
+
+            val shiftIds = payment.getShiftIds()
+
+            breakdown += "Shift: ${
+                office.shifts?.filter { shiftIds.contains(it.id) }
+                    ?.joinToString(", ") { it.getTimeRange() } ?: ""
+            }\n"
+        }
+
+
+        if (payment.lockerNumber != null) {
+
+            breakdown += "Locker No: ${payment.lockerNumber}\n"
+        }
+
+
+        breakdown += "Valid From: ${payment.validFrom}\n"
+        breakdown += "Valid To: ${payment.validTo}\n"
+        breakdown += "Payment Mode: ${payment.paymentMode}\n"
+        breakdown += "Payment Id: ${payment.transactionId}\n"
+        breakdown += "Payment Date: ${payment.paymentDateDisplayFull}\n"
+        breakdown += "\n`This is computer generated invoice hence signature is not required.`"
+        /*
+        var message = """
+             breakdown
+        """
+        */
+
+        return breakdown
 
     }
 
@@ -144,7 +196,7 @@ class PaymentReceiptViewModel @Inject constructor(
     }
 
     private suspend fun loadPaymentHistory() {
-        if (uiState.paymentHistoryId == null || uiState.studentId==null) return;
+        if (uiState.paymentHistoryId == null || uiState.studentId == null) return;
         var result = paymentsRepository.getHistoryById(
             uiState.studentId!!,
             uiState.paymentHistoryId!!

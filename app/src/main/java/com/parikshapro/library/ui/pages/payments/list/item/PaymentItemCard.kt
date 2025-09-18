@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.payments.list.item
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,12 +40,18 @@ fun PaymentItemCard(payment: PaymentRM) {
 
     Box(
     modifier = Modifier
-    .fillMaxWidth()
-    .clip(RoundedCornerShape(TdResDimens.dp20))
-    .background(
-    color = MaterialTheme.colorScheme.surface
-    ) // Round top corners
-    .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(TdResDimens.dp20))
+
+        .background(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+        )
+        .border(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+            shape = RoundedCornerShape(TdResDimens.dp20),
+            width = 1.dp
+        )
+        .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
     ) {

@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.utilities.capture
+package com.parikshapro.library.ui.utilities.files
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -14,12 +14,10 @@ import android.provider.MediaStore
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import java.io.File
 import java.io.FileOutputStream
-import androidx.core.net.toUri
-import timber.log.Timber
 import java.net.URLEncoder
-
 
 /**
  * Created by Niraj on 17-09-2025
@@ -27,7 +25,7 @@ import java.net.URLEncoder
 object FilesUtilities {
 
     /// result is either a content:// URI string (API 29+) or an absolute file path (API ≤ 28)
-    fun saveBitmapToDownloads(activity: Activity, bitmap: Bitmap, fileName: String,   asImage: Boolean = true, asPdf: Boolean = false ): String? {
+    fun saveBitmapToDownloads(activity: Activity, bitmap: Bitmap, fileName: String, asImage: Boolean = true, asPdf: Boolean = false ): String? {
         if(asPdf){
             // Build PDF page
             val pdf = PdfDocument()
@@ -38,13 +36,13 @@ object FilesUtilities {
 
             // Save
             val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                savePdfToDownloadsApi29Plus(
+                saveAsPdfToDownloadsApi29Plus(
                     activity,
                     fileName,
                     pdf
                 )
             } else {
-                savePdfToDownloadsLegacy(fileName, pdf)
+                saveAsPdfToDownloadsLegacy(fileName, pdf)
             }
             pdf.close()
             return path;
@@ -63,7 +61,8 @@ object FilesUtilities {
 
     }
 
-    fun shareFileViaWhatsApp(context: Context, savedPathOrUri: String, mimeType: String = "image/*", phoneNumber: String? = null) {
+    fun shareFileViaWhatsApp(context: Context, savedPathOrUri: String, mimeType: String = "image/*",
+                             phoneNumber: String? = null) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -235,5 +234,7 @@ object FilesUtilities {
         }
         return file.absolutePath
     }
+
+
 
 }

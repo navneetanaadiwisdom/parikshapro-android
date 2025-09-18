@@ -219,7 +219,8 @@ fun AuthTenantScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = TdResDimens.dp24)
+                        .padding(horizontal = TdResDimens.dp24),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
 
                 ) {
                     Text(
@@ -237,7 +238,7 @@ fun AuthTenantScreen(
                             )
                         ),
                     )
-                    Text(
+                    /*Text(
                         text = "Library",
                         modifier = Modifier
                             .padding(0.dp),
@@ -247,10 +248,10 @@ fun AuthTenantScreen(
                                 Pair(1f, MaterialTheme.colorScheme.primary.copy(alpha = 1f))
                             )
                         ),
-                    )
+                    )*/
 
                     Text(
-                        text = "Manage your library seats.",
+                        text = "Simplify Study Space Management.",
                         modifier = Modifier
                             .padding(0.dp),
                         style = TdResTextStyles.h4.copy(
@@ -329,7 +330,7 @@ fun AuthTenantScreen(
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),
-                            text = "Create",
+                            text = "Register Library",
                             textAlign = TextAlign.Center,
                             style = TdResTextStyles.button,
                         )
@@ -352,7 +353,7 @@ fun AuthTenantScreen(
                         }) {
                         Text(
                             modifier = Modifier.padding(bottom = 0.dp),
-                            text = "Continue",
+                            text = "Login",
                             textAlign = TextAlign.Center,
                             style = TdResTextStyles.button,
                         )

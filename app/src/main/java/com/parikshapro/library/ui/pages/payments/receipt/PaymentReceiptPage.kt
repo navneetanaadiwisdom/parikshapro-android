@@ -50,7 +50,8 @@ import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.data.dummy.DummyDataTenant
 import com.parikshapro.library.ui.sections.payments.receipts.details.PaymentReceiptSection
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.ui.utilities.capture.FilesUtilities
+import com.parikshapro.library.ui.utilities.ShareUtilities
+import com.parikshapro.library.ui.utilities.files.FilesUtilities
 import com.parikshapro.library.ui.utilities.capture.capturePreviewToDownload
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
@@ -152,8 +153,9 @@ fun PaymentReceiptPage(
 //                            Timber.d("PDF created at: ${file.absolutePath}")
 
                             if(isSharing){
-                                FilesUtilities.shareFileViaWhatsApp(
-                                    context, path, "image/png", phoneNumber = student.whatsAppContact?:student.contact
+                                val message =  viewModel.getShareableMessage()
+                                ShareUtilities.shareMessageOrFileViaWhatsApp(
+                                    context, path, "image/png", phoneNumber = student.whatsAppContact?:student.contact, message?:""
                                 )
 
                             }else {

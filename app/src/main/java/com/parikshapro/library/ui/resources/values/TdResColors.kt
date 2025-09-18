@@ -35,12 +35,17 @@ object TdResColors {
     val backgroundTop = Color(0xFF19211D)
     val backgroundBottom = Color(0xFF0C100E)
 
-
     val lightBackgroundColor = Color(0xFFF6F6F6)
+
+//    val lightBackgroundColor = Color(0xFFF3F3F3)
     val lightSurfaceColor = Color(0xFFffffff)
 
+
     val darkBackgroundColor = Color(0xFF0C100E)
-    val darkSurfaceColor = Color(0xFF1a1a1b)
+    val darkSurfaceColor = Color(0xFF202021)
+
+//    val darkBackgroundColor = Color(0xFF0C100E)
+//    val darkSurfaceColor = Color(0xFF1a1a1b)
 
     val CHART_3 = Color(0xCCCE8517)
 

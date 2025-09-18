@@ -59,7 +59,7 @@ fun  AuthTenantFormWidget( profileEditFormState: MutableState<AuthTenantFormStat
         Spacer(modifier = Modifier.height(20.dp))
         Column() {
             Text(
-                text = "Use already existing Id Or Create One",
+                text = "Use your existing Library Id Or create one",
                 modifier = Modifier.padding(0.dp),
                 style = TdResTextStyles.h5.merge(
                     other = TextStyle(
