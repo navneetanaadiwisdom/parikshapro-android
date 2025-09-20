@@ -109,7 +109,8 @@ fun ShiftWithSeatInputField(
 
                         SeatBoxWidget(
                             seatState = SeatVisualState.SELECTED,
-                            seatNumber = value.firstOrNull()?.second ?: 0
+                            seatNumber = value.firstOrNull()?.second ?: 0,
+
                         )
                     } else {
                         Text("Click to select seat")

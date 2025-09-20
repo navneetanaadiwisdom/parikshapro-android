@@ -14,6 +14,8 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -140,6 +142,41 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
             )
         }
+    }
+
+    fun getShareableMessageForPendingSeat(
+        pendingPayment: StudentPendingPaymentRM,
+        student: StudentRM,
+        shifts: List<ShiftRM>
+    ) : String? {
+        var breakdown  = "Dear ${student.getFullName()},\n\n"
+
+        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+
+        breakdown += "*Allocation Details:*\n\n"
+        breakdown += "- Office: ${pendingPayment.officeName}\n"
+        if (pendingPayment.seatNumber != null) {
+            breakdown += "Seat No: ${pendingPayment.seatNumber}\n"
+        }
+        breakdown += "\n"
+
+        breakdown += "*Payment Details:*\n\n"
+        breakdown += "- Due Amount: ${pendingPayment.amountDueFormatted}\n"
+        breakdown += "Due Date: ${pendingPayment.dueDateDisplay}\n"
+
+        breakdown += "\n"
+
+        breakdown += "Please make the payment at your earliest convenience.\n\n"
+
+        breakdown += "Thank you for your cooperation!\n\n"
+
+
+        breakdown += "Best regards,\n"
+        breakdown += "Library Management Team\n"
+
+
+
+        return breakdown
     }
 
 

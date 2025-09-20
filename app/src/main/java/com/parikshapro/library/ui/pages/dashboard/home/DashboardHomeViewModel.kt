@@ -164,6 +164,52 @@ class DashboardHomeViewModel @Inject constructor(
         )
     }
 
+    fun navigateToDetail(entity: StudentRM) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+
+
+    fun getShareableMessageForPending(
+        pendingPayment: StudentPendingPaymentRM,
+        student: StudentRM
+    ): String? {
+        var breakdown = "Dear ${student.getFullName()},\n\n"
+
+        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+
+        breakdown += "*Allocation Details:*\n"
+        breakdown += "- Office: ${pendingPayment.officeName}\n"
+        if (pendingPayment.seatNumber != null) {
+            breakdown += "- Seat No: ${pendingPayment.seatNumber}\n"
+        }
+        if (pendingPayment.lockerNumber != null) {
+            breakdown += "- Locker No: ${pendingPayment.lockerNumber}\n"
+        }
+        breakdown += "\n"
+
+        breakdown += "*Payment Details:*\n"
+        breakdown += "- Due Amount: ${pendingPayment.amountDueFormatted}\n"
+        breakdown += "- Due Date: ${pendingPayment.dueDateDisplayFull}\n"
+
+        breakdown += "\n"
+
+        breakdown += "Please make the payment at your earliest convenience.\n\n"
+
+        breakdown += "Thank you for your cooperation!\n\n"
+
+        breakdown += "Best regards,\n"
+        breakdown += "Library Management Team\n"
+
+        return breakdown
+    }
+
     fun onActiveShiftsChanged(activeShifts: List<ShiftRM>) {
         uiState = uiState.copy(
             activeShifts = activeShifts

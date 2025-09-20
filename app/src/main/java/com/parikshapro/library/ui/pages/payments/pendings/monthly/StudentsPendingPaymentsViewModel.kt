@@ -14,6 +14,8 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -42,7 +44,7 @@ data class StudentsPendingPaymentsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
 
-    val dueDate: Date= Calendar.getInstance().time,
+    val dueDate: Date = Calendar.getInstance().time,
     val isUpdated: Boolean = false,
 //    val searchQuery: String = "",
 //    val search: String = "",
@@ -97,7 +99,7 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
 //            editResultArgs = resultArgs,
             isUpdated = isUpdated
         )
-        if(isUpdated){
+        if (isUpdated) {
             loadStates()
         }
     }
@@ -107,6 +109,12 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
             // loadOffice()
             loadPager()
         }
+    }
+
+    fun navigateToDetail(entity: StudentRM) {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+        )
     }
 
     fun navigateToPaymentEdit(studentId: Int) {
@@ -127,6 +135,41 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
 
     }
 
+    fun getShareableMessageForPending(
+        pendingPayment: StudentPendingPaymentRM,
+        student: StudentRM
+    ): String? {
+        var breakdown = "Dear ${student.getFullName()},\n\n"
+
+        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+
+        breakdown += "*Allocation Details:*\n"
+        breakdown += "- Office: ${pendingPayment.officeName}\n"
+        if (pendingPayment.seatNumber != null) {
+            breakdown += "- Seat No: ${pendingPayment.seatNumber}\n"
+        }
+        if (pendingPayment.lockerNumber != null) {
+            breakdown += "- Locker No: ${pendingPayment.lockerNumber}\n"
+        }
+        breakdown += "\n"
+
+        breakdown += "*Payment Details:*\n"
+        breakdown += "- Due Amount: ${pendingPayment.amountDueFormatted}\n"
+        breakdown += "- Due Date: ${pendingPayment.dueDateDisplayFull}\n"
+
+        breakdown += "\n"
+
+        breakdown += "Please make the payment at your earliest convenience.\n\n"
+
+        breakdown += "Thank you for your cooperation!\n\n"
+
+        breakdown += "Best regards,\n"
+        breakdown += "Library Management Team\n"
+
+        return breakdown
+    }
+
+
     fun getResultArgs(): StudentsPendingPaymentArgs {
         return if (uiState.isUpdated) {
 
@@ -141,7 +184,6 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
             )
         }
     }
-
 
 
     fun onFilterDueDateChange(dueDate: Date) {
@@ -169,7 +211,6 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
     }
 
 
-
     /*  *********************************************************
      *
      */
@@ -181,5 +222,6 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
 
 }

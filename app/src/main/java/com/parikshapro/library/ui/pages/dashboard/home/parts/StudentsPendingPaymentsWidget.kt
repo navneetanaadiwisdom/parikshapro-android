@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
@@ -36,7 +37,9 @@ fun StudentsPendingPaymentsWidget(
     entities: List<StudentPendingPaymentRM> = listOf(),
 
     onStudentPaymentClick: (Int) -> Unit = {},
-    onClickStudentPendingPaymentAll: () -> Unit = {}
+    onClickStudentPendingPaymentAll: () -> Unit = {},
+    onClickDetail: (StudentRM) -> Unit = {},
+    onclickShare:((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
 ) {
     Timber.d("StudentsPendingPaymentsWidget entities: ${entities.size}")
 
@@ -75,7 +78,9 @@ fun StudentsPendingPaymentsWidget(
                 onPaymentClick = {
 
                     onStudentPaymentClick(it.id)
-                }
+                },
+                        onClickDetail = onClickDetail,
+                onclickShare = onclickShare,
             )
 
         }

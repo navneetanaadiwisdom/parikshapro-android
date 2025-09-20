@@ -4,7 +4,10 @@ import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAl
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
+import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
 import timber.log.Timber
+import java.util.Date
 
 
 /**
@@ -18,6 +21,10 @@ data class SeatAllocationFormState(
     val selectedShiftIds: List<Int> = emptyList(),
     val seatNumber: Int? = null,
 
+    val validFrom: Date? = null,
+    val validTo: Date? = null,
+    val autoDeallocation: Boolean? = null,
+
     val initialAllocationId: Int? = null,
     val initialStudentId: Int? = null,
     val initialShiftToSeat: List<Pair<Int, Int>> = emptyList(),
@@ -28,8 +35,10 @@ data class SeatAllocationFormState(
 ) {
     fun setInitialArgs(
         selectedShiftIds: List<Int> = emptyList(),
-        seatNumber: Int): SeatAllocationFormState {
-        return copy(  selectedShiftIds = selectedShiftIds,
+        seatNumber: Int
+    ): SeatAllocationFormState {
+        return copy(
+            selectedShiftIds = selectedShiftIds,
             seatNumber = seatNumber,
             initialShiftToSeat = selectedShiftIds.map { id ->
                 id to seatNumber
@@ -38,7 +47,8 @@ data class SeatAllocationFormState(
     }
 
     fun setInitialStudentIdArg(studentId: Int): SeatAllocationFormState {
-        return copy(  initialStudentId = studentId,
+        return copy(
+            initialStudentId = studentId,
             studentId = studentId
         )
     }
@@ -84,8 +94,11 @@ data class SeatAllocationFormState(
             studentId != initialStudentId ||
                     officeId != it.officeId ||
                     selectedShiftIds.toSet() != it.shiftId?.split(",")
-                ?.mapNotNull { it.toIntOrNull() }?.toSet() ||
-                    seatNumber != it.seatNumber
+                ?.mapNotNull { it1 -> it1.toIntOrNull() }?.toSet() ||
+                    seatNumber != it.seatNumber ||
+                    it.validFrom.fromIsoToDateOrNull()?.time != validFrom?.time ||
+                    it.validTo.fromIsoToDateOrNull()?.time != validTo?.time ||
+                    it.autoDeallocation != autoDeallocation
         } ?: true
     }
 
@@ -101,13 +114,15 @@ data class SeatAllocationFormState(
             officeId = seat.officeId,
             selectedShiftIds = seat.getShiftIds(),
             seatNumber = seat.seatNumber,
+            validFrom = seat.validFrom.fromIsoToDateOrNull(),
+            validTo = seat.validTo.fromIsoToDateOrNull(),
+            autoDeallocation = seat.autoDeallocation,
             initialShiftToSeat = if (seat.shiftId != null && seat.seatNumber > 0)
                 seat.shiftId.split(",").mapNotNull { id ->
                     id.toIntOrNull()?.let { it to seat.seatNumber }
                 } else emptyList()
         )
     }
-
 
 
     fun toDto(): SeatAllocationEditDto? {
@@ -117,7 +132,10 @@ data class SeatAllocationFormState(
             studentId = studentId!!,
             officeId = officeId!!,
             shiftId = selectedShiftIds.joinToString(","),
-            seatNumber = seatNumber!!
+            seatNumber = seatNumber!!,
+            validFrom = validFrom?.toIsoStringOrNull(),
+            validTo = validTo?.toIsoStringOrNull(),
+            autoDeallocation = autoDeallocation
         )
     }
 
@@ -150,7 +168,18 @@ data class SeatAllocationFormState(
 
     }
 
+    fun toggleAutoDeallocation(autoDeallocation: Boolean): SeatAllocationFormState {
+      return  copy(
+            autoDeallocation = autoDeallocation
+        )
+    }
 
+    fun setValidTo(validTo: Date?): SeatAllocationFormState {
+        return  copy(
+            validTo = validTo,
+            autoDeallocation = if(validTo==null) false else autoDeallocation
+        )
+    }
 
 
 }

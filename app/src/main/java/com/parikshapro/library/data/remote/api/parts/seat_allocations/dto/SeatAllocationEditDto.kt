@@ -12,6 +12,9 @@ data class SeatAllocationEditDto(
     val officeId: Int,// 92,
     val shiftId: String?,// "204,84",
     val seatNumber: Int,// 4,
+    val validFrom: String?,
+    val validTo: String?,
+    val autoDeallocation: Boolean?
 ) {
 
     /*

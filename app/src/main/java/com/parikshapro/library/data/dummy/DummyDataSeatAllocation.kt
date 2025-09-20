@@ -17,7 +17,8 @@ object DummyDataSeatAllocation {
         seatNumber = 4,
         validTo = null,
         validFrom = null,
-        isActive = true
+        isActive = true,
+        autoDeallocation = false
     )
 
     val FORM_EDIT = SeatAllocationFormState(

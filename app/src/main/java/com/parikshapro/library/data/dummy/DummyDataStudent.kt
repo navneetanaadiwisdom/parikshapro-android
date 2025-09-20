@@ -52,7 +52,8 @@ object DummyDataStudent {
             seatNumber = 4,
             validTo = null,
             validFrom = null,
-            isActive = true
+            isActive = true,
+            autoDeallocation = false
         ),
         lockerAllocation = LockerAllocationRM(
             lockerAllocationId = 90,

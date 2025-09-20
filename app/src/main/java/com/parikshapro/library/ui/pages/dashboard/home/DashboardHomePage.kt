@@ -33,7 +33,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
@@ -42,6 +44,7 @@ import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsPendingPaym
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.utilities.ShareUtilities
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect
 
@@ -107,7 +110,20 @@ fun DashboardHomePage(
             onClickLockerPendingPaymentAll = {
                 viewModel.navigateToLockerPendingPayment()
 
-            }
+            },
+            onClickDetail = {
+                viewModel.navigateToDetail(it)
+            },
+            onclickShare = { pendingPayment, student ->
+                val message = viewModel.getShareableMessageForPending(pendingPayment, student)
+                val phone = student.whatsAppContact ?: student.contact
+
+                if (phone != null) {
+                    ShareUtilities.shareMessageViaWhatsApp(
+                        context, phoneNumber = phone, message ?: ""
+                    )
+                }
+            },
         )
 
         if (viewModel.uiState.isInProgress) {
@@ -139,7 +155,10 @@ fun DashboardHomeScreen(
     onClickPayment: (Int) -> Unit = {},
     onClickLockerPayment: (Int) -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {},
-    onClickLockerPendingPaymentAll:() -> Unit = {}
+    onClickLockerPendingPaymentAll: () -> Unit = {},
+
+    onClickDetail: (StudentRM) -> Unit = {},
+    onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
 ) {
 
 //    val lazyListState = rememberLazyListState()
@@ -168,7 +187,7 @@ fun DashboardHomeScreen(
         )
 
 
-        if(uiState.office!=null && uiState.office.shifts.isNullOrEmpty()){
+        if (uiState.office != null && uiState.office.shifts.isNullOrEmpty()) {
             AddButtonWidget(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -178,7 +197,7 @@ fun DashboardHomeScreen(
             )
         }
 
-        if(!uiState.office?.shifts.isNullOrEmpty()) {
+        if (!uiState.office?.shifts.isNullOrEmpty()) {
             SeatShiftsFilter(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -198,7 +217,7 @@ fun DashboardHomeScreen(
         }
 
 
-        if(uiState.studentsPendingPayments.isNotEmpty()) {
+        if (uiState.studentsPendingPayments.isNotEmpty()) {
             StudentsPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.studentsPendingPayments,
@@ -207,11 +226,13 @@ fun DashboardHomeScreen(
                 },
                 onClickStudentPendingPaymentAll = {
                     onClickStudentPendingPaymentAll()
-                }
+                },
+                onClickDetail = onClickDetail,
+                onclickShare = onclickShare,
             )
         }
 
-        if(uiState.lockerPendingPayments.isNotEmpty()) {
+        if (uiState.lockerPendingPayments.isNotEmpty()) {
             StudentsLockerPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.lockerPendingPayments,
@@ -220,7 +241,9 @@ fun DashboardHomeScreen(
                 },
                 onClickStudentPendingPaymentAll = {
                     onClickLockerPendingPaymentAll()
-                }
+                },
+                onClickDetail = onClickDetail,
+                onclickShare = onclickShare,
             )
         }
         Spacer(Modifier.height(0.dp))
@@ -313,7 +336,7 @@ fun DashboardHomeLazyScroll(
         }
 
 
-        if(uiState.studentsPendingPayments.isNotEmpty()) {
+        if (uiState.studentsPendingPayments.isNotEmpty()) {
             item {
                 StudentsPendingPaymentsWidget(
                     modifier = Modifier.padding(horizontal = 20.dp),

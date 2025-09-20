@@ -4,8 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +17,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -22,6 +27,7 @@ import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
@@ -29,6 +35,7 @@ import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
+import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
 import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 
 
@@ -209,17 +216,65 @@ fun SeatAllocationFormWidget(
 //            }
 //        }
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp20)
+        ) {
+            TdDatePickerField(
+                modifier = Modifier.weight(1f),
+                label = "Valid Form",
+
+                value = formState.value.validFrom,
+                onValueChange = {
+                    formState.value =
+                        formState.value.copy(validFrom = it)
+                }
+            )
+            TdDatePickerField(
+                modifier = Modifier.weight(1f),
+                label = "Valid Till",
+
+                value = formState.value.validTo,
+                onValueChange = {
+                    formState.value =
+                        formState.value.setValidTo(validTo = it)
+                }
+            )
+        }
+
+        if(formState.value.validTo!=null) {
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = formState.value.autoDeallocation ?: false,
+                    onCheckedChange = {
+                        formState.value =
+                            formState.value.toggleAutoDeallocation(it)
+
+                    }
+                )
+                Text(
+                    "Auto Deallocation",
+                    style = TdResTextStyles.h5,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
         if (formState.value.isDeleteEnabled) {
             DeleteButtonWidget(
                 submitLabel = "Delete",
                 isDeleteEnabled = formState.value.isDeleteEnabled,
                 onDelete = onDelete,
                 onCancel = {
-                    if(formState.value.canResetShiftSeatToInitial()){
-                        formState.value = formState.value.setSelections(formState.value.initialShiftToSeat)
-                    }else {
+                    if (formState.value.canResetShiftSeatToInitial()) {
+                        formState.value =
+                            formState.value.setSelections(formState.value.initialShiftToSeat)
+                    } else {
                         onCancel()
-                    }}
+                    }
+                }
 
             )
         } else {
@@ -229,11 +284,13 @@ fun SeatAllocationFormWidget(
                 isSubmitEnabled = formState.value.isEnabled,
                 onSubmit = onSubmit,
                 onCancel = {
-                    if(formState.value.canResetShiftSeatToInitial()){
-                        formState.value = formState.value.setSelections(formState.value.initialShiftToSeat)
-                    }else {
+                    if (formState.value.canResetShiftSeatToInitial()) {
+                        formState.value =
+                            formState.value.setSelections(formState.value.initialShiftToSeat)
+                    } else {
                         onCancel()
-                    }}
+                    }
+                }
 
             )
         }

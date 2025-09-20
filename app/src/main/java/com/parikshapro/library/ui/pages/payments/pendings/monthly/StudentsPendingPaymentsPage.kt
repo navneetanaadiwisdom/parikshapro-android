@@ -1,6 +1,7 @@
 package com.parikshapro.library.ui.pages.payments.pendings.monthly
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +23,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,6 +36,8 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -40,6 +45,7 @@ import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.sections.payments.parts.StudentPendingPaymentItemCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.utilities.ShareUtilities
 import com.parikshapro.library.ui.widgets.filters.FilterDateButtonWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +62,11 @@ fun StudentsPendingPaymentsPage(
     entry: NavBackStackEntry,
     viewModel: StudentsPendingPaymentsViewModel = hiltViewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val context = LocalContext.current
+
+    val activity = (LocalActivity.current)
+    val coroutineScope = rememberCoroutineScope()
 
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
@@ -108,6 +119,21 @@ fun StudentsPendingPaymentsPage(
         onFilterDueDate = {
             viewModel.onFilterDueDateChange(it)
         },
+        onClickDetail = {
+            viewModel.navigateToDetail(it)
+        },
+        onclickShare = {
+            pendingPayment, student  ->
+            val message =  viewModel.getShareableMessageForPending(pendingPayment, student)
+            val phone = student.whatsAppContact?:student.contact
+
+            if(phone!=null) {
+                ShareUtilities.shareMessageViaWhatsApp(
+                    context, phoneNumber = phone, message ?: ""
+                )
+            }
+        },
+
         onStudentPaymentClick = {
             viewModel.navigateToPaymentEdit(it.id)
         },
@@ -121,6 +147,8 @@ fun StudentsPendingPaymentsScreen(
     navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<StudentPendingPaymentRM>> = MutableStateFlow(value = PagingData.empty()),
     onFilterDueDate: (Date) -> Unit = {},
+    onClickDetail: (StudentRM) -> Unit = {},
+    onclickShare:((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
 
     onStudentPaymentClick: (StudentPendingPaymentRM) -> Unit = {},
 //    onEdit: (Shift) -> Unit
@@ -184,6 +212,8 @@ fun StudentsPendingPaymentsScreen(
                         StudentPendingPaymentItemCard(
                             Modifier.fillMaxWidth(),
                             entity.id, entity = entity,
+                            onClickDetail = onClickDetail,
+                            onclickShare = onclickShare,
                             onPaymentClick = {
 
                                 onStudentPaymentClick(entity)

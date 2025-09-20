@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -36,9 +37,9 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 fun SeatBoxWidget(
     seatNumber: Int = 0,
     seatState: SeatVisualState,
-    enabled : Boolean = false,
-    onClick: () -> Unit = {},
-    seatSize: Dp =  48.dp
+    enabled: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    seatSize: Dp = 48.dp
 ) {
     val backgroundColor = when (seatState) {
         SeatVisualState.AVAILABLE -> TdResColors.ParikshaProGreen40 // Green
@@ -47,19 +48,23 @@ fun SeatBoxWidget(
         SeatVisualState.DiSABLED -> TdResColors.ParikshaProGreen40.copy(alpha = 0.2f)
     }
 
-    val borderColor = if (seatState == SeatVisualState.SELECTED) MaterialTheme.colorScheme.primary else Color.Transparent
+    val borderColor =
+        if (seatState == SeatVisualState.SELECTED) MaterialTheme.colorScheme.primary else Color.Transparent
 
     Box(
         modifier = Modifier
             .size(seatSize)
             .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(12.dp))
             .background(backgroundColor, RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, onClick = onClick),
+            .then(
+                if (onClick == null) Modifier else Modifier
+                    .clickable(enabled = enabled, onClick = onClick)
+            ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = seatNumber.toString(),
-            color =when (seatState) {
+            color = when (seatState) {
                 SeatVisualState.AVAILABLE -> Color.White
                 SeatVisualState.DiSABLED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                 else -> MaterialTheme.colorScheme.onSurface
@@ -87,7 +92,6 @@ fun SeatBoxWidget(
 }
 
 
-
 @Preview()
 @Composable
 fun SeatBoxWidgetPreview() {
@@ -104,21 +108,27 @@ fun SeatBoxWidgetPreview() {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
             SeatBoxWidget(
-                seatState  = SeatVisualState.SELECTED,
+                seatState = SeatVisualState.SELECTED,
 
                 )
             SeatBoxWidget(
-                seatState  = SeatVisualState.ALLOCATED,
+                seatState = SeatVisualState.ALLOCATED,
 
                 )
             SeatBoxWidget(
-                seatState  = SeatVisualState.AVAILABLE,
+                seatState = SeatVisualState.AVAILABLE,
 
                 )
             SeatBoxWidget(
-                seatState  = SeatVisualState.DiSABLED,
+                seatState = SeatVisualState.DiSABLED,
 
                 )
+            SeatBoxWidget(
+                seatState = SeatVisualState.SELECTED,
+                enabled = false
+
+            )
+
 
         }
     }

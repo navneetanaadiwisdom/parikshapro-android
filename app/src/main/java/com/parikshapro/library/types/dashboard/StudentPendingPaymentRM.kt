@@ -90,6 +90,9 @@ data class StudentPendingPaymentRM(
     val dueDateDisplay: String
         get() = validTo.toDateOrNull()?.let { displayFormat.format(it) } ?: "-"
 
+    val dueDateDisplayFull: String
+        get() = validTo.toDateOrNull()?.let { fullFormat.format(it) } ?: "-"
+
 
     val amountDueFormatted: String
         get() = "₹${amountDue}"
