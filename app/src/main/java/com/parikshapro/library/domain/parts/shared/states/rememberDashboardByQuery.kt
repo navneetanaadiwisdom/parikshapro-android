@@ -16,7 +16,9 @@ import com.parikshapro.library.data.remote.api.parts.dasboard.dto.DashboardQuery
 import com.parikshapro.library.di.entries.SharedRepositoryEntryPoint
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.dashboard.DashboardRM
+import com.parikshapro.library.types.offices.OfficeRM
 import dagger.hilt.android.EntryPointAccessors
+import timber.log.Timber
 
 
 /**
@@ -24,6 +26,7 @@ import dagger.hilt.android.EntryPointAccessors
  */
 @Composable
 fun rememberDashboardByQuery(
+    office: OfficeRM?,
     year: Int? = null,
     shiftIds: List<Int>? = null,
     forShifts: Boolean = false,
@@ -48,7 +51,7 @@ fun rememberDashboardByQuery(
     }
 
 
-    val selectedOffice by sharedRepository.selectedOfficeFlow.collectAsState(initial = null)
+//    val selectedOffice by sharedRepository.selectedOfficeFlow.collectAsState(initial = null)
 
 
     /*return produceState<DashboardRM?>(initialValue = null, selectedOffice, year, month, forShifts) {
@@ -68,14 +71,21 @@ fun rememberDashboardByQuery(
     val dashboardState = remember { mutableStateOf<DashboardRM?>(null) }
 
 
-    LaunchedEffect(selectedOffice, year, forShifts, month, shiftIds) {
-        selectedOffice?.let { office ->
+    val officeId = office?.id;
+    Timber.d("#homeDashboard rememberDashboardByQuery ${officeId}, ${year}, $forShifts, $month, " +
+            "$shiftIds")
+
+    LaunchedEffect(officeId, year, forShifts, month, shiftIds) {
+        officeId?.let { it ->
+
+            Timber.d("#homeDashboard rememberDashboardByQuery apiCall ${it} $shiftIds")
+
             val result = sharedRepository.dashboardDetails(
                 DashboardQueryDto(
                     year = year,
                     month = month,
-                    officeId = office.id,
-                    shiftIds = if (forShifts && !shiftIds.isNullOrEmpty()) shiftIds else if (forShifts) office.shifts?.map { (id) -> id } else null
+                    officeId = it,
+                    shiftIds = if (forShifts && !shiftIds.isNullOrEmpty()) shiftIds else if (forShifts) office?.shifts?.map { (id) -> id } else null
                 )
             )
             if (result is DomainResult.Success) {

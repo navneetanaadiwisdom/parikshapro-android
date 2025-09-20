@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.dashboard.home
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +49,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.utilities.ShareUtilities
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect
+import timber.log.Timber
 
 /**
  * Created by Niraj on 7-01-2025.
@@ -66,10 +69,10 @@ fun DashboardHomePage(
 
 //    val lazyListState = rememberLazyListState()
 //    val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) {
-//        viewModel.isOnboarding(onboarding)
-        viewModel.loadStates()
-    }
+//    LaunchedEffect(Unit) {
+////        viewModel.isOnboarding(onboarding)
+//        viewModel.loadStates()
+//    }
 
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
@@ -80,6 +83,7 @@ fun DashboardHomePage(
 
 
     DashboardArgsResultWatcher(entry) {
+        Timber.d("#homeDashboard reload State")
         viewModel.loadStates()
     }
 
@@ -160,13 +164,10 @@ fun DashboardHomeScreen(
     onClickDetail: (StudentRM) -> Unit = {},
     onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
 ) {
-
-//    val lazyListState = rememberLazyListState()
-
-//    val selectedOffice by rememberActiveOffice()
-
-
-    val scrollState = rememberScrollState()
+    val scrollState = rememberSaveable(saver = ScrollState.Saver) {
+        ScrollState(0)
+    }
+//    val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -209,10 +210,12 @@ fun DashboardHomeScreen(
             )
             SeatsOverviewWidgetWrapped(
                 modifier = Modifier.padding(horizontal = 20.dp),
-                activeShifts = uiState.activeShifts
+                activeShifts = uiState.activeShifts,
+                office = uiState.office
             )
             StudentJoiningOverviewWidgetWrapped(
-                modifier = Modifier.padding(horizontal = 20.dp)
+                modifier = Modifier.padding(horizontal = 20.dp),
+                uiState.office
             )
         }
 

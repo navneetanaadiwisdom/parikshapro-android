@@ -91,9 +91,11 @@ class DashboardHomeViewModel @Inject constructor(
 
             }
         }
+        loadStates()
     }
 
     fun loadStates() {
+        Timber.d("#homeDashboard loadStates")
         viewModelScope.launch {
 //            loadAllocations()
             loadStudentsPendingPayments()

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.parikshapro.library.data.dummy.DummyDataShared
 import com.parikshapro.library.domain.parts.shared.states.rememberDashboardByQuery
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.pickers.MonthPickerBottomSheet
 import com.parikshapro.library.ui.widgets.pickers.YearPickerBottomSheet
@@ -23,7 +24,9 @@ import java.util.Calendar
  */
 @Composable
 fun StudentJoiningOverviewWidgetWrapped(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+
+    office: OfficeRM? = null,
 ) {
 
 
@@ -38,7 +41,8 @@ fun StudentJoiningOverviewWidgetWrapped(
     val dashboardState = rememberDashboardByQuery(
         forShifts = false,
         year = selectedYear,
-        month = selectedMonth
+        month = selectedMonth,
+        office = office
     )
 
 
