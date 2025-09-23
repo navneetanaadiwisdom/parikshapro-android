@@ -249,6 +249,21 @@ fun StudentSelectorScreen(
                         loadState.append is LoadState.Loading -> {
                             item { LoadingNextPageItem(modifier = Modifier) }
                         }
+                        pagingItems.loadState.refresh is LoadState.NotLoading &&
+                                pagingItems.itemCount == 0 -> {
+
+
+                            item {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().background(
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                        shape = RoundedCornerShape(TdResDimens.dp20)
+                                    ).padding( 20.dp)
+                                ) {
+                                    Text("No students available", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                                }
+                            }
+                        }
 
                         /*loadState.append is LoadState.Error -> {
                             val error = pagingItems.loadState.append as LoadState.Error

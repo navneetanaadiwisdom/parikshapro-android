@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -72,7 +73,7 @@ import timber.log.Timber
  * Created by Niraj on 02-08-2025
  */
 @Composable
-fun PaymentsPage (
+fun PaymentsPage(
     snackbarHostState: SnackbarHostState,
 
     viewModel: PaymentsViewModel = hiltViewModel(),
@@ -93,7 +94,7 @@ fun PaymentsPage (
 
         PaymentsScreen(
             uiState = viewModel.uiState,
-            pagingStateFlow = viewModel.pagingDataState ,
+            pagingStateFlow = viewModel.pagingDataState,
             paddingValues = paddingValues,
             onSearch = {
                 viewModel.onSearchQueryChanged(it)
@@ -101,10 +102,12 @@ fun PaymentsPage (
             onFiltersChanged = {
                 viewModel.onFiltersChanged(it)// -> Unit =
 
-            },)
+            },
+        )
 
         if (viewModel.uiState.isInProgress) {
-            Column(Modifier
+            Column(
+                Modifier
                     .fillMaxSize()
                     .clickable { }
                     .background(color = Color.Black.copy(alpha = 0.5f)),
@@ -168,6 +171,36 @@ fun PaymentsScreen(
             }
             pagingItems.apply {
                 // your existing load state UI
+                when {
+                    loadState.refresh is LoadState.Loading -> {
+                        item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
+                    }
+
+
+                    loadState.append is LoadState.Loading -> {
+                        item { LoadingNextPageItem(modifier = Modifier) }
+                    }
+
+                    pagingItems.loadState.refresh is LoadState.NotLoading &&
+                            pagingItems.itemCount == 0 -> {
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                        shape = RoundedCornerShape(TdResDimens.dp20)
+                                    )
+                                    .padding(20.dp)
+                            ) {
+                                Text(
+                                    "No payments available",
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -187,9 +220,11 @@ fun PaymentsScreen(
         )*/
 
         Column(
-            Modifier.fillMaxWidth().background(
-                color = MaterialTheme.colorScheme.background
-            )
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.background
+                )
         ) {
             Column(
                 modifier = Modifier
@@ -243,7 +278,7 @@ fun PaymentsScreen(
                         },
 
 
-                    )
+                        )
                     /*SearchInputWidget(Modifier.weight(1f),
                             onQueryChange = onSearch,
                         query = uiState.searchQuery)*/
@@ -268,13 +303,15 @@ fun PaymentsScreenOld(
     val pagingItems: LazyPagingItems<PaymentRM> = pagingStateFlow.collectAsLazyPagingItems()
 
     val lazyListState = rememberLazyListState()
-    Column( modifier = Modifier
-        .padding(paddingValues)
-        .fillMaxSize()
+    Column(
+        modifier = Modifier
+            .padding(paddingValues)
+            .fillMaxSize()
     ) {
         Spacer(Modifier.height(8.dp))
-        Row(  modifier = Modifier
-            .padding(horizontal = 20.dp),
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
         ) {
             SearchInputWidget(Modifier.weight(1f))
@@ -290,7 +327,7 @@ fun PaymentsScreenOld(
         ) {
             items(pagingItems.itemCount) { index ->
                 pagingItems[index]?.let { entity ->
-                    PaymentItemCard(payment = entity, )
+                    PaymentItemCard(payment = entity)
                 }
             }
             pagingItems.apply {

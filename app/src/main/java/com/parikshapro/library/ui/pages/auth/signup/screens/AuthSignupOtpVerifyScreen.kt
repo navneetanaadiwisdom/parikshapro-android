@@ -223,6 +223,7 @@ fun AuthSignupOtpVerifyScreen(
             SubmitButtonWidget(
                 Modifier
                     .fillMaxWidth()
+                    .padding(top = 16.dp)
                     .padding(horizontal = 20.dp),
                 isSubmitEnabled = editFormState.value.isEnabled,
                 onSubmit = {

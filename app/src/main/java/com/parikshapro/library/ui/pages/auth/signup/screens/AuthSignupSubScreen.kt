@@ -187,6 +187,7 @@ fun AuthSignupSubScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(top = 16.dp)
                     .padding(horizontal = TdResDimens.dp24),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically

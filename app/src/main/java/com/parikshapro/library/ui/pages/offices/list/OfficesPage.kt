@@ -191,6 +191,8 @@ fun OfficesScreen(
                             item { LoadingNextPageItem(modifier = Modifier) }
                         }
 
+                        
+
                         /*loadState.append is LoadState.Error -> {
                             val error = pagingItems.loadState.append as LoadState.Error
                             item {

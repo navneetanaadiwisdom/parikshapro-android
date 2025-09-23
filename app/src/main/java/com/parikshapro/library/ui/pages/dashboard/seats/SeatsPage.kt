@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +49,7 @@ import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEdi
 import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -198,7 +201,7 @@ fun SeatsScreen(
 ) {
 
     val lazyListState = rememberLazyListState()
-    val selectedOffice by rememberActiveOffice()
+//    val selectedOffice by rememberActiveOffice()
 
     LazyColumn(
 
@@ -267,39 +270,55 @@ fun SeatsScreen(
             }
 
 
+            if (uiState.office.totalSeat!=null && uiState.office.totalSeat >= 0) {
 
-            item {
-                OutlinedCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, color = MaterialTheme.colorScheme.surface),
-                    colors = CardColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        disabledContainerColor = MaterialTheme.colorScheme.surface,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurface
-                    )
-                ) {
-                    SeatsSelectorWidget(
+                item {
+                    OutlinedCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 12.dp),
-                        totalSeatsCount = uiState.office?.totalSeat ?: 0,
+                            .padding(horizontal = 20.dp),
+                        RoundedCornerShape(24.dp),
+                        border = BorderStroke(1.dp, color = MaterialTheme.colorScheme.surface),
+                        colors = CardColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            disabledContainerColor = MaterialTheme.colorScheme.surface,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        SeatsSelectorWidget(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
+                            totalSeatsCount = uiState.office?.totalSeat ?: 0,
 //                    selectedShiftWithSeats = value,
 //                    onSelectedShiftWithSeat = onValueChange,
-                        availableShifts = uiState.activeShifts,
-                        allocations = uiState.allocations,
-                        showFilter = true,
-                        onlyClick = true,
-                        onSelectedShiftWithSeat = onSelectedShiftWithSeat
+                            availableShifts = uiState.activeShifts,
+                            allocations = uiState.allocations,
+                            showFilter = true,
+                            onlyClick = true,
+                            onSelectedShiftWithSeat = onSelectedShiftWithSeat
 
 
-                    )
+                        )
+                    }
                 }
             }
 //                }
+        }
+
+        if (uiState.office?.totalSeat==null || uiState.office.totalSeat <= 0) {
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.02f),
+                        shape = RoundedCornerShape(TdResDimens.dp20)
+                    ).padding( 20.dp)
+                ) {
+                    Text("No Seats Available", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                }
+            }
         }
 
     }

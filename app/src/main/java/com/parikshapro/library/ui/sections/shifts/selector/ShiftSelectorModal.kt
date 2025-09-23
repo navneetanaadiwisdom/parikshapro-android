@@ -96,10 +96,10 @@ fun ShiftSelectorModal(
     }
 
     ModalBottomSheet(
-    sheetState = sheetState,
-    onDismissRequest = dismissTouchOutside,
-    shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
-    dragHandle = null,
+        sheetState = sheetState,
+        onDismissRequest = dismissTouchOutside,
+        shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
+        dragHandle = null,
     ) {
 
         Box(Modifier) {
@@ -110,8 +110,7 @@ fun ShiftSelectorModal(
 //                onLanguageSelected = {
 //                    viewModel.bLanguageChange(it)
 //                },
-                onSelected = {
-                    entity, isSelected ->
+                onSelected = { entity, isSelected ->
                     viewModel.onSelected(entity, isSelected)
                 },
                 onClearSelections = {
@@ -119,9 +118,9 @@ fun ShiftSelectorModal(
                 },
                 onClickSubmit = {
                     scope.launch {
-                       /* sheetState.hide()
+                        /* sheetState.hide()
 
-                        onDone()*/
+                         onDone()*/
                         viewModel.triggerEventComplete()
                     }
 
@@ -148,8 +147,8 @@ fun ShiftSelectorScreen(
     uiState: ShiftSelectorUiState,
     pagingStateFlow: MutableStateFlow<PagingData<ShiftRM>> = MutableStateFlow(value = PagingData.empty()),
 //    dismissTouchOutside: () -> Unit = {},
-    onSelected: (value: ShiftRM?, isSelected: Boolean) -> Unit = {_, _ ->},
-    onClearSelections:() ->Unit = {},
+    onSelected: (value: ShiftRM?, isSelected: Boolean) -> Unit = { _, _ -> },
+    onClearSelections: () -> Unit = {},
     onClickSubmit: () -> Unit = {},
 //    clearSelection: () -> Unit = {},
 ) {
@@ -169,7 +168,11 @@ fun ShiftSelectorScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Select Shift", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                "Select Shift",
+                style = TdResTextStyles.h5,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             TextButton(onClick = {
                 onClickSubmit()
 //                scope.launch { sheetState.hide(); onDone() }
@@ -224,7 +227,7 @@ fun ShiftSelectorScreen(
             items(pagingItems.itemCount) { index ->
 
                 val entity = pagingItems[index];
-                val isSelected =  uiState.selectedShifts.contains(entity)
+                val isSelected = uiState.selectedShifts.contains(entity)
                 /*val bgColor =
                     if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(
                         alpha = 0.04f
@@ -241,20 +244,41 @@ fun ShiftSelectorScreen(
                         item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
                     }
 
-                   /* loadState.refresh is LoadState.Error -> {
-                        val error = pagingItems.loadState.refresh as LoadState.Error
-                        item {
-                            ErrorMessage(
-                                modifier = Modifier.fillParentMaxSize(),
-                                message = error.error.localizedMessage!!,
-                                onClickRetry = { retry() })
-                        }
-                    }*/
+                    /* loadState.refresh is LoadState.Error -> {
+                         val error = pagingItems.loadState.refresh as LoadState.Error
+                         item {
+                             ErrorMessage(
+                                 modifier = Modifier.fillParentMaxSize(),
+                                 message = error.error.localizedMessage!!,
+                                 onClickRetry = { retry() })
+                         }
+                     }*/
 
                     loadState.append is LoadState.Loading -> {
                         item { LoadingNextPageItem(modifier = Modifier) }
                     }
 
+                    pagingItems.loadState.refresh is LoadState.NotLoading &&
+                            pagingItems.itemCount == 0 -> {
+
+
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                        shape = RoundedCornerShape(TdResDimens.dp20)
+                                    )
+                                    .padding(20.dp)
+                            ) {
+                                Text(
+                                    "No shifts available",
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                                )
+                            }
+                        }
+                    }
                     /*loadState.append is LoadState.Error -> {
                         val error = pagingItems.loadState.append as LoadState.Error
                         item {
@@ -270,9 +294,6 @@ fun ShiftSelectorScreen(
                 }
             }
         }
-
-
-
 
 
         /*  uiState.offices.forEach { office ->
@@ -315,8 +336,10 @@ fun ShiftSelectorScreenPreview() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        ShiftSelectorScreen(uiState = ShiftSelectorUiState(
-            selectedShifts = setOf(DummyDataShift.SHIFTS.first())
-        ))
+        ShiftSelectorScreen(
+            uiState = ShiftSelectorUiState(
+                selectedShifts = setOf(DummyDataShift.SHIFTS.first())
+            )
+        )
     }
 }

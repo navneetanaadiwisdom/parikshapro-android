@@ -127,11 +127,6 @@ fun OfficeSelectorModal(
 
 
     }
-//        sheetContent = {
-//
-//
-//        }
-//    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -241,6 +236,22 @@ fun OfficeSelectorScreen(
 
                     loadState.append is LoadState.Loading -> {
                         item { LoadingNextPageItem(modifier = Modifier) }
+                    }
+
+                    pagingItems.loadState.refresh is LoadState.NotLoading &&
+                            pagingItems.itemCount == 0 -> {
+
+
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().background(
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                    shape = RoundedCornerShape(TdResDimens.dp20)
+                                ).padding( 20.dp)
+                            ) {
+                                Text("No offices available", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                            }
+                        }
                     }
 
                     /*loadState.append is LoadState.Error -> {

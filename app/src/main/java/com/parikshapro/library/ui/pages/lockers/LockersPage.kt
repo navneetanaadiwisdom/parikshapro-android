@@ -297,11 +297,11 @@ fun LockersScreen(
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.02f),
                             shape = RoundedCornerShape(TdResDimens.dp20)
                         ).padding( 20.dp)
                     ) {
-                        Text("No Locker facility Available")
+                        Text("No Locker facility Available", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
                     }
                 }
             }

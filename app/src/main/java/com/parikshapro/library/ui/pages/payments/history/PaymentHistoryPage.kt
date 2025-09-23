@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
+import androidx.paging.LoadState
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataAllocation
 import com.parikshapro.library.data.dummy.DummyDataStudent
@@ -215,6 +216,26 @@ fun PaymentHistoryScreen(
                         }
                     }
                 }
+            }
+
+            if(uiState.allocations.isEmpty()){
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                    shape = RoundedCornerShape(TdResDimens.dp20)
+                                )
+                                .padding(20.dp)
+                        ) {
+                            Text(
+                                "No past payments available",
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            )
+                        }
+                    }
+
             }
 
             items(uiState.allocations.size) { index ->
