@@ -125,6 +125,14 @@ fun StudentLockerPendingPaymentItemCard(
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Details") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_info_circle),
+                                        contentDescription = "Details",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
                                 onClick = {
                                     expandedMenu = false
                                     onClickDetail.invoke(student!!)
@@ -132,6 +140,14 @@ fun StudentLockerPendingPaymentItemCard(
                             )
                             DropdownMenuItem(
                                 text = { Text("Share") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_whatsapp),
+                                        contentDescription = "Whatsapp",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
                                 onClick = {
                                     expandedMenu = false
                                     onclickShare?.invoke(entity, student!!)

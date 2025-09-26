@@ -62,14 +62,14 @@ fun StudentPendingPaymentItemCard(
     studentId: Int?,
     entity: StudentPendingPaymentRM,
     onClickDetail: (StudentRM) -> Unit = {},
-    onclickShare:((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
-    onPaymentClick: () -> Unit= {},
+    onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
+    onPaymentClick: () -> Unit = {},
 
 
-) {
+    ) {
     val student by rememberStudentById(studentId)
 
-    var shifts by rememberShiftsByIdStr(entity.shiftIds, emptyList(),isLocalFirst = true)
+    var shifts by rememberShiftsByIdStr(entity.shiftIds, emptyList(), isLocalFirst = true)
     var expandedMenu by remember { mutableStateOf(false) }
 
     Box(
@@ -78,7 +78,8 @@ fun StudentPendingPaymentItemCard(
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(
                 color = MaterialTheme.colorScheme.surface
-            ).clickable { onPaymentClick() } // Round top corners
+            )
+            .clickable { onPaymentClick() } // Round top corners
             .padding(horizontal = TdResDimens.dp12, vertical = TdResDimens.dp12),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
@@ -110,7 +111,7 @@ fun StudentPendingPaymentItemCard(
                     )
                 }
 
-                if(student!=null) {
+                if (student != null) {
 
                     Box {
                         IconButton(
@@ -131,6 +132,14 @@ fun StudentPendingPaymentItemCard(
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Details") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_info_circle),
+                                        contentDescription = "Details",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
                                 onClick = {
                                     expandedMenu = false
 
@@ -141,6 +150,14 @@ fun StudentPendingPaymentItemCard(
                             )
                             DropdownMenuItem(
                                 text = { Text("Share") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_whatsapp),
+                                        contentDescription = "Whatsapp",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
                                 onClick = {
                                     expandedMenu = false
 
@@ -206,7 +223,7 @@ fun StudentPendingPaymentItemCard(
                         InfoRow(
                             labelMinWidth = 64.dp,
                             label = "Due Date",
-                            value = entity.dueDateDisplay?:""
+                            value = entity.dueDateDisplay ?: ""
                         )
 
                     }
@@ -237,7 +254,6 @@ fun StudentPendingPaymentItemCard(
                     )*/
                 }
             }
-
 
 
 //            Spacer(Modifier.height(12.dp))

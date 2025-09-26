@@ -122,6 +122,14 @@ fun ShiftItem(
                     ) {
                         DropdownMenuItem(
                             text = { Text("Update") },
+                            leadingIcon = {
+                                Icon(
+                                    painterResource(R.drawable.ic_if_edit_2_outlined),
+                                    contentDescription = "Update",
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            },
                             onClick = {
                                 expandedMenu = false
                                 onEdit.invoke()
@@ -130,7 +138,15 @@ fun ShiftItem(
                         )
                         DropdownMenuItem(
                             text = { Text("Delete") },
-                            onClick = {
+                            leadingIcon = {
+                                Icon(
+                                    painterResource(R.drawable.ic_if_trash_outlined),
+                                    contentDescription = "Delete",
+                                    modifier = Modifier.size(20.dp),
+
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }, onClick = {
                                 expandedMenu = false
                                 controller.tryCheckDelete()
 //                                onDeleteClick()

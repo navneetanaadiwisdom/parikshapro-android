@@ -65,7 +65,7 @@ import timber.log.Timber
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun  LockersPage (
+fun LockersPage(
     entry: NavBackStackEntry,
 //    snackbarHostState: SnackbarHostState,
 
@@ -89,7 +89,9 @@ fun  LockersPage (
 
 
     val result =
-        entry.savedStateHandle.getLiveData<LockerAllocationEditResultArg>(LockerAllocationEditResultArg.RESULT_KEY)
+        entry.savedStateHandle.getLiveData<LockerAllocationEditResultArg>(
+            LockerAllocationEditResultArg.RESULT_KEY
+        )
     DisposableEffect(result) { // <- Tied to LiveData itself
         Timber.d("LockersPage rememberNavigationResult 1: ")
         val observer = Observer<LockerAllocationEditResultArg?> { resultArgs ->
@@ -113,7 +115,6 @@ fun  LockersPage (
             result.removeObserver(observer)
         }
     }
-
 
 
     /*val resultShift =
@@ -158,7 +159,7 @@ fun  LockersPage (
             },
 
 
-        )
+            )
 
         if (viewModel.uiState.isInProgress) {
             Column(
@@ -227,8 +228,7 @@ fun LockersScreen(
             modifier = Modifier
 //                .consumeWindowInsets(it)
                 .fillMaxSize()
-               .consumeWindowInsets(it)
-            ,
+                .consumeWindowInsets(it),
             verticalArrangement = Arrangement.spacedBy(32.dp),
             contentPadding = it,
             state = lazyListState
@@ -292,16 +292,23 @@ fun LockersScreen(
                         )
                     }
                 }
-            }else {
+            } else {
 
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).background(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.02f),
-                            shape = RoundedCornerShape(TdResDimens.dp20)
-                        ).padding( 20.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.02f),
+                                shape = RoundedCornerShape(TdResDimens.dp20)
+                            )
+                            .padding(20.dp)
                     ) {
-                        Text("No Locker facility Available", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                        Text(
+                            "No Locker facility Available",
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                        )
                     }
                 }
             }
@@ -326,7 +333,7 @@ fun LockersPreview() {
                 office = DummyDataOffice.OFFICE,
                 allocations = listOf(DummyDataLockerAllocation.ALLOCATION),
 
-            )
+                )
         )
         /*Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 

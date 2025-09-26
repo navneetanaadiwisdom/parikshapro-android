@@ -52,6 +52,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.parikshapro.library.R
+import com.parikshapro.library.domain.parts.auth.states.rememberLibraryId
+import com.parikshapro.library.domain.parts.tenants.states.rememberTenantById
 import com.parikshapro.library.domain.parts.users.states.rememberActiveUserDetails
 import com.parikshapro.library.domain.parts.users.states.rememberActiveUserName
 import com.parikshapro.library.ui.UiConstants
@@ -63,6 +65,7 @@ import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationIt
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardScaffold
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
@@ -181,6 +184,10 @@ fun DashboardScreen(
 
     var username by rememberActiveUserName()
 
+
+    var tenantId by rememberLibraryId()
+    var tenant by rememberTenantById(tenantId, isLocalFirst = true)
+
     DashboardScaffold(
         drawerState = drawerState,
         currentTabRoute = uiSate.activeTab,
@@ -239,7 +246,8 @@ fun DashboardScreen(
                     },
                     title = {
 
-                        Text("Pariksha Pro")
+                        Text(tenant?.organizationName ?: tenantId ?: "",
+                            style = TdResTextStyles.h4,)
                     },
                     actions = {
                         StudentAvatarWidget(

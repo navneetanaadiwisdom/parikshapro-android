@@ -114,7 +114,7 @@ fun SplashScreen(
             )
             Spacer(modifier = Modifier.weight(0.6f))
             Text(
-                text = "Pariksha Pro Library",
+                text = "ParikshaPro Library",
 
 
                 style = TdResTextStyles.h4.merge(

@@ -331,7 +331,7 @@ fun DashboardScaffoldDrawerOld(
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
-                        "Pariksha Pro", style = TdResTextStyles.h5,
+                        "ParikshaPro", style = TdResTextStyles.h5,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
