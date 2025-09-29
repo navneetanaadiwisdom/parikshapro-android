@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -84,7 +85,7 @@ fun StudentAddressCard(  modifier: Modifier = Modifier
             label = "State",
             value = listOfNotNull(
                 student?.state?.takeIf { it.isNotBlank() },
-                student?.country?.takeIf { it.isNotBlank() }
+                (student?.country?: DataConstants.Common.INDIA_LABEL).takeIf { it.isNotBlank() }
             ).joinToString(", ").ifBlank { "-" }
         )
 

@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.offices.edit.forms
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -14,7 +15,7 @@ data class OfficeAddressFormState(
     val city: String = "",
     val state: String = "",
     val zipcode: String = "",
-    val country: String = "",
+    val country: String = DataConstants.Common.INDIA_LABEL,
     val office: OfficeRM? = null,
 
 
@@ -56,7 +57,7 @@ data class OfficeAddressFormState(
             city = office.city ?: "",
             state = office.state ?: "",
             zipcode = office.zipcode ?: "",
-            country = office.country ?: "India"
+            country = office.country ?: DataConstants.Common.INDIA_LABEL
         )
     }
 

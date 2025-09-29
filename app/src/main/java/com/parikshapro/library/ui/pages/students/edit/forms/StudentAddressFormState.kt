@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.students.edit.forms
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.types.offices.OfficeRM
@@ -50,7 +51,7 @@ data class StudentAddressFormState(
             city = student.city ?: "",
             state = student.state ?: "",
             zipcode = student.zipcode ?: "",
-            country = student.country ?: "India"
+            country = student.country ?: DataConstants.Common.INDIA_LABEL
         )
     }
 

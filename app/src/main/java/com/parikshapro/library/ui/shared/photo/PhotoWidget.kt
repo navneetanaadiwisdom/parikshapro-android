@@ -103,6 +103,7 @@ fun PhotoWidget(
                                 shape
                             )
                     ),
+
                 contentScale = contentScale
             )
         }

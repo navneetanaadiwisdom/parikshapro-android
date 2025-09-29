@@ -139,8 +139,8 @@ class PaymentReceiptViewModel @Inject constructor(
             val shiftIds = payment.getShiftIds()
 
             breakdown += "Shift: ${
-                office.shifts?.filter { shiftIds.contains(it.id) }
-                    ?.joinToString(", ") { it.getTimeRange() } ?: ""
+                office.shifts?.filter { shiftIds.contains(it.id) }?.map { it.getTimeRange() }
+                    ?.ifEmpty { listOf("deleted") }?.joinToString(", ")  ?: ""
             }\n"
         }
 

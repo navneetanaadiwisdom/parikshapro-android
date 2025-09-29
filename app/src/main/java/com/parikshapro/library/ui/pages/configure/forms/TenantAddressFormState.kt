@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.configure.forms
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.tenants.dto.TenantEditDto
 import com.parikshapro.library.types.tenants.TenantRM
 
@@ -46,7 +47,7 @@ data class TenantAddressFormState(
             city = tenant.city ?: "",
             state = tenant.state ?: "",
             zipcode = tenant.zipcode ?: "",
-            country = tenant.country ?: "India"
+            country = tenant.country ?: DataConstants.Common.INDIA_LABEL
         )
     }
 

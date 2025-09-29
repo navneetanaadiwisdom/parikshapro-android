@@ -124,6 +124,7 @@ fun PaymentReceiptSection(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .alpha(0.12f),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(32.dp)
             ) {
                 PhotoWidget(
@@ -160,9 +161,10 @@ fun PaymentReceiptSection(
                     Timber.d("payment.shiftId : ${payment.shiftId} ${shiftIds} ${office.shifts}")
                     Timber.d("payment shift filter : ${office.shifts?.filter { shiftIds.contains(it.id) }?.map { it.getTimeRange() }}")
 
+
                     ReceiptRow(label = "Shift",
-                        value = office.shifts?.filter { shiftIds.contains(it.id) }
-                            ?.joinToString(", ") { it.getTimeRange() } ?: ""
+                        value = office.shifts?.filter { shiftIds.contains(it.id) }?.map { it.getTimeRange() }
+                            ?.ifEmpty { listOf("deleted") }?.joinToString(", ")  ?: ""
                     )
                 }
                 if (payment.lockerNumber != null) {

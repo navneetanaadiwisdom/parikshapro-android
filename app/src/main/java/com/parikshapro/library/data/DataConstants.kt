@@ -144,6 +144,8 @@ object DataConstants {
             "December"
         )
 
+        val INDIA_LABEL = "India"
+
         val INDIAN_STATES = listOf(
             // States
             "Andhra Pradesh",
