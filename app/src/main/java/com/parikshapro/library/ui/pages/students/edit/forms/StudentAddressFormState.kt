@@ -16,7 +16,7 @@ data class StudentAddressFormState(
     val city: String = "",
     val state: String = "",
     val zipcode: String = "",
-    val country: String = "",
+    val country: String = DataConstants.Common.INDIA_LABEL,
 
 
     val usernameError: String? = null,

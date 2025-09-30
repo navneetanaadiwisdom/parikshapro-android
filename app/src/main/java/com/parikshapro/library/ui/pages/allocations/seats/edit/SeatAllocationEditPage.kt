@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -90,6 +91,12 @@ fun SeatAllocationEditPage (
             },
             onDelete = {
                 viewModel.bFormDelete()
+            },
+            onOfficeChanged = {
+                viewModel.updateOffice(it)
+            },
+            resetSeatSelections = {
+                viewModel.resetSeatSelections()
             }
         )
 
@@ -121,7 +128,10 @@ fun SeatAllocationEditScreen(
     navigateBack: () -> Unit = {},
 
     onSubmit: () -> Unit = {},
-    onDelete: () -> Unit = {}
+    onDelete: () -> Unit = {},
+    onOfficeChanged: (OfficeRM?) -> Unit = { },
+
+    resetSeatSelections: () -> Unit = {},
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -189,6 +199,8 @@ fun SeatAllocationEditScreen(
                     onSubmit = onSubmit,
                     onCancel = navigateBack,
                     onDelete = onDelete,
+                    onOfficeChanged = onOfficeChanged,
+                    resetSeatSelections =resetSeatSelections
 
                 )
 

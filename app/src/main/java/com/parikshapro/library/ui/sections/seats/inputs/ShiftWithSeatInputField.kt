@@ -46,6 +46,7 @@ fun ShiftWithSeatInputField(
     initialValue: List<Pair<Int, Int>> = emptyList(),
     totalSeatsCount: Int = 0,
     onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
+    resetSeatSelections: () -> Unit = {},
 ) {
 
 
@@ -118,7 +119,10 @@ fun ShiftWithSeatInputField(
                 }
 
                 if (value.toSet() != initialValue.toSet()) {
-                    IconButton(onClick = { onValueChange.invoke(initialValue.toList()) }) {
+                    IconButton(onClick = {
+                        resetSeatSelections()
+//                        onValueChange.invoke(initialValue.toList())
+                    }) {
 //                Box(Modifier.size(40.dp)) {
                         Icon(
                             Icons.Default.Refresh,

@@ -27,6 +27,7 @@ data class SeatAllocationFormState(
 
     val initialAllocationId: Int? = null,
     val initialStudentId: Int? = null,
+    val initialOfficeId: Int? = null,
     val initialShiftToSeat: List<Pair<Int, Int>> = emptyList(),
 
     val isEnabled: Boolean = false,
@@ -37,6 +38,8 @@ data class SeatAllocationFormState(
         selectedShiftIds: List<Int> = emptyList(),
         seatNumber: Int
     ): SeatAllocationFormState {
+
+        Timber.d("#allocation setInitialArgs: ${seatNumber}, ${selectedShiftIds}")
         return copy(
             selectedShiftIds = selectedShiftIds,
             seatNumber = seatNumber,
@@ -50,6 +53,13 @@ data class SeatAllocationFormState(
         return copy(
             initialStudentId = studentId,
             studentId = studentId
+        )
+    }
+
+    fun setInitialOfficeIdArg(officeId: Int): SeatAllocationFormState {
+        return copy(
+            initialOfficeId = officeId,
+            officeId = officeId
         )
     }
 
@@ -71,6 +81,10 @@ data class SeatAllocationFormState(
         if (selectedShiftIds.size != initialShiftToSeat.size) {
             needToChange = true
         }
+
+        if (initialOfficeId != null && initialOfficeId != officeId) {
+            needToChange = true
+        }
         for (pair in initialShiftToSeat) {
             if (seatNumber != pair.second) {
                 needToChange = true
@@ -80,6 +94,7 @@ data class SeatAllocationFormState(
             }
 
         }
+
 
         if (needToChange) {
             return true;
@@ -124,6 +139,28 @@ data class SeatAllocationFormState(
         )
     }
 
+    fun bindOffice(
+        office: OfficeRM?
+    ): SeatAllocationFormState {
+        if (office?.id == officeId) {
+            return this;
+        }
+
+        Timber.d("#allocation bindOffice selectedShiftIds: $selectedShiftIds")
+
+        val newSelectedShiftIds =
+            selectedShiftIds.filter { office?.shiftIds?.contains(it) ?: false }
+        return copy(
+
+            officeId = office?.id,
+            seatNumber = if (office?.totalSeat != null && seatNumber != null && office.totalSeat > seatNumber) seatNumber else null,
+
+            selectedShiftIds = newSelectedShiftIds,
+
+
+            )
+    }
+
 
     fun toDto(): SeatAllocationEditDto? {
         if (!isValid()) return null
@@ -137,6 +174,26 @@ data class SeatAllocationFormState(
             validTo = validTo?.toIsoStringOrNull(),
             autoDeallocation = autoDeallocation
         )
+    }
+
+    fun resetSeatSelections(): SeatAllocationFormState {
+
+        var result = this;
+
+
+
+        if (initialOfficeId != null) {
+            result = copy(
+
+                officeId = initialOfficeId,
+                seatNumber = null,
+                selectedShiftIds = emptyList(),
+
+
+                )
+
+        }
+        return result.setSelections(initialShiftToSeat)
     }
 
 
@@ -164,20 +221,22 @@ data class SeatAllocationFormState(
             return emptyList()
         }
 
+        Timber.d("#allocation getShiftsWithSeatSelections: ${selectedShiftIds}")
+
         return selectedShiftIds.map { it to seatNumber }
 
     }
 
     fun toggleAutoDeallocation(autoDeallocation: Boolean): SeatAllocationFormState {
-      return  copy(
+        return copy(
             autoDeallocation = autoDeallocation
         )
     }
 
     fun setValidTo(validTo: Date?): SeatAllocationFormState {
-        return  copy(
+        return copy(
             validTo = validTo,
-            autoDeallocation = if(validTo==null) false else autoDeallocation
+            autoDeallocation = if (validTo == null) false else autoDeallocation
         )
     }
 

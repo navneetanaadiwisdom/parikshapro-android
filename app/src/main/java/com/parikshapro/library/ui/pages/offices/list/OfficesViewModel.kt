@@ -14,8 +14,10 @@ import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -38,6 +40,7 @@ data class OfficesUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
 
+    val isUpdated: Boolean = false,
 //    val search: String = "",
     val isEnabled: Boolean = true,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -74,6 +77,16 @@ class OfficesViewModel @Inject constructor(
 
     }
 
+    fun loadStates(isUpdated: Boolean) {
+        uiState = uiState.copy(
+//            editResultArgs = resultArgs,
+            isUpdated = isUpdated
+        )
+        if(isUpdated){
+            loadStates()
+        }
+    }
+
 
     fun loadStates() {
         viewModelScope.launch {
@@ -84,8 +97,20 @@ class OfficesViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>(
+            result = getResultArgs(),
+            resultKey = OfficesResultArg.RESULT_KEY
         )
+    }
 
+    fun getResultArgs(): OfficesResultArg? {
+        return if (uiState.isUpdated) {
+
+            Timber.d("getResultArgs: ${uiState.isUpdated}")
+            OfficesResultArg(
+                resultArg = UiConstants.NavigationResultArgs.resultSuccess)
+        } else {
+            null
+        }
     }
 
 

@@ -14,6 +14,7 @@ import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAv
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityResDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
@@ -75,6 +76,7 @@ class SeatAllocationEditViewModel @Inject constructor(
 
     savedStateHandle: SavedStateHandle,
     val allocationsRepository: SeatAllocationsRepository,
+    val officesRepository: OfficesRepository,
     val sharedRepository: SharedRepository,
 
     ) : ViewModel() {
@@ -124,26 +126,30 @@ class SeatAllocationEditViewModel @Inject constructor(
             )
         }
 
-        if(studentId!=null){
+        if (studentId != null) {
             seatAllocationFormState.value = seatAllocationFormState.value.setInitialStudentIdArg(
-                studentId = studentId,
-
+                studentId = studentId
             )
         }
 
 
-        if(officeId!=null){
-            seatAllocationFormState.value = seatAllocationFormState.value.copy(
-                officeId = officeId,
+
+        Timber.d("SeatAllocationEditViewModel officeId: ${officeId}");
+        if (officeId != null) {
+            seatAllocationFormState.value = seatAllocationFormState.value.setInitialOfficeIdArg(
+                officeId = officeId
             )
+            loadOfficeAndDetails()
         }
+
+        Timber.d("#allocation seatAllocationFormState: ${seatAllocationFormState.value}")
 
 
 
 
         observeFormChanges()
 
-        viewModelScope.launch {
+        /*viewModelScope.launch {
             sharedRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
@@ -172,7 +178,7 @@ class SeatAllocationEditViewModel @Inject constructor(
 
 
             }
-        }
+        }*/
 
     }
 
@@ -187,6 +193,35 @@ class SeatAllocationEditViewModel @Inject constructor(
 
             uiState = uiState.copy(isInProgress = false)
         }
+    }
+
+    private fun loadOfficeAndDetails() {
+
+        viewModelScope.launch {
+            val officeId = seatAllocationFormState.value.officeId
+            if (officeId == null) return@launch
+
+            loadOffice(officeId)
+            loadAllocations()
+        }
+
+    }
+
+    fun resetSeatSelections() {
+        if (seatAllocationFormState.value.initialOfficeId != null &&
+            seatAllocationFormState.value.officeId != seatAllocationFormState.value.initialOfficeId) {
+
+            seatAllocationFormState.value = seatAllocationFormState.value.resetSeatSelections()
+            Timber.d("#allocation resetSeatSelections 1: ")
+            loadOfficeAndDetails()
+        }else {
+
+            Timber.d("#allocation resetSeatSelections 2: ")
+            seatAllocationFormState.value = seatAllocationFormState.value.resetSeatSelections()
+
+        }
+
+
     }
 
 
@@ -224,6 +259,35 @@ class SeatAllocationEditViewModel @Inject constructor(
             isDeleteEnabled = state.isForDelete()
 //                        usernameError = usernameError
         )
+    }
+
+    fun updateOffice(office: OfficeRM?) {
+        if (office?.id == uiState.office?.id) {
+            return;
+        }
+
+        setOffice(office)
+        if (office != null) {
+            viewModelScope.launch {
+                loadAllocations()
+            }
+        } else {
+            uiState = uiState.copy(
+                seatAllocation = null
+            )
+
+//            seatAllocationFormState.value = seatAllocationFormState.value.bind(null)
+        }
+    }
+
+    private fun setOffice(office: OfficeRM?) {
+        Timber.d("#allocation setOffice office id:  ${office?.id} ${office?.shifts}")
+        uiState = uiState.copy(
+            shifts = office?.shifts ?: emptyList(),
+            office = office,
+        )
+        seatAllocationFormState.value =
+            seatAllocationFormState.value.bindOffice(office)
     }
 
 
@@ -301,11 +365,11 @@ class SeatAllocationEditViewModel @Inject constructor(
     }
 
 
-    private fun loadOfficeDetails() {
-        viewModelScope.launch {
-            loadAllocations()
-        }
-    }
+    /* private fun loadOfficeDetails() {
+         viewModelScope.launch {
+             loadAllocations()
+         }
+     }*/
 
 //    private fun onStudentSelected(student: StudentRM) {
 //
@@ -369,6 +433,24 @@ class SeatAllocationEditViewModel @Inject constructor(
     /* ********************************************************************
     *                              Domain
     */
+
+    private suspend fun loadOffice(officeId: Int?) {
+        if (officeId != null) {
+
+            val resultOffice =
+                officesRepository.byId(officeId)
+
+            if (resultOffice is DomainResult.Success) {
+                Timber.d("PaymentEditViewModel loadOffice: ${resultOffice.value}")
+                setOffice(resultOffice.value)
+            } else {
+                if (resultOffice is DomainResult.Failure) {
+                    resultOffice.throwable?.printStackTrace()
+                    resultOffice.throwable?.message?.let { triggerEventSnackbar(it) }
+                }
+            }
+        }
+    }
 
     private suspend fun loadSeatAllocation() {
         if (uiState.seatAllocationId == null) return;
@@ -533,5 +615,6 @@ class SeatAllocationEditViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
+
 
 }

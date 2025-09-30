@@ -136,7 +136,7 @@ class SeatsViewModel @Inject constructor(
             )
         }else {
             appNavigator.tryNavigateToOtherApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?shiftIds=${shiftIds}&seatNumber=${seatNumber}",
+                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?shiftIds=${shiftIds}&seatNumber=${seatNumber}&officeId=${uiState.office?.id}",
                startRoute = null,
                 appRoute = UiConstants.AppRoute.ROOT,
                 popUpToRoute = null,

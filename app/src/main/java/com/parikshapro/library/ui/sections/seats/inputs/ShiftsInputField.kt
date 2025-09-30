@@ -33,6 +33,7 @@ fun ShiftsInputField(
     onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
 ) {
 
+    Timber.d("#allocation ShiftsInputField shifts ${shifts}")
     Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
         Text(
             "Shift",

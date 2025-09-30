@@ -363,7 +363,7 @@ fun StudentInfoFormWidget(
                 formState.value =
                     formState.value.copy(exam = it.trimStart())
             },
-            label = "Exam*",
+            label = "Exam",
         )
 
 

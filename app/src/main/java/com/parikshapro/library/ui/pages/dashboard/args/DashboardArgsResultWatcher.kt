@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.offices.list.OfficesResultArg
 import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
@@ -28,6 +29,8 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
             saved.getLiveData<ShiftEditResultArg>(ShiftEditResultArg.RESULT_KEY)
         val shiftsLive =
             saved.getLiveData<ShiftsResultArg>(ShiftsResultArg.RESULT_KEY)
+        val officesLive =
+            saved.getLiveData<OfficesResultArg>(OfficesResultArg.RESULT_KEY)
         val studentsPendingLive =
             saved.getLiveData<StudentsPendingPaymentArgs>(StudentsPendingPaymentArgs.RESULT_KEY)
 
@@ -50,6 +53,15 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
             }
         }
 
+        val officesObserver = Observer<OfficesResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OfficesResultArg>(OfficesResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
         val studentsPendingObserver = Observer<StudentsPendingPaymentArgs?> { result ->
             if (result != null) {
                 // ✅ remove using correct key
@@ -64,11 +76,13 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
 
         shiftLive.observeForever(shiftObserver)
         shiftsLive.observeForever(shiftsObserver)
+        officesLive.observeForever(officesObserver)
         studentsPendingLive.observeForever(studentsPendingObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
             shiftsLive.removeObserver(shiftsObserver)
+            officesLive.removeObserver(officesObserver)
             studentsPendingLive.removeObserver(studentsPendingObserver)
         }
     }

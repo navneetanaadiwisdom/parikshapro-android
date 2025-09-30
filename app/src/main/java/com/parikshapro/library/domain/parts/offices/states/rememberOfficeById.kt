@@ -22,8 +22,10 @@ import timber.log.Timber
  */
 @Composable
 fun rememberOfficeById(officeId: Int?,
-                       initialOffice: OfficeRM? = null): MutableState<OfficeRM?> {
+                       initialOffice: OfficeRM? = null, allowNullable: Boolean = false): MutableState<OfficeRM?> {
 
+
+    Timber.d("#allocation rememberOfficeById formState.value.officeId: ${officeId}")
     val isInPreview = LocalInspectionMode.current
     val officeState = remember { mutableStateOf(initialOffice) }
 
@@ -37,8 +39,8 @@ fun rememberOfficeById(officeId: Int?,
         }
 //
 //
-        LaunchedEffect(officeId) {
-            if (officeId != null && officeState.value == null) {
+        LaunchedEffect(officeId, allowNullable) {
+            if (officeId != null && (officeState.value?.id != officeId || officeState.value==null)) {
                 when (val result = officesRepository.byId(officeId)) {
                     is DomainResult.Success -> {
                         officeState.value = result.value
@@ -48,6 +50,8 @@ fun rememberOfficeById(officeId: Int?,
                         Timber.e(result.throwable, "Failed to fetch office by ID: $officeId")
                     }
                 }
+            }else if(allowNullable && officeId==null) {
+                officeState.value = null
             }
         }
     }else if(officeId!=null) {

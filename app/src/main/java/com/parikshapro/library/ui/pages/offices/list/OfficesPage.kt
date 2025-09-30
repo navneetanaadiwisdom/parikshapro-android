@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.offices.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,7 @@ import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
+import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import timber.log.Timber
 
@@ -53,6 +55,20 @@ import timber.log.Timber
 fun OfficesPage(
     viewModel: OfficesViewModel = hiltViewModel(), entry: NavBackStackEntry
 ) {
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
+
+    BackHandler(enabled = true) {
+//        Timber.d("haha here")
+        viewModel.navigateBack()
+    }
 
 
     val result =
@@ -66,7 +82,7 @@ fun OfficesPage(
                 entry.savedStateHandle.remove<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
 
                 if(office.resultArg ==  UiConstants.NavigationResultArgs.resultSuccess){
-                    viewModel.loadStates()
+                    viewModel.loadStates(isUpdated = true)
                 }
 
             }

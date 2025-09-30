@@ -300,7 +300,9 @@ fun PaymentEditScreen(
 }
 
 
-@Preview()
+@Preview(
+    heightDp = 1300
+)
 @Composable
 fun PaymentEditScreenPreview() {
 

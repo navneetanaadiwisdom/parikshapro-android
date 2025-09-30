@@ -25,10 +25,12 @@ import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.office.inputs.OfficeInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
@@ -48,9 +50,12 @@ fun SeatAllocationFormWidget(
     formState: MutableState<SeatAllocationFormState>,
     shifts: List<ShiftRM> = emptyList(),
     allocations: List<SeatAllocationRM> = emptyList(),
+    resetSeatSelections: () -> Unit = {},
 //    seats: List<Int> =  emptyList(),
     onStudentRefresh: () -> Unit = {},
     onSeatRefresh: () -> Unit = {},
+
+    onOfficeChanged: (OfficeRM?) -> Unit = { },
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {}
@@ -58,7 +63,7 @@ fun SeatAllocationFormWidget(
 //    val showStudentSelector = remember { mutableStateOf(false) }
 
     val student by rememberStudentById(formState.value.studentId)
-    val office by rememberOfficeById(formState.value.officeId)
+    val office by rememberOfficeById(formState.value.officeId, allowNullable = true)
 //    if (showStudentSelector.value) {
 //        StudentSelectorModal(
 //            student = student,
@@ -130,14 +135,25 @@ fun SeatAllocationFormWidget(
 //        }
 
         // Office
-        TdOutlinedTextField(
+        OfficeInputField(
+            modifier = Modifier.fillMaxWidth(),
+            value = office,
+            onValueChange = {
+                onOfficeChanged(it)
+
+            },
+
+            restrictSelectorIfInitial = formState.value.initialAllocationId!=null
+
+        )
+/*        TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = office?.name ?: "",
             onValueChange = {},
             enabled = false,
             label = "Office",
             readOnly = true
-        )
+        )*/
 
         // Shifts Selection
 
@@ -189,6 +205,9 @@ fun SeatAllocationFormWidget(
             onValueChange = {
                 formState.value = formState.value.setSelections(it)
             },
+            resetSeatSelections = {
+                resetSeatSelections()
+            }
 
 
             )
@@ -269,8 +288,11 @@ fun SeatAllocationFormWidget(
                 onDelete = onDelete,
                 onCancel = {
                     if (formState.value.canResetShiftSeatToInitial()) {
-                        formState.value =
-                            formState.value.setSelections(formState.value.initialShiftToSeat)
+                        /*formState.value =
+                            formState.value.resetSeatSelections()*/
+                        resetSeatSelections()
+//                        formState.value =
+//                            formState.value.setSelections(formState.value.initialShiftToSeat)
                     } else {
                         onCancel()
                     }
@@ -285,8 +307,11 @@ fun SeatAllocationFormWidget(
                 onSubmit = onSubmit,
                 onCancel = {
                     if (formState.value.canResetShiftSeatToInitial()) {
-                        formState.value =
-                            formState.value.setSelections(formState.value.initialShiftToSeat)
+                        resetSeatSelections()
+//                        formState.value =
+//                            formState.value.resetSeatSelections()
+//                        formState.value =
+//                            formState.value.setSelections(formState.value.initialShiftToSeat)
                     } else {
                         onCancel()
                     }
