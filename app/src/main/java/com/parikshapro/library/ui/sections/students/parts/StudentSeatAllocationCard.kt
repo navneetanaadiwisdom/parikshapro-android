@@ -57,7 +57,7 @@ fun StudentSeatAllocationCard(
 ) {
     var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList(), )
     val office by rememberOfficeById(student.seatAllocation?.officeId)
-    if (student.seatAllocation != null) {
+    if (student.seatAllocation != null && student.seatAllocation.isActive) {
         Box(
             modifier = modifier
                 .fillMaxWidth()

@@ -42,6 +42,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.ui.pages.payments.edit.PaymentsArgsResultWatcher
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
 import com.parikshapro.library.ui.pages.students.parts.StudentExamCard
@@ -64,48 +65,15 @@ fun StudentDetailsPage(
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
-
+    StudentDetailsArgsResultWatcher(entry) {
+        viewModel.loadStates(true)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.loadStates()
     }
 
-    val result =
-        entry.savedStateHandle.getLiveData<StudentResultArg>(StudentResultArg.RESULT_KEY)
-    DisposableEffect(result) { // <- Tied to LiveData itself
-        val observer = Observer<StudentResultArg?> { resultArgs ->
-            if (resultArgs != null) {
-                entry.savedStateHandle.remove<StudentResultArg>(StudentResultArg.RESULT_KEY)
-                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
-                    viewModel.loadStates(true)
-                }
-            }
-        }
-        result.observeForever(observer)
-        onDispose {
-            result.removeObserver(observer)
-        }
-    }
 
-    val resultSeatAllocation =
-        entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
-    DisposableEffect(resultSeatAllocation) { // <- Tied to LiveData itself
-        val observerSeatAllocation = Observer<SeatAllocationEditResultArg?> { resultArgs ->
-            if (resultArgs != null) {
-                entry.savedStateHandle.remove<SeatAllocationEditResultArg>(
-                    SeatAllocationEditResultArg.RESULT_KEY
-                )
-
-                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
-                    viewModel.loadStates(true)
-                }
-            }
-        }
-        resultSeatAllocation.observeForever(observerSeatAllocation)
-        onDispose {
-            resultSeatAllocation.removeObserver(observerSeatAllocation)
-        }
-    }
 
 
     BackHandler(enabled = true) {
@@ -236,8 +204,7 @@ fun StudentDetailsScreen(
                 )
                 StudentLockerAllocationCard(
                     student = uiState.student,
-                    onLockerAllocation = onLockerAllocation,
-
+                    onLockerAllocation = onLockerAllocation
                 )
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)

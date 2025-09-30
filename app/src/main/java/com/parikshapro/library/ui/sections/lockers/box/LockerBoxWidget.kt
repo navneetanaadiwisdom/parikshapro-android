@@ -37,7 +37,7 @@ fun LockerBoxWidget(
     lockerNumber: Int = 0,
     lockerState: LockerVisualState,
     enabled : Boolean = false,
-    onClick: () -> Unit = {},
+    onClick: (() -> Unit)? = null,
     lockerSize: Dp =  48.dp
 ) {
     val backgroundColor = when (lockerState) {
@@ -54,7 +54,11 @@ fun LockerBoxWidget(
     .size(lockerSize)
     .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(12.dp))
     .background(backgroundColor, RoundedCornerShape(12.dp))
-    .clickable(enabled = enabled, onClick = onClick),
+        .then(
+            if (onClick == null) Modifier else Modifier
+                .clickable(enabled = enabled, onClick = onClick)
+        ),
+//    .clickable(enabled = enabled, onClick = onClick),
     contentAlignment = Alignment.Center
     ) {
         Text(

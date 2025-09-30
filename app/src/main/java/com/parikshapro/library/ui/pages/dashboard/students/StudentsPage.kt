@@ -43,6 +43,7 @@ import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.pages.students.list.parts.StudentItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -85,6 +86,7 @@ fun StudentsPage(
         snackbarHostState.showSnackbar(it)
     }
 
+    /*
     val result =
         entry.savedStateHandle.getLiveData<StudentResultArg>(StudentResultArg.RESULT_KEY)
     DisposableEffect(result) { // <- Tied to LiveData itself
@@ -108,6 +110,7 @@ fun StudentsPage(
             result.removeObserver(observer)
         }
     }
+    */
 
     val resultSeatAllocation =
         entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
@@ -129,9 +132,13 @@ fun StudentsPage(
         }
     }
 
+    DashboardArgsResultWatcher(entry) {
+        viewModel.loadStates()
+    }
 
 
-    Box() {
+
+    Box {
 
         StudentsScreen(
             uiState = viewModel.uiState,

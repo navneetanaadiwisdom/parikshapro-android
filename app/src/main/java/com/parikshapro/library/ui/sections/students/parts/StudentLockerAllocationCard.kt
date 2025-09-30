@@ -57,7 +57,7 @@ fun StudentLockerAllocationCard(
     onLockerAllocation: (() -> Unit)? = null,
 ) {
     val office by rememberOfficeById(student.lockerAllocation?.officeId)
-    if (student.lockerAllocation != null) {
+    if (student.lockerAllocation != null && student.lockerAllocation.isActive) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
