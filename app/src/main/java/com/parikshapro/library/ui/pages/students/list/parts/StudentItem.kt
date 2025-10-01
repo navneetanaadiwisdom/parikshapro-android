@@ -209,20 +209,20 @@ fun StudentItem(
 
                     ) {
 
-                        if (student.seatAllocation != null) {
+                        if (student.seatAllocation != null && student.seatAllocation.isActive) {
                             StudentItemSeatAllocation(
                                 modifier = Modifier.fillMaxWidth(),
                                 seatAllocation = student.seatAllocation
                             )
                         }
-                        if (student.seatAllocation != null && student.lockerAllocation != null) {
+                        if (student.seatAllocation != null && student.seatAllocation.isActive && student.lockerAllocation != null  && student.lockerAllocation.isActive) {
                             DottedLine(
                                 Modifier.fillMaxWidth(0.5f),
                                 lineColor = MaterialTheme.colorScheme.onSurface.copy(0.3f)
                             )
                         }
 
-                        if (student.lockerAllocation != null) {
+                        if (student.lockerAllocation != null && student.lockerAllocation.isActive) {
                             StudentItemLockerAllocation(
                                 modifier = Modifier.fillMaxWidth(),
                                 lockerAllocation = student.lockerAllocation

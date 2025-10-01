@@ -190,6 +190,7 @@ class SeatAllocationEditViewModel @Inject constructor(
             // loadSeatAllocation()
             uiState = uiState.copy(isInProgress = true)
             loadSeatAllocation()
+            loadOfficeAndDetails()
 
             uiState = uiState.copy(isInProgress = false)
         }

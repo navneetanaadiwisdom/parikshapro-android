@@ -188,19 +188,22 @@ class AuthLoginViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = true)
 
             var isSubmitted = login(username, password)
-            var subscriptionStats = loadSubscriptionStats()
 
-            uiState = uiState.copy(isInProgress = false)
-            if (isSubmitted) {
+            if (!isSubmitted) {
 
-                if (subscriptionStats?.isActive() == true) {
+                uiState = uiState.copy(isInProgress = false)
+                return@launch
+            }
+            val subscriptionStats = loadSubscriptionStats()
+
+
+
+            if (subscriptionStats?.isActive() == true) {
 
 //                    navigateToSignup()
-                    navigateToHome()
-                } else {
-                    navigateToSubscriptionPackages()
-                }
-
+                navigateToHome()
+            } else {
+                navigateToSubscriptionPackages()
             }
 
 
@@ -222,7 +225,8 @@ class AuthLoginViewModel @Inject constructor(
                 uiState = uiState.copy(isInProgress = false)
                 return@launch
             }
-            var isSubmitted =  login(username = googleUser.email, password = googleUser.email, signInType)
+            var isSubmitted =
+                login(username = googleUser.email, password = googleUser.email, signInType)
             var subscriptionStats = loadSubscriptionStats()
             uiState = uiState.copy(isInProgress = false)
             if (isSubmitted) {
@@ -268,7 +272,6 @@ class AuthLoginViewModel @Inject constructor(
     /* *************************************************************************************
     *                                               Domain
     */
-
 
 
     private suspend fun googleLogin(idToken: String): AuthGoogleUserRM? {

@@ -50,7 +50,7 @@ object ShareUtilities {
         // If number is provided, set JID
         phoneNumber?.let {
             Timber.d("phonenumber: ${it}")
-            val normalizedNumber = it.replace("+", "").replace(" ", "")
+            val normalizedNumber = normalizePhoneNumber(it)
 
             intent.action = Intent.ACTION_VIEW
 //            intent.data = uriNumber
@@ -124,5 +124,34 @@ object ShareUtilities {
                 "UTF-8"
             ).replace("+", "%20")
         }"
+    }
+
+
+    fun normalizePhoneNumber(raw: String, defaultCountryCode: String = "91"): String {
+        Timber.d("normalizePhoneNumber 0: ${raw}")
+        // keep only digits
+        var number = raw.filter { it.isDigit() }
+
+        Timber.d("normalizePhoneNumber 1: ${number}")
+        // handle "00" international prefix (e.g., 0091...)
+        if (number.startsWith("00")) number = number.drop(2)
+
+        Timber.d("normalizePhoneNumber 2: ${number}")
+        // handle leading trunk '0' for local numbers (e.g., 09876543210)
+        if (number.length == 11 && number.startsWith("0")) {
+            number = number.drop(1)
+        }
+
+
+        Timber.d("normalizePhoneNumber 3: ${number}")
+
+        // add default country code if it's a 10-digit Indian mobile (starts 6-9)
+        if (number.length == 10 && number.first() in '6'..'9') {
+            number = defaultCountryCode + number
+        }
+
+        Timber.d("normalizePhoneNumber: ${number}")
+
+        return number
     }
 }

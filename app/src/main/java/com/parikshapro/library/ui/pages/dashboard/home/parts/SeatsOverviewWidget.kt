@@ -142,7 +142,7 @@ fun SeatsOverviewWidget(
                 ChartLegendItem(
                     color = vacantColor,
                     textColor = textColor,
-                    label = if (showPercent) "${percentVacant.toInt()}% Vacate" else "$vacant Vacate"
+                    label = if (showPercent) "${percentVacant.toInt()}% Vacant" else "$vacant Vacant"
                 )
                 ChartLegendItem(
                     color = filledColor,
