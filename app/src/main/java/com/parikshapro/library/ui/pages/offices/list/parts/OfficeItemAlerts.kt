@@ -52,7 +52,7 @@ fun OfficeItemAlerts (office: OfficeRM,
                         onClick = onClickCancel
                     )
                 },
-                title = { Text("Delete Shift") },
+                title = { Text("Delete Office") },
                 text = {
                     Column {
                         Text(" Are you sure you want to delete it?")

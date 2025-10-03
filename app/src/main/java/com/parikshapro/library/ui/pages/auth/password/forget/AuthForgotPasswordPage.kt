@@ -12,8 +12,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -74,7 +78,7 @@ fun  AuthForgotPasswordPage(
             snackbarHostState = snackbarHostState,
             viewModel.forgotPasswordFormState,
             resetPasswordFormState = viewModel.resetPasswordFormState,
-            onBackPress = { viewModel.onBackPress() },
+            navigateBack = { viewModel.onBackPress() },
             onClickSubmitForgotPassword = {
                 viewModel.bSubmitForgotPassword()
             },
@@ -130,6 +134,7 @@ fun AuthForgotPasswordScreen(
 
     resetPasswordFormState: MutableState<AuthResetPasswordFormState>,
     onBackPress: () -> Unit = {},
+    navigateBack: () -> Unit = {},
 
     onClickSubmitForgotPassword: () -> Unit = {},
     onClickSubmitResetPassword: () -> Unit = {},
@@ -167,7 +172,11 @@ fun AuthForgotPasswordScreen(
 //                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
 //                    titleContentColor = MaterialTheme.colorScheme.onSurface,
 //                ),
-                navigationIcon = { },
+                navigationIcon = {
+                    IconButton(onClick = navigateBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    }
+                },
 
 
                 title = {
