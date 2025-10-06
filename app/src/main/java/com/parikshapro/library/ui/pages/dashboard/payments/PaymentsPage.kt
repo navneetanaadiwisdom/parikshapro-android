@@ -40,12 +40,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.pages.dashboard.students.StudentsUiState
 import com.parikshapro.library.ui.pages.dashboard.students.StudentsViewModel
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListUiState
@@ -76,6 +78,7 @@ import timber.log.Timber
 fun PaymentsPage(
     snackbarHostState: SnackbarHostState,
 
+    entry: NavBackStackEntry,
     viewModel: PaymentsViewModel = hiltViewModel(),
     paddingValues: PaddingValues = PaddingValues()
 
@@ -86,6 +89,11 @@ fun PaymentsPage(
         onConsumed = viewModel::onConsumedEventSnackbar
     ) {
         snackbarHostState.showSnackbar(it)
+    }
+
+    DashboardArgsResultWatcher(entry) {
+        Timber.d("#PaymentsPage reload State")
+        viewModel.loadStates()
     }
 
     Box(

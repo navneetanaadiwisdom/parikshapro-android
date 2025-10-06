@@ -95,8 +95,8 @@ fun LockerAllocationEditPage(
             onOfficeChanged = {
                 viewModel.updateOffice(it)
             },
-            resetSeatSelections = {
-                viewModel.resetSeatSelections()
+            resetLockerSelections = {
+                viewModel.resetLockerSelections()
             }
         )
 
@@ -130,7 +130,7 @@ fun LockerAllocationEditScreen(
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {},
     onOfficeChanged: (OfficeRM?) -> Unit = { },
-    resetSeatSelections: () -> Unit = {},
+    resetLockerSelections: () -> Unit = {},
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -199,7 +199,7 @@ fun LockerAllocationEditScreen(
                     onDelete = onDelete,
 
                     onOfficeChanged = onOfficeChanged,
-                    resetSeatSelections =resetSeatSelections
+                    resetLockerSelections =resetLockerSelections
 
                 )
 

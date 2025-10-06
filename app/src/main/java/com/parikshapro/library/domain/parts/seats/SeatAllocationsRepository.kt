@@ -145,7 +145,7 @@ class SeatAllocationsRepository  @Inject constructor(
 
         // Check cache if local-first is enabled
         if (isLocalFirst && seatAllocationsByOfficeCache.isNotEmpty()) {
-            val cachedList = officeId?.let { seatAllocationsByOfficeCache[it] } ?: seatAllocationsByOfficeCache.values.flatten()
+            val cachedList = officeId?.let { seatAllocationsByOfficeCache[it]?:emptyList() } ?: seatAllocationsByOfficeCache.values.flatten()
             if (cachedList.isNotEmpty()) {
                 return DomainResult.Success(cachedList)
             }
@@ -161,7 +161,7 @@ class SeatAllocationsRepository  @Inject constructor(
                 seatAllocationsByOfficeCache.putAll(
                     seatAllocations.groupBy { it.officeId }
                 )
-                val resultList = officeId?.let { seatAllocationsByOfficeCache[it] } ?: apiResult.data
+                val resultList = officeId?.let { seatAllocationsByOfficeCache[it]?:emptyList() } ?: apiResult.data
 
                 // map here
 

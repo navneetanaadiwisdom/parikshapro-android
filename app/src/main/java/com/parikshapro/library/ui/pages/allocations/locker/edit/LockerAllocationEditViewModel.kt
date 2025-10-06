@@ -58,7 +58,7 @@ data class LockerAllocationEditUiState(
 )
 
 @HiltViewModel
-class LockerAllocationEditViewModel  @Inject constructor(
+class LockerAllocationEditViewModel @Inject constructor(
 
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
 
@@ -106,59 +106,61 @@ class LockerAllocationEditViewModel  @Inject constructor(
 
         if (lockerNumber != null) {
             lockerAllocationFormState.value = lockerAllocationFormState.value.setInitialArgs(
-               lockerNumber = lockerNumber
+                lockerNumber = lockerNumber
             )
         }
 
-        if(studentId!=null){
-            lockerAllocationFormState.value = lockerAllocationFormState.value.setInitialStudentIdArg(
-                studentId = studentId,
+        if (studentId != null) {
+            lockerAllocationFormState.value =
+                lockerAllocationFormState.value.setInitialStudentIdArg(
+                    studentId = studentId,
 
-                )
+                    )
         }
 
-        if(officeId!=null){
-            lockerAllocationFormState.value = lockerAllocationFormState.value.copy(
+        if (officeId != null) {
+            lockerAllocationFormState.value = lockerAllocationFormState.value.setInitialOfficeIdArg(
                 officeId = officeId,
-                )
+            )
 
             loadOfficeAndDetails()
         }
 
 
+//        Timber.d("#allocation seatAllocationFormState: ${seatAllocationFormState.value}")
 
 
         observeFormChanges()
 
-        viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
-                uiState = uiState.copy(
-                    office = result,
+        /* viewModelScope.launch {
+             sharedRepository.selectedOfficeFlow.collect { result ->
+                 uiState = uiState.copy(
+                     office = result,
 
-//                    selectedOffice = result
-                )
-
-
-                if (lockerAllocationFormState.value.officeId == null) {
-                    lockerAllocationFormState.value = lockerAllocationFormState.value.copy(
-                        officeId = result?.id
-                    )
-                }
-                if (result != null) {
-                    loadOfficeDetails()
-                } else {
-                    uiState = uiState.copy(
-                        allocations = emptyList()
-                    )
-
-                }
+ //                    selectedOffice = result
+                 )
 
 
-                Timber.d("Office 1: .......... $result")
+                 if (lockerAllocationFormState.value.officeId == null) {
+                     lockerAllocationFormState.value = lockerAllocationFormState.value.copy(
+                         officeId = result?.id
+                     )
+                 }
+                 if (result != null) {
+                     loadOfficeDetails()
+                 } else {
+                     uiState = uiState.copy(
+                         allocations = emptyList()
+                     )
+
+                 }
 
 
-            }
-        }
+                 Timber.d("Office 1: .......... $result")
+
+
+             }
+         }*/
 
     }
 
@@ -187,17 +189,20 @@ class LockerAllocationEditViewModel  @Inject constructor(
 
     }
 
-    fun resetSeatSelections() {
+    fun resetLockerSelections() {
         if (lockerAllocationFormState.value.initialOfficeId != null &&
-            lockerAllocationFormState.value.officeId != lockerAllocationFormState.value.initialOfficeId) {
+            lockerAllocationFormState.value.officeId != lockerAllocationFormState.value.initialOfficeId
+        ) {
 
-            lockerAllocationFormState.value = lockerAllocationFormState.value.resetSeatSelections()
-            Timber.d("#allocation resetSeatSelections 1: ")
+            lockerAllocationFormState.value =
+                lockerAllocationFormState.value.resetLockerSelections()
+            Timber.d("#allocation resetLockerSelections 1: ")
             loadOfficeAndDetails()
-        }else {
+        } else {
 
-            Timber.d("#allocation resetSeatSelections 2: ")
-            lockerAllocationFormState.value = lockerAllocationFormState.value.resetSeatSelections()
+            Timber.d("#allocation resetLockerSelections 2: ")
+            lockerAllocationFormState.value =
+                lockerAllocationFormState.value.resetLockerSelections()
 
         }
 

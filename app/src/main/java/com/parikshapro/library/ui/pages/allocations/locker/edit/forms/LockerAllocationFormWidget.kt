@@ -45,7 +45,7 @@ fun LockerAllocationFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<LockerAllocationFormState>,
     allocations: List<LockerAllocationRM> = emptyList(),
-    resetSeatSelections: () -> Unit = {},
+    resetLockerSelections: () -> Unit = {},
 //    seats: List<Int> =  emptyList(),
     onStudentRefresh: () -> Unit = {},
     onLockerRefresh: () -> Unit = {},
@@ -197,8 +197,8 @@ fun LockerAllocationFormWidget(
                 onValueChange = {
                     formState.value = formState.value.setSelections(it)
                 },
-                resetSeatSelections = {
-                    resetSeatSelections()
+                resetLockerSelections = {
+                    resetLockerSelections()
                 }
             )
 
@@ -262,7 +262,7 @@ fun LockerAllocationFormWidget(
                 onDelete = onDelete,
                 onCancel = {
                     if (formState.value.canResetLockerToInitial()) {
-                        resetSeatSelections()
+                        resetLockerSelections()
                         /*    formState.value =
                             formState.value.setSelections(formState.value.initialLocker)*/
                     } else {
@@ -279,7 +279,7 @@ fun LockerAllocationFormWidget(
                 onSubmit = onSubmit,
                 onCancel = {
                     if (formState.value.canResetLockerToInitial()) {
-                        resetSeatSelections()
+                        resetLockerSelections()
                         /*  formState.value =
                             formState.value.setSelections(formState.value.initialLocker)*/
                     } else {

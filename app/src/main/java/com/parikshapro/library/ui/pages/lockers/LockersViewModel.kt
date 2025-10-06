@@ -157,7 +157,7 @@ class LockersViewModel @Inject constructor(
             )
         } else {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?lockerNumber=${lockerNumber}",
+                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?lockerNumber=${lockerNumber}&officeId=${uiState.office?.id}",
                 popUpToRoute = null,
                 inclusive = false
             )

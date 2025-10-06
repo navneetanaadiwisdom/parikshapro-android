@@ -7,6 +7,7 @@ import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.Lock
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.locker.LockerAllocationRM
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -145,9 +146,10 @@ class LockerAllocationsRepository @Inject constructor(
 
     suspend fun getAllocations(officeId: Int?,  isLocalFirst: Boolean = false): DomainResult<List<LockerAllocationRM>> {
 
+        Timber.d("#allocation getAllocations: ${officeId}")
         // Check cache if local-first is enabled
         if (isLocalFirst && lockerAllocationsByOfficeCache.isNotEmpty()) {
-            val cachedList = officeId?.let { lockerAllocationsByOfficeCache[it] } ?: lockerAllocationsByOfficeCache.values.flatten()
+            val cachedList = officeId?.let { lockerAllocationsByOfficeCache[it]?:emptyList() } ?: lockerAllocationsByOfficeCache.values.flatten()
             if (cachedList.isNotEmpty()) {
                 return DomainResult.Success(cachedList)
             }
@@ -163,10 +165,11 @@ class LockerAllocationsRepository @Inject constructor(
                 lockerAllocationsByOfficeCache.putAll(
                     lockerAllocations.groupBy { it.officeId }
                 )
-                val resultList = officeId?.let { lockerAllocationsByOfficeCache[it] } ?: apiResult.data
+                val resultList = officeId?.let { lockerAllocationsByOfficeCache[it]?:emptyList() } ?: apiResult.data
 
                 // map here
 
+                Timber.d("#allocation getAllocations 2: ${officeId} ${lockerAllocationsByOfficeCache[officeId]}")
 
                 return DomainResult.Success(resultList)
             }

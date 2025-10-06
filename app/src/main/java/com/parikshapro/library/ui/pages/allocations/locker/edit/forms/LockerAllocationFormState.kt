@@ -141,13 +141,14 @@ data class LockerAllocationFormState(
         )
     }
 
-    fun resetSeatSelections(): LockerAllocationFormState {
+    fun resetLockerSelections(): LockerAllocationFormState {
 
         var result = this;
 
         if (initialOfficeId != null) {
             result = copy(
-                officeId = initialOfficeId
+                officeId = initialOfficeId,
+                lockerNumber = null
             )
 
         }

@@ -72,6 +72,7 @@ fun NavGraphBuilder.dashboardGraph(
         composable(NavDirectionsDashboard.Payments.route) {
             PaymentsPage(
                 snackbarHostState,
+                it,
                 hiltViewModel(it),
                 paddingValues
             )
