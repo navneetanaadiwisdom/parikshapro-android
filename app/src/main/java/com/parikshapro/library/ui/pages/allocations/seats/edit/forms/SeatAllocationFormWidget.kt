@@ -143,17 +143,17 @@ fun SeatAllocationFormWidget(
 
             },
 
-            restrictSelectorIfInitial = formState.value.initialAllocationId!=null
+            restrictSelectorIfInitial = formState.value.initialAllocationId != null
 
         )
-/*        TdOutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = office?.name ?: "",
-            onValueChange = {},
-            enabled = false,
-            label = "Office",
-            readOnly = true
-        )*/
+        /*        TdOutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = office?.name ?: "",
+                    onValueChange = {},
+                    enabled = false,
+                    label = "Office",
+                    readOnly = true
+                )*/
 
         // Shifts Selection
 
@@ -196,7 +196,6 @@ fun SeatAllocationFormWidget(
         )
 
         ShiftWithSeatInputField(
-
             value = formState.value.getShiftsWithSeatSelections(),
             totalSeatsCount = office?.totalSeat ?: 0,
             shifts = shifts,
@@ -208,9 +207,7 @@ fun SeatAllocationFormWidget(
             resetSeatSelections = {
                 resetSeatSelections()
             }
-
-
-            )
+        )
 //        OutlinedCard(
 //            modifier = Modifier.fillMaxWidth(),
 //            RoundedCornerShape(16.dp)
@@ -262,7 +259,7 @@ fun SeatAllocationFormWidget(
             )
         }
 
-        if(formState.value.validTo!=null) {
+        if (formState.value.validTo != null) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(

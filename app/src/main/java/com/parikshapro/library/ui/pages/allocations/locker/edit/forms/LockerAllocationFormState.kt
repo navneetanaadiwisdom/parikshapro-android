@@ -2,7 +2,9 @@ package com.parikshapro.library.ui.pages.allocations.locker.edit.forms
 
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationEditDto
 import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
 
@@ -23,6 +25,7 @@ data class LockerAllocationFormState(
     val validTo: Date? = null,
     val initialAllocationId: Int? = null,
     val initialStudentId: Int? = null,
+    val initialOfficeId: Int? = null,
     val initialLocker: Int? = null,
 
     val isEnabled: Boolean = false,
@@ -45,6 +48,13 @@ data class LockerAllocationFormState(
         )
     }
 
+    fun setInitialOfficeIdArg(officeId: Int): LockerAllocationFormState {
+        return copy(
+            initialOfficeId = officeId,
+            officeId = officeId
+        )
+    }
+
     fun isValid(): Boolean {
         return studentId != null &&
                 officeId != null &&
@@ -63,7 +73,9 @@ data class LockerAllocationFormState(
         if (lockerNumber != initialLocker) {
             needToChange = true
         }
-
+        if (initialOfficeId != null && initialOfficeId != officeId) {
+            needToChange = true
+        }
         if (needToChange) {
             return true;
         }
@@ -99,6 +111,20 @@ data class LockerAllocationFormState(
         )
     }
 
+    fun bindOffice(
+        office: OfficeRM?
+    ): LockerAllocationFormState {
+        if (office?.id == officeId) {
+            return this;
+        }
+//        Timber.d("#allocation bindOffice")
+
+        return copy(
+            officeId = office?.id,
+            lockerNumber = null,
+        )
+    }
+
 
     fun toDto(): LockerAllocationEditDto? {
         if (!isValid()) return null
@@ -113,6 +139,19 @@ data class LockerAllocationFormState(
             validFrom = validFrom?.toIsoStringOrNull(),
             validTo = validTo?.toIsoStringOrNull(),
         )
+    }
+
+    fun resetSeatSelections(): LockerAllocationFormState {
+
+        var result = this;
+
+        if (initialOfficeId != null) {
+            result = copy(
+                officeId = initialOfficeId
+            )
+
+        }
+        return result.setSelections(initialLocker)
     }
 
 

@@ -23,10 +23,12 @@ import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.lockers.inputs.LockersInputField
+import com.parikshapro.library.ui.sections.office.inputs.OfficeInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
@@ -42,11 +44,12 @@ import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 fun LockerAllocationFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<LockerAllocationFormState>,
-    shifts: List<ShiftRM> = emptyList(),
     allocations: List<LockerAllocationRM> = emptyList(),
+    resetSeatSelections: () -> Unit = {},
 //    seats: List<Int> =  emptyList(),
     onStudentRefresh: () -> Unit = {},
     onLockerRefresh: () -> Unit = {},
+    onOfficeChanged: (OfficeRM?) -> Unit = { },
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {}
@@ -54,7 +57,7 @@ fun LockerAllocationFormWidget(
 //    val showStudentSelector = remember { mutableStateOf(false) }
 
     val student by rememberStudentById(formState.value.studentId)
-    val office by rememberOfficeById(formState.value.officeId)
+    val office by rememberOfficeById(formState.value.officeId, allowNullable = true)
 //    if (showStudentSelector.value) {
 //        StudentSelectorModal(
 //            student = student,
@@ -127,14 +130,26 @@ fun LockerAllocationFormWidget(
 //        }
 
         // Office
-        TdOutlinedTextField(
+        OfficeInputField(
+            modifier = Modifier.fillMaxWidth(),
+            value = office,
+            onValueChange = {
+                onOfficeChanged(it)
+
+            },
+
+            restrictSelectorIfInitial = formState.value.initialAllocationId!=null
+
+        )
+
+        /*TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = office?.name ?: "",
             onValueChange = {},
             enabled = false,
             label = "Office",
             readOnly = true
-        )
+        )*/
 
         // Shifts Selection
 
@@ -181,6 +196,9 @@ fun LockerAllocationFormWidget(
                 initialValue = formState.value.initialLocker,
                 onValueChange = {
                     formState.value = formState.value.setSelections(it)
+                },
+                resetSeatSelections = {
+                    resetSeatSelections()
                 }
             )
 
@@ -244,8 +262,9 @@ fun LockerAllocationFormWidget(
                 onDelete = onDelete,
                 onCancel = {
                     if (formState.value.canResetLockerToInitial()) {
-                        formState.value =
-                            formState.value.setSelections(formState.value.initialLocker)
+                        resetSeatSelections()
+                        /*    formState.value =
+                            formState.value.setSelections(formState.value.initialLocker)*/
                     } else {
                         onCancel()
                     }
@@ -260,8 +279,9 @@ fun LockerAllocationFormWidget(
                 onSubmit = onSubmit,
                 onCancel = {
                     if (formState.value.canResetLockerToInitial()) {
-                        formState.value =
-                            formState.value.setSelections(formState.value.initialLocker)
+                        resetSeatSelections()
+                        /*  formState.value =
+                            formState.value.setSelections(formState.value.initialLocker)*/
                     } else {
                         onCancel()
                     }
@@ -289,7 +309,7 @@ fun LockerAllocationFormWidgetPreview() {
                     color = MaterialTheme.colorScheme.surface
                 ),
         ) {
-            LockerAllocationFormWidget(formState = state, shifts = DummyDataShift.SHIFTS)
+            LockerAllocationFormWidget(formState = state,)
         }
 
     }

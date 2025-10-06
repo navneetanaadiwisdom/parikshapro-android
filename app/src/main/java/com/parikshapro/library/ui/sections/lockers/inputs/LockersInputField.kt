@@ -46,6 +46,7 @@ fun LockersInputField(
     initialValue: Int? = null,
     totalLockersCount: Int = 0,
     onValueChange: (Int?) -> Unit = { },
+    resetSeatSelections: () -> Unit = {},
 ) {
 
 
@@ -120,7 +121,12 @@ fun LockersInputField(
                 }
 
                 if (value != initialValue) {
-                    IconButton(onClick = { onValueChange.invoke(initialValue) }) {
+                    IconButton(onClick = {
+
+                        resetSeatSelections()
+//                        onValueChange.invoke(initialValue)
+
+                    }) {
 //                Box(Modifier.size(40.dp)) {
                         Icon(
                             Icons.Default.Refresh,

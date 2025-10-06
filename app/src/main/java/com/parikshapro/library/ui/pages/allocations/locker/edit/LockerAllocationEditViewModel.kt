@@ -15,6 +15,7 @@ import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.Lock
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
@@ -64,6 +65,7 @@ class LockerAllocationEditViewModel  @Inject constructor(
     @ApplicationContext var context: Context,
 
     savedStateHandle: SavedStateHandle,
+    val officesRepository: OfficesRepository,
     val allocationsRepository: LockerAllocationsRepository,
     val sharedRepository: SharedRepository,
 
@@ -119,6 +121,8 @@ class LockerAllocationEditViewModel  @Inject constructor(
             lockerAllocationFormState.value = lockerAllocationFormState.value.copy(
                 officeId = officeId,
                 )
+
+            loadOfficeAndDetails()
         }
 
 
@@ -166,9 +170,38 @@ class LockerAllocationEditViewModel  @Inject constructor(
             // loadLockerAllocation()
             uiState = uiState.copy(isInProgress = true)
             loadLockerAllocation()
-
+            loadOfficeAndDetails()
             uiState = uiState.copy(isInProgress = false)
         }
+    }
+
+    private fun loadOfficeAndDetails() {
+
+        viewModelScope.launch {
+            val officeId = lockerAllocationFormState.value.officeId
+            if (officeId == null) return@launch
+
+            loadOffice(officeId)
+            loadAllocations()
+        }
+
+    }
+
+    fun resetSeatSelections() {
+        if (lockerAllocationFormState.value.initialOfficeId != null &&
+            lockerAllocationFormState.value.officeId != lockerAllocationFormState.value.initialOfficeId) {
+
+            lockerAllocationFormState.value = lockerAllocationFormState.value.resetSeatSelections()
+            Timber.d("#allocation resetSeatSelections 1: ")
+            loadOfficeAndDetails()
+        }else {
+
+            Timber.d("#allocation resetSeatSelections 2: ")
+            lockerAllocationFormState.value = lockerAllocationFormState.value.resetSeatSelections()
+
+        }
+
+
     }
 
 
@@ -176,10 +209,7 @@ class LockerAllocationEditViewModel  @Inject constructor(
         viewModelScope.launch {
             snapshotFlow { lockerAllocationFormState.value }
                 .map { state ->
-
                     formValidate(state, uiState.lockerAllocation)
-
-
                 }
                 .distinctUntilChanged()
                 .collect { newState ->
@@ -201,11 +231,38 @@ class LockerAllocationEditViewModel  @Inject constructor(
         val isModified = state.isModified(office) // If creating new, it's considered modified
 
         return state.copy(
-
             isEnabled = isValid && isModified,
             isDeleteEnabled = state.isForDelete()
 //                        usernameError = usernameError
         )
+    }
+
+    fun updateOffice(office: OfficeRM?) {
+        if (office?.id == uiState.office?.id) {
+            return;
+        }
+
+        setOffice(office)
+        if (office != null) {
+            viewModelScope.launch {
+                loadAllocations()
+            }
+        } else {
+            uiState = uiState.copy(
+                lockerAllocation = null
+            )
+
+//            seatAllocationFormState.value = seatAllocationFormState.value.bind(null)
+        }
+    }
+
+    private fun setOffice(office: OfficeRM?) {
+        Timber.d("#allocation setOffice office id:  ${office?.id} ${office?.shifts}")
+        uiState = uiState.copy(
+            office = office,
+        )
+        lockerAllocationFormState.value =
+            lockerAllocationFormState.value.bindOffice(office)
     }
 
 
@@ -350,6 +407,24 @@ class LockerAllocationEditViewModel  @Inject constructor(
     /* ********************************************************************
     *                              Domain
     */
+
+    private suspend fun loadOffice(officeId: Int?) {
+        if (officeId != null) {
+
+            val resultOffice =
+                officesRepository.byId(officeId)
+
+            if (resultOffice is DomainResult.Success) {
+                Timber.d("PaymentEditViewModel loadOffice: ${resultOffice.value}")
+                setOffice(resultOffice.value)
+            } else {
+                if (resultOffice is DomainResult.Failure) {
+                    resultOffice.throwable?.printStackTrace()
+                    resultOffice.throwable?.message?.let { triggerEventSnackbar(it) }
+                }
+            }
+        }
+    }
 
     private suspend fun loadLockerAllocation() {
         if (uiState.lockerAllocationId == null) return;

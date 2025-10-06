@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.pages.allocations.locker.edit.forms.LockerAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.locker.edit.forms.LockerAllocationFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -90,6 +91,12 @@ fun LockerAllocationEditPage(
             },
             onDelete = {
                 viewModel.bFormDelete()
+            },
+            onOfficeChanged = {
+                viewModel.updateOffice(it)
+            },
+            resetSeatSelections = {
+                viewModel.resetSeatSelections()
             }
         )
 
@@ -121,7 +128,9 @@ fun LockerAllocationEditScreen(
     navigateBack: () -> Unit = {},
 
     onSubmit: () -> Unit = {},
-    onDelete: () -> Unit = {}
+    onDelete: () -> Unit = {},
+    onOfficeChanged: (OfficeRM?) -> Unit = { },
+    resetSeatSelections: () -> Unit = {},
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
@@ -187,7 +196,10 @@ fun LockerAllocationEditScreen(
                     allocations = uiState.allocations,
                     onSubmit = onSubmit,
                     onCancel = navigateBack,
-                    onDelete = onDelete
+                    onDelete = onDelete,
+
+                    onOfficeChanged = onOfficeChanged,
+                    resetSeatSelections =resetSeatSelections
 
                 )
 
