@@ -128,7 +128,7 @@ fun StudentsPendingPaymentsPage(
         onclickShare = {
             pendingPayment, student  ->
             val message =  viewModel.getShareableMessageForPending(pendingPayment, student)
-            val phone = student.whatsAppContact?:student.contact
+            val phone = student.whatsAppContact.takeIf { !it.isNullOrBlank() }?:student.contact
 
             if(phone!=null) {
                 ShareUtilities.shareMessageViaWhatsApp(

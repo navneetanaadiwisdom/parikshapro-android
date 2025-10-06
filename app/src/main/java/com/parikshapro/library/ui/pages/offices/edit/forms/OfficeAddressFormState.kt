@@ -26,7 +26,7 @@ data class OfficeAddressFormState(
 
     fun isValid(): Boolean {
 //        Timber.d("isValid: ${address.isNotBlank()} ${city.isNotBlank()} ${zipcode.isNotBlank()} ${zipcode.matches(Regex("^[1-9][0-9]{5}$"))}")
-        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
+        return address.isNotBlank() && city.isNotBlank()  && state.isNotBlank() && zipcode.isNotBlank() &&
                 zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }
 
@@ -42,6 +42,8 @@ data class OfficeAddressFormState(
                     city != (it.city ?: "") ||
                     state != (it.state ?: "") ||
                     zipcode != (it.zipcode ?: "")
+//                    ||
+//                   (country.isNotBlank() && country != (it.country ?: ""))
 //                    ||
 //                    country != it.country
 

@@ -27,7 +27,7 @@ data class StudentAddressFormState(
     fun isValid(): Boolean {
 
 //        return zipcode.isBlank() || zipcode.matches(Regex("^[1-9][0-9]{5}$"));
-        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
+        return address.isNotBlank() && city.isNotBlank() && state.isNotBlank() && zipcode.isNotBlank() &&
                 zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }
 

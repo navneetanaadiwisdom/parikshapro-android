@@ -65,7 +65,7 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Address Line",
+            label = "Address Line*",
             value = formState.value.address,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences, // Capitalize first letter of each word
@@ -89,7 +89,7 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
             // Total Shift Field
             TdOutlinedTextField(
                 modifier = Modifier.weight(3f),
-                label = "City",
+                label = "City*",
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
                     keyboardType = KeyboardType.Text
@@ -105,7 +105,7 @@ fun OfficeAddressFormWidget( modifier: Modifier = Modifier,
 
             TdOutlinedTextField(
                 modifier = Modifier.weight(2f),
-                label = "Pin Code",
+                label = "Pin Code*",
                 value = formState.value.zipcode,
                 onValueChange = {
                     formState.value =
