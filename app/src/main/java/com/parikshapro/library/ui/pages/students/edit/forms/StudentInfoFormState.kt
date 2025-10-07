@@ -54,7 +54,7 @@ data class StudentInfoFormState(
         return firstName.isNotBlank() &&
                 contact.isNotBlank() &&
                 gender.isNotBlank() &&
-                exam.isNotBlank() &&
+//                exam.isNotBlank() &&
                 registrationDate != null
         // TODO add registrationDate validation
     }

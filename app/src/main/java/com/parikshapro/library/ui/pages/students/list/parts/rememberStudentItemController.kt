@@ -11,6 +11,7 @@ import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItemController
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 
 /**
@@ -60,9 +61,12 @@ fun  rememberStudentItemController(student: StudentRM,
         scope.launch {
 
 
+            Timber.d("#2650 tryDelete : ${student}")
+
+
 //            isChecking.value = true
 
-            if(student.seatAllocation!=null){
+            if((student.seatAllocation!=null && student.seatAllocation.isActive)){
                 warnForAllocationDeleteDialog.value = true
             }else {
                 forDeleteDialog.value = true
@@ -88,7 +92,7 @@ fun  rememberStudentItemController(student: StudentRM,
         }
     }
 
-    return remember(student.id) {
+    return remember(student) {
         StudentItemController(
             tryCheckDelete = ::tryDelete,
             confirmDelete = ::confirmDelete,

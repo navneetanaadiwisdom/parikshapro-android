@@ -79,7 +79,7 @@ fun StudentItem(
 
     val controller = rememberStudentItemController(
         student = student,
-        onDelete = { onDelete() }
+        onDelete = { /*onDelete()*/ }
     )
 
 // --- Alert Dialogs ---
