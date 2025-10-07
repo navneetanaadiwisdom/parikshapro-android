@@ -7,6 +7,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditResultArg
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.ui.pages.lockers.LockersResultArg
 import com.parikshapro.library.ui.pages.offices.list.OfficesResultArg
 import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
@@ -19,8 +21,10 @@ import com.parikshapro.library.ui.pages.students.args.StudentResultArg
  * Created by Niraj on 25-08-2025
  */
 @Composable
-fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
-                               onReloadRequested: () -> Unit) {
+fun DashboardArgsResultWatcher(
+    entry: NavBackStackEntry,
+    onReloadRequested: () -> Unit
+) {
     val onReload by rememberUpdatedState(onReloadRequested)
 
 
@@ -42,6 +46,13 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
 
         val studentLive =
             saved.getLiveData<StudentResultArg>(StudentResultArg.RESULT_KEY)
+
+        val seatAllocationEditLive =
+            saved.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+
+
+        val lockerAllocationEditLive =
+            saved.getLiveData<LockerAllocationEditResultArg>(LockerAllocationEditResultArg.RESULT_KEY)
 
 
         val shiftObserver = Observer<ShiftEditResultArg?> { result ->
@@ -98,6 +109,24 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
             }
         }
 
+        val seatAllocationEditObserver = Observer<SeatAllocationEditResultArg?> { result ->
+            if (result != null) {
+                saved.remove<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+        val lockerAllocationEditObserver = Observer<LockerAllocationEditResultArg?> { result ->
+            if (result != null) {
+                saved.remove<LockerAllocationEditResultArg>(LockerAllocationEditResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
 
 
         shiftLive.observeForever(shiftObserver)
@@ -106,6 +135,8 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
         studentsPendingLive.observeForever(studentsPendingObserver)
         lockersLive.observeForever(lockersObserver)
         studentLive.observeForever(studentObserver)
+        seatAllocationEditLive.observeForever(seatAllocationEditObserver)
+        lockerAllocationEditLive.observeForever(lockerAllocationEditObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
@@ -114,6 +145,9 @@ fun DashboardArgsResultWatcher(entry: NavBackStackEntry,
             studentsPendingLive.removeObserver(studentsPendingObserver)
             lockersLive.removeObserver(lockersObserver)
             studentLive.removeObserver(studentObserver)
+            seatAllocationEditLive.removeObserver(seatAllocationEditObserver)
+            lockerAllocationEditLive.removeObserver(lockerAllocationEditObserver)
+
         }
     }
 }

@@ -85,7 +85,7 @@ fun SeatsPage(
     }
 
 
-    val result =
+   /* val result =
         entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
     DisposableEffect(result) { // <- Tied to LiveData itself
         Timber.d("SeatsPage rememberNavigationResult 1: ")
@@ -109,7 +109,7 @@ fun SeatsPage(
             Timber.d("OfficesPage rememberNavigationResult 2: dispose")
             result.removeObserver(observer)
         }
-    }
+    }*/
 
 
     /*val resultShift =

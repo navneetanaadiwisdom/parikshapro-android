@@ -13,7 +13,8 @@ data class TenantAddressFormState(
     val city: String = "",
     val state: String = "",
     val zipcode: String = "",
-    val country: String = "",
+    val country: String = DataConstants.Common.INDIA_LABEL,
+
 
 
     val usernameError: String? = null,
@@ -23,7 +24,7 @@ data class TenantAddressFormState(
     fun isValid(): Boolean {
 
 //        return zipcode.isBlank() || zipcode.matches(Regex("^[1-9][0-9]{5}$"));
-        return address.isNotBlank() && city.isNotBlank() && zipcode.isNotBlank() &&
+        return address.isNotBlank() && city.isNotBlank() && state.isNotBlank() && zipcode.isNotBlank() &&
                 zipcode.matches(Regex("^[1-9][0-9]{5}$"))
     }
 
@@ -33,8 +34,8 @@ data class TenantAddressFormState(
             address != (it.address ?: "") ||
                     city != (it.city ?: "") ||
                     state != (it.state ?: "") ||
-                    zipcode != (it.zipcode ?: "") ||
-                    country != (it.country ?: "")
+                    zipcode != (it.zipcode ?: "")
+//                    || country != (it.country ?: "")
 
 //                                ||
 //                                state.selectedShiftIds != office.shiftIds.toSet()

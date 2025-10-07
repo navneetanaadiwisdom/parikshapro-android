@@ -112,6 +112,8 @@ fun StudentsPage(
     }
     */
 
+    /*
+
     val resultSeatAllocation =
         entry.savedStateHandle.getLiveData<SeatAllocationEditResultArg>(SeatAllocationEditResultArg.RESULT_KEY)
     DisposableEffect(resultSeatAllocation) { // <- Tied to LiveData itself
@@ -131,6 +133,9 @@ fun StudentsPage(
             resultSeatAllocation.removeObserver(observerSeatAllocation)
         }
     }
+
+    */
+
 
     DashboardArgsResultWatcher(entry) {
         viewModel.loadStates()
