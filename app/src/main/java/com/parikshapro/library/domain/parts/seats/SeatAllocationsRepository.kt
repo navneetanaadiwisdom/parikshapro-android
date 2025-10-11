@@ -42,7 +42,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
     suspend fun create( createDto: SeatAllocationEditDto): DomainResult<SeatAllocationRM> {
@@ -61,7 +61,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
 
@@ -84,7 +84,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -111,7 +111,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -136,7 +136,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
 
@@ -178,7 +178,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
     }
 
@@ -240,7 +240,7 @@ class SeatAllocationsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
 

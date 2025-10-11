@@ -11,6 +11,7 @@ import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocation
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.ui.pages.lockers.LockersResultArg
 import com.parikshapro.library.ui.pages.offices.list.OfficesResultArg
+import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
 import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
@@ -54,6 +55,8 @@ fun DashboardArgsResultWatcher(
         val lockerAllocationEditLive =
             saved.getLiveData<LockerAllocationEditResultArg>(LockerAllocationEditResultArg.RESULT_KEY)
 
+        val paymentEditLive =
+            saved.getLiveData<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
 
         val shiftObserver = Observer<ShiftEditResultArg?> { result ->
             if (result != null) {
@@ -128,6 +131,16 @@ fun DashboardArgsResultWatcher(
         }
 
 
+        val paymentEditObserver = Observer<PaymentEditResultArg?> { result ->
+            if (result != null) {
+                saved.remove<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+
 
         shiftLive.observeForever(shiftObserver)
         shiftsLive.observeForever(shiftsObserver)
@@ -137,6 +150,7 @@ fun DashboardArgsResultWatcher(
         studentLive.observeForever(studentObserver)
         seatAllocationEditLive.observeForever(seatAllocationEditObserver)
         lockerAllocationEditLive.observeForever(lockerAllocationEditObserver)
+        paymentEditLive.observeForever(paymentEditObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
@@ -147,6 +161,7 @@ fun DashboardArgsResultWatcher(
             studentLive.removeObserver(studentObserver)
             seatAllocationEditLive.removeObserver(seatAllocationEditObserver)
             lockerAllocationEditLive.removeObserver(lockerAllocationEditObserver)
+            paymentEditLive.removeObserver(paymentEditObserver)
 
         }
     }

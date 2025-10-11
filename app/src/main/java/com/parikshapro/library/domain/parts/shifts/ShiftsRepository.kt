@@ -54,7 +54,7 @@ class ShiftsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -77,7 +77,7 @@ class ShiftsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -105,7 +105,7 @@ class ShiftsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -136,7 +136,7 @@ class ShiftsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
     }
 

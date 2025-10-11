@@ -100,7 +100,7 @@ class StudentDetailsViewModel @Inject constructor(
 
     fun loadStates() {
 
-        Timber.d("loadStates: ${uiState.studentId}")
+        Timber.d("#deallocate loadStates: ${uiState.studentId}")
         viewModelScope.launch {
             // loadEntity()
             loadEntity()
@@ -119,7 +119,7 @@ class StudentDetailsViewModel @Inject constructor(
 
     fun navigateToSeatAllocation() {
 
-        if(uiState.student?.seatAllocation!=null){
+        if(uiState.student?.seatAllocation!=null &&  uiState.student?.seatAllocation?.isActive==true){
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
                 popUpToRoute = null,
@@ -136,7 +136,7 @@ class StudentDetailsViewModel @Inject constructor(
     }
 
     fun navigateToLockerAllocation() {
-        if(uiState.student?.lockerAllocation!=null){
+        if(uiState.student?.lockerAllocation!=null &&  uiState.student?.lockerAllocation?.isActive==true){
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
                 popUpToRoute = null,
@@ -230,7 +230,7 @@ class StudentDetailsViewModel @Inject constructor(
         var result = studentsRepository.byId(uiState.studentId!!)
 
         if (result is DomainResult.Success) {
-            Timber.d("loadEntity: ${result.value}")
+            Timber.d("#deallocate  loadEntity: ${result.value}")
             uiState = uiState.copy(
                 student = result.value,
             )

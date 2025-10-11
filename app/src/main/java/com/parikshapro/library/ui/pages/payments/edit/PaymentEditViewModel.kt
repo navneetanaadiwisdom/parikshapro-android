@@ -142,6 +142,9 @@ class PaymentEditViewModel @Inject constructor(
     }
 
     fun loadStates(isUpdated: Boolean) {
+
+        Timber.d("#lockerAllocate loadStates ${isUpdated}")
+
         uiState = uiState.copy(
 //            editResultArgs = resultArgs,
             isUpdated = isUpdated
@@ -161,7 +164,7 @@ class PaymentEditViewModel @Inject constructor(
 
     suspend fun loadStatesForPaymentType(paymentType: String?) {
 
-//        Timber.d("loadStates: ${uiState.seatAllocationId}")
+        Timber.d("#lockerAllocate loadStates: ${paymentType}")
         /*viewModelScope.launch {
             // loadSeatAllocation()
             uiState = uiState.copy(isInProgress = true)
@@ -329,7 +332,7 @@ class PaymentEditViewModel @Inject constructor(
 
     fun navigateToSeatAllocation() {
 
-        if (uiState.student?.seatAllocation != null) {
+        if (uiState.student?.seatAllocation != null  && uiState.student?.seatAllocation?.isActive == true) {
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
                 popUpToRoute = null,
@@ -346,7 +349,7 @@ class PaymentEditViewModel @Inject constructor(
     }
 
     fun navigateToLockerAllocation() {
-        if (uiState.student?.lockerAllocation != null) {
+        if (uiState.student?.lockerAllocation != null && uiState.student?.lockerAllocation?.isActive == true) {
             appNavigator.tryNavigateToInApp(
                 "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
                 popUpToRoute = null,
@@ -531,7 +534,7 @@ class PaymentEditViewModel @Inject constructor(
         )
 
         if (result is DomainResult.Success) {
-            Timber.d("loadSeatAllocation: ${result.value}")
+            Timber.d("#lockerAllocate loadStudent: ${result.value}")
             uiState = uiState.copy(
                 student = result.value
             )

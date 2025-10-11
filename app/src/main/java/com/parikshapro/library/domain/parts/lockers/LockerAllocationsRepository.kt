@@ -45,7 +45,7 @@ class LockerAllocationsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
     suspend fun create( createDto: LockerAllocationEditDto): DomainResult<LockerAllocationRM> {
@@ -64,7 +64,7 @@ class LockerAllocationsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
 
@@ -87,7 +87,7 @@ class LockerAllocationsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -114,7 +114,7 @@ class LockerAllocationsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -139,7 +139,7 @@ class LockerAllocationsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
     }
 
 
@@ -183,7 +183,7 @@ class LockerAllocationsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
     }
 

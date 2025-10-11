@@ -45,7 +45,7 @@ class SubscriptionsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
 
     }
@@ -57,7 +57,7 @@ class SubscriptionsRepository  @Inject constructor(
 
         val tenantId = mPreferenceStorage.tenantId.first()
         if(tenantId==null) {
-            return DomainResult.Failure(Throwable("some"))
+            return DomainResult.Failure(Throwable("Something went wrong !!"))
         }
 
         val apiResult = subscriptionsApi.clientSubscription(tenantId)
@@ -76,7 +76,7 @@ class SubscriptionsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("some"))
+        return DomainResult.Failure(Throwable("Something went wrong !!"))
 
     }
 

@@ -79,7 +79,7 @@ fun StudentItem(
 
     val controller = rememberStudentItemController(
         student = student,
-        onDelete = { /*onDelete()*/ }
+        onDelete = { onDelete() }
     )
 
 // --- Alert Dialogs ---
@@ -94,7 +94,7 @@ fun StudentItem(
     var expandedMenu by remember { mutableStateOf(false) }
 
 
-    val hasAllocation = student.seatAllocation != null || student.lockerAllocation != null
+    val hasAllocation = (student.seatAllocation != null && student.seatAllocation.isActive ) || (student.lockerAllocation != null && student.lockerAllocation.isActive)
 
 
 
@@ -345,7 +345,7 @@ fun StudentItemSeatAllocation(
 
         Spacer(modifier = Modifier.height(2.dp))
 
-        if (seatAllocation != null) {
+        if (seatAllocation != null && seatAllocation.isActive) {
 
 //            StudentItemSeatAllocation(
 //                modifier = Modifier.fillMaxWidth(),
@@ -403,7 +403,7 @@ fun StudentItemLockerAllocation(
 
         Spacer(modifier = Modifier.height(2.dp))
 
-        if (lockerAllocation != null) {
+        if (lockerAllocation != null && lockerAllocation.isActive) {
 
 //            StudentItemSeatAllocation(
 //                modifier = Modifier.fillMaxWidth(),
