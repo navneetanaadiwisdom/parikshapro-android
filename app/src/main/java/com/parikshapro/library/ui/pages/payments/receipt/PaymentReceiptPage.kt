@@ -155,7 +155,7 @@ fun PaymentReceiptPage(
                             if(isSharing){
                                 val message =  viewModel.getShareableMessage()
                                 ShareUtilities.shareMessageOrFileViaWhatsApp(
-                                    context, path, "image/png", phoneNumber = student.whatsAppContact?:student.contact, message?:""
+                                    context, path, "image/png", phoneNumber = student.whatsAppContact.takeIf { !it.isNullOrBlank() }?:student.contact, message?:""
                                 )
 
                             }else {

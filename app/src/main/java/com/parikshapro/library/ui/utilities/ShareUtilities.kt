@@ -22,6 +22,9 @@ object ShareUtilities {
         phoneNumber: String? = null, message: String
     ) {
 
+        Timber.d("#whatsapp shareMessageOrFileViaWhatsApp: ${phoneNumber}")
+
+
 
         if (!phoneNumber.isNullOrBlank() && message.isNotBlank()) {
 
@@ -41,6 +44,8 @@ object ShareUtilities {
         context: Context,
         phoneNumber: String, message: String
     ) {
+
+        Timber.d("#whatsapp shareMessageViaWhatsApp: ${phoneNumber}")
 
         val intent = Intent(Intent.ACTION_SEND).apply {
             setPackage("com.whatsapp")
