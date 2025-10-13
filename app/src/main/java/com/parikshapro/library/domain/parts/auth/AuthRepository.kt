@@ -63,7 +63,7 @@ class AuthRepository @Inject constructor(
             return DomainResult.Failure(Throwable("${apiResult.message}"))
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -86,7 +86,7 @@ class AuthRepository @Inject constructor(
             return DomainResult.Failure(Throwable("${apiResult.message}"))
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -124,7 +124,7 @@ class AuthRepository @Inject constructor(
             return DomainResult.Failure(Throwable("${apiResult.message}"))
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -146,7 +146,7 @@ class AuthRepository @Inject constructor(
             return DomainResult.Failure(Throwable("${apiResult.message}"))
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -175,7 +175,7 @@ class AuthRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -199,7 +199,7 @@ class AuthRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -227,7 +227,7 @@ class AuthRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -255,7 +255,7 @@ class AuthRepository @Inject constructor(
 
         return login(username = signupDto.username, password = signupDto.password)
 
-//        return DomainResult.Failure(Throwable("Something went wrong !!"))
+//        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -284,7 +284,7 @@ class AuthRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -312,7 +312,7 @@ class AuthRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -341,7 +341,7 @@ class AuthRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 

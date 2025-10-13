@@ -100,7 +100,7 @@ class OfficesRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -155,7 +155,7 @@ class OfficesRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -187,7 +187,7 @@ class OfficesRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -223,7 +223,7 @@ class OfficesRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -256,7 +256,7 @@ class OfficesRepository @Inject constructor(
             return DomainResult.Failure(Throwable("${apiResult.message}"))
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -264,7 +264,7 @@ class OfficesRepository @Inject constructor(
     suspend fun getAllClientForTenant(): DomainResult<List<OfficeRM>> {
         val tenantId = mPreferenceStorage.tenantId.first()
         if(tenantId==null) {
-            return DomainResult.Failure(Throwable("Something went wrong !!"))
+            return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
         }
 
         val apiResult = officesApi.getAllClientForTenant(tenantId)
@@ -277,7 +277,7 @@ class OfficesRepository @Inject constructor(
             return DomainResult.Failure(Throwable("${apiResult.message}"))
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -301,7 +301,7 @@ class OfficesRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -325,7 +325,7 @@ class OfficesRepository @Inject constructor(
                 return DomainResult.Failure(Throwable("${apiResult.message}"))
             }
         }
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 

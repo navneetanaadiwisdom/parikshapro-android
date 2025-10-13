@@ -57,7 +57,7 @@ class StudentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -79,7 +79,7 @@ class StudentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -105,7 +105,7 @@ class StudentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -135,7 +135,7 @@ class StudentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -182,7 +182,7 @@ class StudentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -204,7 +204,7 @@ class StudentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }

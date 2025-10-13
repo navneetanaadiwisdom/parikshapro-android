@@ -49,7 +49,7 @@ class TenantsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -82,7 +82,7 @@ class TenantsRepository  @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 

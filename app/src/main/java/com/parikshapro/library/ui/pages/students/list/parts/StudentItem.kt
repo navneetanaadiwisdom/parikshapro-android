@@ -88,6 +88,8 @@ fun StudentItem(
         forDelete = controller.forDeleteDialog.value,
         warnForAllocationDelete = controller.warnForAllocationDeleteDialog.value,
         onClickDelete = controller.confirmDelete,
+
+        onClickWarningConfirm = controller.confirmDelete,
         onClickCancel = controller.cancel
     )
 

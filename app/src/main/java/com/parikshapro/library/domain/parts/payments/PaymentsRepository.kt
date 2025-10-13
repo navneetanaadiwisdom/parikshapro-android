@@ -59,7 +59,7 @@ class PaymentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
     }
@@ -110,7 +110,7 @@ class PaymentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
     }
 
@@ -163,7 +163,7 @@ class PaymentsRepository @Inject constructor(
 
 
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
 
     suspend fun getHistory(studentId: Int): DomainResult<List<PaymentHistoryRM>> {
@@ -184,7 +184,7 @@ class PaymentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
 
 
@@ -237,7 +237,7 @@ class PaymentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
        /* val officesResult = getPreloadedList(true)
         if (officesResult is DomainResult.Success) {
@@ -263,7 +263,7 @@ class PaymentsRepository @Inject constructor(
             }
         }
 
-        return DomainResult.Failure(Throwable("Something went wrong !!"))
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
         /* val officesResult = getPreloadedList(true)
          if (officesResult is DomainResult.Success) {

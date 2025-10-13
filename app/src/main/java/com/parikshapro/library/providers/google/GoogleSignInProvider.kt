@@ -138,7 +138,7 @@ class GoogleSignInProvider @Inject constructor(
             return  GoogleCredentialSignInResult.Error(message = "Credential is not of type Google ID!")
 
         }
-        return  GoogleCredentialSignInResult.Error(message = "Something went wrong !!")
+        return  GoogleCredentialSignInResult.Error(message = "Something went wrong. Please Try After Sometime!")
 
 
     }
