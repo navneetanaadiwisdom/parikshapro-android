@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -36,6 +37,11 @@ fun StudentFilterWidget(
     val activeFiltersCount =
         (if (filters.office != null) 1 else 0) +
                 filters.selectedShifts.size +
+                (if (filters.status != DataConstants.Student.STATUS_ACTIVE) 1 else 0) +
+
+                (if (filters.seatNumber != null) 1 else 0) +
+                (if (filters.lockerNumber != null) 1 else 0) +
+
                 (if (filters.dateRange.hasValue()) 1 else 0)
 
 //    +

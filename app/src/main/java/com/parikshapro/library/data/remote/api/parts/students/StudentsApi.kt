@@ -44,6 +44,8 @@ class StudentsApi @Inject constructor(
         searchTerm: String? = null,
         shiftIds: String? = null,
         officeId: Int? = null,
+        seatNumber: Int? = null,
+        lockerNumber: Int? = null,
         createdFrom: String? = null,
         createdTo: String? = null
     ) = withContext(Dispatchers.IO) {
@@ -56,6 +58,9 @@ class StudentsApi @Inject constructor(
                     searchTerm,
                     shiftId = shiftIds,
                     officeId = officeId,
+                    seatNumber = seatNumber,
+                    lockerNumber = lockerNumber,
+
                     createdFrom = createdFrom,
                     createdTo = createdTo
 

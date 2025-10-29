@@ -14,9 +14,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,8 +31,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +61,7 @@ import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
 import com.parikshapro.library.ui.widgets.chips.RemovableChipWidget
 import com.parikshapro.library.ui.widgets.filters.FilterDateRangeButtonWidget
 import com.parikshapro.library.ui.widgets.filters.FilterDateRangeWidget
+import com.parikshapro.library.ui.widgets.filters.FilterNumberWidget
 import com.parikshapro.library.ui.widgets.filters.FiltersButtonWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
@@ -151,8 +159,30 @@ fun StudentFiltersModal(
                 onClearOffice = {
                     viewModel.clearOffice()
                 },
+
+                onSetSeatNumber = {
+
+                    viewModel.onSetSeatNumber(it)
+                },
+                onClearSeatNumber = {
+                    viewModel.onClearSeatNumber()
+                },
+
+                onSetLockerNumber = {
+                    viewModel.onSetLockerNumber(it)
+                },
+
+                onClearLockerNumber =  {
+                    viewModel.onClearLockerNumber()
+                },
+
                 onSetDateRange = {
                     viewModel.setDateRange(it)
+                },
+
+
+                onStatusChanged = {
+                    viewModel.onStatusChanged(it)
                 },
                 onClickSubmit = {
                     viewModel.triggerEventComplete()
@@ -185,7 +215,12 @@ fun StudentFiltersScreen(
     onSelectShifts: () -> Unit = {},
     onClearShifts: () -> Unit = {},
     onRemoveShift: (ShiftRM) -> Unit = {},
+    onSetSeatNumber: (Int?) -> Unit = {},
+    onClearSeatNumber: () -> Unit = {},
+    onSetLockerNumber: (Int?) -> Unit = {},
+    onClearLockerNumber: () -> Unit = {},
     onSetDateRange: (FilterDateRange) -> Unit = {},
+    onStatusChanged: (String) -> Unit = {},
 
     onDateClick: () -> Unit = {},
     onClickSubmit: () -> Unit = {},
@@ -194,9 +229,15 @@ fun StudentFiltersScreen(
 
     var context = LocalContext.current
 
+    var statusExpandedState by remember { mutableStateOf(false) }
+
+    val scrollState = rememberScrollState()
+
+
     Column(
         modifier = Modifier
             .fillMaxHeight(0.85f)
+            .verticalScroll(scrollState)
             .padding(TdResDimens.dp16),
         verticalArrangement = Arrangement.spacedBy(
             TdResDimens.dp24
@@ -225,6 +266,62 @@ fun StudentFiltersScreen(
                     ),
                     style = TdResTextStyles.button
                 )
+            }
+        }
+
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                TdResDimens.dp6
+            )
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Status",
+                    modifier = Modifier.padding(start = 8.dp),
+                    style = TdResTextStyles.h6,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (uiState.studentFilters.status != DataConstants.Student.STATUS_ACTIVE) {
+                    MiniButtonWidget(
+                        label = "Clear"
+                    ) {
+                        onStatusChanged(DataConstants.Student.STATUS_ACTIVE)
+                    }
+                }
+            }
+
+            FiltersButtonWidget(
+                modifier = Modifier.fillMaxWidth(),
+                defaultLabel = "Select status",
+
+                isDropdownAction = true,
+                color = if (uiState.studentFilters.status != null) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.primary,
+                selectedLabel = DataConstants.Student.STATUS_LABELS_MAP[uiState.studentFilters.status],
+            ) {
+                statusExpandedState = true
+//                onSelectStatus.invoke()
+            }
+
+            DropdownMenu(
+                expanded = statusExpandedState,
+                onDismissRequest = { statusExpandedState = false }
+            ) {
+                DataConstants.Student.STATUS_LABELS_MAP.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option.value) },
+                        onClick = {
+//                        Timber.d("expandedGender ${expandedState}")
+                            onStatusChanged(option.key)
+                            statusExpandedState = false
+                        }
+                    )
+                }
             }
         }
 
@@ -329,6 +426,30 @@ fun StudentFiltersScreen(
 
             }
         }
+
+        FilterNumberWidget(
+            label = "By Seat Number",
+            hint = "Type seat number ...",
+            modifier = Modifier.fillMaxWidth(),
+            isClearable = true,
+            value = uiState.studentFilters.seatNumber,
+            onClear = {
+                onClearSeatNumber.invoke()
+            },
+            onValueChange = onSetSeatNumber
+        )
+
+        FilterNumberWidget(
+            label = "By Locker Number",
+            modifier = Modifier.fillMaxWidth(),
+            hint = "Type locker number ...",
+            onClear = {
+                onClearLockerNumber.invoke()
+            },
+            isClearable = true,
+            value = uiState.studentFilters.lockerNumber,
+            onValueChange = onSetLockerNumber
+        )
 
 
         FilterDateRangeWidget(

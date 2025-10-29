@@ -18,6 +18,8 @@ data class StudentGetAllQueryDto(
     val text: String? = null,
     var shiftId: String? = null,
     var officeId: Int? = null,
+    var seatNumber: Int? = null,
+    var lockerNumber: Int? = null,
     var createdFrom: String? = null,
     var createdTo: String? = null,
 

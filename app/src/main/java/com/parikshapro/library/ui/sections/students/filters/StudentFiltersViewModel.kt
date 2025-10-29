@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.google.android.gms.common.api.Status
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.types.filters.FilterDateRange
 import com.parikshapro.library.types.offices.OfficeRM
@@ -110,8 +111,32 @@ class StudentFiltersViewModel @Inject constructor(
     }
 
 
+    fun onSetSeatNumber(seatNumber: Int?) {
+        Timber.d("onSetSeatNumber: ${seatNumber}")
+        uiState = uiState.copy(uiState.studentFilters.copy( seatNumber = seatNumber))
+    }
+    fun onClearSeatNumber() {
+
+        uiState = uiState.copy(uiState.studentFilters.copy(seatNumber = null))
+    }
+
+    fun onSetLockerNumber(lockerNumber: Int?) {
+        uiState = uiState.copy(uiState.studentFilters.copy( lockerNumber = lockerNumber))
+    }
+
+    fun onClearLockerNumber() {
+        uiState = uiState.copy(uiState.studentFilters.copy(lockerNumber =  null))
+    }
+
+
     fun setDateRange(dateRange: FilterDateRange) {
         uiState = uiState.copy(uiState.studentFilters.copy(dateRange = dateRange))
+    }
+
+
+
+    fun onStatusChanged(status:  String) {
+        uiState = uiState.copy(uiState.studentFilters.copy(status = status))
     }
 
 

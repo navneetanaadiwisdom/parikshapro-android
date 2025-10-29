@@ -43,6 +43,22 @@ object DataConstants {
         const val TYPE_SIGNATURE = "signature"
     }
 
+    object Student {
+
+        const val STATUS_ACTIVE = "ACTIVE"
+        const val STATUS_DELETED = "DELETED"
+        const val STATUS_NEW = "NEW"
+        const val STATUS_REJOINED = "REJOINED"
+
+        val STATUS_LABELS_MAP = mapOf(
+            STATUS_ACTIVE to "Active",
+            STATUS_DELETED to "Deleted",
+            STATUS_NEW to "New",
+            STATUS_REJOINED to "Rejoined")
+
+
+    }
+
     object Payment {
 
 

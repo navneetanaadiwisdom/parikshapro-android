@@ -3,6 +3,7 @@ package com.parikshapro.library.domain.parts.students
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
@@ -144,9 +145,13 @@ class StudentsRepository @Inject constructor(
 
     fun searchAllPager(
         searchTerm: String? = null,
+
+        status: String = DataConstants.Student.STATUS_ACTIVE,
         shiftIds: String? = null,
         officeId: Int? = null,
 
+        seatNumber: Int? = null,
+        lockerNumber: Int? = null,
         createdFrom: String? = null,
         createdTo: String? = null
     ): Flow<PagingData<StudentRM>> {
@@ -157,7 +162,10 @@ class StudentsRepository @Inject constructor(
             pagingSourceFactory = {
                 StudentsPagingSource(
                     studentsApi, searchTerm = searchTerm,
+                    status = status,
                     shiftIds = shiftIds, officeId = officeId,
+                    seatNumber = seatNumber,
+                    lockerNumber = lockerNumber,
                     createdFrom = createdFrom,
                     createdTo = createdTo
                 )

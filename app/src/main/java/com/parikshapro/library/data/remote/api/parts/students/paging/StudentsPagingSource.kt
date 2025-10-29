@@ -13,11 +13,13 @@ import com.parikshapro.library.types.students.StudentRM
  */
 class StudentsPagingSource(
     private val studentsApi: StudentsApi,
-    private val status: String = "ACTIVE",
+    private val status: String = DataConstants.Student.STATUS_ACTIVE,
 
     var searchTerm: String? = null,
     var shiftIds: String? = null,
     var officeId: Int? = null,
+    var seatNumber: Int? = null,
+    var lockerNumber: Int? = null,
     var createdFrom: String? = null,
     var createdTo: String? = null
 ) : PagingSource<Int, StudentRM>() {
@@ -37,6 +39,8 @@ class StudentsPagingSource(
                 searchTerm = searchTerm,
                 officeId = officeId,
                 shiftIds = shiftIds,
+                seatNumber = seatNumber,
+                lockerNumber = lockerNumber,
                 createdFrom = createdFrom,
                 createdTo = createdTo
 

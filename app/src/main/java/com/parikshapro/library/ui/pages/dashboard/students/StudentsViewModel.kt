@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
+import kotlin.Int
 
 
 /**
@@ -192,8 +193,13 @@ class StudentsViewModel @Inject constructor(
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
             var result = studentsRepository.searchAllPager(
                 uiState.searchQuery.ifBlank { null },
+                status = uiState.filters.status,
+
                 officeId = uiState.filters.office?.id,
                 shiftIds = uiState.filters.getShiftIds(),
+
+                seatNumber = uiState.filters.seatNumber,
+                lockerNumber = uiState.filters.lockerNumber,
                 createdFrom = uiState.filters.dateRange.getDateFrom(),
                 createdTo = uiState.filters.dateRange.getDateTo()
             )
