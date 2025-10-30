@@ -1,6 +1,7 @@
 package com.parikshapro.library.types.students
 
 import android.os.Parcelable
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.squareup.moshi.JsonClass
@@ -41,6 +42,11 @@ data class StudentRM(
     val seatAllocation: SeatAllocationRM?,
     val lockerAllocation: LockerAllocationRM?
 ) : Parcelable {
+
+
+    fun isDeleted(): Boolean {
+        return  status == DataConstants.Student.STATUS_DELETED
+    }
     fun getFullName(): String {
         return listOfNotNull(firstName, middleName?.takeIf { it.isNotBlank() }, lastName?.takeIf { it.isNotBlank() })
             .joinToString(" ")

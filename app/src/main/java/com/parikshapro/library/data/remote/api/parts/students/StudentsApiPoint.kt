@@ -55,6 +55,15 @@ interface StudentsApiPoint {
 
 
     @Authorized
+    @PUT("students/rejoin/{id}")
+    suspend fun rejoin(
+        @Path("id") id: Int,
+        @Body body: StudentRM
+//        @Body() editDto: StudentsEditDto
+    ): Response<Boolean>
+
+
+    @Authorized
     @POST("students/search")
     suspend fun searchAll(
         @Body() body: StudentGetAllQueryDto,

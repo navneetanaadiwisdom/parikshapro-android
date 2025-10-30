@@ -57,7 +57,7 @@ fun StudentSeatAllocationCard(
 ) {
     var shifts by rememberShiftsByIdStr(student.seatAllocation?.shiftId, emptyList(), )
     val office by rememberOfficeById(student.seatAllocation?.officeId)
-    if (student.seatAllocation != null && student.seatAllocation.isActive) {
+    if (student.seatAllocation != null ) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -85,7 +85,7 @@ fun StudentSeatAllocationCard(
                     Text("Seat Allocation", modifier = Modifier.weight(1f),
                         color = Color.White)
 
-                    if(onSeatAllocation!=null)
+                    if(onSeatAllocation!=null && student.seatAllocation.isActive)
                     EditButtonWidget(
                         color = Color.White,
                         onClick = { onSeatAllocation() }
@@ -168,7 +168,7 @@ fun StudentSeatAllocationCard(
             }
 
         }
-    } else {
+    } else if(!student.isDeleted()){
         Column(
             verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4),
         ) {

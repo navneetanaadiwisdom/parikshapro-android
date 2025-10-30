@@ -481,6 +481,19 @@ true
 }
 ```
 
+## student 
+
+###
+
+-- https://bk.parikshapro.com/students/rejoin/2653
+- payload
+```json
+
+{"id":2653,"firstName":"Lag2","middleName":null,"lastName":"","emailId":"gaj@hja.jsj","contact":"8654312345","gender":"MALE","whatsAppContact":"8654312345","photoPath":null,"signaturePath":null,"govtIdPath":null,"address":null,"city":null,"state":null,"country":null,"zipcode":null,"registrationDate":"2025-10-07T18:30:00.000+0000","exam":null,"guardianName":null,"relation":null,"educationalQualification":null,"bloodGroup":null,"guardianEmergencyContact":null,"status":"DELETED","officeId":null,"seatAllocation":{"seatAllocationId":2107,"studentId":2653,"officeId":180,"shiftId":"403","seatNumber":4,"validTo":null,"validFrom":null,"isActive":false,"autoDeallocation":null},"lockerAllocation":{"lockerAllocationId":199,"studentId":2653,"officeId":180,"lockerNumber":1,"validTo":null,"validFrom":null,"isActive":false},"officeName":"Tyt1","shiftName":"Xtbtyhfu","seatNumber":4}
+```
+- response
+```boolean```
+
 ## subscription
 
 ###  

@@ -177,6 +177,24 @@ class StudentsViewModel @Inject constructor(
         }
     }
 
+
+    fun rejoin(entity: StudentRM) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+
+            val result = rejoinStudent(entity)
+//            uiState = uiState.copy(  isUpdated = result!=null)
+//            if (result) {
+//                sharedRepository.reloadOffice()
+//            }
+            uiState = uiState.copy(isInProgress = false)
+            if(result){
+//                sharedRepository.reloadOffice()
+                loadStates()
+            }
+        }
+    }
+
     fun onSearchQueryChanged(searchQuery: String) {
         uiState = uiState.copy(searchQuery = searchQuery)
         loadPager() // refresh list
@@ -213,6 +231,27 @@ class StudentsViewModel @Inject constructor(
 
         var result = studentsRepository.delete(entity.id)
         if (result is DomainResult.Success && result.value) {
+            return true;
+        } else {
+            if (result is DomainResult.Failure) {
+
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return false
+
+//        shiftsRepository.
+
+
+    }
+
+    private suspend fun rejoinStudent(entity: StudentRM): Boolean {
+
+        var result = studentsRepository.rejoin(entity.id, entity)
+        if (result is DomainResult.Success && result.value ) {
             return true;
         } else {
             if (result is DomainResult.Failure) {

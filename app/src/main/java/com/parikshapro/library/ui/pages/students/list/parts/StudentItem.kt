@@ -74,6 +74,7 @@ fun StudentItem(
     onDelete: () -> Unit = {},
     onSeatAllocation: () -> Unit = {},
     onPaymentEdit: () -> Unit = {},
+    rejoin: (StudentRM) -> Unit = {},
     onOptionsClick: () -> Unit = {}
 ) {
 
@@ -96,8 +97,9 @@ fun StudentItem(
     var expandedMenu by remember { mutableStateOf(false) }
 
 
-    val hasAllocation = (student.seatAllocation != null && student.seatAllocation.isActive ) || (student.lockerAllocation != null && student.lockerAllocation.isActive)
+    val hasActiveAllocation = (student.seatAllocation != null && student.seatAllocation.isActive ) || (student.lockerAllocation != null && student.lockerAllocation.isActive)
 
+    val showAllocation = (student.seatAllocation != null && (student.seatAllocation.isActive || student.isDeleted()) ) || (student.lockerAllocation != null && (student.lockerAllocation.isActive || student.isDeleted()))
 
 
     Box(
@@ -175,29 +177,50 @@ fun StudentItem(
 //                                onUpdateClick()
                             }
                         )
-                        DropdownMenuItem(
-                            text = { Text("Delete") },
-                            leadingIcon = {
-                                Icon(
-                                    painterResource(R.drawable.ic_if_trash_outlined),
-                                    contentDescription = "Delete",
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            },
-                            onClick = {
-                                expandedMenu = false
-                                controller.tryCheckDelete()
+
+                        if(student.status == DataConstants.Student.STATUS_DELETED){
+                            DropdownMenuItem(
+                                text = { Text("Rejoin") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_trash_outlined),
+                                        contentDescription = "Rejoin",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
+                                onClick = {
+                                    expandedMenu = false
+                                    // TODO rejoin
+                                    rejoin(student)
 //                                onDeleteClick()
-                            }
-                        )
+                                }
+                            )
+                        }else {
+                            DropdownMenuItem(
+                                text = { Text("Delete") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_trash_outlined),
+                                        contentDescription = "Delete",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
+                                onClick = {
+                                    expandedMenu = false
+                                    controller.tryCheckDelete()
+//                                onDeleteClick()
+                                }
+                            )
+                        }
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (hasAllocation) {
+            if (showAllocation) {
                 Row(
                     Modifier
                         .clip(RoundedCornerShape(12.dp))
@@ -211,20 +234,20 @@ fun StudentItem(
 
                     ) {
 
-                        if (student.seatAllocation != null && student.seatAllocation.isActive) {
+                        if (student.seatAllocation != null && ( student.seatAllocation.isActive || student.isDeleted())) {
                             StudentItemSeatAllocation(
                                 modifier = Modifier.fillMaxWidth(),
                                 seatAllocation = student.seatAllocation
                             )
                         }
-                        if (student.seatAllocation != null && student.seatAllocation.isActive && student.lockerAllocation != null  && student.lockerAllocation.isActive) {
+                        if (student.seatAllocation != null  && student.lockerAllocation != null && ((student.seatAllocation.isActive   && student.lockerAllocation.isActive) || student.isDeleted())) {
                             DottedLine(
                                 Modifier.fillMaxWidth(0.5f),
                                 lineColor = MaterialTheme.colorScheme.onSurface.copy(0.3f)
                             )
                         }
 
-                        if (student.lockerAllocation != null && student.lockerAllocation.isActive) {
+                        if (student.lockerAllocation != null && (student.lockerAllocation.isActive || student.isDeleted())) {
                             StudentItemLockerAllocation(
                                 modifier = Modifier.fillMaxWidth(),
                                 lockerAllocation = student.lockerAllocation
@@ -233,61 +256,99 @@ fun StudentItem(
 
 
                     }
+//                    if (hasActiveAllocation) {
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.tertiary)
-                            .clickable { onPaymentEdit() }
-                            .padding(10.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_if_receipt_search),
-                            contentDescription = "Payment",
-                            tint = Color.Black,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiary)
+                                .clickable { onPaymentEdit() }
+                                .padding(10.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_if_receipt_search),
+                                contentDescription = "Payment",
+                                tint = Color.Black,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+//                    }
                 }
 
             } else {
 
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "No Library Connected",
-                            style = TdResTextStyles.h6,
-                            color = Color.Gray
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                                .clickable { onSeatAllocation() }
-                                .padding(vertical = 12.dp, horizontal = 16.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "Allocate Seat",
-                                    modifier = Modifier.weight(1f),
-                                    style = TdResTextStyles.button,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Icon(
-                                    Icons.Default.Add,
-                                    contentDescription = "Add",
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
 
+                    if(student.status == DataConstants.Student.STATUS_DELETED) {
+
+
+                        Column(Modifier.weight(1f)) {
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                    .clickable { /*rejoin*/
+
+                                        rejoin(student) }
+                                    .padding(vertical = 12.dp, horizontal = 16.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "Rejoin",
+                                        modifier = Modifier.weight(1f),
+                                        style = TdResTextStyles.button,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Icon(
+                                        painterResource(R.drawable.ic_rounded_person_add_24),
+                                        contentDescription = "Add Person",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
+                        }
+                    }else {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "No Library Connected",
+                                style = TdResTextStyles.h6,
+                                color = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                    .clickable { onSeatAllocation() }
+                                    .padding(vertical = 12.dp, horizontal = 16.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "Allocate Seat",
+                                        modifier = Modifier.weight(1f),
+                                        style = TdResTextStyles.button,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Icon(
+                                        Icons.Default.Add,
+                                        contentDescription = "Add",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
+                        }
                     }
                     Box(
                         modifier = Modifier
@@ -347,7 +408,7 @@ fun StudentItemSeatAllocation(
 
         Spacer(modifier = Modifier.height(2.dp))
 
-        if (seatAllocation != null && seatAllocation.isActive) {
+        if (seatAllocation != null) {
 
 //            StudentItemSeatAllocation(
 //                modifier = Modifier.fillMaxWidth(),
@@ -405,7 +466,7 @@ fun StudentItemLockerAllocation(
 
         Spacer(modifier = Modifier.height(2.dp))
 
-        if (lockerAllocation != null && lockerAllocation.isActive) {
+        if (lockerAllocation != null) {
 
 //            StudentItemSeatAllocation(
 //                modifier = Modifier.fillMaxWidth(),

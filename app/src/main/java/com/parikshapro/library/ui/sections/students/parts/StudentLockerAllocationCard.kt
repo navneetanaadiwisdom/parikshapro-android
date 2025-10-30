@@ -57,7 +57,7 @@ fun StudentLockerAllocationCard(
     onLockerAllocation: (() -> Unit)? = null,
 ) {
     val office by rememberOfficeById(student.lockerAllocation?.officeId)
-    if (student.lockerAllocation != null && student.lockerAllocation.isActive) {
+    if (student.lockerAllocation != null ) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -88,7 +88,7 @@ fun StudentLockerAllocationCard(
                         color = Color.White
                     )
 
-                    if (onLockerAllocation != null)
+                    if (onLockerAllocation != null && student.lockerAllocation.isActive)
                         EditButtonWidget(
                             color = Color.White,
                             onClick = { onLockerAllocation() }
@@ -154,7 +154,7 @@ fun StudentLockerAllocationCard(
             }
 
         }
-    } else if(strictMode){
+    } else if(strictMode && !student.isDeleted()){
         Column(
             verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4),
         ) {

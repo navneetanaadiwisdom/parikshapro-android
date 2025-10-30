@@ -173,6 +173,9 @@ fun StudentsPage(
             },
             onAddOffice = {
                 viewModel.navigateToAddOffice()
+            },
+            rejoin = {
+                viewModel.rejoin(it)
             }
 
 
@@ -220,6 +223,7 @@ fun StudentsScreen(
     onDelete: (StudentRM) -> Unit = {},
     onSeatAllocation: (StudentRM) -> Unit = {},
     onPaymentEdit: (StudentRM) -> Unit = {},
+    rejoin: (StudentRM) -> Unit = {},
     onAddOffice: () -> Unit = {},
 
 
@@ -297,7 +301,7 @@ fun StudentsScreen(
                         onEdit = { onEdit.invoke(entity) },
                         onDelete = { onDelete.invoke(entity) },
                         onSeatAllocation = { onSeatAllocation.invoke(entity) },
-
+                        rejoin = rejoin,
 
                         onPaymentEdit = { onPaymentEdit.invoke(entity) })
 

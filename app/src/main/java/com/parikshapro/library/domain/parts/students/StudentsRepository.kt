@@ -140,6 +140,29 @@ class StudentsRepository @Inject constructor(
 
     }
 
+    suspend fun rejoin(id: Int, student: StudentRM): DomainResult<Boolean> {
+        val apiResult = studentsApi.rejoin(id, student)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                 byId(id)
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
+
+
+    }
+
 
 //    suspend fun
 
