@@ -22,6 +22,7 @@ import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -182,6 +183,15 @@ class SeatAllocationEditViewModel @Inject constructor(
 
     }
 
+    fun loadStates(isUpdated: Boolean) {
+        uiState = uiState.copy(
+            isUpdated = isUpdated
+        )
+        if (isUpdated) {
+            loadStates()
+        }
+    }
+
 
     fun loadStates() {
 
@@ -289,6 +299,10 @@ class SeatAllocationEditViewModel @Inject constructor(
         )
         seatAllocationFormState.value =
             seatAllocationFormState.value.bindOffice(office)
+
+        if(office?.shifts.isNullOrEmpty()){
+            triggerEventSnackbar("No Shift available!")
+        }
     }
 
 
@@ -363,6 +377,17 @@ class SeatAllocationEditViewModel @Inject constructor(
 
 
         }
+    }
+
+
+    fun navigateToAddShift(){
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.ShiftEdit.route}?officeId=${uiState.office?.id}",
+//            appRoute = UiConstants.AppRoute.ROOT,
+//            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
     }
 
 

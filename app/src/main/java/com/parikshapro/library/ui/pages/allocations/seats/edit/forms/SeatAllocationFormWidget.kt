@@ -35,6 +35,7 @@ import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
 import com.parikshapro.library.ui.sections.students.inputs.StudentInputField
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
@@ -56,6 +57,7 @@ fun SeatAllocationFormWidget(
     onSeatRefresh: () -> Unit = {},
 
     onOfficeChanged: (OfficeRM?) -> Unit = { },
+    onAddShift: () -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {}
@@ -157,15 +159,21 @@ fun SeatAllocationFormWidget(
 
         // Shifts Selection
 
-        ShiftsInputField(
-            shifts = shifts,
-            allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
-            initialValue = formState.value.initialShiftToSeat,
-            value = formState.value.getShiftsWithSeatSelections(),
-            onValueChange = {
-                formState.value = formState.value.setSelections(it)
-            },
-        )
+
+
+        if(office!=null) {
+            ShiftsInputField(
+                shifts = shifts,
+                allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
+                initialValue = formState.value.initialShiftToSeat,
+                onAddShift = onAddShift,
+                value = formState.value.getShiftsWithSeatSelections(),
+                onValueChange = {
+                    formState.value = formState.value.setSelections(it)
+                },
+            )
+        }
+
 //        Text(
 //            "Shift",
 //            style = TdResTextStyles.h6,
@@ -188,26 +196,29 @@ fun SeatAllocationFormWidget(
 //            }
 //        }
 
-        // Seat
-        Text(
-            "Seat",
-            style = TdResTextStyles.h6,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        if(!shifts.isEmpty()) {
 
-        ShiftWithSeatInputField(
-            value = formState.value.getShiftsWithSeatSelections(),
-            totalSeatsCount = office?.totalSeat ?: 0,
-            shifts = shifts,
-            allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
-            initialValue = formState.value.initialShiftToSeat,
-            onValueChange = {
-                formState.value = formState.value.setSelections(it)
-            },
-            resetSeatSelections = {
-                resetSeatSelections()
-            }
-        )
+            // Seat
+            Text(
+                "Seat",
+                style = TdResTextStyles.h6,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            ShiftWithSeatInputField(
+                value = formState.value.getShiftsWithSeatSelections(),
+                totalSeatsCount = office?.totalSeat ?: 0,
+                shifts = shifts,
+                allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
+                initialValue = formState.value.initialShiftToSeat,
+                onValueChange = {
+                    formState.value = formState.value.setSelections(it)
+                },
+                resetSeatSelections = {
+                    resetSeatSelections()
+                }
+            )
+        }
 //        OutlinedCard(
 //            modifier = Modifier.fillMaxWidth(),
 //            RoundedCornerShape(16.dp)

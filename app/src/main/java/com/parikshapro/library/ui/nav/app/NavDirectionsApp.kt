@@ -122,9 +122,14 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
 
         composable(
-            "${NavDirectionsApp.ShiftEdit.route}{id}",
+            "${NavDirectionsApp.ShiftEdit.route}{id}?officeId={officeId}",
             arguments = listOf(
                 navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("officeId") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -262,7 +267,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
             id = if (id?.isNotBlank() == true) id else null;
 //            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
-            SeatAllocationEditPage(hiltViewModel(it), id)
+            SeatAllocationEditPage(it, hiltViewModel(it), id)
         }
 
         composable(
@@ -350,7 +355,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
                     nullable = true
                     defaultValue = null
                 },
-                        navArgument("paymentHistoryId") {
+                navArgument("paymentHistoryId") {
                     type = NavType.StringType
                     nullable = true
                     defaultValue = null
@@ -365,11 +370,12 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             studentId = if (studentId?.isNotBlank() == true) studentId else null;
 
             var paymentHistoryId = it.arguments?.getString("paymentHistoryId")
-            paymentHistoryId = if (paymentHistoryId?.isNotBlank() == true) paymentHistoryId else null;
+            paymentHistoryId =
+                if (paymentHistoryId?.isNotBlank() == true) paymentHistoryId else null;
 
 //            val payment = it.arguments?.getParcelableSafe<PaymentHistoryRM>("payment")
 //            if (payment != null) {
-                PaymentReceiptPage(it, hiltViewModel(it))
+            PaymentReceiptPage(it, hiltViewModel(it))
 //            }
         }
     }

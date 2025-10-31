@@ -36,10 +36,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormWidget
+import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
@@ -50,6 +52,7 @@ import timber.log.Timber
  */
 @Composable
 fun SeatAllocationEditPage (
+    entry: NavBackStackEntry,
     viewModel: SeatAllocationEditViewModel = hiltViewModel(),
     id: String? = null
 ) {
@@ -78,6 +81,11 @@ fun SeatAllocationEditPage (
         viewModel.navigateBack()
     }
 
+    SeatAllocationArgsResultWatcher(entry) {
+        Timber.d("#homeDashboard reload State")
+        viewModel.loadStates(true)
+    }
+
     Box {
         SeatAllocationEditScreen(
             uiState = viewModel.uiState,
@@ -91,6 +99,9 @@ fun SeatAllocationEditPage (
             },
             onDelete = {
                 viewModel.bFormDelete()
+            },
+            onAddShift = {
+                viewModel.navigateToAddShift()
             },
             onOfficeChanged = {
                 viewModel.updateOffice(it)
@@ -129,6 +140,7 @@ fun SeatAllocationEditScreen(
 
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onAddShift: () -> Unit = {},
     onOfficeChanged: (OfficeRM?) -> Unit = { },
 
     resetSeatSelections: () -> Unit = {},
@@ -200,6 +212,7 @@ fun SeatAllocationEditScreen(
                     onCancel = navigateBack,
                     onDelete = onDelete,
                     onOfficeChanged = onOfficeChanged,
+                    onAddShift = onAddShift,
                     resetSeatSelections =resetSeatSelections
 
                 )

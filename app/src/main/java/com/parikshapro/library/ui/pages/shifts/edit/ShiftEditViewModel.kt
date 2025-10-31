@@ -63,6 +63,7 @@ class ShiftEditViewModel  @Inject constructor(
 
     savedStateHandle: SavedStateHandle,
     val shiftsRepository: ShiftsRepository,
+    val officesRepository: OfficesRepository,
     val sharedRepository: SharedRepository,
 
     ) : ViewModel() {
@@ -84,17 +85,29 @@ class ShiftEditViewModel  @Inject constructor(
 //    val id: String? = savedStateHandle["id"]
 
     init {
-        viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
-                uiState = uiState.copy(
-                    office = result
-                )
 
-                shiftFormState.value = shiftFormState.value.bindOtherShifts(
-                    result?.shifts?.filter { it.id!=uiState.shiftId }?:emptyList()
-                )
+        var officeId = savedStateHandle.getNonBlankOrNullString(
+            "officeId"
+        )?.toIntOrNull()
 
+        if(officeId ==null) {
+            viewModelScope.launch {
+                sharedRepository.selectedOfficeFlow.collect { result ->
+                    uiState = uiState.copy(
+                        office = result
+                    )
+
+                    shiftFormState.value = shiftFormState.value.bindOtherShifts(
+                        result?.shifts?.filter { it.id != uiState.shiftId } ?: emptyList()
+                    )
+
+                }
             }
+        }else {
+            viewModelScope.launch {
+                loadOffice(officeId)
+            }
+
         }
         observeFormChanges()
 
@@ -224,12 +237,42 @@ class ShiftEditViewModel  @Inject constructor(
 
         }
     }
+    private fun setOffice(office: OfficeRM?) {
+        Timber.d("#shiftEdit setOffice office id:  ${office?.id} ${office?.shifts}")
 
+
+        uiState = uiState.copy(
+            office = office
+        )
+
+        shiftFormState.value = shiftFormState.value.bindOtherShifts(
+            office?.shifts?.filter { it.id != uiState.shiftId } ?: emptyList()
+        )
+
+    }
 
 
     /* ********************************************************************
     *                              Domain
     */
+
+    private suspend fun loadOffice(officeId: Int?) {
+        if (officeId != null) {
+
+            val resultOffice =
+                officesRepository.byId(officeId)
+
+            if (resultOffice is DomainResult.Success) {
+                Timber.d("PaymentEditViewModel loadOffice: ${resultOffice.value}")
+                setOffice(resultOffice.value)
+            } else {
+                if (resultOffice is DomainResult.Failure) {
+                    resultOffice.throwable?.printStackTrace()
+                    resultOffice.throwable?.message?.let { triggerEventSnackbar(it) }
+                }
+            }
+        }
+    }
 
     private suspend fun loadShift() {
         if (uiState.shiftId == null) return;
