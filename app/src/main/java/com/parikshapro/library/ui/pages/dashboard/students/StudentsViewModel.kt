@@ -106,6 +106,17 @@ class StudentsViewModel @Inject constructor(
 
     }
 
+    fun navigateToLockerAllocation(entity: StudentRM) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${entity.id}",
+            startRoute = null,
+            appRoute = UiConstants.AppRoute.ROOT,
+            popUpToRoute = null,
+            inclusive = false
+        )
+
+    }
+
     fun navigateToPaymentEdit(entity: StudentRM) {
 
         if(entity.lockerAllocation!=null && entity.seatAllocation==null){

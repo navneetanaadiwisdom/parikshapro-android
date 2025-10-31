@@ -161,6 +161,10 @@ fun StudentsPage(
             onSeatAllocation = {
                 viewModel.navigateToSeatAllocation(it)
             },
+            onLockerAllocation = {
+                viewModel.navigateToLockerAllocation(it)
+
+            },
             onPaymentEdit = {
                 viewModel.navigateToPaymentEdit(it)
             },
@@ -222,6 +226,7 @@ fun StudentsScreen(
     onEdit: (StudentRM) -> Unit = {},
     onDelete: (StudentRM) -> Unit = {},
     onSeatAllocation: (StudentRM) -> Unit = {},
+    onLockerAllocation: (StudentRM) -> Unit = {},
     onPaymentEdit: (StudentRM) -> Unit = {},
     rejoin: (StudentRM) -> Unit = {},
     onAddOffice: () -> Unit = {},
@@ -301,6 +306,9 @@ fun StudentsScreen(
                         onEdit = { onEdit.invoke(entity) },
                         onDelete = { onDelete.invoke(entity) },
                         onSeatAllocation = { onSeatAllocation.invoke(entity) },
+                        onLockerAllocation = {
+                            onLockerAllocation.invoke(entity)
+                        },
                         rejoin = rejoin,
 
                         onPaymentEdit = { onPaymentEdit.invoke(entity) })

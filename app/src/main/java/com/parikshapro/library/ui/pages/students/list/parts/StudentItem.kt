@@ -73,6 +73,7 @@ fun StudentItem(
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
     onSeatAllocation: () -> Unit = {},
+    onLockerAllocation: () -> Unit = {},
     onPaymentEdit: () -> Unit = {},
     rejoin: (StudentRM) -> Unit = {},
     onOptionsClick: () -> Unit = {}
@@ -210,6 +211,23 @@ fun StudentItem(
                                 onClick = {
                                     expandedMenu = false
                                     controller.tryCheckDelete()
+//                                onDeleteClick()
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("Allocate Locker") },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_if_trash_outlined),
+                                        contentDescription = "Allocate Locker",
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                },
+                                onClick = {
+                                    expandedMenu = false
+                                    onLockerAllocation()
 //                                onDeleteClick()
                                 }
                             )

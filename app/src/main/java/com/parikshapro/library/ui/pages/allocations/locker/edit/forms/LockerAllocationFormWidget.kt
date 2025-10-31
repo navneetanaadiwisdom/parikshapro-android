@@ -176,32 +176,35 @@ fun LockerAllocationFormWidget(
 //            }
 //        }
 
-        // Locker
-        Column(
-            modifier = modifier
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                "Locker",
-                style = TdResTextStyles.h6,
-                color = MaterialTheme.colorScheme.onSurface
-            )
 
-            LockersInputField(
+        if(office!=null && office?.totalLocker!=null && office!!.totalLocker!!>0) {
+            // Locker
+            Column(
+                modifier = modifier
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    "Locker",
+                    style = TdResTextStyles.h6,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
 
-                value = formState.value.getLockerSelections(),
-                totalLockersCount = office?.totalLocker ?: 0,
-                allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
-                initialValue = formState.value.initialLocker,
-                onValueChange = {
-                    formState.value = formState.value.setSelections(it)
-                },
-                resetLockerSelections = {
-                    resetLockerSelections()
-                }
-            )
+                LockersInputField(
 
+                    value = formState.value.getLockerSelections(),
+                    totalLockersCount = office?.totalLocker ?: 0,
+                    allocations = allocations.filter { it -> it.studentId != formState.value.studentId },
+                    initialValue = formState.value.initialLocker,
+                    onValueChange = {
+                        formState.value = formState.value.setSelections(it)
+                    },
+                    resetLockerSelections = {
+                        resetLockerSelections()
+                    }
+                )
+
+            }
         }
 
         Row(

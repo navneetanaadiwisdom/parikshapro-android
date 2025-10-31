@@ -16,6 +16,7 @@ import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.utils.UtilDate
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
@@ -272,4 +273,42 @@ class PaymentsRepository @Inject constructor(
          return emptyList()*/
     }
 
+    /**
+     *  message
+     *
+     */
+
+    fun getShareableMessageForPending(
+        pendingPayment: StudentPendingPaymentRM,
+        student: StudentRM
+    ): String? {
+        var breakdown = "Dear ${student.getFullName()},\n\n"
+
+        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+
+        breakdown += "*Allocation Details:*\n"
+        breakdown += "- Office: ${pendingPayment.officeName}\n"
+        if (pendingPayment.seatNumber != null) {
+            breakdown += "- Seat No: ${pendingPayment.seatNumber}\n"
+        }
+        if (pendingPayment.lockerNumber != null) {
+            breakdown += "- Locker No: ${pendingPayment.lockerNumber}\n"
+        }
+        breakdown += "\n"
+
+        breakdown += "*Payment Details:*\n"
+        breakdown += "- Due Amount: ${pendingPayment.amountDueFormatted}\n"
+        breakdown += "- Due Date: ${pendingPayment.dueDateDisplayFull}\n"
+
+        breakdown += "\n"
+
+        breakdown += "Please make the payment at your earliest convenience.\n\n"
+
+        breakdown += "Thank you for your cooperation!\n\n"
+
+        breakdown += "Best regards,\n"
+        breakdown += "Library Management Team\n"
+
+        return breakdown
+    }
 }

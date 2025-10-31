@@ -268,6 +268,10 @@ class LockerAllocationEditViewModel @Inject constructor(
         )
         lockerAllocationFormState.value =
             lockerAllocationFormState.value.bindOffice(office)
+
+        if(office?.totalLocker==null || office.totalLocker<=0){
+            triggerEventSnackbar("No Locker Available!")
+        }
     }
 
 

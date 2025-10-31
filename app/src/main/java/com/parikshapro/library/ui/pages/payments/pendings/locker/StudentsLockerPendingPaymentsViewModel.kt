@@ -111,6 +111,12 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
         }
     }
 
+    fun navigateToDetail(entity: StudentRM) {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+        )
+    }
+
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
@@ -142,6 +148,13 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
             )
         }
+    }
+
+    fun getShareableMessageForPending(
+        pendingPayment: StudentPendingPaymentRM,
+        student: StudentRM
+    ): String? {
+        return paymentsRepository.getShareableMessageForPending(pendingPayment, student)
     }
 
     fun getShareableMessageForPendingSeat(
