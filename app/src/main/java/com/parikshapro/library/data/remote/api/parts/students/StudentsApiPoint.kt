@@ -9,6 +9,7 @@ import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQ
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -35,8 +36,8 @@ interface StudentsApiPoint {
     @PUT("students/{id}")
     suspend fun update(
         @Path("id") id: Int,
-        @Body body: Map<String, @JvmSuppressWildcards Any?>
-//        @Body() editDto: StudentsEditDto
+        @Body body: RequestBody
+//        @Body body: Map<String, @JvmSuppressWildcards Any?>
     ): Response<StudentRM>
 
 

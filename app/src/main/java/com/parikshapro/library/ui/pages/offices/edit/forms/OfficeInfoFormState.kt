@@ -14,7 +14,7 @@ data class OfficeInfoFormState(
     val name: String = "", // "off1",
     val officeManager: String = "", // "off1M",
     val totalSeats: Int? = null,
-    val registrationFee: Double? = null,
+    val registrationFee: Double? = 0.0,
 
     val selectedShiftIds: Set<Int> = emptySet(),
     val shifts: List<ShiftRM> = emptyList(),
@@ -68,7 +68,7 @@ data class OfficeInfoFormState(
             office = office,
             name = office.name ?: "",
             totalSeats = office.totalSeat,
-            registrationFee = office.registrationFee,
+            registrationFee = office.registrationFee ?: 0.0,
             officeManager = office.officeManager ?: "",
 //            selectedShiftIds = office.shiftIds?.toSet() ?: setOf(),
 //            shifts = office.shifts ?: listOf(),

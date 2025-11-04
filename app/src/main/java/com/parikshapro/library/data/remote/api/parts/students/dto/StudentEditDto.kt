@@ -4,6 +4,9 @@ import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 
 /**
@@ -33,6 +36,13 @@ data class StudentEditDto(
     val state: String? =null, // "Bihar",
     val zipcode: String? =null, // "800008",
     val country: String? =null, // "India",
+
+
+    @Transient
+    val exClearEmail: Boolean = false,
+    @Transient
+    val exClearExam: Boolean = false
+
 ) {
 
     companion object {
@@ -83,5 +93,24 @@ data class StudentEditDto(
 //        }
 
         return jsonMap
+    }
+
+    fun toRequestBody(moshi: Moshi): RequestBody {
+        val adapter = moshi.adapter(StudentEditDto::class.java).serializeNulls()
+        val jsonMap = adapter.toJsonValue(this) as MutableMap<String, Any?>
+
+//        // apply your explicit-null logic
+//        if (exClearEmail) {
+//            jsonMap["emailId"] = null
+//        }
+//
+//        if (exClearExam) {
+//            jsonMap["exam"] = null
+//        }
+
+
+        // serialize with nulls included
+        val json = moshi.adapter(Map::class.java).serializeNulls().toJson(jsonMap)
+        return json.toRequestBody("application/json; charset=utf-8".toMediaType())
     }
 }

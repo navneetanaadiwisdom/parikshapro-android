@@ -8,6 +8,7 @@ import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -34,7 +35,12 @@ interface OfficesApiPoint {
     suspend fun update(
         @Path("id") id: Int,
         @Body body: Map<String,@JvmSuppressWildcards Any?>
-//        @Body() editDto: OfficeEditDto
+    ): Response<OfficeRM>
+    @Authorized
+    @PUT("library/office/{id}")
+    suspend fun updateRaw(
+        @Path("id") id: Int,
+        @Body body: RequestBody
     ): Response<OfficeRM>
 
     @Authorized

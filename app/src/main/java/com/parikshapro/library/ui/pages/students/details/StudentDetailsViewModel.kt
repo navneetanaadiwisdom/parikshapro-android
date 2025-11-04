@@ -89,6 +89,8 @@ class StudentDetailsViewModel @Inject constructor(
     }
 
     fun loadStates(isUpdated: Boolean) {
+
+        Timber.d("#stateLockerUpdate Student details loadState on update")
         uiState = uiState.copy(
 //            editResultArgs = resultArgs,
             isUpdated = isUpdated

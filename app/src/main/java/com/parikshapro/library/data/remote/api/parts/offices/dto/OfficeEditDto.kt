@@ -3,6 +3,10 @@ package com.parikshapro.library.data.remote.api.parts.offices.dto
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import timber.log.Timber
 
 
 /**
@@ -37,10 +41,26 @@ data class OfficeEditDto(
 
 
         if (exClearTotalLocker) {
+            Timber.d("#officeState exClearTotalLocker: clear")
             jsonMap["totalLocker"] = null
             jsonMap["lockerFee"] = null
         }
 
         return jsonMap
+    }
+
+    fun toRequestBody(moshi: Moshi): RequestBody {
+        val adapter = moshi.adapter(OfficeEditDto::class.java)
+        val jsonMap = adapter.toJsonValue(this) as MutableMap<String, Any?>
+
+        // apply your explicit-null logic
+        if (exClearTotalLocker) {
+            jsonMap["totalLocker"] = null
+            jsonMap["lockerFee"] = null
+        }
+
+        // serialize with nulls included
+        val json = moshi.adapter(Map::class.java).serializeNulls().toJson(jsonMap)
+        return json.toRequestBody("application/json; charset=utf-8".toMediaType())
     }
 }

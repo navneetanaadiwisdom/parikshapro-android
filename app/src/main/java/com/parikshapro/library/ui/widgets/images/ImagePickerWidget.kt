@@ -20,7 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +43,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.pickers.ImageSourcePicker
 
 
 /**
@@ -52,7 +56,7 @@ fun ImagePickerWidget(imageUrl: String? = null,
                       labelAddImage: String = "Add Image",
                       onPicked: (uris: Uri?) -> Unit = {}) {
 
-
+    var showPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -62,6 +66,15 @@ fun ImagePickerWidget(imageUrl: String? = null,
 //        uri?.let {
 //        }
     }
+
+    ImageSourcePicker(
+        show = showPicker,
+        onDismiss = { showPicker = false },
+        onPicked = { uri ->
+            onPicked(uri)
+
+        }
+    )
 
 //    val imageUrl =
 //        if (photoPath?.isNotBlank() == true) DataConstants.URLS.PHOTO + photoPath else null
@@ -76,9 +89,8 @@ fun ImagePickerWidget(imageUrl: String? = null,
 
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
             .clickable {
-//  TODO              onPhotoClick()
-
-                imagePickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                showPicker = true
+//         TODO       imagePickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
             },
         contentAlignment = Alignment.Center

@@ -27,8 +27,12 @@ class OfficesApi @Inject constructor(
     }
 
     suspend fun update(id: Int, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
+        return@withContext handleApi { apiPoint.updateRaw(id, editDto.toRequestBody(moshi)) }
     }
+
+    /*suspend fun update(id: Int, editDto: OfficeEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
+    }*/
 
     suspend fun  delete( id: Int) = withContext(Dispatchers.IO) {
         return@withContext handleApi {  apiPoint.delete(id)  }

@@ -27,7 +27,7 @@ class StudentsApi @Inject constructor(
     }
 
     suspend fun update(id: Int, editDto: StudentEditDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.update(id, editDto.toJsonMap(moshi) ?: mapOf()) }
+        return@withContext handleApi { apiPoint.update(id, editDto.toRequestBody(moshi) ) }
     }
 
     suspend fun delete(id: Int) = withContext(Dispatchers.IO) {

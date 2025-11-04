@@ -204,7 +204,8 @@ fun StudentDetailsScreen(
                 )
                 StudentLockerAllocationCard(
                     student = uiState.student,
-                    onLockerAllocation = onLockerAllocation
+                    onLockerAllocation = onLockerAllocation,
+                    strictMode = true
                 )
                 uiState.student.exam?.let { StudentExamCard(exam = it) } // assuming a field
 //                if(uiState.student.)

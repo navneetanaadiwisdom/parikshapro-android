@@ -311,7 +311,7 @@ class OfficeEditViewModel @Inject constructor(
         var result = officesRepository.update(id, dto)
 
         if (result is DomainResult.Success) {
-            Timber.d("loadOffice: ${result.value}")
+            Timber.d("#officeState loadOffice: ${result.value}")
 //            uiState = uiState.copy(
 //                office = result.value
 //            )
