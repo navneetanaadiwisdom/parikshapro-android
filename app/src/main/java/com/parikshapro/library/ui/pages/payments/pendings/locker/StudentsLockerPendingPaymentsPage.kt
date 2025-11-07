@@ -212,6 +212,7 @@ fun StudentsLockerPendingPaymentsScreen(
 
                                 onStudentPaymentClick(entity)
                             },
+                            onClickDetail = onClickDetail,
                             onclickShare = onclickShare
                         )
 
