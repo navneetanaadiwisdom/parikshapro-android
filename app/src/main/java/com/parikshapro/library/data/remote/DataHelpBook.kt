@@ -17,7 +17,7 @@ object DataHelpBook {
             timing = "0:57 min",
             header = "How to create Office?",
             content = "Create a office to allocate a seat to student",
-            videoUrl = "https://youtu.be/V0NQa3EPiuw?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/pWVUaVkYCII"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -26,7 +26,7 @@ object DataHelpBook {
             timing = "0:40 min",
             header = "How to create shift?",
             content = "Shift creation is required before creating office",
-            videoUrl = "https://youtu.be/spkxjwjsz6E?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/eKgtRU47hEI"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -44,7 +44,7 @@ object DataHelpBook {
             timing = "1:44 min",
             header = "How to add student ?",
             content = "Manage student entry here!",
-            videoUrl = "https://youtu.be/katJ5qXoxl0?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/a2v8debqlgY"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -53,7 +53,7 @@ object DataHelpBook {
             timing = "0:21 min",
             header = "How to remove student ?",
             content = "Remove student once the student left the library",
-            videoUrl = "https://youtu.be/iOGvIH713Fk?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/oR-omCXai-g"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -62,7 +62,7 @@ object DataHelpBook {
             timing = "0:53 min",
             header = "How to rejoin student ?",
             content = "Rejoin student when the student come back",
-            videoUrl = "https://youtu.be/0vsBqW68Jus?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/BYzxksA5WyY"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -80,7 +80,7 @@ object DataHelpBook {
             timing = "1:07 min",
             header = "How to update library info?",
             content = "Update library info",
-            videoUrl = "https://youtu.be/kZLcxwkBGSU?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/SZfoKZMNbZw"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -89,7 +89,7 @@ object DataHelpBook {
             timing = "0:32 min",
             header = "How to allocate locker number?",
             content = "Allocate locker number",
-            videoUrl = "https://youtu.be/Bt4PNQSGup8?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/jAjvNoSqT0w"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -100,15 +100,7 @@ object DataHelpBook {
             content = "Allocate locker number with payment",
             videoUrl = "https://youtu.be/Bn5bVRnYgp8?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
         ),
-        InstructionLM(
-            id = UUID.randomUUID().toString(),
-            title = "Locker",
-            bgColorHex = "#f8c20a",
-            timing = "0:39 min",
-            header = "How to allocate locker number with payment?",
-            content = "Allocate locker number with payment",
-            videoUrl = "https://youtu.be/Bn5bVRnYgp8?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
-        ),
+
         InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Locker Payment",
@@ -134,7 +126,7 @@ object DataHelpBook {
             timing = "0:53 min",
             header = "How to reallocate locker number?",
             content = "Reallocate locker number",
-            videoUrl = "https://youtu.be/lSZhzvgT6Xk?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/XeHKjb6u87A"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -143,7 +135,7 @@ object DataHelpBook {
             timing = "0:34 min",
             header = "How to allocate a seat number?",
             content = "Allocate a seat number",
-            videoUrl = "https://youtu.be/lKxdzy3Agaw?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/9RCx9lp9Xqg"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -161,7 +153,7 @@ object DataHelpBook {
             timing = "0:43 min",
             header = "How to unallocate a seat number?",
             content = "Unallocate a seat number",
-            videoUrl = "https://youtu.be/_DaEDtvNBwc?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/nNxKWgnrpsI"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -170,7 +162,7 @@ object DataHelpBook {
             timing = "0:57 min",
             header = "How to reallocate a seat number?",
             content = "Reallocate a seat number",
-            videoUrl = "https://youtu.be/4kHPIHngVjc?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/i7jW_2GHcNo"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
