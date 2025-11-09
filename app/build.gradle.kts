@@ -36,8 +36,8 @@ android {
         applicationId = "com.parikshapro.library"
         minSdk = 24
         targetSdk = 36
-        versionCode = 42
-        versionName = "1.0.42"
+        versionCode = 43
+        versionName = "1.0.43"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -178,7 +178,7 @@ dependencies {
     // Android 13 and below.
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.identity)
-
+    implementation(libs.androidx.exifinterface)
 
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
     testImplementation(libs.junit)

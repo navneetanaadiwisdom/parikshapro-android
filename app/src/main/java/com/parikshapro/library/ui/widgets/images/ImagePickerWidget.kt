@@ -58,14 +58,14 @@ fun ImagePickerWidget(imageUrl: String? = null,
 
     var showPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val imagePickerLauncher = rememberLauncherForActivityResult(
+   /* val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri: Uri? ->
 
         onPicked(uri)
 //        uri?.let {
 //        }
-    }
+    }*/
 
     ImageSourcePicker(
         show = showPicker,

@@ -71,7 +71,7 @@ object DataHelpBook {
             timing = "1:04 min",
             header = "How to track students payment?",
             content = "Search students payment",
-            videoUrl = "https://youtu.be/BeAIYg5Rok0?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/GUzoWDFA1RA"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -108,7 +108,7 @@ object DataHelpBook {
             timing = "0:39 min",
             header = "How to make a locker fee payment?",
             content = "Locker fee payment",
-            videoUrl = "https://youtu.be/wuUj0e7XV1w?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/PAvl8NkEQaA"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -117,7 +117,7 @@ object DataHelpBook {
             timing = "0:46 min",
             header = "How to unallocate locker number?",
             content = "Unallocate locker number",
-            videoUrl = "https://youtu.be/p9ZQx1FbC6k?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/O0wJn8RnNVI"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -139,15 +139,6 @@ object DataHelpBook {
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
-            title = "Payment",
-            bgColorHex = "#16cdc7",
-            timing = "0:34 min",
-            header = "How to allocate seat number with payment?",
-            content = "Allocate a seat number payment",
-            videoUrl = "https://youtu.be/tq534InW_t4?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
-        ),
-        InstructionLM(
-            id = UUID.randomUUID().toString(),
             title = "Unallocate Seat",
             bgColorHex = "#635bff",
             timing = "0:43 min",
@@ -164,6 +155,16 @@ object DataHelpBook {
             content = "Reallocate a seat number",
             videoUrl = "https://youtube.com/shorts/i7jW_2GHcNo"
         ),
+
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Payment",
+            bgColorHex = "#16cdc7",
+            timing = "0:34 min",
+            header = "How to allocate seat number with payment?",
+            content = "Allocate a seat number payment",
+            videoUrl = "https://youtu.be/tq534InW_t4?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+        ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Payment",
@@ -171,7 +172,7 @@ object DataHelpBook {
             timing = "0:36 min",
             header = "How to make monthly fee payment?",
             content = "Monthly fee payment",
-            videoUrl = "https://youtu.be/hpQWy5E6Soc?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
+            videoUrl = "https://youtube.com/shorts/Yfv5ZINIllo"
         ),
         InstructionLM(
             id = UUID.randomUUID().toString(),
