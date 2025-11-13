@@ -76,7 +76,7 @@ fun UserInfoFormWidget(
 
         Text("Basic Info", style = TdResTextStyles.h4, color = MaterialTheme.colorScheme.onSurface)
 
-        Spacer(Modifier.height(16.dp))
+        /*Spacer(Modifier.height(16.dp))
 
         ImagePickerWidget(
             size = TdResDimens.dp108,
@@ -92,7 +92,7 @@ fun UserInfoFormWidget(
                     )
                 }
             }
-        )
+        )*/
 
 
 

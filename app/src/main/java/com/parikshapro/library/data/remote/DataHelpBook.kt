@@ -10,13 +10,24 @@ import java.util.UUID
 object DataHelpBook {
 
     val INSTRUCTIONS: List<InstructionLM> = listOf(
+
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Demo video",
+            bgColorHex = "#16cdc7",
+            timing = "0:20 min",
+            header = "Basic Features ParikshaPro Library software Mobile App.",
+            content = "",
+            videoUrl = "https://youtu.be/QODMDDJcvu8"
+        ),
+
         InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Office",
             bgColorHex = "#635bff",
             timing = "0:57 min",
             header = "How to create Office?",
-            content = "Create a office to allocate a seat to student",
+            content = "Office creation is required before creating shift",
             videoUrl = "https://youtube.com/shorts/pWVUaVkYCII"
         ),
         InstructionLM(
@@ -25,10 +36,10 @@ object DataHelpBook {
             bgColorHex = "#ff6692",
             timing = "0:40 min",
             header = "How to create shift?",
-            content = "Shift creation is required before creating office",
+            content = "Create shift(s) to allocate a seat to student.",
             videoUrl = "https://youtube.com/shorts/eKgtRU47hEI"
         ),
-        InstructionLM(
+        /*InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Registration, Locker Fee",
             bgColorHex = "#f8c20a",
@@ -36,7 +47,7 @@ object DataHelpBook {
             header = "How to set registration, locker fee?",
             content = "Set registration, locker fee demo video.",
             videoUrl = "https://youtu.be/EdpKrVOlvpA?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
-        ),
+        ),*/
         InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Student",
@@ -46,6 +57,19 @@ object DataHelpBook {
             content = "Manage student entry here!",
             videoUrl = "https://youtube.com/shorts/a2v8debqlgY"
         ),
+
+
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Search Student",
+            bgColorHex = "#16cdc7",
+            timing = "1:44 min",
+            header = "How to search student?",
+            content = "Search student by status",
+            videoUrl = "https://youtube.com/shorts/_r9Ue2CHUpI"
+        ),
+
+
         InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Remove",
@@ -91,7 +115,7 @@ object DataHelpBook {
             content = "Allocate locker number",
             videoUrl = "https://youtube.com/shorts/jAjvNoSqT0w"
         ),
-        InstructionLM(
+        /*InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Locker",
             bgColorHex = "#ff6692",
@@ -99,7 +123,7 @@ object DataHelpBook {
             header = "How to allocate locker number with payment?",
             content = "Allocate locker number with payment",
             videoUrl = "https://youtu.be/Bn5bVRnYgp8?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
-        ),
+        ),*/
 
         InstructionLM(
             id = UUID.randomUUID().toString(),
@@ -156,7 +180,7 @@ object DataHelpBook {
             videoUrl = "https://youtube.com/shorts/i7jW_2GHcNo"
         ),
 
-        InstructionLM(
+        /*InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Payment",
             bgColorHex = "#16cdc7",
@@ -164,7 +188,7 @@ object DataHelpBook {
             header = "How to allocate seat number with payment?",
             content = "Allocate a seat number payment",
             videoUrl = "https://youtu.be/tq534InW_t4?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
-        ),
+        ),*/
         InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Payment",
@@ -175,6 +199,55 @@ object DataHelpBook {
             videoUrl = "https://youtube.com/shorts/Yfv5ZINIllo"
         ),
         InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Payment",
+            bgColorHex = "#16cdc7",
+            timing = "0:20 min",
+            header = "How to make a registration fee payment?",
+            content = "Registration fee payment",
+            videoUrl = "https://youtube.com/shorts/RNCFEv1S9iQ"
+        ),
+
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Payment",
+            bgColorHex = "#16cdc7",
+            timing = "0:20 min",
+            header = "How to view & share monthly fee or locker fee payment receipt via WhatsApp?",
+            content = "View or Share payment receipt",
+            videoUrl = "https://youtube.com/shorts/uspmBdjadw0"
+        ),
+
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Due Reminder",
+            bgColorHex = "#16cdc7",
+            timing = "0:20 min",
+            header = "How to share locker fee due reminder via WhatsApp?",
+            content = "Share locker fee due reminder",
+            videoUrl = "https://youtube.com/shorts/Gk57VtqTLQY"
+        ),
+
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Due Reminder",
+            bgColorHex = "#16cdc7",
+            timing = "0:20 min",
+            header = "How to share monthly fee due reminder via WhatsApp?",
+            content = "Share monthly fee due reminder",
+            videoUrl = "https://youtube.com/shorts/A0h-sl8BcHs"
+        ),
+        InstructionLM(
+            id = UUID.randomUUID().toString(),
+            title = "Analytics",
+            bgColorHex = "#16cdc7",
+            timing = "0:20 min",
+            header = "How to View the Seat Allocation Analytics & Student Joined/Left Analytics?",
+            content = "Seat allocation analytics & students left/joined analytics",
+            videoUrl = "https://youtube.com/shorts/AxZmROQoWeg"
+        ),
+
+        /*InstructionLM(
             id = UUID.randomUUID().toString(),
             title = "Payment",
             bgColorHex = "#16cdc7",
@@ -191,6 +264,6 @@ object DataHelpBook {
             header = "How to view monthly fee or locker fee payment?",
             content = "View monthly fee or locker fee payment",
             videoUrl = "https://youtu.be/YLHcEQusVKI?list=PLdMJNZbVtbQxaKKdGcLgonuMTjxlQLjYU"
-        )
+        )*/
     )
 }
