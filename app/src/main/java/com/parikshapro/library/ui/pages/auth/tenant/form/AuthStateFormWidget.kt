@@ -98,7 +98,7 @@ fun  AuthTenantFormWidget( profileEditFormState: MutableState<AuthTenantFormStat
 
                 value = profileEditFormState.value.tenantId,
                 onValueChange = { it ->
-                    profileEditFormState.value = profileEditFormState.value.copy(tenantId = it.trimStart().take(20))
+                    profileEditFormState.value = profileEditFormState.value.copy(tenantId = it.trimStart())
                 },
 
                 textStyle = TdResTextStyles.h4.copy(shadow = TdResDrawable.textShadowNormal),

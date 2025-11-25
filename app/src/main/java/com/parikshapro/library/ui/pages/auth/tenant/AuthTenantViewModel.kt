@@ -182,7 +182,7 @@ class AuthTenantViewModel @Inject constructor(
     }
 
     private suspend fun createTenant(tenantId: String): Boolean {
-        var result =  authRepository.createTenant(tenantId)
+        var result =  authRepository.createTenant(tenantId.trimEnd())
 
         if (result is DomainResult.Success) {
             Timber.d("createTenant: ${result.value}")
