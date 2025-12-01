@@ -97,7 +97,10 @@ object DataConstants {
                 "Expense Entry Feature",
                 "Dashboard for Analytics Feature",
                 "Seat Allocation Feature",
-                "Access for 1 month"
+                "Pending Due WhatsApp Sharing Feature",
+                "Payment Receipt WhatsApp Sharing Feature",
+                "Data Export Feature",
+                "Access for 1 month",
             ),
             PLAN_TYPE_YEARLY to listOf(
                 "Shift & Office Entry Feature",
@@ -106,7 +109,10 @@ object DataConstants {
                 "Expense Entry Feature",
                 "Dashboard for Analytics Feature",
                 "Seat Allocation Feature",
-                "16.67% Saving"
+                "Pending Due WhatsApp Sharing Feature",
+                "Payment Receipt WhatsApp Sharing Feature",
+                "Data Export Feature",
+                "Access for 1 year, 16.67% Saving over Monthly Plan"
             )
         )
 
