@@ -25,6 +25,7 @@ import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import com.parikshapro.library.utils.orDash
+import com.parikshapro.library.utils.orDefaultIfBlank
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -125,7 +126,7 @@ class PaymentReceiptViewModel @Inject constructor(
         var breakdown = "*${tenant.organizationName ?: tenant.tenantId}* (_Payment Receipt_)\n\n";
 
         breakdown += "Name: ${student.getFullName()}\n"
-        breakdown += "Email-ID: ${student.emailId.orDash()}\n"
+        breakdown += "Email-ID: ${student.emailId.orDefaultIfBlank("NA")}\n"
         breakdown += "Contact No: ${student.contact.orDash()}\n"
 
         breakdown += "Office: ${office.name}\n"
@@ -151,8 +152,8 @@ class PaymentReceiptViewModel @Inject constructor(
         }
 
 
-        breakdown += "Valid From: ${payment.validFrom}\n"
-        breakdown += "Valid To: ${payment.validTo}\n"
+        breakdown += "Valid From: ${payment.validFromDisplayFull}\n"
+        breakdown += "Valid To: ${payment.validToDisplayFull}\n"
         breakdown += "Payment Mode: ${payment.paymentMode}\n"
         breakdown += "Payment Id: ${payment.transactionId}\n"
         breakdown += "Payment Date: ${payment.paymentDateDisplayFull}\n"

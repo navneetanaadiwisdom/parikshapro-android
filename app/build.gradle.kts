@@ -36,8 +36,8 @@ android {
         applicationId = "com.parikshapro.library"
         minSdk = 24
         targetSdk = 36
-        versionCode = 46
-        versionName = "1.0.46"
+        versionCode = 48
+        versionName = "1.0.48"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

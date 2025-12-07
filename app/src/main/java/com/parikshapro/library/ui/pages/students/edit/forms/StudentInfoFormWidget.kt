@@ -167,7 +167,7 @@ fun StudentInfoFormWidget(
                 formState.value =
                     formState.value.copy(emailId = it.trimStart().trimEnd())
             },
-            label = "Email*",
+            label = "Email",
             modifier = Modifier.fillMaxWidth()
         )
 

@@ -48,6 +48,7 @@ import com.parikshapro.library.ui.shared.photo.PhotoWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.line.DottedLine
 import com.parikshapro.library.utils.orDash
+import com.parikshapro.library.utils.orDefaultIfBlank
 import timber.log.Timber
 import java.text.NumberFormat
 import java.util.Locale
@@ -148,7 +149,7 @@ fun PaymentReceiptSection(
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 ReceiptRow(label = "Name", value = student.getFullName())
-                ReceiptRow(label = "Email-ID", value = student.emailId.orDash())
+                ReceiptRow(label = "Email-ID", value = student.emailId.orDefaultIfBlank("NA"))
                 ReceiptRow(label = "Contact No", value = student.contact.orDash())
                 if (office != null) {
                     ReceiptRow(label = "Office", value = office.name.orDash())
@@ -175,11 +176,11 @@ fun PaymentReceiptSection(
 
                 }
 
-                ReceiptRow(label = "Valid From", value = payment.validFrom ?: "-")
-                ReceiptRow(label = "Valid To", value = payment.validTo ?: "-")
+                ReceiptRow(label = "Valid From", value = payment.validFromDisplayFull )
+                ReceiptRow(label = "Valid To", value = payment.validToDisplayFull )
                 ReceiptRow(label = "Payment Mode", value = payment.paymentMode)
                 ReceiptRow(label = "Payment Id", value = payment.transactionId)
-                ReceiptRow(label = "Payment Date", value = payment.paymentDate)
+                ReceiptRow(label = "Payment Date", value = payment.paymentDateDisplayFull)
 
 
             }

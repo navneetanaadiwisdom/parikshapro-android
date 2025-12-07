@@ -66,6 +66,12 @@ data class PaymentHistoryRM(
     val paymentDateDisplayFull: String
         get() = paymentDate.toDateOrNull()?.let { fullFormat.format(it) } ?: "-"
 
+    val validFromDisplayFull: String
+        get() = validFrom.toDateOrNull()?.let { fullFormat.format(it) } ?: "-"
+
+    val validToDisplayFull: String
+        get() = validTo.toDateOrNull()?.let { fullFormat.format(it) } ?: "-"
+
     val amountFormatted: String
         get() = "₹${transactionAmount}"
 
