@@ -50,6 +50,27 @@ android {
             "String", "API_BASE_URL",
             "\"https://bk.parikshapro.com/\""
         )
+
+        buildConfigField(
+            "String", "PAYMENT_API_BASE_URL",
+            "\"https://node-bk.parikshapro.com/\""
+        )
+
+        buildConfigField(
+            "String", "PHONEPE_CLIENT_ID",
+            "\"SU2507311900319389551596\""
+        )
+
+        buildConfigField(
+            "String", "PHONEPE_CLIENT_SECRET",
+            "\"bbdff7f5-ef13-4cf9-aec3-7c65a04f2e7c\""
+        )
+
+        buildConfigField(
+            "int", "PHONEPE_CLIENT_VERSION",
+            "1"
+        )
+
         buildConfigField(
             "String", "PHOTO_BASE_URL",
             "\"https://d2xayaqdeuvii7.cloudfront.net/\""
@@ -179,6 +200,10 @@ dependencies {
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.identity)
     implementation(libs.androidx.exifinterface)
+
+    // phonepay
+
+    implementation(libs.intentsdk)
 
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
     testImplementation(libs.junit)

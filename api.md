@@ -602,3 +602,245 @@ This is computer generated invoice hence signature is not required.
 
 
 ```
+
+
+## subscriptions
+
+- order -> phonepay -> check_status -> payment
+
+### check-status
+
+ -- GET https://node-bk.parikshapro.com/check-status?merchantOrderId=510084c6-7565-4011-92db-1bb3e54de14b
+
+- `merchantOrderId=510084c6-7565-4011-92db-1bb3e54de14b`
+
+```json
+{
+    "orderId": "OMO2512100208347360725075V",
+    "state": "COMPLETED",
+    "currency": "INR",
+    "amount": 100,
+    "payableCurrency": "INR",
+    "payableAmount": 100,
+    "feeCurrency": "INR",
+    "feeAmount": 0,
+    "expireAt": 1765313614737,
+    "paymentDetails": [
+        {
+            "transactionId": "OM2512100208372647713887V",
+            "paymentMode": "UPI_QR",
+            "timestamp": 1765312717348,
+            "currency": "INR",
+            "amount": 100,
+            "payableCurrency": "INR",
+            "payableAmount": 100,
+            "feeCurrency": "INR",
+            "feeAmount": 0,
+            "state": "COMPLETED",
+            "instrument": {
+                "type": "ACCOUNT",
+                "maskedAccountNumber": "XXXXXX8195",
+                "ifsc": "SBIN0010368",
+                "accountType": "SAVINGS",
+                "bankId": "SBIN"
+            },
+            "rail": {
+                "type": "UPI",
+                "utr": "569939737793",
+                "upiTransactionId": "YBL96d6dc7e0f1049fa8a11886077edaa19",
+                "vpa": "83XXXXXX63@ybl"
+            },
+            "splitInstruments": [
+                {
+                    "instrument": {
+                        "type": "ACCOUNT",
+                        "maskedAccountNumber": "XXXXXX8195",
+                        "ifsc": "SBIN0010368",
+                        "accountType": "SAVINGS",
+                        "bankId": "SBIN"
+                    },
+                    "rail": {
+                        "type": "UPI",
+                        "utr": "569939737793",
+                        "upiTransactionId": "YBL96d6dc7e0f1049fa8a11886077edaa19",
+                        "vpa": "83XXXXXX63@ybl"
+                    },
+                    "currency": "INR",
+                    "amount": 100
+                }
+            ]
+        }
+    ]
+}
+
+
+```
+
+
+#### if pending
+```json
+{
+    "orderId": "OMO2512100541148250725552V",
+    "state": "PENDING",
+    "currency": "INR",
+    "amount": 200,
+    "expireAt": 1765326374825,
+    "paymentDetails": [
+        {
+            "transactionId": "OM2512100541162002414481V",
+            "paymentMode": "UPI_QR",
+            "timestamp": 1765325476320,
+            "currency": "INR",
+            "amount": 200,
+            "payableCurrency": "INR",
+            "payableAmount": 200,
+            "feeCurrency": "INR",
+            "feeAmount": 0,
+            "state": "FAILED",
+            "errorCode": "TXN_NOT_COMPLETED",
+            "detailedErrorCode": "TXN_AUTO_FAILED"
+        }
+    ]
+}
+```
+
+#### if failed
+
+```json
+{
+    "orderId": "OMO2512100704474211344686V",
+    "state": "FAILED",
+    "currency": "INR",
+    "amount": 200,
+    "expireAt": 1765331387421,
+    "errorCode": "TXN_CANCELLED",
+    "detailedErrorCode": "REQUEST_CANCEL_BY_REQUESTEE",
+    "paymentDetails": [
+        {
+            "transactionId": "OM2512100704483492051449V",
+            "paymentMode": "UPI_QR",
+            "timestamp": 1765330488496,
+            "currency": "INR",
+            "amount": 200,
+            "payableCurrency": "INR",
+            "payableAmount": 200,
+            "feeCurrency": "INR",
+            "feeAmount": 0,
+            "state": "FAILED",
+            "errorCode": "TXN_CANCELLED",
+            "detailedErrorCode": "REQUEST_CANCEL_BY_REQUESTEE"
+        }
+    ]
+}
+```
+
+### payment
+
+- POST https://bk.parikshapro.com/library/client/payment
+  
+- request
+```json
+
+  {
+    "amount":1,
+    "libraryPaymentStatus":"COMPLETED",
+    "transactionId":"OM2512100208372647713887V", 
+    "orderId":"OMO2512100208347360725075V", 
+    "libraryPaymentMethod":"UPI_QR", 
+    "clientSubscriptionId":2,"tenantId":"pay1"
+  }
+
+```
+
+- response
+```json
+{
+    "clientPaymentId": 100,
+    "razorpayOrderId": null,
+    "razorpayPaymentId": null,
+    "razorpaySignature": null,
+    "clientId": 1135,
+    "clientSubscriptionId": 2,
+    "amount": 1,
+    "paymentDate": "2025-12-09T20:39:38.610+0000",
+    "libraryPaymentStatus": "COMPLETED",
+    "libraryPaymentMethod": "UPI_QR",
+    "receipt": null,
+    "tenantId": "pay1",
+    "orderId": "OMO2512100208347360725075V",
+    "transactionId": "OM2512100208372647713887V"
+}
+```
+
+#### if pending
+
+- request
+```json
+{
+"amount":2,
+"libraryPaymentStatus":"PENDING",
+"transactionId":"OM2512100541162002414481V",
+"orderId":"OMO2512100541148250725552V",
+"libraryPaymentMethod":"UPI_QR",
+"clientSubscriptionId":2,
+"tenantId":"pay1"
+}
+```
+
+- response
+ ```json
+{
+    "clientPaymentId": 102,
+    "razorpayOrderId": null,
+    "razorpayPaymentId": null,
+    "razorpaySignature": null,
+    "clientId": 1135,
+    "clientSubscriptionId": 2,
+    "amount": 2,
+    "paymentDate": "2025-12-10T00:25:20.358+0000",
+    "libraryPaymentStatus": "PENDING",
+    "libraryPaymentMethod": "UPI_QR",
+    "receipt": null,
+    "tenantId": "pay1",
+    "orderId": "OMO2512100541148250725552V",
+    "transactionId": "OM2512100541162002414481V"
+}
+```
+
+#### if failed
+
+- request
+```json
+{
+  "amount":2,
+  "libraryPaymentStatus":"FAILED",
+  "transactionId":"OM2512100704483492051449V",
+  "orderId":"OMO2512100704474211344686V",
+  "libraryPaymentMethod":"UPI_QR",
+  "clientSubscriptionId":2,
+  "tenantId":"pay1"
+}
+
+```
+
+- response
+```json
+{
+    "clientPaymentId": 105,
+    "razorpayOrderId": null,
+    "razorpayPaymentId": null,
+    "razorpaySignature": null,
+    "clientId": 1135,
+    "clientSubscriptionId": 2,
+    "amount": 2,
+    "paymentDate": "2025-12-10T01:35:01.629+0000",
+    "libraryPaymentStatus": "FAILED",
+    "libraryPaymentMethod": "UPI_QR",
+    "receipt": null,
+    "tenantId": "pay1",
+    "orderId": "OMO2512100704474211344686V",
+    "transactionId": "OM2512100704483492051449V"
+}
+```
+
+

@@ -17,6 +17,7 @@ import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApiPoint
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApiPoint
 import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApiPoint
 import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
+import com.parikshapro.library.data.remote.api.parts.subscription_pay.SubscriptionPayApiPoint
 import com.parikshapro.library.data.remote.api.parts.subscriptions.SubscriptionsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.TenantsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
@@ -49,6 +50,8 @@ import javax.inject.Singleton
 object RetrofitModule {
 
     private const val RETROFIT_API = "Retrofit.api"
+
+    private const val RETROFIT_API_PAY = "Retrofit.api.pay"
     private const val RETROFIT_API_AUTH = "Retrofit.api.auth"
 
 
@@ -189,6 +192,20 @@ object RetrofitModule {
         .build()
 
 
+    @Named(RETROFIT_API_PAY)
+    @Singleton
+    @Provides
+    fun provideRetrofitPayApi(@Named(RETROFIT_API) okHttpClient: OkHttpClient,
+                           retrofitAnnotationAdapterFactory: RetrofitAnnotationAdapterFactory,
+                           moshi: Moshi, // inject the provided Moshi instance here
+    ): Retrofit = Retrofit.Builder()
+        .baseUrl(BuildConfig.PAYMENT_API_BASE_URL)
+        .client(okHttpClient)
+        .addCallAdapterFactory(retrofitAnnotationAdapterFactory)
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
+        .build()
+
+
     @Named(RETROFIT_API_AUTH)
     @Singleton
     @Provides
@@ -207,6 +224,12 @@ object RetrofitModule {
     @Provides
     fun provideApiPointAuth(@Named(RETROFIT_API_AUTH) retrofit: Retrofit): AuthApiPoint = retrofit.create(
         AuthApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointSubscriptionPay(@Named(RETROFIT_API_PAY) retrofit: Retrofit): SubscriptionPayApiPoint = retrofit.create(
+        SubscriptionPayApiPoint::class.java)
+
 
     @Singleton
     @Provides

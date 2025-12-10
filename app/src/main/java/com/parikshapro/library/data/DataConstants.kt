@@ -81,6 +81,14 @@ object DataConstants {
             TYPE_MONTHLY_FEE to "Monthly Fee",
             TYPE_LOCKER_FEE to "Locker Fee",
         )
+
+
+
+    }
+
+    object ClientPayment {
+       val LIBRARY_PAYMENT_STATUS_COMPLETED = "COMPLETED"
+        val LIBRARY_PAYMENT_STATUS_PENDING = "PENDING"
     }
 
     object SubscriptionPackage {
