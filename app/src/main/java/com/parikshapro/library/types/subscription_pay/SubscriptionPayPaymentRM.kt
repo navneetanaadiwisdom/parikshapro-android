@@ -23,5 +23,13 @@ data class SubscriptionPayPaymentRM(
     val expireAt: Long,
     val paymentDetails: List<SubscriptionPayPaymentPartRM>?
 ) : Parcelable {
+    fun getTransactionId(): String? {
+
+        return paymentDetails?.firstOrNull()?.transactionId
+    }
+
+    fun getPaymentMethod(): String? {
+        return paymentDetails?.firstOrNull()?.paymentMode
+    }
 
 }

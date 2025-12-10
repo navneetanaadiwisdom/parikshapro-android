@@ -141,7 +141,6 @@ fun OfficeSelectorScreen(
 //    clearSelection: () -> Unit = {},
 ) {
 
-    var context = LocalContext.current
     val pagingItems: LazyPagingItems<OfficeRM> = pagingStateFlow.collectAsLazyPagingItems()
 
     Column(

@@ -54,7 +54,8 @@ object DataConstants {
             STATUS_ACTIVE to "Active",
             STATUS_DELETED to "Deleted",
             STATUS_NEW to "New",
-            STATUS_REJOINED to "Rejoined")
+            STATUS_REJOINED to "Rejoined"
+        )
 
 
     }
@@ -70,7 +71,6 @@ object DataConstants {
         const val TYPE_REGISTRATION_FEE = "REGISTRATION_FEE"
 
 
-
         val MODE_LABELS = listOf(
             MODE_CASH to "Cash",
             MODE_UPI to "UPI"
@@ -83,12 +83,19 @@ object DataConstants {
         )
 
 
-
     }
 
     object ClientPayment {
-       val LIBRARY_PAYMENT_STATUS_COMPLETED = "COMPLETED"
+        val LIBRARY_PAYMENT_STATUS_COMPLETED = "COMPLETED"
         val LIBRARY_PAYMENT_STATUS_PENDING = "PENDING"
+        val LIBRARY_PAYMENT_STATUS_FAILTED = "FAILED"
+    }
+
+
+    object SubscriptionPay {
+        val STATE_COMPLETED = "COMPLETED"
+        val STATE_PENDING = "PENDING"
+        val STATE_FAILTED = "FAILED"
     }
 
     object SubscriptionPackage {

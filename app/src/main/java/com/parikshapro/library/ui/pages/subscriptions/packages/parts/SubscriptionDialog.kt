@@ -188,7 +188,7 @@ fun SubscriptionDialog(
                     Text(text = "Go to Pay", color = Color.White, style = TdResTextStyles.button)
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }

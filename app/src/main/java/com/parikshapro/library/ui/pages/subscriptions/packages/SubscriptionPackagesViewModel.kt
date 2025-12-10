@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.parts.subscriptions.dto.ClientPaymentReqDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
@@ -23,7 +24,11 @@ import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepositor
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.domain.parts.users.UsersRepository
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.types.subscription_pay.SubscriptionPayOrderRM
+import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentRM
+import com.parikshapro.library.types.subscriptions.ClientPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
@@ -46,15 +51,21 @@ import javax.inject.Named
  */
 data class SubscriptionPackagesUiState(
     val state: Int = 0,
-
-//    val office: OfficeRM? = null,
     val clientSubscription: ClientSubscriptionRM? = null,
     val packages: List<SubscriptionPackageRM> = listOf(),
+    val selectedPackage: SubscriptionPackageRM? = null,
+
+    val subscriptionPayOrder: SubscriptionPayOrderRM? = null,
+    val subscriptionPayPayment: SubscriptionPayPaymentRM? = null,
+    val clientPayment: ClientPaymentRM? = null,
 
     val offices: List<OfficeRM> = listOf(),
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
+    val eventSubscriptionPayOrder: StateEventWithContent<SubscriptionPayOrderRM> = consumed(),
+
+    val eventCompleted: StateEventWithContent<Boolean> = consumed(),
 //    val editResultArgs: StudentResultArg? = null
 
 )
@@ -137,12 +148,53 @@ class SubscriptionPackagesViewModel @Inject constructor(
         }
 
     }
+
+    /* ******************************************************************
+     *                                      payment
+     */
+
+    fun onConsumedEventSubscriptionPayOrder() {
+        uiState = uiState.copy(eventSubscriptionPayOrder = consumed())
+    }
+
+    fun onPaymentResult(success: Boolean) {
+
+        Timber.d("#phonepe onPaymentResult: ${success}")
+
+        viewModelScope.launch {
+            val merchantOrderId = uiState.subscriptionPayOrder?.orderId ?: return@launch;
+            val subscriptionPayPayment = loadOrderStatus(merchantOrderId) ?: return@launch
+            val subscriptionId = uiState.selectedPackage?.subscriptionId ?: return@launch
+
+            val tenantId = sharedRepository.getTenantId()?: return@launch
+
+            val paymentMethod = subscriptionPayPayment.getPaymentMethod() ?: return@launch
+            val dto = ClientPaymentReqDto(
+                amount = subscriptionPayPayment.amount,
+                libraryPaymentStatus = subscriptionPayPayment.state,
+                transactionId = subscriptionPayPayment.getTransactionId(),
+                orderId = merchantOrderId,
+                clientSubscriptionId = subscriptionId,
+                tenantId = tenantId,
+                libraryPaymentMethod = paymentMethod
+            )
+
+            val clientPayment = updateClientPayment(dto)
+
+
+        }
+    }
+
+    fun onConsumedEventCompleted() {
+        uiState = uiState.copy(eventCompleted = consumed())
+    }
+
     /* ***********************************************************************
      *                                        Domain
      */
 
     private suspend fun loadSubscriptionStats(): ClientSubscriptionRM? {
-        var result = subscriptionsRepository.clientSubscription()
+        val result = subscriptionsRepository.clientSubscription()
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
@@ -210,6 +262,62 @@ class SubscriptionPackagesViewModel @Inject constructor(
         return null
     }
 
+    /* ******************************************************************8*
+     *                                             Payment
+     */
+
+    suspend fun createOrder(): SubscriptionPayOrderRM? {
+
+        if (uiState.selectedPackage == null) {
+            return null;
+        }
+
+        val result =
+            subscriptionsRepository.createOrder(uiState.selectedPackage?.price?.toInt() ?: 0)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(subscriptionPayOrder = result.value.orderResponse)
+            return result.value.orderResponse
+        } else {
+            if (result is DomainResult.Failure) {
+                result.throwable?.printStackTrace()
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+    suspend fun loadOrderStatus(merchantOrderId: String): SubscriptionPayPaymentRM? {
+        val result = subscriptionsRepository.checkOrderStatus(merchantOrderId)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(subscriptionPayPayment = result.value)
+            return result.value;
+        } else {
+            if (result is DomainResult.Failure) {
+                result.throwable?.printStackTrace()
+//                uiState.eventSnackbar
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+
+        return null
+    }
+
+
+    suspend fun updateClientPayment(reqDto: ClientPaymentReqDto): ClientPaymentRM? {
+        val result = subscriptionsRepository.clientPayment(reqDto)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(clientPayment = result.value)
+            return result.value;
+        } else {
+            if (result is DomainResult.Failure) {
+                result.throwable?.printStackTrace()
+                result.throwable?.message?.let { triggerEventSnackbar(it) }
+            }
+        }
+        return null
+    }
+
 
     /*  *********************************************************
      *
@@ -222,7 +330,6 @@ class SubscriptionPackagesViewModel @Inject constructor(
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
 
 
 }

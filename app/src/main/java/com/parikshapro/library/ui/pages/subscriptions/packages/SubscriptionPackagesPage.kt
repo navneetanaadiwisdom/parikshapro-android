@@ -1,8 +1,12 @@
 package com.parikshapro.library.ui.pages.subscriptions.packages
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +73,11 @@ import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 import kotlin.math.roundToInt
 import androidx.core.net.toUri
+import com.parikshapro.library.BuildConfig
+import com.parikshapro.library.ui.pages.subscriptions.packages.parts.SubscriptionCompletionModal
+import com.phonepe.intent.sdk.api.PhonePe
+import com.phonepe.intent.sdk.api.PhonePeKt
+import com.phonepe.intent.sdk.api.models.PhonePeEnvironment
 
 
 /**
@@ -78,7 +87,7 @@ import androidx.core.net.toUri
 fun SubscriptionPackagesPage(
     viewModel: SubscriptionPackagesViewModel = hiltViewModel(), id: String? = null,
 
-) {
+    ) {
 
     var showSubscriptionDialog by remember { mutableStateOf<SubscriptionPackageRM?>(null) }
 
@@ -94,7 +103,7 @@ fun SubscriptionPackagesPage(
             offices = viewModel.uiState.offices,
             onPayClick = {
 //                viewModel.bLaunchWebsite()
-                showSubscriptionDialog=null
+                showSubscriptionDialog = null
 
                 val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -104,12 +113,47 @@ fun SubscriptionPackagesPage(
 
     }
 
+    var showCompletionModal by remember { mutableStateOf(false) }
+    if (showCompletionModal) {
+        SubscriptionCompletionModal(
+            clientPayment = viewModel.uiState.clientPayment,
+            onGoHome = {
+                showCompletionModal = false
+                // TODO onGoHome()
+            },
+            onDismiss = {
+                showCompletionModal = false
+            }
+        )
+    }
+
+    val activity = LocalActivity.current
 
 
 
     LaunchedEffect(Unit) {
+
+        if (activity != null) {
+            PhonePeKt.init(
+                context = activity,
+                merchantId = BuildConfig.PHONEPE_CLIENT_ID,
+                flowId = BuildConfig.PHONEPE_CLIENT_SECRET,
+                enableLogging = true,
+                phonePeEnvironment = PhonePeEnvironment.RELEASE,
+                appId = null
+            )
+        }
         viewModel.loadStates()
     }
+
+    val phonePeLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val success = result.resultCode == Activity.RESULT_OK
+            viewModel.onPaymentResult(success)
+        }
+
 
 
     EventEffect(
@@ -117,6 +161,42 @@ fun SubscriptionPackagesPage(
         onConsumed = viewModel::onConsumedEventSnackbar
     ) {
         snackbarHostState.showSnackbar(it)
+    }
+
+    EventEffect(
+        event = viewModel.uiState.eventCompleted,
+        onConsumed = viewModel::onConsumedEventCompleted
+    ) {
+        // show modal
+    }
+
+    EventEffect(
+        event = viewModel.uiState.eventSubscriptionPayOrder,
+        onConsumed = viewModel::onConsumedEventSubscriptionPayOrder
+    ) {
+        Timber.d("ShiftSelectorModal: eventCompleted")
+//        sheetState.hide()
+//        onDone(it)
+
+//        it.orderId
+
+        if (activity == null) return@EventEffect
+
+
+
+        try {
+            PhonePeKt.startCheckoutPage(
+                context = context,
+                token = it.token,
+                orderId = it.orderId,
+                activityResultLauncher = phonePeLauncher
+            )
+        } catch (ex: Exception) {
+            viewModel.onPaymentResult(false)
+            // Transaction could not be started.
+            // Either re-init the SDK and call startCheckoutPage again or use other ways to complete your transaction.
+        }
+
     }
 
 

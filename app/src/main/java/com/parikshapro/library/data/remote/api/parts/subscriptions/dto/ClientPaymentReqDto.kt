@@ -10,7 +10,7 @@ import com.squareup.moshi.JsonClass
 data class ClientPaymentReqDto(
     val amount: Int,
     val libraryPaymentStatus: String,
-    val transactionId: String,
+    val transactionId: String?,
     val orderId: String,
     val libraryPaymentMethod: String,
     val clientSubscriptionId: Int,
