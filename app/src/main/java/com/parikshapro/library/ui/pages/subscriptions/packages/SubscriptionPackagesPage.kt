@@ -104,6 +104,10 @@ fun SubscriptionPackagesPage(
             onPayClick = {
 //                viewModel.bLaunchWebsite()
                 showSubscriptionDialog = null
+//                viewModel.navigateToHome()
+
+                viewModel.bSubscribe()
+
 
                 val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -119,10 +123,14 @@ fun SubscriptionPackagesPage(
             clientPayment = viewModel.uiState.clientPayment,
             onGoHome = {
                 showCompletionModal = false
-                // TODO onGoHome()
+                viewModel.navigateToHome()
             },
             onDismiss = {
                 showCompletionModal = false
+
+                if (viewModel.uiState.clientPayment?.libraryPaymentStatus == DataConstants.ClientPayment.LIBRARY_PAYMENT_STATUS_COMPLETED) {
+                    viewModel.navigateToHome()
+                }
             }
         )
     }
@@ -168,6 +176,7 @@ fun SubscriptionPackagesPage(
         onConsumed = viewModel::onConsumedEventCompleted
     ) {
         // show modal
+        showCompletionModal = true
     }
 
     EventEffect(
@@ -216,9 +225,9 @@ fun SubscriptionPackagesPage(
         SubscriptionPackagesScreen(
             uiState = viewModel.uiState,
             snackbarHostState,
-
 //            student = viewModel.uiState.student,
             onClickSubscriptionPackage = {
+                viewModel.setSelectedSubscription(it)
                 showSubscriptionDialog = it
             },
             onClickLogout = {
@@ -226,10 +235,8 @@ fun SubscriptionPackagesPage(
             },
             navigateBack = {
                 viewModel.navigateBack()
-            },
-
-
-            )
+            }
+        )
 
         if (viewModel.uiState.isInProgress) {
             Column(

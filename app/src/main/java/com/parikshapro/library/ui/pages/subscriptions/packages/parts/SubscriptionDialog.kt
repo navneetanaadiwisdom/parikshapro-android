@@ -49,12 +49,12 @@ fun SubscriptionDialog(
          seatCostText.filter { it.isDigit() }.toInt()
      }.getOrNull() ?: 0*/
 
-    var seatMetric: String = "";
-    var seatPrice: Double = subscriptionPackage?.price ?: 0.0;
+    val seatMetric: String = "";
+    val seatPrice: Double = subscriptionPackage?.price ?: 0.0;
 
 //    seatCostText: String = "\u20B910/seat/year",
-    var seatsCount: Int = offices.fold(0) { c, office -> c + (office.totalSeat ?: 0) };
-    var primaryColor: Color =
+    val seatsCount: Int = offices.fold(0) { c, office -> c + (office.totalSeat ?: 0) };
+    val primaryColor: Color =
         if (subscriptionPackage?.planType == DataConstants.SubscriptionPackage.PLAN_TYPE_MONTHLY) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary;
 
     val seatCostText = "\u20B9${seatPrice}${seatMetric}";
@@ -226,7 +226,6 @@ fun SubscriptionDialogPreview() {
 
         ParikshaProLibraryTheme(
             darkTheme = true,
-
             dynamicColor = false,
         ) {
             SubscriptionDialog(

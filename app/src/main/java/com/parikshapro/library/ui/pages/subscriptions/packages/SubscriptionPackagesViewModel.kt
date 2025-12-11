@@ -115,6 +115,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>(
+
 //            result = getResultArgs(),
 
 //            resultKey = StudentResultArg.RESULT_KEY
@@ -128,8 +129,18 @@ class SubscriptionPackagesViewModel @Inject constructor(
             route = NavDirectionsApp.Splash.route,
 //            startRoute = null,// NavDirectionsApp.Splash.route,
 //            appRoute = UiConstants.AppRoute.ROOT,
-            popUpToRoute = NavDirectionsApp.SubscriptionPackages.route,
+            popUpToRoute = NavDirectionsApp.Dashboard.route,
             inclusive = true,
+        )
+    }
+
+    fun navigateToHome() {
+        appNavigator.tryNavigateBack<Any>(
+            inclusive = true,
+            route = NavDirectionsApp.Account.route
+//            result = getResultArgs(),
+
+//            resultKey = StudentResultArg.RESULT_KEY
         )
     }
 
@@ -166,7 +177,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
             val subscriptionPayPayment = loadOrderStatus(merchantOrderId) ?: return@launch
             val subscriptionId = uiState.selectedPackage?.subscriptionId ?: return@launch
 
-            val tenantId = sharedRepository.getTenantId()?: return@launch
+            val tenantId = sharedRepository.getTenantId() ?: return@launch
 
             val paymentMethod = subscriptionPayPayment.getPaymentMethod() ?: return@launch
             val dto = ClientPaymentReqDto(
@@ -180,14 +191,53 @@ class SubscriptionPackagesViewModel @Inject constructor(
             )
 
             val clientPayment = updateClientPayment(dto)
+            uiState = uiState.copy(clientPayment = clientPayment)
 
+            if (clientPayment != null) {
+                triggerEventCompleted()
+            }
+//            uiState = uiState.copy(eventCompleted = consumed())
 
         }
     }
 
+    fun setSelectedSubscription(selectedPackage: SubscriptionPackageRM?) {
+        uiState = uiState.copy(selectedPackage = selectedPackage)
+
+    }
+
+    fun bSubscribe() {
+        viewModelScope.launch {
+            val selectedPackage = uiState.selectedPackage ?: return@launch
+            uiState.copy(subscriptionPayOrder = null)
+            var order = createOrder()
+
+            if (order != null) {
+                triggerEventPhonePay()
+            }
+
+
+        }
+
+    }
+
+    fun triggerEventPhonePay() {
+
+        val subscriptionPayOrder = uiState.subscriptionPayOrder ?: return
+        uiState = uiState.copy(
+            eventSubscriptionPayOrder = triggered<SubscriptionPayOrderRM>(subscriptionPayOrder)
+        )
+    }
+
+    fun triggerEventCompleted() {
+        uiState = uiState.copy(eventCompleted = triggered(true))
+    }
+
+
     fun onConsumedEventCompleted() {
         uiState = uiState.copy(eventCompleted = consumed())
     }
+
 
     /* ***********************************************************************
      *                                        Domain
@@ -271,9 +321,13 @@ class SubscriptionPackagesViewModel @Inject constructor(
         if (uiState.selectedPackage == null) {
             return null;
         }
+        val seatPrice: Double = uiState.selectedPackage?.price ?: 0.0;
+        val seatsCount: Int = uiState.offices.fold(0) { c, office -> c + (office.totalSeat ?: 0) }
+
+        val totalAmount = seatPrice * seatsCount;
 
         val result =
-            subscriptionsRepository.createOrder(uiState.selectedPackage?.price?.toInt() ?: 0)
+            subscriptionsRepository.createOrder(totalAmount.toInt())
         if (result is DomainResult.Success) {
             uiState = uiState.copy(subscriptionPayOrder = result.value.orderResponse)
             return result.value.orderResponse
