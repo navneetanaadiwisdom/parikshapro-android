@@ -27,3 +27,6 @@ jarsigner -verify -verbose -certs app-release.apk
 ```
 
 - validate using appsigner
+
+
+- https://github.com/PhonePe/phonepe-pg-android-demo/blob/master/README.md

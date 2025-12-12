@@ -160,6 +160,13 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
     }
 
+    fun getRandomString(length: Int): String {
+        val allowedChars = ALPHA_NUMERIC_STRING
+        return (1..length)
+            .map { allowedChars.random() }
+            .joinToString("")
+    }
+
     /* ******************************************************************
      *                                      payment
      */
@@ -383,6 +390,11 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
     fun triggerEventSnackbar(message: String) {
         uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
+
+
+    companion object {
+        private const val ALPHA_NUMERIC_STRING = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
     }
 
 

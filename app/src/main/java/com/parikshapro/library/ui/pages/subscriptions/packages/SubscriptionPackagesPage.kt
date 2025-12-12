@@ -109,10 +109,10 @@ fun SubscriptionPackagesPage(
                 viewModel.bSubscribe()
 
 
-                val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
+               /* val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
                 }
-                context.startActivity(intent)
+                context.startActivity(intent)*/
             })
 
     }
@@ -142,6 +142,8 @@ fun SubscriptionPackagesPage(
     LaunchedEffect(Unit) {
 
         if (activity != null) {
+
+            val flowId = viewModel.getRandomString(20)
             PhonePeKt.init(
                 context = activity,
                 merchantId = BuildConfig.PHONEPE_CLIENT_ID,

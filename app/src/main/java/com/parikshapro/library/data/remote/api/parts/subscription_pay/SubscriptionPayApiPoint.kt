@@ -7,6 +7,7 @@ import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentRM
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
 
@@ -24,7 +25,7 @@ interface SubscriptionPayApiPoint {
 
 
     @Authorized
-    @POST("check-status")
+    @GET("check-status")
     suspend fun checkStatus(
         @Query("merchantOrderId") merchantOrderId: String,
     ): Response<SubscriptionPayPaymentRM>
