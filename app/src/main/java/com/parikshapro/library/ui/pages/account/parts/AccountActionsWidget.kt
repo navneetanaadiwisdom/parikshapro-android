@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.utilities.BrowserUtilities
 import com.parikshapro.library.ui.widgets.buttons.EditButtonWidget
 import com.parikshapro.library.ui.widgets.images.DocumentViewerWidget
 
@@ -49,6 +51,7 @@ fun  AccountActionsWidget(
     onForgotPassword: () -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val versionName = getAppVersionName()
     Column(
         modifier,
@@ -70,6 +73,61 @@ fun  AccountActionsWidget(
             )
 
         }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(
+                    alpha = 0.04f
+                ))
+                .clickable {
+                    BrowserUtilities.openTermsWithCustomTab(
+                        context,
+                        "https://parikshapro.com/refund"
+                    )
+                }
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(56.dp)
+            ) {
+                Icon(painterResource(R.drawable.security_card_outlined), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface.copy(0.48f))
+
+                Text( "Refund Policy", style = TdResTextStyles.button, color = MaterialTheme.colorScheme.onSurface)
+
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(
+                    alpha = 0.04f
+                ))
+                .clickable {
+                    BrowserUtilities.openTermsWithCustomTab(
+                        context,
+                        "https://parikshapro.com/privacy"
+                    )
+                }
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(56.dp)
+            ) {
+                Icon(painterResource(R.drawable.ic_security_user_outlined), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface.copy(0.48f))
+
+                Text( "Privacy Policy", style = TdResTextStyles.button, color = MaterialTheme.colorScheme.onSurface)
+
+            }
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()

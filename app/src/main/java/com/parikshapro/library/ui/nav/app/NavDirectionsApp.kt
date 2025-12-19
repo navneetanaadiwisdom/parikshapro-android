@@ -11,7 +11,6 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.parikshapro.library.ui.labs.labsGraph
 import com.parikshapro.library.BuildConfig
-import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.MultiNavigationStates
@@ -29,6 +28,7 @@ import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
 import com.parikshapro.library.ui.pages.lockers.LockersPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
+import com.parikshapro.library.ui.pages.others.RefundsPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
 import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
@@ -42,7 +42,6 @@ import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
 import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
 import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
-import com.parikshapro.library.utils.getParcelableSafe
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import timber.log.Timber
@@ -77,6 +76,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Lockers : NavDirectionsApp(UiConstants.DashboardRoutes.LOCKERS)
     object SubscriptionPackages : NavDirectionsApp("subscription_packages/")
     object PaymentReceipt : NavDirectionsApp("payment_receipt/")
+    object Terms : NavDirectionsApp("terms/")
 
 }
 
@@ -377,6 +377,12 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 //            if (payment != null) {
             PaymentReceiptPage(it, hiltViewModel(it))
 //            }
+        }
+
+        composable(NavDirectionsApp.Terms.route) {
+            RefundsPage(
+                LocalNavigationState.rootNavigation.getNavController
+            )
         }
     }
 }

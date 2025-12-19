@@ -36,8 +36,8 @@ android {
         applicationId = "com.parikshapro.library"
         minSdk = 24
         targetSdk = 36
-        versionCode = 48
-        versionName = "1.0.48"
+        versionCode = 49
+        versionName = "1.0.49"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -58,7 +58,7 @@ android {
 
         buildConfigField(
             "String", "PHONEPE_CLIENT_ID",
-            "\"SU2507311900319389551596\""
+            "\"M23TBCQ3JF0UZ\""
         )
 
         buildConfigField(
@@ -204,6 +204,10 @@ dependencies {
     // phonepay
 
     implementation(libs.intentsdk)
+
+    // browser
+    implementation(libs.androidx.browser)
+
 
 //    ksp("com.google.dagger:hilt-compiler:2.40.5")
     testImplementation(libs.junit)

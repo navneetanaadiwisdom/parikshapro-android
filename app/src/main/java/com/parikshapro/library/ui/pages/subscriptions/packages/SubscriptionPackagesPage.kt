@@ -75,7 +75,7 @@ import kotlin.math.roundToInt
 import androidx.core.net.toUri
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.pages.subscriptions.packages.parts.SubscriptionCompletionModal
-import com.phonepe.intent.sdk.api.PhonePe
+
 import com.phonepe.intent.sdk.api.PhonePeKt
 import com.phonepe.intent.sdk.api.models.PhonePeEnvironment
 
@@ -147,7 +147,7 @@ fun SubscriptionPackagesPage(
             PhonePeKt.init(
                 context = activity,
                 merchantId = BuildConfig.PHONEPE_CLIENT_ID,
-                flowId = BuildConfig.PHONEPE_CLIENT_SECRET,
+                flowId = flowId,
                 enableLogging = true,
                 phonePeEnvironment = PhonePeEnvironment.RELEASE,
                 appId = null

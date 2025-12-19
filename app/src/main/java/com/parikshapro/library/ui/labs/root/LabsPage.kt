@@ -47,6 +47,7 @@ import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.students.filters.StudentFiltersModal
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.utilities.BrowserUtilities
 import com.parikshapro.library.ui.widgets.buttons.FilterIconBadgeWidget
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -187,6 +188,7 @@ fun LabsScreen(
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
 
+    val context = LocalContext.current
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
     var showStudentSelectorModal by remember { mutableStateOf(false) }
 
@@ -405,6 +407,25 @@ fun LabsScreen(
             FilterIconBadgeWidget(
                 modifier = Modifier.align(Alignment.CenterHorizontally), 8
             )
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                   /* LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsApp.Terms.route
+                    )*/
+                    BrowserUtilities.openTermsWithCustomTab(
+                        context,
+                        "https://parikshapro.com/refund"
+                    )
+
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Refund")
+            }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
