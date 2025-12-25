@@ -109,10 +109,10 @@ fun SubscriptionPackagesPage(
                 viewModel.bSubscribe()
 
 
-               /* val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                context.startActivity(intent)*/
+//                val intent = Intent(Intent.ACTION_VIEW, "https://parikshapro.com".toUri()).apply {
+//                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+//                }
+//                context.startActivity(intent)
             })
 
     }
@@ -148,7 +148,7 @@ fun SubscriptionPackagesPage(
                 context = activity,
                 merchantId = BuildConfig.PHONEPE_CLIENT_ID,
                 flowId = flowId,
-                enableLogging = true,
+                enableLogging = false,
                 phonePeEnvironment = PhonePeEnvironment.RELEASE,
                 appId = null
             )

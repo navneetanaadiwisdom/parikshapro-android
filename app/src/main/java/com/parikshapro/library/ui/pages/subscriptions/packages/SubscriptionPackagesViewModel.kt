@@ -180,7 +180,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
         Timber.d("#phonepe onPaymentResult: ${success}")
 
         viewModelScope.launch {
-            val merchantOrderId = uiState.subscriptionPayOrder?.orderId ?: return@launch;
+            val merchantOrderId = uiState.subscriptionPayOrder?.merchantOrderId ?: return@launch;
             val subscriptionPayPayment = loadOrderStatus(merchantOrderId) ?: return@launch
             val subscriptionId = uiState.selectedPackage?.subscriptionId ?: return@launch
 

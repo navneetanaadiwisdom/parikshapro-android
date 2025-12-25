@@ -12,6 +12,7 @@ import kotlinx.parcelize.Parcelize
 @JsonClass(generateAdapter = true)
 data class SubscriptionPayOrderRM(
     var orderId: String,
+    var merchantOrderId: String,
     var state: String,
     var token: String,
     var expireAt: Long

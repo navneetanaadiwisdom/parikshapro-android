@@ -123,7 +123,7 @@ fun SubscriptionCompletionModal(
 
                         SummaryRow(
                             "Amount: ",
-                            "₹ ${clientPayment.amount}"
+                            "₹ ${clientPayment.amount/100}"
                         )
 
                         SummaryColumn(
