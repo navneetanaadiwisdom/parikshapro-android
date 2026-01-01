@@ -219,7 +219,7 @@ fun StudentItem(
                                 text = { Text("Allocate Locker") },
                                 leadingIcon = {
                                     Icon(
-                                        painterResource(R.drawable.ic_if_trash_outlined),
+                                        painterResource(R.drawable.ic_if_lock),
                                         contentDescription = "Allocate Locker",
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurface
