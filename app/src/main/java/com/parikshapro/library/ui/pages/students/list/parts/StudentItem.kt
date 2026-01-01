@@ -34,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +55,7 @@ import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.offices.list.parts.OfficeItemAlerts
 import com.parikshapro.library.ui.pages.offices.list.parts.rememberOfficeItemController
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
@@ -279,6 +282,9 @@ fun StudentItem(
 
                         Box(
                             modifier = Modifier
+                                .shadow(1.dp,shape = CircleShape )
+                                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(0.25f),
+                                shape = CircleShape)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.tertiary)
                                 .clickable { onPaymentEdit() }
@@ -287,7 +293,7 @@ fun StudentItem(
                             Icon(
                                 painter = painterResource(R.drawable.ic_if_receipt_search),
                                 contentDescription = "Payment",
-                                tint = Color.Black,
+                                tint = Color.Black.copy(alpha = 0.87f),
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -369,16 +375,19 @@ fun StudentItem(
                         }
                     }
                     Box(
-                        modifier = Modifier
+                        modifier = Modifier.shadow(1.dp,shape = CircleShape )
+                            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(0.25f),
+                                shape = CircleShape)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.tertiary)
+
                             .clickable { onPaymentEdit() }
                             .padding(10.dp)
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_if_receipt_search),
                             contentDescription = "Payment",
-                            tint = Color.Black,
+                            tint = Color.Black.copy(alpha = 0.87f),
                             modifier = Modifier.size(24.dp)
                         )
                     }
