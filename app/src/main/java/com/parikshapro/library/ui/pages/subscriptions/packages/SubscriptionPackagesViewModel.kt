@@ -188,7 +188,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
             val paymentMethod = subscriptionPayPayment.getPaymentMethod() ?: return@launch
             val dto = ClientPaymentReqDto(
-                amount = subscriptionPayPayment.amount,
+                amount = subscriptionPayPayment.amount/100,
                 libraryPaymentStatus = subscriptionPayPayment.state,
                 transactionId = subscriptionPayPayment.getTransactionId(),
                 orderId = merchantOrderId,
