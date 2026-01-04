@@ -15,12 +15,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,7 +46,9 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import com.parikshapro.library.ui.widgets.search.SearchInputWidget
 import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 
@@ -57,11 +61,12 @@ fun OfficesPage(
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
-
+    val scope = rememberCoroutineScope()
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
         onConsumed = viewModel::onConsumedEventSnackbar
     ) {
+        Timber.d("#snackbar office create showSnackbar")
         snackbarHostState.showSnackbar(it)
     }
 
@@ -81,7 +86,15 @@ fun OfficesPage(
                 Timber.d("Received Office: $office")
                 entry.savedStateHandle.remove<OfficeEditResultArg>(OfficeEditResultArg.RESULT_KEY)
 
-                if(office.resultArg ==  UiConstants.NavigationResultArgs.resultSuccess){
+                if (office.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    if (office.isCreated) {
+                        Timber.d("#snackbar office create")
+                        viewModel.triggerEventSnackbar("New Office Created!!")
+                        /*scope.launch {
+                            delay(300)
+                            viewModel.triggerEventSnackbar("New Office Created!!")
+                        }*/
+                    }
                     viewModel.loadStates(isUpdated = true)
                 }
 
@@ -97,6 +110,7 @@ fun OfficesPage(
 
     OfficesScreen(
         uiState = viewModel.uiState,
+        snackbarHostState,
         pagingStateFlow = viewModel.pagingDataState,
         navigateBack = {
             viewModel.navigateBack()
@@ -111,16 +125,17 @@ fun OfficesPage(
             viewModel.delete(it)
         }
 
-        )
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OfficesScreen(
     uiState: OfficesUiState,
+    snackbarHostState: SnackbarHostState,
     navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<OfficeRM>> = MutableStateFlow(value = PagingData.empty()),
-   onAdd: () -> Unit = {},
+    onAdd: () -> Unit = {},
     onEdit: (OfficeRM) -> Unit = {},
     onDelete: (OfficeRM) -> Unit = {}
 ) {
@@ -130,12 +145,13 @@ fun OfficesScreen(
             TopAppBar(
                 title = { Text("Offices") },
                 navigationIcon = {
-                    IconButton(onClick =navigateBack) {
+                    IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
                     }
                 }
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
 //        floatingActionButton = {
 //            FloatingActionButton(onClick = onAdd) {
 //                Icon(Icons.Default.Add, contentDescription = null)
@@ -193,9 +209,9 @@ fun OfficesScreen(
                             item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
                         }
 
-                       /* loadState.refresh is LoadState.Error -> {
-                            val error = pagingItems.loadState.refresh as LoadState.Error
-                           *//* item {
+                        /* loadState.refresh is LoadState.Error -> {
+                             val error = pagingItems.loadState.refresh as LoadState.Error
+                            *//* item {
                                 ErrorMessage(
                                     modifier = Modifier.fillParentMaxSize(),
                                     message = error.error.localizedMessage!!,
@@ -207,7 +223,6 @@ fun OfficesScreen(
                             item { LoadingNextPageItem(modifier = Modifier) }
                         }
 
-                        
 
                         /*loadState.append is LoadState.Error -> {
                             val error = pagingItems.loadState.append as LoadState.Error
@@ -236,6 +251,9 @@ fun OfficesScreenPreview() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        OfficesScreen(uiState = OfficesUiState())
+        OfficesScreen(
+            uiState = OfficesUiState(),
+            snackbarHostState = snackbarHostState,
+        )
     }
 }

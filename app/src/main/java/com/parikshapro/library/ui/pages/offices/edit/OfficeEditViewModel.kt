@@ -40,7 +40,7 @@ import javax.inject.Named
 data class OfficeEditUiState(
     val state: Int = 0,
     val officeId: Int? = null,
-
+    val isCreated: Boolean = false,
     val office: OfficeRM? = null,
     val isRestrictedInfo: Boolean = false,
     val isRestrictedAddress: Boolean = false,
@@ -122,12 +122,12 @@ class OfficeEditViewModel @Inject constructor(
         val isModified = state.isModified(office) // If creating new, it's considered modified
         Timber.d("#100 formValidateInfo ${isValid} ${isModified}")
         uiState = uiState.copy(
-            isRestrictedAddress = isModified || office==null
+            isRestrictedAddress = isModified || office == null
         )
         Timber.d("#100 formValidateInfo ${uiState}")
         return state.copy(
 
-            isEnabled = isValid && (isModified ||office==null ),
+            isEnabled = isValid && (isModified || office == null),
 //                        usernameError = usernameError
         )
     }
@@ -185,11 +185,13 @@ class OfficeEditViewModel @Inject constructor(
             OfficeEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
                 data = uiState.office,
+                isCreated = uiState.isCreated
             )
         } else {
             OfficeEditResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
                 data = uiState.office,
+                isCreated = uiState.isCreated
             )
         }
     }
@@ -205,24 +207,35 @@ class OfficeEditViewModel @Inject constructor(
             var dto = officeInfoFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
-            val result: OfficeRM?  = if (uiState.officeId != null) {
+            val result: OfficeRM? = if (uiState.officeId != null) {
                 updateOffice(uiState.officeId!!, dto)
-            }else {
+            } else {
                 createOffice(dto)
             }
-            if(uiState.officeId==null && result!=null){
+            var isCreated = false
+            if (uiState.officeId == null && result != null) {
+                isCreated = true
                 sharedRepository.assignIfNotPrevOffice(result)
             }
+
+          /*  if (isCreated) {
+                triggerEventSnackbar("New Office Created!!")
+            }*/
+
+
             uiState = uiState.copy(
+                isCreated = isCreated,
                 office = result ?: uiState.office,
-                officeId = result?.id?:uiState.officeId,
+                officeId = result?.id ?: uiState.officeId,
                 isUpdated = uiState.isUpdated || result != null
             )
 
 
             uiState = uiState.copy(isInProgress = false)
             result?.let {
+
                 officeInfoFormState.value = formValidateInfo(officeInfoFormState.value, it)
+                navigateBack()
             }
 
 
@@ -236,9 +249,10 @@ class OfficeEditViewModel @Inject constructor(
             var dto = officeAddressFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
-            val result: OfficeRM?  = updateOffice(uiState.officeId!!, dto)
+            val result: OfficeRM? = updateOffice(uiState.officeId!!, dto)
 
-            uiState = uiState.copy( office = result ?: uiState.office,
+            uiState = uiState.copy(
+                office = result ?: uiState.office,
                 isUpdated = uiState.isUpdated || result != null
             )
 

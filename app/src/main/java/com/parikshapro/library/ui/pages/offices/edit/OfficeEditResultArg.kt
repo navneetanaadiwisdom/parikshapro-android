@@ -11,6 +11,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class OfficeEditResultArg(
     val resultArg: Int,
+    val isCreated : Boolean,
     val data: OfficeRM?
 ): Parcelable {
 
