@@ -60,7 +60,7 @@ fun ShiftFormWidget(
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Name",
+            label = "Shift Name*",
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
                 keyboardType = KeyboardType.Text
@@ -76,7 +76,7 @@ fun ShiftFormWidget(
 
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Amount",
+            label = "Amount Per Month*",
             value = formState.value.amountPerMonth?.fastRoundToInt()?.toString()?:"",
             onValueChange = {
                 formState.value =

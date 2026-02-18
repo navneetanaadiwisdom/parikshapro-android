@@ -54,7 +54,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
         // Name Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Name*",
+            label = "Office Name*",
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
                 keyboardType = KeyboardType.Text
@@ -71,7 +71,7 @@ fun OfficeInfoFormWidget( modifier: Modifier = Modifier,
         // Manager Field
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = "Manager*",
+            label = "Manager Name*",
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words, // Capitalize first letter of each word
                 keyboardType = KeyboardType.Text
