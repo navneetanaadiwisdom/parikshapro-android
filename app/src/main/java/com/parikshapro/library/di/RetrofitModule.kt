@@ -8,6 +8,7 @@ import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthTokenErro
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthTokenInterceptor
 import com.parikshapro.library.data.remote.api.internal.RetrofitAnnotationAdapterFactory
 import com.parikshapro.library.data.remote.api.parts.allocations.AllocationApiPoint
+import com.parikshapro.library.data.remote.api.parts.applevel.AppLevelApiPoint
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
 import com.parikshapro.library.data.remote.api.parts.image_upload.ImageUploadApiPoint
@@ -298,6 +299,12 @@ object RetrofitModule {
     @Provides
     fun provideApiPointSubscriptions(@Named(RETROFIT_API) retrofit: Retrofit): SubscriptionsApiPoint = retrofit.create(
         SubscriptionsApiPoint::class.java)
+
+
+    @Singleton
+    @Provides
+    fun provideApiPointAppLevel(@Named(RETROFIT_API) retrofit: Retrofit): AppLevelApiPoint = retrofit.create(
+        AppLevelApiPoint::class.java)
 
 
 }

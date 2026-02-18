@@ -1,11 +1,16 @@
 package com.parikshapro.library
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.util.trace
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -27,6 +33,7 @@ import com.parikshapro.library.ui.nav.app.NavGraphApp
 import com.parikshapro.library.ui.resources.themes.TdThemeM3
 import com.parikshapro.library.ui.resources.themes.ThemeSettings
 import com.parikshapro.library.ui.resources.themes.isSystemInDarkTheme
+import com.parikshapro.library.ui.sections.appupdate.ForceUpdateDialog
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -51,23 +58,6 @@ class MainActivity : ComponentActivity() {
         var keepSplashScreen = true
 //        enableEdgeToEdge()
 
-//        val content: View = findViewById(android.R.id.content)
-//        content.viewTreeObserver.addOnPreDrawListener(
-//            ViewTreeObserver.OnPreDrawListener { // Check whether the initial data is ready.
-////                delay(500)
-//                true
-//                /* TODO viewModel operation
-//
-//                                 return if (viewModel.isReady) {
-//                                // The content is ready. Start drawing.
-//                                content.viewTreeObserver.removeOnPreDrawListener(this)
-//                                true
-//                            } else {
-//                                // The content isn't ready. Suspend.
-//                                false
-//                            }*/
-//            }
-//        )
 
         splashScreen.setKeepOnScreenCondition {
             keepSplashScreen
@@ -84,13 +74,6 @@ class MainActivity : ComponentActivity() {
             ),
         )
 
-//        var themeSettings by mutableStateOf(
-//            ThemeSettings(
-//                darkTheme = resources.configuration.isSystemInDarkTheme,
-//                androidTheme = Loading.shouldUseAndroidTheme,
-//                disableDynamicTheming = Loading.shouldDisableDynamicTheming,
-//            ),
-//        )
 
         // Update the uiState
         lifecycleScope.launch {
@@ -105,9 +88,11 @@ class MainActivity : ComponentActivity() {
                 Timber.d("parikshaEdgeToEdge lifecycle 1: ")
 
 
-                isSystemInDarkTheme().map {systemDark ->
+                isSystemInDarkTheme().map { systemDark ->
                     ThemeSettings(
-                        darkTheme = systemDark)  }
+                        darkTheme = systemDark
+                    )
+                }
                     .onEach { themeSettings = it }
                     .map { it.darkTheme }
                     .distinctUntilChanged()
@@ -122,7 +107,7 @@ class MainActivity : ComponentActivity() {
                             // resolve whether or not to show dark theme using uiState, since it can be different
                             // than the configuration's dark theme value based on the user preference.
 
-                           Timber.d("parikshaEdgeToEdge darkTheme: ${darkTheme}")
+                            Timber.d("parikshaEdgeToEdge darkTheme: ${darkTheme}")
                             enableEdgeToEdge(
                                 statusBarStyle = SystemBarStyle.auto(
                                     lightScrim = android.graphics.Color.TRANSPARENT,
@@ -137,6 +122,7 @@ class MainActivity : ComponentActivity() {
                     }
             }
         }
+        viewModel.checkForceUpdate(BuildConfig.VERSION_CODE)
 
 
         setContent {
@@ -151,42 +137,56 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-//                    Greeting("Android")
-                    NavGraphApp()
-
+                    AppRoot(viewModel, openPlayStore = { openPlayStore(it) })
+//                    NavGraphApp()
                 }
-//
-//                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-//                    Greeting(
-//                        name = "Android",
-//                        modifier = Modifier.padding(innerPadding)
-//                    )
-//                }
-
             }
-//            ParikshaProLibraryTheme {
-//                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-//                    Greeting(
-//                        name = "Android",
-//                        modifier = Modifier.padding(innerPadding)
-//                    )
-//                }
-//            }
+        }
+    }
+
+
+    fun openPlayStore(context: Context) {
+        val appPackageName = context.packageName
+        try {
+            context.startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=$appPackageName")
+                )
+            )
+        } catch (e: ActivityNotFoundException) {
+            context.startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=$appPackageName")
+                )
+            )
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello H2 $name!",
-        modifier = modifier
-    )
+fun AppRoot(viewModel: MainViewModel, openPlayStore: (Context) -> Unit) {
+
+    val context = LocalContext.current
+
+    Box {
+        NavGraphApp()
+
+        if (viewModel.forceUpdateRequired) {
+            ForceUpdateDialog(
+                onUpdateClick = {
+                    openPlayStore(context)
+                }
+            )
+        }
+    }
 }
+
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun MainPreview() {
     ParikshaProLibraryTheme {
 
         NavGraphApp()

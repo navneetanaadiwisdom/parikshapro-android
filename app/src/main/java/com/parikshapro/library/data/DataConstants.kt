@@ -12,6 +12,8 @@ import com.parikshapro.library.data.DataConstants.Payment.TYPE_REGISTRATION_FEE
  */
 object DataConstants {
 
+
+
     object URLS {
         const val PHOTO = BuildConfig.PHOTO_BASE_URL
     }
@@ -41,6 +43,11 @@ object DataConstants {
         const val TYPE_PHOTO = "photo"
         const val TYPE_GOVT_ID = "govtId"
         const val TYPE_SIGNATURE = "signature"
+    }
+
+    object AppLevel {
+        const val APP_NAME = "ParikshaPro"
+
     }
 
     object Student {
@@ -218,7 +225,7 @@ object DataConstants {
             "Andaman and Nicobar Islands",
             "Chandigarh",
             "Dadra and Nagar Haveli and Daman and Diu",
-            "Delhi",
+            "New Delhi",
             "Jammu and Kashmir",
             "Ladakh",
             "Lakshadweep",
