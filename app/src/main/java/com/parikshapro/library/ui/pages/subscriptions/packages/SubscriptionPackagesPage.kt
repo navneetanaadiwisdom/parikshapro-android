@@ -75,6 +75,7 @@ import kotlin.math.roundToInt
 import androidx.core.net.toUri
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.pages.subscriptions.packages.parts.SubscriptionCompletionModal
+import com.parikshapro.library.ui.pages.subscriptions.packages.parts.SubscriptionCompletionModalV2
 
 import com.phonepe.intent.sdk.api.PhonePeKt
 import com.phonepe.intent.sdk.api.models.PhonePeEnvironment
@@ -119,8 +120,10 @@ fun SubscriptionPackagesPage(
 
     var showCompletionModal by remember { mutableStateOf(false) }
     if (showCompletionModal) {
-        SubscriptionCompletionModal(
-            clientPayment = viewModel.uiState.clientPayment,
+        SubscriptionCompletionModalV2(
+
+
+            subscriptionPayPayment = viewModel.uiState.subscriptionPayPayment,
             onGoHome = {
                 showCompletionModal = false
                 viewModel.navigateToHome()
@@ -128,7 +131,7 @@ fun SubscriptionPackagesPage(
             onDismiss = {
                 showCompletionModal = false
 
-                if (viewModel.uiState.clientPayment?.libraryPaymentStatus == DataConstants.ClientPayment.LIBRARY_PAYMENT_STATUS_COMPLETED) {
+                if (viewModel.uiState.subscriptionPayPayment?.state == DataConstants.SubscriptionPay.STATE_COMPLETED) {
                     viewModel.navigateToHome()
                 }
             }
@@ -161,7 +164,7 @@ fun SubscriptionPackagesPage(
             contract = ActivityResultContracts.StartActivityForResult()
         ) { result ->
             val success = result.resultCode == Activity.RESULT_OK
-            viewModel.onPaymentResult(success)
+            viewModel.onPaymentResultV2(success)
         }
 
 
@@ -203,7 +206,7 @@ fun SubscriptionPackagesPage(
                 activityResultLauncher = phonePeLauncher
             )
         } catch (ex: Exception) {
-            viewModel.onPaymentResult(false)
+            viewModel.onPaymentResultV2(false)
             // Transaction could not be started.
             // Either re-init the SDK and call startCheckoutPage again or use other ways to complete your transaction.
         }

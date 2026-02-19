@@ -26,7 +26,7 @@ import javax.inject.Singleton
  * Created by Niraj on 05-09-2025
  */
 @Singleton
-class SubscriptionsRepository  @Inject constructor(
+class SubscriptionsRepository @Inject constructor(
     private val subscriptionsApi: SubscriptionsApi,
     private val mPreferenceStorage: PreferenceStorage,
     private val subscriptionPayApi: SubscriptionPayApi,
@@ -34,8 +34,6 @@ class SubscriptionsRepository  @Inject constructor(
 
 //    private val mPreferenceStorage: PreferenceStorage,
 ) {
-
-
 
 
     suspend fun packages(): DomainResult<List<SubscriptionPackageRM>> {
@@ -61,12 +59,11 @@ class SubscriptionsRepository  @Inject constructor(
     }
 
 
-
     suspend fun clientSubscription(): DomainResult<ClientSubscriptionRM> {
         Timber.d("byId")
 
         val tenantId = mPreferenceStorage.tenantId.first()
-        if(tenantId==null) {
+        if (tenantId == null) {
             return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
         }
 
@@ -97,9 +94,11 @@ class SubscriptionsRepository  @Inject constructor(
                 val clientSubscription = apiResult.data;
                 return DomainResult.Success(clientSubscription)
             }
+
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
             }
+
             is ApiResult.Message -> {
                 return DomainResult.Failure(Throwable("${apiResult.message}"))
             }
@@ -107,15 +106,32 @@ class SubscriptionsRepository  @Inject constructor(
         return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
 
-    suspend fun createOrder(amount: Int): DomainResult<SubscriptionPayCreateOrderDto> {
-        when (val apiResult = subscriptionPayApi.createOrder(SubscriptionPayCreateOrderReqDto(amount))) {
+    suspend fun createOrder(
+        amount: Int,
+        subscriptionId: Int,
+        userDetailId: Int,
+        tenantId: String
+    ): DomainResult<SubscriptionPayCreateOrderDto> {
+
+//        var userde= mPreferenceStorage.userDetailId
+
+
+        when (val apiResult = subscriptionPayApi.createOrder(
+            SubscriptionPayCreateOrderReqDto(
+                amount, userId = userDetailId,
+                tenantId = tenantId,
+                subscriptionId = subscriptionId
+            )
+        )) {
             is ApiResult.Success -> {
                 val clientSubscription = apiResult.data;
                 return DomainResult.Success(clientSubscription)
             }
+
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
             }
+
             is ApiResult.Message -> {
                 return DomainResult.Failure(Throwable("${apiResult.message}"))
             }
@@ -129,17 +145,17 @@ class SubscriptionsRepository  @Inject constructor(
                 val clientSubscription = apiResult.data;
                 return DomainResult.Success(clientSubscription)
             }
+
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
             }
+
             is ApiResult.Message -> {
                 return DomainResult.Failure(Throwable("${apiResult.message}"))
             }
         }
         return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
-
-
 
 
 }

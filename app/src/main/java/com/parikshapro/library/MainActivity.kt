@@ -122,8 +122,8 @@ class MainActivity : ComponentActivity() {
                     }
             }
         }
-        viewModel.checkForceUpdate(BuildConfig.VERSION_CODE)
-
+        // TODO uncomment viewModel.checkForceUpdate(BuildConfig.VERSION_CODE)
+//        viewModel.checkForceUpdate(BuildConfig.VERSION_CODE)
 
         setContent {
 

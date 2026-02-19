@@ -1,5 +1,7 @@
 package com.parikshapro.library.data.dummy
 
+import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentPartRM
+import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
@@ -93,6 +95,95 @@ object DummyDataSubscriptions {
         orderId = "OMO2512100704474211344686V",
         transactionId = "OM2512100704483492051449V"
     )
+
+
+    val subscriptionPaymentCompleted = SubscriptionPayPaymentRM(
+        orderId = "OMO2512100208347360725075V",
+        state = "COMPLETED",
+        currency = "INR",
+        amount = 100,
+        payableCurrency = "INR",
+        payableAmount = 100,
+        feeCurrency = "INR",
+        feeAmount = 0,
+        expireAt = 1765400000000,
+        paymentDetails = listOf(
+            SubscriptionPayPaymentPartRM(
+                transactionId = "OM2512100208372647713887V",
+                paymentMode = "UPI_QR",
+                timestamp = 1765399178610,
+                currency = "INR",
+                amount = 100,
+                payableCurrency = "INR",
+                payableAmount = 100,
+                feeCurrency = "INR",
+                feeAmount = 0,
+                state = "COMPLETED",
+                errorCode = null,
+                detailedErrorCode = null
+            )
+        )
+    )
+
+    val subscriptionPaymentPending = SubscriptionPayPaymentRM(
+        orderId = "OMO2512100541148250725552V",
+        state = "PENDING",
+        currency = "INR",
+        amount = 200,
+        payableCurrency = "INR",
+        payableAmount = 200,
+        feeCurrency = "INR",
+        feeAmount = 0,
+        expireAt = 1765403600000,
+        paymentDetails = listOf(
+            SubscriptionPayPaymentPartRM(
+                transactionId = "OM2512100541162002414481V",
+                paymentMode = "UPI_QR",
+                timestamp = 1765400720358,
+                currency = "INR",
+                amount = 200,
+                payableCurrency = "INR",
+                payableAmount = 200,
+                feeCurrency = "INR",
+                feeAmount = 0,
+                state = "PENDING",
+                errorCode = null,
+                detailedErrorCode = null
+            )
+        )
+    )
+
+
+    val subscriptionPaymentFailed = SubscriptionPayPaymentRM(
+        orderId = "OMO2512100704474211344686V",
+        state = "FAILED",
+        currency = "INR",
+        amount = 200,
+        payableCurrency = "INR",
+        payableAmount = 200,
+        feeCurrency = "INR",
+        feeAmount = 0,
+        expireAt = 1765407200000,
+        paymentDetails = listOf(
+            SubscriptionPayPaymentPartRM(
+                transactionId = "OM2512100704483492051449V",
+                paymentMode = "UPI_QR",
+                timestamp = 1765404901629,
+                currency = "INR",
+                amount = 200,
+                payableCurrency = "INR",
+                payableAmount = 200,
+                feeCurrency = "INR",
+                feeAmount = 0,
+                state = "FAILED",
+                errorCode = "PAYMENT_FAILED",
+                detailedErrorCode = "UPI_COLLECT_DECLINED"
+            )
+        )
+    )
+
+
+
 
 
 }

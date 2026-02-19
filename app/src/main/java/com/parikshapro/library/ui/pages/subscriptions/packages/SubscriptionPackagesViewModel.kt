@@ -40,6 +40,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -175,9 +176,53 @@ class SubscriptionPackagesViewModel @Inject constructor(
         uiState = uiState.copy(eventSubscriptionPayOrder = consumed())
     }
 
+    fun onPaymentResultV2(success: Boolean) {
+
+        Timber.d("#phonepe onPaymentResult: ${success}")
+
+        viewModelScope.launch {
+            val merchantOrderId = uiState.subscriptionPayOrder?.merchantOrderId ?: return@launch;
+            val subscriptionPayPayment = loadOrderStatus(merchantOrderId)
+
+//                ?: return@launch
+//            val subscriptionId = uiState.selectedPackage?.subscriptionId ?: return@launch
+
+//            val tenantId = sharedRepository.getTenantId() ?: return@launch
+//
+//            val paymentMethod = subscriptionPayPayment.getPaymentMethod() ?: return@launch
+//            val dto = ClientPaymentReqDto(
+//                amount = subscriptionPayPayment.amount / 100,
+//                libraryPaymentStatus = subscriptionPayPayment.state,
+//                transactionId = subscriptionPayPayment.getTransactionId(),
+//                orderId = merchantOrderId,
+//                clientSubscriptionId = subscriptionId,
+//                tenantId = tenantId,
+//                libraryPaymentMethod = paymentMethod
+//            )
+//
+//            val clientPayment = updateClientPayment(dto)
+            uiState = uiState.copy(subscriptionPayPayment = subscriptionPayPayment)
+            if(subscriptionPayPayment==null){
+                triggerEventSnackbar("Payment failed!!")
+
+                return@launch
+            }
+//            if (success) {
+                triggerEventCompleted()
+//            }
+//            uiState = uiState.copy(eventCompleted = consumed())
+
+        }
+    }
+
     fun onPaymentResult(success: Boolean) {
 
         Timber.d("#phonepe onPaymentResult: ${success}")
+
+        if(!success){
+            triggerEventSnackbar("Payment failed!!")
+        }
+
 
         viewModelScope.launch {
             val merchantOrderId = uiState.subscriptionPayOrder?.merchantOrderId ?: return@launch;
@@ -188,7 +233,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
             val paymentMethod = subscriptionPayPayment.getPaymentMethod() ?: return@launch
             val dto = ClientPaymentReqDto(
-                amount = subscriptionPayPayment.amount/100,
+                amount = subscriptionPayPayment.amount / 100,
                 libraryPaymentStatus = subscriptionPayPayment.state,
                 transactionId = subscriptionPayPayment.getTransactionId(),
                 orderId = merchantOrderId,
@@ -328,13 +373,27 @@ class SubscriptionPackagesViewModel @Inject constructor(
         if (uiState.selectedPackage == null) {
             return null;
         }
+
+        val tenantId = sharedRepository.getTenantId() ?: return null
+
+        val userDetailId = sharedRepository.getUserDetailId() ?: return null
+
         val seatPrice: Double = uiState.selectedPackage?.price ?: 0.0;
         val seatsCount: Int = uiState.offices.fold(0) { c, office -> c + (office.totalSeat ?: 0) }
 
         val totalAmount = seatPrice * seatsCount;
 
+        val subscriptionId = uiState.selectedPackage?.subscriptionId ?: return null
+
         val result =
-            subscriptionsRepository.createOrder(totalAmount.toInt())
+            subscriptionsRepository.createOrder(
+                totalAmount.toInt(),
+                subscriptionId = subscriptionId,
+                tenantId = tenantId,
+                userDetailId = userDetailId
+            )
+
+
         if (result is DomainResult.Success) {
             uiState = uiState.copy(subscriptionPayOrder = result.value.orderResponse)
             return result.value.orderResponse
@@ -394,7 +453,8 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
 
     companion object {
-        private const val ALPHA_NUMERIC_STRING = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+        private const val ALPHA_NUMERIC_STRING =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
     }
 
 
