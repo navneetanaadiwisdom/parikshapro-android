@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 /**
  * Created by Niraj on 14/07/2025
  */
+@Deprecated("not used")
 @Composable
 fun PaymentsListPage(viewModel: PaymentsListViewModel = hiltViewModel()) {
     PaymentsListScreen(

@@ -45,6 +45,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
@@ -69,6 +70,7 @@ import com.parikshapro.library.ui.widgets.search.SearchInputWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import timber.log.Timber
+import kotlin.invoke
 
 
 /**
@@ -111,6 +113,9 @@ fun PaymentsPage(
                 viewModel.onFiltersChanged(it)// -> Unit =
 
             },
+            onClickItem = {
+                viewModel.navigateToReceipt(it)
+            }
         )
 
         if (viewModel.uiState.isInProgress) {
@@ -144,6 +149,7 @@ fun PaymentsScreen(
     onAdd: () -> Unit = {},
 
     onFiltersChanged: (PaymentFilters) -> Unit = {},
+    onClickItem: (PaymentRM) -> Unit = {}
 
     ) {
     val pagingItems = pagingStateFlow.collectAsLazyPagingItems()
@@ -174,7 +180,9 @@ fun PaymentsScreen(
         ) {
             items(pagingItems.itemCount) { index ->
                 pagingItems[index]?.let { entity ->
-                    PaymentItemCard(payment = entity)
+                    PaymentItemCard(payment = entity,  onClick = {
+                        onClickItem.invoke(entity)
+                    })
                 }
             }
             pagingItems.apply {

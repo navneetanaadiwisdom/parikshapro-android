@@ -8,8 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.payments.PaymentRM
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.sections.payments.filters.PaymentFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -21,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Named
 
 
 /**
@@ -44,6 +49,7 @@ data class PaymentsUiState(
 
 @HiltViewModel
 class PaymentsViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     val paymentsRepository: PaymentsRepository,
 
     @ApplicationContext var context: Context,
@@ -80,6 +86,16 @@ class PaymentsViewModel @Inject constructor(
             // loadOffice()
             loadPager()
         }
+    }
+
+    fun navigateToReceipt(payment: PaymentRM) {
+        /*
+        TODO implement in future
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.PaymentReceipt.route}${payment.studentId}/${payment.paymentId}",
+            popUpToRoute = null,
+            inclusive = false
+        )*/
     }
 
     fun onSearchQueryChanged(searchQuery: String) {

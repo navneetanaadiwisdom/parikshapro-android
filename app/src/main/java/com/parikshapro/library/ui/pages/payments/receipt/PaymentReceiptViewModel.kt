@@ -11,6 +11,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.payments.PaymentsHelper
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
@@ -114,7 +115,6 @@ class PaymentReceiptViewModel @Inject constructor(
         appNavigator.tryNavigateBack<Any>(
             resultKey = PaymentEditResultArg.RESULT_KEY
         )
-
     }
 
     fun getShareableMessage(): String? {
@@ -123,6 +123,9 @@ class PaymentReceiptViewModel @Inject constructor(
         var student: StudentRM = uiState.student ?: return null
         var office: OfficeRM = uiState.office ?: return null
 
+        return PaymentsHelper.getShareableMessage(payment, tenant, student, office)
+
+        /*
         var breakdown = "*${tenant.organizationName ?: tenant.tenantId}* (_Payment Receipt_)\n\n";
 
         breakdown += "Name: ${student.getFullName()}\n"
@@ -157,14 +160,16 @@ class PaymentReceiptViewModel @Inject constructor(
         breakdown += "Payment Mode: ${payment.paymentMode}\n"
         breakdown += "Payment Id: ${payment.transactionId}\n"
         breakdown += "Payment Date: ${payment.paymentDateDisplayFull}\n"
+        breakdown += "Paid Amount: ${payment.amountFormatted}\n"
         breakdown += "\n`This is computer generated invoice hence signature is not required.`"
-        /*
+        *//*
         var message = """
              breakdown
         """
-        */
+        *//*
 
         return breakdown
+        */
 
     }
 

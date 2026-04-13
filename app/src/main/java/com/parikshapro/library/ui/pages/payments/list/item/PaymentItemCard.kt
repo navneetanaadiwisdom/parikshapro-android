@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.pages.payments.list.item
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +37,8 @@ import com.parikshapro.library.utils.orDash
  * Created by Niraj on 14/07/2025
  */
 @Composable
-fun PaymentItemCard(payment: PaymentRM) {
+fun PaymentItemCard(payment: PaymentRM,
+                    onClick: () -> Unit = {}) {
 
     Box(
     modifier = Modifier
@@ -51,6 +53,9 @@ fun PaymentItemCard(payment: PaymentRM) {
             shape = RoundedCornerShape(TdResDimens.dp20),
             width = 1.dp
         )
+//        .clickable {
+//            onClick()
+//        }
         .padding(horizontal = TdResDimens.dp20, vertical = TdResDimens.dp20),
 //        shape = RoundedCornerShape(16.dp),
 //        colors = MaterialTheme.colorScheme.background,
