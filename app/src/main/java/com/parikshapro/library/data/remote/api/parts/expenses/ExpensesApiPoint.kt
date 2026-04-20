@@ -9,10 +9,12 @@ import com.parikshapro.library.types.expenses.ExpenseRM
 import com.parikshapro.library.types.expenses.ExpenseTypeRM
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * Created by Niraj on 20/04/2026
@@ -42,10 +44,34 @@ interface ExpensesApiPoint {
     ): Response<ExpenseTypeRM>
 
     @Authorized
+    @POST("library/expenses")
+    suspend fun createExpense(
+        @Body body: ExpenseEditDto
+    ): Response<ExpenseRM>
+
+    @Authorized
     @PUT("library/expenses")
     suspend fun updateExpense(
         @Body body: ExpenseEditDto
     ): Response<ExpenseRM>
+
+    @Authorized
+    @GET("library/expenses/check")
+    suspend fun checkExpense(
+        @Query("expenseFor") expenseFor: String
+    ): Response<Boolean>
+
+    @Authorized
+    @DELETE("library/expense/type/{id}")
+    suspend fun deleteExpenseType(
+        @Path("id") id: Long
+    ): Response<Boolean>
+
+    @Authorized
+    @DELETE("library/expenses/{id}")
+    suspend fun deleteExpense(
+        @Path("id") id: Long
+    ): Response<Boolean>
 
 
 }

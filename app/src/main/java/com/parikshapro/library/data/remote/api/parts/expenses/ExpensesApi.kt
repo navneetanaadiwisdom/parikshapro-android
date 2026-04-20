@@ -62,4 +62,28 @@ class ExpensesApi @Inject constructor(
             apiPoint.updateExpense(editDto.copy(id=id))
         }
     }
+
+    suspend fun createExpense(editDto: ExpenseEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.createExpense(editDto)
+        }
+    }
+
+    suspend fun checkExpense(expenseFor: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.checkExpense(expenseFor)
+        }
+    }
+
+    suspend fun deleteExpenseType(id: Long) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.deleteExpenseType(id)
+        }
+    }
+
+    suspend fun deleteExpense(id: Long) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.deleteExpense(id)
+        }
+    }
 }

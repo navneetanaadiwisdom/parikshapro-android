@@ -11,6 +11,7 @@ import com.parikshapro.library.data.remote.api.parts.allocations.AllocationApiPo
 import com.parikshapro.library.data.remote.api.parts.applevel.AppLevelApiPoint
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApiPoint
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApiPoint
+import com.parikshapro.library.data.remote.api.parts.expenses.ExpensesApiPoint
 import com.parikshapro.library.data.remote.api.parts.image_upload.ImageUploadApiPoint
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAllocationsApiPoint
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApiPoint
@@ -305,6 +306,12 @@ object RetrofitModule {
     @Provides
     fun provideApiPointAppLevel(@Named(RETROFIT_API) retrofit: Retrofit): AppLevelApiPoint = retrofit.create(
         AppLevelApiPoint::class.java)
+
+
+    @Singleton
+    @Provides
+    fun provideApiPointExpenses(@Named(RETROFIT_API) retrofit: Retrofit): ExpensesApiPoint = retrofit.create(
+        ExpensesApiPoint::class.java)
 
 
 }
