@@ -34,6 +34,7 @@ object UiConstants {
         const val OFFICES = "offices"
         const val LOCKERS = "lockers"
         const val CONFIGURE = "configure"
+        const val EXPENSES = "expenses"
 
 
         val ROUTE_NAMES: Map<String, String> = mapOf(
@@ -45,7 +46,8 @@ object UiConstants {
             SHIFTS to "Shifts",
             OFFICES to "Offices",
             LOCKERS to "Lockers",
-            CONFIGURE to "Settings"
+            CONFIGURE to "Settings",
+            EXPENSES to "Expenses"
         )
 
 
@@ -57,7 +59,8 @@ object UiConstants {
             SHIFTS to R.drawable.ic_if_timer,
             OFFICES to R.drawable.ic_if_book_saved,
             LOCKERS to R.drawable.ic_if_lock,
-            CONFIGURE to R.drawable.ic_if_setting_2
+            CONFIGURE to R.drawable.ic_if_setting_2,
+            EXPENSES to R.drawable.ic_if_expense // Using payments icon as placeholder
 
             )
 
@@ -157,6 +160,11 @@ object UiConstants {
                 label = DashboardRoutes.ROUTE_NAMES.getOrDefault(CONFIGURE, ""),
                 inApp = false,
                 route = CONFIGURE
+            ),
+            DashboardNavigationItem(
+                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(DashboardRoutes.EXPENSES, ""),
+                inApp = false,
+                route = DashboardRoutes.EXPENSES
             ),
         )
 

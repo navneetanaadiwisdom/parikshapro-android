@@ -12,7 +12,12 @@ import com.parikshapro.library.types.expenses.ExpenseRM
  */
 class ExpensePagingSource(
     private val expensesApi: ExpensesApi,
-    private val officeId: Int
+    private val officeId: Int,
+    private val startDate: String? = null,
+    private val endDate: String? = null,
+    private val month: Int? = null,
+    private val year: Int? = null,
+    private val onTotalAmountExtracted: ((Int?) -> Unit)? = null
 ) : PagingSource<Int, ExpenseRM>() {
 
     companion object {
@@ -24,6 +29,10 @@ class ExpensePagingSource(
             val page = params.key ?: 0
             val apiResult = expensesApi.search(
                 officeId = officeId,
+                startDate = startDate,
+                endDate = endDate,
+                month = month,
+                year = year,
                 pageIndex = page,
                 size = PAGE_SIZE
             )
@@ -31,6 +40,9 @@ class ExpensePagingSource(
             when (apiResult) {
                 is ApiResult.Success -> {
                     val dataList = apiResult.data.data
+                    if (page == 0) {
+                        onTotalAmountExtracted?.invoke(dataList.firstOrNull()?.totalTransactionAmount)
+                    }
                     LoadResult.Page(
                         data = dataList,
                         prevKey = if (page == 0) null else page - 1,

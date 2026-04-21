@@ -146,7 +146,7 @@ fun DashboardScaffoldDrawer(
                 var currentSection: String? = null
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
 
                     tabList.forEachIndexed { index, item ->
@@ -229,7 +229,7 @@ fun DashboardScaffoldDrawer(
 
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 12.dp)
+                            .padding(bottom = 12.dp)
                             .height(48.dp)
 //                    .scale(scale = scaleAnimation.value),
                     )

@@ -1,12 +1,17 @@
 package com.parikshapro.library.domain.parts.expenses
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.expenses.ExpensesApi
 import com.parikshapro.library.data.remote.api.parts.expenses.dto.ExpenseEditDto
 import com.parikshapro.library.data.remote.api.parts.expenses.dto.ExpenseTypeEditDto
+import com.parikshapro.library.data.remote.api.parts.expenses.paging.ExpensePagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.expenses.ExpenseRM
 import com.parikshapro.library.types.expenses.ExpenseTypeRM
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,21 +23,30 @@ class ExpensesRepository @Inject constructor(
     private val expensesApi: ExpensesApi
 ) {
 
-    suspend fun search(
+    fun searchPager(
+        officeId: Int,
         startDate: String? = null,
         endDate: String? = null,
         month: Int? = null,
         year: Int? = null,
-        officeId: Int? = null,
-        pageIndex: Int = 0,
-        size: Int = 10
-    ): DomainResult<List<ExpenseRM>> {
-        val apiResult = expensesApi.search(startDate, endDate, month, year, officeId, pageIndex, size)
-        return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data.data)
-            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
-            is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
-        }
+        onTotalAmountExtracted: ((Int?) -> Unit)? = null
+    ): Flow<PagingData<ExpenseRM>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = ExpensePagingSource.PAGE_SIZE
+            ),
+            pagingSourceFactory = {
+                ExpensePagingSource(
+                    expensesApi = expensesApi,
+                    officeId = officeId,
+                    startDate = startDate,
+                    endDate = endDate,
+                    month = month,
+                    year = year,
+                    onTotalAmountExtracted = onTotalAmountExtracted
+                )
+            }
+        ).flow
     }
 
     suspend fun getExpenseTypes(): DomainResult<List<ExpenseTypeRM>> {

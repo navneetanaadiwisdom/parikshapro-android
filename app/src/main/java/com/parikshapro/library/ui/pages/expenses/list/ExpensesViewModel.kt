@@ -6,12 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.parikshapro.library.data.remote.api.parts.expenses.ExpensesApi
-import com.parikshapro.library.data.remote.api.parts.expenses.paging.ExpensePagingSource
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.expenses.ExpensesRepository
@@ -78,10 +75,12 @@ class ExpensesViewModel @Inject constructor(
         val officeId = uiState.selectedOffice?.id ?: return
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
-            Pager(
-                config = PagingConfig(pageSize = ExpensePagingSource.PAGE_SIZE),
-                pagingSourceFactory = { ExpensePagingSource(expensesApi, officeId) }
-            ).flow.cachedIn(viewModelScope).collect {
+            expensesRepository.searchPager(
+                officeId = officeId,
+                onTotalAmountExtracted = { total ->
+                    uiState = uiState.copy(totalAmount = total?.toDouble() ?: 0.0)
+                }
+            ).cachedIn(viewModelScope).collect {
                 _pagingDataState.value = it
             }
         }

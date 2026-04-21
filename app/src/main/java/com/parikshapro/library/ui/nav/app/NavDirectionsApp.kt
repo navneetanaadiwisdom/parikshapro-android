@@ -1,8 +1,6 @@
 package com.parikshapro.library.ui.nav.app
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -14,9 +12,7 @@ import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.MultiNavigationStates
-import com.parikshapro.library.ui.nav.NavigationHelper
 import com.parikshapro.library.ui.nav.auth.authGraph
-import com.parikshapro.library.ui.nav.base.NavigationIntent
 import com.parikshapro.library.ui.pages.dashboard.DashboardPage
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
@@ -24,17 +20,17 @@ import com.parikshapro.library.ui.pages.account.AccountPage
 import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditPage
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.configure.ConfigurePage
+import com.parikshapro.library.ui.pages.expenses.edit.ExpenseEditPage
+import com.parikshapro.library.ui.pages.expenses.list.ExpensesPage
 import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
 import com.parikshapro.library.ui.pages.lockers.LockersPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
-import com.parikshapro.library.ui.pages.others.RefundsPage
 import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
 import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
 import com.parikshapro.library.ui.pages.payments.pendings.locker.StudentsLockerPendingPaymentsPage
 import com.parikshapro.library.ui.pages.payments.pendings.monthly.StudentsPendingPaymentsPage
-import com.parikshapro.library.ui.pages.payments.receipt.PaymentReceiptPage
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditPage
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsPage
 import com.parikshapro.library.ui.pages.splash.SplashPage
@@ -42,8 +38,7 @@ import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
 import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
 import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
+import com.parikshapro.library.ui.pages.dashboard.NavigationEffects
 import timber.log.Timber
 
 /**
@@ -74,6 +69,8 @@ sealed class NavDirectionsApp(val route: String) {
     object StudentsLockerPendingPayments : NavDirectionsApp("students_locker_pending_payments/")
     object LockerAllocationEdit : NavDirectionsApp("locker_allocation_edit/")
     object Lockers : NavDirectionsApp(UiConstants.DashboardRoutes.LOCKERS)
+    object Expenses : NavDirectionsApp(UiConstants.DashboardRoutes.EXPENSES)
+    object ExpenseEdit : NavDirectionsApp("expense_edit/")
     object SubscriptionPackages : NavDirectionsApp("subscription_packages/")
     object PaymentReceipt : NavDirectionsApp("payment_receipt/")
     object Terms : NavDirectionsApp("terms/")
@@ -340,80 +337,32 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Lockers.route) { LockersPage(it, hiltViewModel(it)) }
 
+        composable(NavDirectionsApp.Expenses.route) { ExpensesPage(it, hiltViewModel(it)) }
+
+        composable(
+            "${NavDirectionsApp.ExpenseEdit.route}{id}?officeId={officeId}",
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("officeId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            var id = it.arguments?.getString("id")
+            id = if (id?.isNotBlank() == true) id else null;
+            ExpenseEditPage(hiltViewModel(it), id)
+        }
+
         composable(NavDirectionsApp.SubscriptionPackages.route) {
             SubscriptionPackagesPage(
                 hiltViewModel(it)
             )
         }
-
-        composable(
-            route = "${NavDirectionsApp.PaymentReceipt.route}{studentId}/{paymentHistoryId}",
-            arguments = listOf(
-
-                navArgument("studentId") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                },
-                navArgument("paymentHistoryId") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                }
-                /*navArgument("payment") {
-                    type = NavType.ParcelableType(PaymentHistoryRM::class.java)
-                }*/
-            )
-        ) {
-
-            var studentId = it.arguments?.getString("studentId")
-            studentId = if (studentId?.isNotBlank() == true) studentId else null;
-
-            var paymentHistoryId = it.arguments?.getString("paymentHistoryId")
-            paymentHistoryId =
-                if (paymentHistoryId?.isNotBlank() == true) paymentHistoryId else null;
-
-//            val payment = it.arguments?.getParcelableSafe<PaymentHistoryRM>("payment")
-//            if (payment != null) {
-            PaymentReceiptPage(it, hiltViewModel(it))
-//            }
-        }
-
-        composable(NavDirectionsApp.Terms.route) {
-            RefundsPage(
-                LocalNavigationState.rootNavigation.getNavController
-            )
-        }
     }
 }
-
-
-@Composable
-fun NavigationEffects(
-    navigationChannel: Channel<NavigationIntent>,
-//    navHostController: NavHostController
-) {
-    val activity = (LocalActivity.current)
-    LaunchedEffect(activity, navigationChannel) {
-        navigationChannel.receiveAsFlow().collect { intent ->
-            if (activity?.isFinishing == true) {
-                return@collect
-            }
-            when (intent) {
-                is NavigationIntent.NavigationIntentBack<*> -> {
-
-                    NavigationHelper.navigateBack(intent)
-                }
-
-                is NavigationIntent.NavigationIntentInApp -> {
-                    NavigationHelper.navigationIntentInApp(intent)
-                }
-
-                is NavigationIntent.NavigationIntentOtherApp -> {
-                    NavigationHelper.navigationIntentOtherApp(intent)
-                }
-            }
-        }
-    }
-}
-
