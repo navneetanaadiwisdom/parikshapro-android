@@ -17,7 +17,8 @@ class ExpensePagingSource(
     private val endDate: String? = null,
     private val month: Int? = null,
     private val year: Int? = null,
-    private val onTotalAmountExtracted: ((Int?) -> Unit)? = null
+    private val onTotalAmountExtracted: ((Int?) -> Unit)? = null,
+    private val onDataLoaded: ((List<ExpenseRM>) -> Unit)? = null
 ) : PagingSource<Int, ExpenseRM>() {
 
     companion object {
@@ -40,6 +41,7 @@ class ExpensePagingSource(
             when (apiResult) {
                 is ApiResult.Success -> {
                     val dataList = apiResult.data.data
+                    onDataLoaded?.invoke(dataList)
                     if (page == 0) {
                         onTotalAmountExtracted?.invoke(dataList.firstOrNull()?.totalTransactionAmount)
                     }

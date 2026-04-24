@@ -17,8 +17,9 @@ import com.parikshapro.library.types.expenses.ExpenseRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.expenses.args.ExpensesResultArg
+import com.parikshapro.library.ui.pages.expenses.args.ExpenseEditResultArg
 import com.parikshapro.library.ui.pages.expenses.edit.forms.ExpenseFormState
+import com.parikshapro.library.utils.UtilDate.parseIsoDate
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -85,12 +86,25 @@ class ExpenseEditViewModel @Inject constructor(
     }
 
     private fun loadInitialData() {
-        viewModelScope.launch {
-            uiState = uiState.copy(isInProgress = true)
-            // If we had a getById for expense, we'd call it here.
-            // For now, if editing, we might need the object passed or fetched.
-            // Assuming search or a dedicated fetch is needed if id is present.
-            uiState = uiState.copy(isInProgress = false)
+        val expenseId = uiState.expenseId
+        if (expenseId != null) {
+            viewModelScope.launch {
+                uiState = uiState.copy(isInProgress = true)
+                val result = expensesRepository.byId(expenseId)
+                if (result is DomainResult.Success) {
+                    val expense = result.value
+                    uiState = uiState.copy(expense = expense)
+                    formState = formState.copy(
+                        officeId = expense.officeId,
+                        expensesFor = expense.expensesFor ?: "",
+                        amount = expense.amount.toString(),
+                        expenseDate = expense.expenseDate?.let { parseIsoDate(it) }
+                    )
+                } else if (result is DomainResult.Failure) {
+                    triggerEventSnackbar(result.throwable?.message ?: "Failed to load expense")
+                }
+                uiState = uiState.copy(isInProgress = false)
+            }
         }
     }
 
@@ -152,11 +166,11 @@ class ExpenseEditViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack(
-            result = ExpensesResultArg(
+            result = ExpenseEditResultArg(
                 resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess 
                             else UiConstants.NavigationResultArgs.resultCanceled
             ),
-            resultKey = ExpensesResultArg.RESULT_KEY
+            resultKey = ExpenseEditResultArg.RESULT_KEY
         )
     }
 

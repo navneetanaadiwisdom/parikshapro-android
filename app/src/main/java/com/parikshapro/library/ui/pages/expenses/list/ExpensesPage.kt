@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import androidx.paging.LoadState
 import androidx.paging.PagingData
@@ -19,6 +20,8 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.data.dummy.DummyDataExpense
 import com.parikshapro.library.types.expenses.ExpenseRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.pages.expenses.args.ExpenseEditResultArg
 import com.parikshapro.library.ui.pages.expenses.list.parts.ExpenseItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -49,6 +52,22 @@ fun ExpensesPage(
 
     BackHandler(enabled = true) {
         viewModel.navigateBack()
+    }
+
+    val result = entry.savedStateHandle.getLiveData<ExpenseEditResultArg>(ExpenseEditResultArg.RESULT_KEY)
+    DisposableEffect(result) {
+        val observer = Observer<ExpenseEditResultArg?> { resultArgs ->
+            if (resultArgs != null) {
+                entry.savedStateHandle.remove<ExpenseEditResultArg>(ExpenseEditResultArg.RESULT_KEY)
+                if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    viewModel.loadPager()
+                }
+            }
+        }
+        result.observeForever(observer)
+        onDispose {
+            result.removeObserver(observer)
+        }
     }
 
     ExpensesScreen(

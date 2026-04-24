@@ -22,6 +22,22 @@ import javax.inject.Singleton
 class ExpensesRepository @Inject constructor(
     private val expensesApi: ExpensesApi
 ) {
+    private val expenseCache = mutableMapOf<Int, ExpenseRM>()
+
+    fun clearAll() {
+        expenseCache.clear()
+    }
+
+    suspend fun byId(id: Int, isLocalFirst: Boolean = true): DomainResult<ExpenseRM> {
+        if (isLocalFirst) {
+            expenseCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
+        // Since there is no specific getById API, we can't fetch it specifically.
+        // We rely on the cache being populated by search/create/update.
+        return DomainResult.Failure(Throwable("Expense not found in cache"))
+    }
 
     fun searchPager(
         officeId: Int,
@@ -43,7 +59,10 @@ class ExpensesRepository @Inject constructor(
                     endDate = endDate,
                     month = month,
                     year = year,
-                    onTotalAmountExtracted = onTotalAmountExtracted
+                    onTotalAmountExtracted = onTotalAmountExtracted,
+                    onDataLoaded = { list ->
+                        list.forEach { expenseCache[it.id] = it }
+                    }
                 )
             }
         ).flow
@@ -79,7 +98,11 @@ class ExpensesRepository @Inject constructor(
     suspend fun createExpense(editDto: ExpenseEditDto): DomainResult<ExpenseRM> {
         val apiResult = expensesApi.createExpense(editDto)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> {
+                val expense = apiResult.data
+                expenseCache[expense.id] = expense
+                DomainResult.Success(expense)
+            }
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
             is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
         }
@@ -88,7 +111,11 @@ class ExpensesRepository @Inject constructor(
     suspend fun updateExpense(id: Int, editDto: ExpenseEditDto): DomainResult<ExpenseRM> {
         val apiResult = expensesApi.updateExpense(id, editDto)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> {
+                val expense = apiResult.data
+                expenseCache[expense.id] = expense
+                DomainResult.Success(expense)
+            }
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
             is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
         }
@@ -115,7 +142,12 @@ class ExpensesRepository @Inject constructor(
     suspend fun deleteExpense(id: Long): DomainResult<Boolean> {
         val apiResult = expensesApi.deleteExpense(id)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> {
+                if (apiResult.data) {
+                    expenseCache.remove(id.toInt())
+                }
+                DomainResult.Success(apiResult.data)
+            }
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
             is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
         }

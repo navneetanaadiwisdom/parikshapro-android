@@ -62,6 +62,12 @@ interface ExpensesApiPoint {
     ): Response<Boolean>
 
     @Authorized
+    @GET("library/expenses/{id}")
+    suspend fun getById(
+        @Path("id") id: Int
+    ): Response<ExpenseRM>
+
+    @Authorized
     @DELETE("library/expense/type/{id}")
     suspend fun deleteExpenseType(
         @Path("id") id: Long

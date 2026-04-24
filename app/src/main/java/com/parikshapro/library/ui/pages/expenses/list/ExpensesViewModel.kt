@@ -18,7 +18,7 @@ import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.expenses.args.ExpensesResultArg
+import com.parikshapro.library.ui.pages.expenses.args.ExpenseEditResultArg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -89,24 +89,24 @@ class ExpensesViewModel @Inject constructor(
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>(
             result = getResultArgs(),
-            resultKey = ExpensesResultArg.RESULT_KEY
+            resultKey = ExpenseEditResultArg.RESULT_KEY
         )
     }
 
-    private fun getResultArgs(): ExpensesResultArg? {
+    private fun getResultArgs(): ExpenseEditResultArg? {
         return if (uiState.isUpdated) {
-            ExpensesResultArg(resultArg = UiConstants.NavigationResultArgs.resultSuccess)
+            ExpenseEditResultArg(resultArg = UiConstants.NavigationResultArgs.resultSuccess)
         } else {
             null
         }
     }
 
     fun navigateToEdit(expense: ExpenseRM?) {
-        /*appNavigator.tryNavigateToInApp(
+        appNavigator.tryNavigateToInApp(
             "${NavDirectionsApp.ExpenseEdit.route}${expense?.id ?: ""}",
             popUpToRoute = null,
             inclusive = false
-        )*/
+        )
     }
 
     fun delete(expense: ExpenseRM) {

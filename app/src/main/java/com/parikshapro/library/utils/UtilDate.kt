@@ -30,11 +30,7 @@ object UtilDate {
 
     fun String?.fromIsoToDateOrNull(): Date? {
         if (this == null) return null
-        return try {
-            SimpleDateFormat(serverFormat, Locale.getDefault()).parse(this)
-        } catch (e: Exception) {
-            null
-        }
+        return parseIsoDate(this)
     }
 
     fun Date?.toIsoStringOrNull(): String? {
@@ -63,20 +59,20 @@ object UtilDate {
     }
 
     fun parseIsoDate(isoDateString: String): Date? {
-        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.getDefault())
-
-//        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.getDefault())
-        return try {
-            val date = sdf.parse(isoDateString)
-            sdf.setTimeZone(TimeZone.getTimeZone("IST"))
-
-//            format.parse(isoDateString)
-//            println("parseIsoDate : isoDate: ${isoDateString} date: ${sdf.format(date)} ")
-            return date
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSZ"
+        )
+        for (format in formats) {
+            try {
+                val sdf = SimpleDateFormat(format, Locale.getDefault())
+                sdf.timeZone = TimeZone.getTimeZone("IST")
+                return sdf.parse(isoDateString)
+            } catch (e: Exception) {
+                // Continue to next format
+            }
         }
+        return null
     }
 
     fun formatUtc(date: Date): String {
