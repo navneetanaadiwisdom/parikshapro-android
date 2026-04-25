@@ -12,6 +12,7 @@ data class ExpenseGetAllQueryDto(
     val month: Int? = null,
     val year: Int? = null,
     val officeId: Int? = null,
+    val text: String? = null,
     val pageIndex: Int = 0,
     val size: Int = 10
 )

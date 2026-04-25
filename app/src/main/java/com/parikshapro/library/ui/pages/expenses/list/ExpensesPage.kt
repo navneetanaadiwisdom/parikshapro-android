@@ -29,7 +29,9 @@ import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
-import com.parikshapro.library.ui.widgets.search.SearchInputWidget
+import com.parikshapro.library.ui.pages.expenses.list.filters.ExpenseFilterWidget
+import com.parikshapro.library.ui.pages.expenses.list.filters.ExpenseFilters
+import com.parikshapro.library.ui.pages.expenses.list.filters.ExpenseFilterWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -77,7 +79,7 @@ fun ExpensesPage(
         onAdd = { viewModel.navigateToEdit(null) },
         onEdit = { viewModel.navigateToEdit(it) },
         onDelete = { viewModel.delete(it) },
-        onSearch = { viewModel.updateSearchQuery(it) }
+        onFiltersChanged = { viewModel.updateFilters(it) }
     )
 }
 
@@ -90,7 +92,7 @@ fun ExpensesScreen(
     onAdd: () -> Unit = {},
     onEdit: (ExpenseRM) -> Unit = {},
     onDelete: (ExpenseRM) -> Unit = {},
-    onSearch: (String) -> Unit = {}
+    onFiltersChanged: (ExpenseFilters) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -136,11 +138,10 @@ fun ExpensesScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
             ) {
-                SearchInputWidget(
+                ExpenseFilterWidget(
                     modifier = Modifier.weight(1f),
-                    query = uiState.searchQuery,
-                    onQueryChange = onSearch,
-                    hint = "type transaction .."
+                    filters = uiState.filters,
+                    onFiltersChanged = onFiltersChanged
                 )
                 
                 AddButtonWidget(onClick = onAdd)
@@ -191,7 +192,7 @@ fun ExpensesScreenPreview() {
         ExpensesScreen(
             uiState = ExpensesUiState(
                 totalAmount = 422.0,
-                searchQuery = ""
+//                searchQuery = ""
             ),
             pagingItems = pagingItems
         )

@@ -23,6 +23,7 @@ class ExpensesApi @Inject constructor(
         month: Int? = null,
         year: Int? = null,
         officeId: Int? = null,
+        text: String? = null,
         pageIndex: Int = 0,
         size: Int = DataConstants.Pagination.PAGE_SIZE
     ) = withContext(Dispatchers.IO) {
@@ -34,6 +35,7 @@ class ExpensesApi @Inject constructor(
                     month = month,
                     year = year,
                     officeId = officeId,
+                    text = text,
                     pageIndex = pageIndex,
                     size = size
                 )

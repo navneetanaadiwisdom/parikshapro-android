@@ -40,11 +40,12 @@ class ExpensesRepository @Inject constructor(
     }
 
     fun searchPager(
-        officeId: Int,
+        officeId: Int?,
         startDate: String? = null,
         endDate: String? = null,
         month: Int? = null,
         year: Int? = null,
+        text: String? = null,
         onTotalAmountExtracted: ((Int?) -> Unit)? = null
     ): Flow<PagingData<ExpenseRM>> {
         return Pager(
@@ -59,6 +60,7 @@ class ExpensesRepository @Inject constructor(
                     endDate = endDate,
                     month = month,
                     year = year,
+                    text = text,
                     onTotalAmountExtracted = onTotalAmountExtracted,
                     onDataLoaded = { list ->
                         list.forEach { expenseCache[it.id] = it }

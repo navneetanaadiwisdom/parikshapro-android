@@ -19,6 +19,7 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.expenses.args.ExpenseEditResultArg
+import com.parikshapro.library.ui.pages.expenses.list.filters.ExpenseFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -38,9 +39,8 @@ import javax.inject.Named
 data class ExpensesUiState(
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
-    val selectedOffice: OfficeRM? = null,
+    val filters: ExpenseFilters = ExpenseFilters(),
     val totalAmount: Double = 0.0,
-    val searchQuery: String = "",
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 )
 
@@ -63,20 +63,27 @@ class ExpensesViewModel @Inject constructor(
     private var recentJob: Job? = null
 
     init {
-        viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
-                uiState = uiState.copy(selectedOffice = result)
-                loadPager()
-            }
-        }
+//        viewModelScope.launch {
+//            sharedRepository.selectedOfficeFlow.collect { result ->
+//                uiState = uiState.copy(filters = uiState.filters.copy(office = result))
+//
+//            }
+//        }
+
+        loadPager()
     }
 
     fun loadPager() {
-        val officeId = uiState.selectedOffice?.id ?: return
+        val officeId = uiState.filters.office?.id //?: return
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
             expensesRepository.searchPager(
                 officeId = officeId,
+                startDate = uiState.filters.dateRange.getDateFrom(),
+                endDate = uiState.filters.dateRange.getDateTo(),
+                month = uiState.filters.dateRange.getMonth(),
+                year = uiState.filters.dateRange.getYear(),
+                text = uiState.filters.searchQuery,
                 onTotalAmountExtracted = { total ->
                     uiState = uiState.copy(totalAmount = total?.toDouble() ?: 0.0)
                 }
@@ -131,7 +138,17 @@ class ExpensesViewModel @Inject constructor(
         uiState = uiState.copy(eventSnackbar = triggered(message))
     }
 
-    fun updateSearchQuery(query: String) {
-        uiState = uiState.copy(searchQuery = query)
+    fun updateFilters(filters: ExpenseFilters) {
+        val oldFilters = uiState.filters
+
+        Timber.d("Expense updateFilters 1:, ${filters}")
+        Timber.d("Expense updateFilters 2:, ${oldFilters}")
+        uiState = uiState.copy(filters = filters)
+        if (!oldFilters.isSame(filters)) {
+
+
+            Timber.d("Expense updateFilters 3: ")
+            loadPager()
+        }
     }
 }
