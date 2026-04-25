@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.parikshapro.library.ui.pages.expenses.edit.screens.ExpenseEditFormWidget
+import com.parikshapro.library.ui.pages.expenses.edit.forms.ExpenseEditFormWidget
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -64,6 +64,7 @@ fun ExpenseEditPage(
             onExpenseForChange = viewModel::onExpenseForChange,
             onAmountChange = viewModel::onAmountChange,
             onDateChange = viewModel::onDateChange,
+            onOfficeChanged = viewModel::onOfficeChanged,
             onSubmit = viewModel::submit,
             navigateBack = viewModel::navigateBack
         )
@@ -91,6 +92,7 @@ fun ExpenseEditScreen(
     onExpenseForChange: (String) -> Unit,
     onAmountChange: (String) -> Unit,
     onDateChange: (java.util.Date?) -> Unit,
+    onOfficeChanged: (com.parikshapro.library.types.offices.OfficeRM?) -> Unit,
     onSubmit: () -> Unit,
     navigateBack: () -> Unit
 ) {
@@ -120,6 +122,7 @@ fun ExpenseEditScreen(
                     onExpenseForChange = onExpenseForChange,
                     onAmountChange = onAmountChange,
                     onDateChange = onDateChange,
+                    onOfficeChanged = onOfficeChanged,
                     onSubmit = onSubmit
                 )
             }

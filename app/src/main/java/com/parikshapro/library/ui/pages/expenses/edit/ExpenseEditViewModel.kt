@@ -14,6 +14,7 @@ import com.parikshapro.library.domain.parts.expenses.ExpensesRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.expenses.ExpenseRM
+import com.parikshapro.library.types.expenses.ExpenseTypeRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -42,6 +43,7 @@ data class ExpenseEditUiState(
     val expenseId: Int? = null,
     val expense: ExpenseRM? = null,
     val office: OfficeRM? = null,
+//    val expenseTypes: List<ExpenseTypeRM> = emptyList(),
     val isInProgress: Boolean = false,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -73,39 +75,30 @@ class ExpenseEditViewModel @Inject constructor(
         viewModelScope.launch {
             if (officeId != null) {
                 loadOffice(officeId)
-            } else {
-                sharedRepository.selectedOfficeFlow.collect { office ->
-                    uiState = uiState.copy(office = office)
-                    formState = formState.copy(officeId = office?.id)
-                }
             }
+
+//            else {
+//
+//                sharedRepository.selectedOfficeFlow.collect { office ->
+//                    uiState = uiState.copy(office = office)
+//                    formState = formState.copy(officeId = office?.id)
+//                }
+//            }
         }
         
         loadInitialData()
         observeFormChanges()
     }
 
+
     private fun loadInitialData() {
-        val expenseId = uiState.expenseId
-        if (expenseId != null) {
-            viewModelScope.launch {
-                uiState = uiState.copy(isInProgress = true)
-                val result = expensesRepository.byId(expenseId)
-                if (result is DomainResult.Success) {
-                    val expense = result.value
-                    uiState = uiState.copy(expense = expense)
-                    formState = formState.copy(
-                        officeId = expense.officeId,
-                        expensesFor = expense.expensesFor ?: "",
-                        amount = expense.amount.toString(),
-                        expenseDate = expense.expenseDate?.let { parseIsoDate(it) }
-                    )
-                } else if (result is DomainResult.Failure) {
-                    triggerEventSnackbar(result.throwable?.message ?: "Failed to load expense")
-                }
-                uiState = uiState.copy(isInProgress = false)
-            }
-        }
+        uiState.expenseId?.let { loadExpense(it) }
+    }
+
+
+
+    private fun bindForm(expense: ExpenseRM) {
+        formState = formState.bind(expense)
     }
 
     private fun observeFormChanges() {
@@ -131,6 +124,10 @@ class ExpenseEditViewModel @Inject constructor(
 
     fun onDateChange(value: Date?) {
         formState = formState.copy(expenseDate = value)
+    }
+
+    fun onOfficeChanged(office: OfficeRM?) {
+        formState = formState.copy(officeId = office?.id)
     }
 
     private suspend fun loadOffice(officeId: Int) {
@@ -174,6 +171,30 @@ class ExpenseEditViewModel @Inject constructor(
         )
     }
 
+    /* ********************************************************************
+  *                              Domain
+  */
+
+
+
+    private fun loadExpense(expenseId: Int) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val result = expensesRepository.byId(expenseId)
+            if (result is DomainResult.Success) {
+                val expense = result.value
+                uiState = uiState.copy(expense = expense)
+                bindForm(expense)
+            } else if (result is DomainResult.Failure) {
+                triggerEventSnackbar(result.throwable?.message ?: "Failed to load expense")
+            }
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+    /* ********************************************************************
+  *
+  */
     fun onConsumedEventSnackbar() {
         uiState = uiState.copy(eventSnackbar = consumed())
     }
