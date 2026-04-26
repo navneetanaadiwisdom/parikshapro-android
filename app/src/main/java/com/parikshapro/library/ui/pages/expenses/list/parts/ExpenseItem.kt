@@ -39,6 +39,19 @@ fun ExpenseItem(
     var expandedMenu by remember { mutableStateOf(false) }
     val office by rememberOfficeById(expense.officeId)
 
+    val controller = rememberExpenseItemController(
+        expense = expense,
+        onDelete = onDelete
+    )
+
+    // --- Alert Dialogs ---
+    ExpenseItemAlerts(
+        expense = expense,
+        forDelete = controller.forDeleteDialog.value,
+        onClickDelete = { controller.confirmDelete() },
+        onClickCancel = { controller.cancel() }
+    )
+
     val dateStr = try {
         val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.getDefault())
         val outputFormat = SimpleDateFormat("d MMM", Locale.getDefault())
@@ -105,16 +118,16 @@ fun ExpenseItem(
                         Icon(painterResource(id = R.drawable.ic_if_edit_2_outlined), contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                 )
-                DropdownMenuItem(
-                    text = { Text("Delete") },
-                    onClick = {
-                        expandedMenu = false
-                        onDelete()
-                    },
-                    leadingIcon = {
-                        Icon(painterResource(id = R.drawable.ic_if_trash_outlined), contentDescription = null, modifier = Modifier.size(18.dp))
-                    }
-                )
+                    DropdownMenuItem(
+                        text = { Text("Delete") },
+                        onClick = {
+                            expandedMenu = false
+                            controller.tryCheckDelete()
+                        },
+                        leadingIcon = {
+                            Icon(painterResource(id = R.drawable.ic_if_trash_outlined), contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                    )
             }
         }
     }

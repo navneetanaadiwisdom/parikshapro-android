@@ -113,6 +113,24 @@ class ExpenseTypeSelectorViewModel @Inject constructor(
         }
     }
 
+    fun onDeleteExpenseType(type: ExpenseTypeRM) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            when (val result = expensesRepository.deleteExpenseType(type.id.toLong())) {
+                is DomainResult.Success -> {
+                    if (uiState.selectedType?.id == type.id) {
+                        uiState = uiState.copy(selectedType = null)
+                    }
+                    loadExpenseTypes()
+                }
+                is DomainResult.Failure -> {
+                    uiState = uiState.copy(eventSnackbar = triggered(result.throwable?.message ?: "Failed to delete expense type"))
+                }
+            }
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
     fun onConsumedEventCompleted() {
         uiState = uiState.copy(eventCompleted = consumed())
     }

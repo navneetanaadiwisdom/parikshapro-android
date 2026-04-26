@@ -46,6 +46,7 @@ import com.parikshapro.library.types.expenses.ExpenseTypeRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.expenses.types.selector.parts.ExpenseTypeItem
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
 
@@ -86,6 +87,7 @@ fun ExpenseTypeSelectorModal(
             onClickDone = dismissTouchOutside,
             onAddClick = viewModel::onAddClick,
             onEditClick = viewModel::onEditClick,
+            onDeleteClick = viewModel::onDeleteExpenseType,
             onCancelEdit = viewModel::onCancelEdit,
             onSaveType = viewModel::onSaveType,
             onEditingTypeNameChange = viewModel::onEditingTypeNameChange
@@ -100,6 +102,7 @@ fun ExpenseTypeSelectorScreen(
     onClickDone: () -> Unit,
     onAddClick: () -> Unit,
     onEditClick: (ExpenseTypeRM) -> Unit,
+    onDeleteClick: (ExpenseTypeRM) -> Unit,
     onCancelEdit: () -> Unit,
     onSaveType: () -> Unit,
     onEditingTypeNameChange: (String) -> Unit
@@ -202,54 +205,14 @@ fun ExpenseTypeSelectorScreen(
                 ) {
                     items(uiState.expenseTypes) { type ->
                         val isSelected = type.id == uiState.selectedType?.id
-                        ExpenseTypeSelectorItemWidget(
+                        ExpenseTypeItem(
                             type = type,
                             isSelected = isSelected,
                             onSelected = onSelected,
-                            onEditClick = onEditClick
+                            onEditClick = onEditClick,
+                            onDeleteClick = onDeleteClick
                         )
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ExpenseTypeSelectorItemWidget(
-    type: ExpenseTypeRM,
-    isSelected: Boolean,
-    onSelected: (ExpenseTypeRM?) -> Unit,
-    onEditClick: (ExpenseTypeRM) -> Unit
-) {
-    val bgColor = if (isSelected) TdResColors.ParikshaProGreen.copy(alpha = 0.1f) 
-                  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(bgColor)
-            .clickable { onSelected(if (isSelected) null else type) }
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(type.expenseType ?: "", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onEditClick(type) }) {
-                    Icon(
-                        Icons.Default.Edit, 
-                        contentDescription = "Edit", 
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(4.dp)
-                    )
-                }
-                if (isSelected) {
-                    Icon(Icons.Default.Check, contentDescription = null, tint = TdResColors.ParikshaProGreen)
                 }
             }
         }
