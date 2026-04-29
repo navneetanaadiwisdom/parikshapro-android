@@ -28,7 +28,7 @@ import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormState
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentCreateFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -89,7 +89,7 @@ class PaymentCreateViewModel @Inject constructor(
         private set
 
 
-    var paymentFormState = mutableStateOf(PaymentFormState())
+    var paymentCreateFormState = mutableStateOf(PaymentCreateFormState())
 
     init {
         observeFormChanges()
@@ -115,7 +115,7 @@ class PaymentCreateViewModel @Inject constructor(
         )
         if (isUpdated) {
             viewModelScope.launch {
-                val paymentType = paymentFormState.value.paymentType
+                val paymentType = paymentCreateFormState.value.paymentType
                 loadStatesForPaymentType(paymentType)
             }
 
@@ -130,15 +130,15 @@ class PaymentCreateViewModel @Inject constructor(
         // loadSeatAllocation()
         uiState = uiState.copy(isInProgress = true)
 //            loadSeatAllocation()
-        paymentFormState.value = paymentFormState.value.copy(
+        paymentCreateFormState.value = paymentCreateFormState.value.copy(
             uiState.studentId,
             initialStudentId = uiState.studentId
         )
         loadStudent()
         loadOffice()
         //paymentType
-        onPaymentTypeChanged(paymentType ?: paymentFormState.value.paymentType)
-        if(paymentFormState.value.office==null && uiState.lastPayment?.officeId!=null){
+        onPaymentTypeChanged(paymentType ?: paymentCreateFormState.value.paymentType)
+        if(paymentCreateFormState.value.office==null && uiState.lastPayment?.officeId!=null){
             loadOffice(officeId = uiState.lastPayment!!.officeId)
         }
 
@@ -150,13 +150,13 @@ class PaymentCreateViewModel @Inject constructor(
 
     private fun observeFormChanges() {
         viewModelScope.launch {
-            snapshotFlow { paymentFormState.value }
+            snapshotFlow { paymentCreateFormState.value }
                 .map { state ->
                     formValidate(state, uiState.payment)
                 }
                 .distinctUntilChanged()
                 .collect { newState ->
-                    paymentFormState.value = newState
+                    paymentCreateFormState.value = newState
                     Timber.d("#101 observeFormChanges collect: ${newState}")
                 }
         }
@@ -166,9 +166,9 @@ class PaymentCreateViewModel @Inject constructor(
 
 
     fun formValidate(
-        state: PaymentFormState,
+        state: PaymentCreateFormState,
         payment: PaymentRM?
-    ): PaymentFormState {
+    ): PaymentCreateFormState {
 
         val isValid =
             state.isValid()
@@ -188,18 +188,18 @@ class PaymentCreateViewModel @Inject constructor(
 
     private fun bindForm(payment: PaymentRM) {
 
-        paymentFormState.value = paymentFormState.value.bind(payment)
+        paymentCreateFormState.value = paymentCreateFormState.value.bind(payment)
     }
 
     private fun bindForm(student: StudentRM) {
 
-        paymentFormState.value = paymentFormState.value.bindStudent(student)
+        paymentCreateFormState.value = paymentCreateFormState.value.bindStudent(student)
     }
 
 
     fun bFormSubmit() {
         viewModelScope.launch {
-            var dto = paymentFormState.value.toDto()
+            var dto = paymentCreateFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
 
             var result: PaymentRM? = null
@@ -214,13 +214,13 @@ class PaymentCreateViewModel @Inject constructor(
             result?.let {
 
                 Toast.makeText(context, "Payment Done", Toast.LENGTH_SHORT).show()
-                paymentFormState.value = formValidate(paymentFormState.value, it)
+                paymentCreateFormState.value = formValidate(paymentCreateFormState.value, it)
                 navigateBack()
             }
         }
     }
     fun formSetCurrentOffice(office: OfficeRM?) {
-        paymentFormState.value = paymentFormState.value.bindOffice(office)
+        paymentCreateFormState.value = paymentCreateFormState.value.bindOffice(office)
     }
     fun openOfficeSelector() {
         uiState = uiState.copy(isOfficeSelectorOpen = true)
@@ -232,28 +232,28 @@ class PaymentCreateViewModel @Inject constructor(
 
 
     private fun addPaymentSetting(setting: OfficePaymentSettingRM) {
-        paymentFormState.value = paymentFormState.value.addPaymentSetting(setting)
+        paymentCreateFormState.value = paymentCreateFormState.value.addPaymentSetting(setting)
     }
 
     fun onPaymentTypeChanged(paymentType: String) {
         viewModelScope.launch {
-            paymentFormState.value = paymentFormState.value.copy(paymentType = paymentType)
+            paymentCreateFormState.value = paymentCreateFormState.value.copy(paymentType = paymentType)
 
             // TODO LOAD_OFFICE
-            if (paymentFormState.value.paymentTypeSettings[paymentType] == null
+            if (paymentCreateFormState.value.paymentTypeSettings[paymentType] == null
                 && paymentType != DataConstants.Payment.TYPE_MONTHLY_FEE
             ) {
                 loadPaymentTypeSetting(paymentType)
             } else {
-                paymentFormState.value =
-                    paymentFormState.value.updateAmountForPaymentType(paymentType)
+                paymentCreateFormState.value =
+                    paymentCreateFormState.value.updateAmountForPaymentType(paymentType)
             }
             loadLastPayment()
         }
     }
 
     fun onPaymentModeChanged(paymentMode: String) {
-        paymentFormState.value = paymentFormState.value.copy(paymentMode = paymentMode)
+        paymentCreateFormState.value = paymentCreateFormState.value.copy(paymentMode = paymentMode)
     }
 
     /* **************************************************************************************
@@ -372,7 +372,7 @@ class PaymentCreateViewModel @Inject constructor(
     private suspend fun loadLastPayment() {
         if (uiState.studentId == null) return;
 
-        var paymentType = paymentFormState.value.paymentType.ifBlank { null }
+        var paymentType = paymentCreateFormState.value.paymentType.ifBlank { null }
 
         Timber.d("#22 loadLastPayment ${paymentType}")
         if (paymentType == null) {
@@ -383,7 +383,7 @@ class PaymentCreateViewModel @Inject constructor(
         }
         var result = paymentsRepository.lastByStudentIdPreferredType(
             uiState.studentId!!,
-            paymentFormState.value.paymentType.ifBlank { null })
+            paymentCreateFormState.value.paymentType.ifBlank { null })
 
         if (result is DomainResult.Success) {
             Timber.d("loadSeatAllocation: ${result.value}")
@@ -403,7 +403,7 @@ class PaymentCreateViewModel @Inject constructor(
                 officesRepository.byId(officeId)
 
             if (resultOffice is DomainResult.Success) {
-                paymentFormState.value = paymentFormState.value.bindOffice(resultOffice.value)
+                paymentCreateFormState.value = paymentCreateFormState.value.bindOffice(resultOffice.value)
             } else {
                 if (resultOffice is DomainResult.Failure) {
                     resultOffice.throwable?.printStackTrace()
@@ -425,7 +425,7 @@ class PaymentCreateViewModel @Inject constructor(
                     shifts = resultOfficeSeat.value.shifts ?: emptyList(),
                     seatOffice = resultOfficeSeat.value,
                 )
-                paymentFormState.value = paymentFormState.value.bindOffice(resultOfficeSeat.value)
+                paymentCreateFormState.value = paymentCreateFormState.value.bindOffice(resultOfficeSeat.value)
             } else {
                 if (resultOfficeSeat is DomainResult.Failure) {
                     resultOfficeSeat.throwable?.printStackTrace()
@@ -445,7 +445,7 @@ class PaymentCreateViewModel @Inject constructor(
                     shifts = resultOfficeLocker.value.shifts ?: emptyList(),
                     lockerOffice = resultOfficeLocker.value
                 )
-                paymentFormState.value = paymentFormState.value.bindOffice(resultOfficeLocker.value)
+                paymentCreateFormState.value = paymentCreateFormState.value.bindOffice(resultOfficeLocker.value)
             } else {
                 if (resultOfficeLocker is DomainResult.Failure) {
                     resultOfficeLocker.throwable?.printStackTrace()

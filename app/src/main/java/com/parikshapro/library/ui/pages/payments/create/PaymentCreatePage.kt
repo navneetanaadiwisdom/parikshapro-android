@@ -41,8 +41,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormState
-import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormWidget
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentCreateFormState
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentCreateFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
@@ -83,7 +83,7 @@ fun PaymentCreatePage(
     }
 
     if (viewModel.uiState.isOfficeSelectorOpen) {
-        val office = viewModel.paymentFormState.value.office
+        val office = viewModel.paymentCreateFormState.value.office
         OfficeSelectorModal(
             selectedOffice = office,
             isGlobal = false,
@@ -102,7 +102,7 @@ fun PaymentCreatePage(
         PaymentCreateScreen(
             uiState = viewModel.uiState,
             snackbarHostState,
-            viewModel.paymentFormState,
+            viewModel.paymentCreateFormState,
             navigateBack = {
                 viewModel.navigateBack()
             },
@@ -157,7 +157,7 @@ fun PaymentCreatePage(
 fun PaymentCreateScreen(
     uiState: PaymentCreateUiState,
     snackbarHostState: SnackbarHostState,
-    paymentFormState: MutableState<PaymentFormState>,
+    paymentCreateFormState: MutableState<PaymentCreateFormState>,
 
     navigateBack: () -> Unit = {},
 
@@ -204,7 +204,7 @@ fun PaymentCreateScreen(
             item {
                 StudentLastPaymentCard(
                     modifier = Modifier.padding(20.dp),
-                    paymentType = paymentFormState.value.paymentType,
+                    paymentType = paymentCreateFormState.value.paymentType,
                     initialPayment = uiState.payment,
                     studentId = uiState.studentId,
                     onClickPaymentHistoryAll = {
@@ -225,8 +225,8 @@ fun PaymentCreateScreen(
             }
 
             item {
-                PaymentFormWidget(
-                    formState = paymentFormState,
+                PaymentCreateFormWidget(
+                    formState = paymentCreateFormState,
                     student = uiState.student,
                     onPaymentTypeChanged = onPaymentTypeChanged,
                     onPaymentModeChanged = onPaymentModeChanged,
@@ -257,8 +257,8 @@ fun PaymentCreateScreen(
 fun PaymentCreateScreenPreview() {
 
 
-    var formState = remember {
-        mutableStateOf(PaymentFormState())
+    val formState = remember {
+        mutableStateOf(PaymentCreateFormState())
     }
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {

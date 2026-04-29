@@ -16,7 +16,7 @@ import java.util.UUID
 /**
  * Created by Niraj on 26-07-2025
  */
-data class PaymentFormState(
+data class PaymentCreateFormState(
     val studentId: Int? = null,
     val officeId: Int? = null,
     val shiftId: String? = null,
@@ -101,7 +101,7 @@ data class PaymentFormState(
         } ?: true
     }
 
-    fun bind(payment: PaymentRM): PaymentFormState {
+    fun bind(payment: PaymentRM): PaymentCreateFormState {
         return copy(
             studentId = payment.studentId,
             officeId = payment.officeId,
@@ -120,7 +120,7 @@ data class PaymentFormState(
         )
     }
 
-    fun bindStudent(student: StudentRM): PaymentFormState {
+    fun bindStudent(student: StudentRM): PaymentCreateFormState {
         return copy(
             studentId = student.id,
             initialPaymentId = student.id,
@@ -141,7 +141,7 @@ data class PaymentFormState(
         )
     }
 
-    fun bindOffice(office: OfficeRM?): PaymentFormState {
+    fun bindOffice(office: OfficeRM?): PaymentCreateFormState {
 
         val result = copy(
             office = office,
@@ -172,7 +172,7 @@ data class PaymentFormState(
         )
     }
 
-    fun addPaymentSetting(setting: OfficePaymentSettingRM): PaymentFormState {
+    fun addPaymentSetting(setting: OfficePaymentSettingRM): PaymentCreateFormState {
         var updated =
             copy(paymentTypeSettings = paymentTypeSettings + (setting.paymentType!! to setting))
 
@@ -184,18 +184,18 @@ data class PaymentFormState(
     }
 
 
-    fun bindSettings(paymentTypeSettings: Map<String, OfficePaymentSettingRM>): PaymentFormState {
+    fun bindSettings(paymentTypeSettings: Map<String, OfficePaymentSettingRM>): PaymentCreateFormState {
         return copy(paymentTypeSettings = paymentTypeSettings).updateAmountForPaymentTypeInternal(
             paymentType
         )
     }
 
 
-    fun updateAmountForPaymentType(paymentType: String): PaymentFormState {
+    fun updateAmountForPaymentType(paymentType: String): PaymentCreateFormState {
         return updateAmountForPaymentTypeInternal(paymentType)
     }
 
-    private fun updateAmountForPaymentTypeInternal(paymentType: String): PaymentFormState {
+    private fun updateAmountForPaymentTypeInternal(paymentType: String): PaymentCreateFormState {
         Timber.d("#101 updateAmountForPaymentTypeInternal 1: ${paymentType}")
         if (paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) {
             var result = copy(

@@ -7,7 +7,7 @@ import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
-import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormState
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentCreateFormState
 import java.util.Date
 
 
@@ -39,7 +39,7 @@ object DummyDataPayment {
         studentName = "sd"
     )
 
-    val FORM_EDIT = PaymentFormState(
+    val FORM_EDIT = PaymentCreateFormState(
         studentId = 962,
         officeId = 92,
         shiftId = null,

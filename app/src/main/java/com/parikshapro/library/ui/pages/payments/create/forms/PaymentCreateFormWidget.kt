@@ -56,9 +56,9 @@ import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
  * Created by Niraj on 26-07-2025
  */
 @Composable
-fun PaymentFormWidget(
+fun PaymentCreateFormWidget(
     modifier: Modifier = Modifier,
-    formState: MutableState<PaymentFormState>,
+    formState: MutableState<PaymentCreateFormState>,
     student: StudentRM? = null,
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
     onPaymentModeChanged: (paymentMode: String) -> Unit = {},
@@ -274,7 +274,7 @@ fun PaymentFormWidget(
 //            }
 //        )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(2.dp))
         SubmitButtonWidget(
             submitLabel = "Save",
             isSubmitEnabled = formState.value.isEnabled,
@@ -292,7 +292,7 @@ fun PaymentFormWidget(
 
 @Preview(showBackground = true)
 @Composable
-fun PaymentFormWidgetPreview() {
+fun PaymentCreateFormWidgetPreview() {
     var state = remember {
         mutableStateOf(DummyDataPayment.FORM_EDIT)
     }
@@ -307,7 +307,7 @@ fun PaymentFormWidgetPreview() {
                     color = MaterialTheme.colorScheme.surface
                 ),
         ) {
-            PaymentFormWidget(formState = state)
+            PaymentCreateFormWidget(formState = state)
         }
 
     }

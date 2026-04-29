@@ -91,7 +91,7 @@ class PaymentReceiptViewModel @Inject constructor(
 
         Timber.d("PaymentReceiptViewModel: ${uiState.studentId} ${uiState.paymentHistoryId}")
         viewModelScope.launch {
-//                val paymentType = paymentFormState.value.paymentType
+//                val paymentType = paymentCreateFormState.value.paymentType
             uiState = uiState.copy(
                 isLoading = true,
                 tenantId = sharedRepository.getTenantId(),
@@ -103,7 +103,7 @@ class PaymentReceiptViewModel @Inject constructor(
             uiState = uiState.copy(
                 isLoading = false,
             )
-            /*if(paymentFormState.value.paymentType!=paymentType){
+            /*if(paymentCreateFormState.value.paymentType!=paymentType){
                 onPaymentTypeChanged(paymentType)
             }*/
         }
