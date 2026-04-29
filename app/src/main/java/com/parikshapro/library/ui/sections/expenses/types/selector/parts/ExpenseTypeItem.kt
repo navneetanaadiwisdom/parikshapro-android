@@ -68,14 +68,14 @@ fun ExpenseTypeItem(
         ) {
             Text(type.expenseType ?: "", style = TdResTextStyles.h5, color = MaterialTheme.colorScheme.onSurface)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onEditClick(type) }) {
+                /*IconButton(onClick = { onEditClick(type) }) {
                     Icon(
                         Icons.Default.Edit,
                         contentDescription = "Edit",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(4.dp).size(20.dp)
                     )
-                }
+                }*/
                 IconButton(onClick = { controller.tryCheckDelete() }) {
                     Icon(
                         Icons.Default.Delete,

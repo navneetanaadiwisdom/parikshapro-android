@@ -34,9 +34,16 @@ class ExpensesRepository @Inject constructor(
                 return DomainResult.Success(it)
             }
         }
-        // Since there is no specific getById API, we can't fetch it specifically.
-        // We rely on the cache being populated by search/create/update.
-        return DomainResult.Failure(Throwable("Expense not found in cache"))
+        val apiResult = expensesApi.getById(id)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                val expense = apiResult.data
+                expenseCache[expense.id] = expense
+                DomainResult.Success(expense)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+            is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
+        }
     }
 
     fun searchPager(
@@ -72,6 +79,15 @@ class ExpensesRepository @Inject constructor(
 
     suspend fun getExpenseTypes(): DomainResult<List<ExpenseTypeRM>> {
         val apiResult = expensesApi.getExpenseTypes()
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+            is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
+        }
+    }
+
+    suspend fun getExpenseTypeById(id: Long): DomainResult<ExpenseTypeRM> {
+        val apiResult = expensesApi.getExpenseTypeById(id)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))

@@ -47,6 +47,10 @@ class ExpensesApi @Inject constructor(
         return@withContext handleApi { apiPoint.getExpenseTypes() }
     }
 
+    suspend fun getExpenseTypeById(id: Long) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getExpenseTypeById(id) }
+    }
+
     suspend fun createExpenseType(editDto: ExpenseTypeEditDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.createExpenseType(editDto)
@@ -74,6 +78,12 @@ class ExpensesApi @Inject constructor(
     suspend fun checkExpense(expenseFor: String) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.checkExpense(expenseFor)
+        }
+    }
+
+    suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.getById(id)
         }
     }
 

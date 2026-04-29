@@ -32,6 +32,12 @@ interface ExpensesApiPoint {
     suspend fun getExpenseTypes(): Response<List<ExpenseTypeRM>>
 
     @Authorized
+    @GET("library/expense/type/{id}")
+    suspend fun getExpenseTypeById(
+        @Path("id") id: Long
+    ): Response<ExpenseTypeRM>
+
+    @Authorized
     @POST("library/expense/type")
     suspend fun createExpenseType(
         @Body body: ExpenseTypeEditDto
