@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.edit
+package com.parikshapro.library.ui.pages.payments.create
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect

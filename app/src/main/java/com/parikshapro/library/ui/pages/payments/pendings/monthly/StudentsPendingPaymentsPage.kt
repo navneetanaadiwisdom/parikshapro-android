@@ -42,7 +42,7 @@ import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
+import com.parikshapro.library.ui.pages.payments.create.PaymentCreateResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
@@ -80,15 +80,15 @@ fun StudentsPendingPaymentsPage(
 
 
     val result =
-        entry.savedStateHandle.getLiveData<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
+        entry.savedStateHandle.getLiveData<PaymentCreateResultArg>(PaymentCreateResultArg.RESULT_KEY)
     DisposableEffect(result) { // <- Tied to LiveData itself
         Timber.d("ShiftsPage rememberNavigationResult 1: ")
-        val observer = Observer<PaymentEditResultArg?> { resultArgs ->
+        val observer = Observer<PaymentCreateResultArg?> { resultArgs ->
             if (resultArgs != null) {
                 Timber.d("Received shift: ${resultArgs.resultArg}")
                 Timber.d("Received shift: $resultArgs")
-                entry.savedStateHandle.remove<PaymentEditResultArg>(
-                    PaymentEditResultArg.RESULT_KEY
+                entry.savedStateHandle.remove<PaymentCreateResultArg>(
+                    PaymentCreateResultArg.RESULT_KEY
                 )
 
                 if (resultArgs.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {

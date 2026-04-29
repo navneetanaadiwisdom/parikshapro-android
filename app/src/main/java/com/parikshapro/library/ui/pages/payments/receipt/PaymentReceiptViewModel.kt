@@ -23,7 +23,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
+import com.parikshapro.library.ui.pages.payments.create.PaymentCreateResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import com.parikshapro.library.utils.orDash
 import com.parikshapro.library.utils.orDefaultIfBlank
@@ -113,7 +113,7 @@ class PaymentReceiptViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>(
-            resultKey = PaymentEditResultArg.RESULT_KEY
+            resultKey = PaymentCreateResultArg.RESULT_KEY
         )
     }
 

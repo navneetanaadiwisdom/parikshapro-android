@@ -121,7 +121,7 @@ class StudentsViewModel @Inject constructor(
 
         if(entity.lockerAllocation!=null && entity.seatAllocation==null){
             appNavigator.tryNavigateToOtherApp(
-                "${NavDirectionsApp.PaymentEditForStudent.route}${entity.id}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+                "${NavDirectionsApp.PaymentCreateForStudent.route}${entity.id}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
                 appRoute = UiConstants.AppRoute.ROOT,
                 startRoute = null,
                 popUpToRoute = null,
@@ -131,7 +131,7 @@ class StudentsViewModel @Inject constructor(
             return
         }
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentEditForStudent.route}${entity.id}",
+            "${NavDirectionsApp.PaymentCreateForStudent.route}${entity.id}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

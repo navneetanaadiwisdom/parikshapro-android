@@ -42,7 +42,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
-import com.parikshapro.library.ui.pages.payments.edit.PaymentsArgsResultWatcher
+import com.parikshapro.library.ui.pages.payments.create.PaymentsArgsResultWatcher
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.pages.students.parts.StudentAddressCard
 import com.parikshapro.library.ui.pages.students.parts.StudentExamCard

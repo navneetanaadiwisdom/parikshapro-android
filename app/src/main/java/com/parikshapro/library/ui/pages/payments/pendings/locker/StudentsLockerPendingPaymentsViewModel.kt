@@ -119,7 +119,7 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
 
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentEditForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+            "${NavDirectionsApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

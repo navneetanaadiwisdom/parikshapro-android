@@ -168,7 +168,7 @@ class LabsViewModel @Inject constructor(
 
     fun navigateToPaymentEdit(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.PaymentEditForStudent.route}962",
+            "${NavDirectionsApp.PaymentCreateForStudent.route}962",
             popUpToRoute = null,
             inclusive = false
         )

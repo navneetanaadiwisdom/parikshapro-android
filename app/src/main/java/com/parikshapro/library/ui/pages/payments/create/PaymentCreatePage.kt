@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.edit
+package com.parikshapro.library.ui.pages.payments.create
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -41,9 +41,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
-import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
-import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormWidget
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormState
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormWidget
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.payments.parts.StudentLastPaymentCard
@@ -57,22 +56,16 @@ import timber.log.Timber
  * Created by Niraj on 28-07-2025
  */
 @Composable
-fun PaymentEditPage(
-
+fun PaymentCreatePage(
     entry: NavBackStackEntry,
-    viewModel: PaymentEditViewModel = hiltViewModel(),
+    viewModel: PaymentCreateViewModel = hiltViewModel(),
     id: String? = null,
     studentId: String? = null
-
-
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
 
-    /*LaunchedEffect(Unit) {
-        viewModel.loadStates()
-    }*/
     EventEffect(
         event = viewModel.uiState.eventSnackbar,
         onConsumed = viewModel::onConsumedEventSnackbar
@@ -86,12 +79,6 @@ fun PaymentEditPage(
 
     BackHandler(enabled = true) {
         Timber.d("haha here")
-//        viewModel.onPopBackStack(
-//            LocalNavigationState.rootNavigation.getNavController
-//                .previousBackStackEntry
-//        )
-
-
         viewModel.navigateBack()
     }
 
@@ -106,14 +93,13 @@ fun PaymentEditPage(
             onDone = {
                 viewModel.closeOfficeSelector()
                 viewModel.formSetCurrentOffice(it)
-//                viewModel.paymentFormState.value.se(it)
             }
         )
 
     }
 
     Box {
-        PaymentEditScreen(
+        PaymentCreateScreen(
             uiState = viewModel.uiState,
             snackbarHostState,
             viewModel.paymentFormState,
@@ -168,12 +154,11 @@ fun PaymentEditPage(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentEditScreen(
-    uiState: PaymentEditUiState,
+fun PaymentCreateScreen(
+    uiState: PaymentCreateUiState,
     snackbarHostState: SnackbarHostState,
     paymentFormState: MutableState<PaymentFormState>,
 
-//    onEdit: (Shift) -> Unit,
     navigateBack: () -> Unit = {},
 
     onSeatAllocation: () ->  Unit = {},
@@ -203,41 +188,18 @@ fun PaymentEditScreen(
                 }
             )
         },
-//        floatingActionButton = {
-//            FloatingActionButton(onClick = onAdd) {
-//                Icon(Icons.Default.Add, contentDescription = null)
-//            }
-//        }
     ) {
 
         LazyColumn(
 
             modifier = Modifier
-//                .consumeWindowInsets(it)
                 .fillMaxSize()
 
-//                .padding(it) // Use padding() instead of contentPadding
                 .consumeWindowInsets(it)
-//                .imePadding()
             ,
-//            verticalArrangement = Arrangement.sp,
             contentPadding = it,
             state = lazyListState
         ) {
-
-//        Column(
-//            modifier = Modifier
-//                .padding(padding)
-//
-//                .fillMaxSize()
-//
-//                .verticalScroll(rememberScrollState()),
-//        ) {
-//            SearchBar(uiState.searchQuery, onSearch)
-
-//            item {
-//                Spacer(Modifier.height(8.dp))
-//            }
 
             item {
                 StudentLastPaymentCard(
@@ -262,18 +224,6 @@ fun PaymentEditScreen(
                 )
             }
 
-//            if(uiState.student!=null) {
-//                item {
-//
-//
-//
-//                }
-//            }
-
-//            OfficeSelector(
-//                modifier = Modifier
-//                    .padding(horizontal = 20.dp)
-//            )
             item {
                 PaymentFormWidget(
                     formState = paymentFormState,
@@ -304,16 +254,16 @@ fun PaymentEditScreen(
     heightDp = 1300
 )
 @Composable
-fun PaymentEditScreenPreview() {
+fun PaymentCreateScreenPreview() {
 
 
     var formState = remember {
-        mutableStateOf(DummyDataPayment.FORM_EDIT)
+        mutableStateOf(PaymentFormState())
     }
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true) {
-        PaymentEditScreen(
-            uiState = PaymentEditUiState(
+        PaymentCreateScreen(
+            uiState = PaymentCreateUiState(
                 student = DummyDataStudent.STUDENT
             ),
             snackbarHostState = snackbarHostState,

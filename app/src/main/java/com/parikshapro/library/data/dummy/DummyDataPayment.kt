@@ -7,7 +7,7 @@ import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
-import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormState
 import java.util.Date
 
 

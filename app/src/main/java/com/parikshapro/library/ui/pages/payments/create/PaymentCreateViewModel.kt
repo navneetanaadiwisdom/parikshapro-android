@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.edit
+package com.parikshapro.library.ui.pages.payments.create
 
 import android.content.Context
 import android.widget.Toast
@@ -13,7 +13,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto
-import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
@@ -21,17 +20,15 @@ import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
-import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.payments.PaymentRM
-import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentFormState
+import com.parikshapro.library.ui.pages.payments.create.forms.PaymentFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -51,7 +48,7 @@ import javax.inject.Named
  */
 
 
-data class PaymentEditUiState(
+data class PaymentCreateUiState(
     val state: Int = 0,
     val paymentId: Int? = null,
     val studentId: Int? = null,
@@ -69,7 +66,7 @@ data class PaymentEditUiState(
 )
 
 @HiltViewModel
-class PaymentEditViewModel @Inject constructor(
+class PaymentCreateViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
@@ -80,7 +77,7 @@ class PaymentEditViewModel @Inject constructor(
 ) : ViewModel() {
 
     var uiState by mutableStateOf(
-        PaymentEditUiState(
+        PaymentCreateUiState(
             paymentId = savedStateHandle.getNonBlankOrNullString(
                 "id"
             )?.toIntOrNull(),
@@ -97,45 +94,12 @@ class PaymentEditViewModel @Inject constructor(
     init {
         observeFormChanges()
 
-        /* viewModelScope.launch {
-             sharedRepository.selectedOfficeFlow.collect { result ->
-                 uiState = uiState.copy(
-                     shifts = result?.shifts ?: emptyList(),
-                     office = result,
-
- //                    selectedOffice = result
-                 )
- //                paymentFormState.value = paymentFormState.value.copy(officeId = result?.id)
-                 result?.let { paymentFormState.value = paymentFormState.value.bindOffice(it) }
-
-                 loadPaymentTypeSetting(paymentFormState.value.paymentType)
-
- //                if (result != null) {
- //                    loadOfficeDetails()
- //                }else {
- //                    uiState = uiState.copy(
- //                        allocations = emptyList()
- //                    )
- //
- //                }
-
-
-                 Timber.d("Office 1: .......... $result")
-
-
-             }
-         }*/
-
         var paymentType = savedStateHandle.getNonBlankOrNullString(
             "paymentType"
         )
         viewModelScope.launch {
             Timber.d("#22 loadStatesForPaymentType: ${paymentType}")
             loadStatesForPaymentType(paymentType)
-            /* if(!paymentType.isNullOrEmpty()){
-                 onPaymentTypeChanged(paymentType)
-             }*/
-
         }
 
 
@@ -153,9 +117,6 @@ class PaymentEditViewModel @Inject constructor(
             viewModelScope.launch {
                 val paymentType = paymentFormState.value.paymentType
                 loadStatesForPaymentType(paymentType)
-                /*if(paymentFormState.value.paymentType!=paymentType){
-                    onPaymentTypeChanged(paymentType)
-                }*/
             }
 
         }
@@ -165,13 +126,6 @@ class PaymentEditViewModel @Inject constructor(
     suspend fun loadStatesForPaymentType(paymentType: String?) {
 
         Timber.d("#lockerAllocate loadStates: ${paymentType}")
-        /*viewModelScope.launch {
-            // loadSeatAllocation()
-            uiState = uiState.copy(isInProgress = true)
-            loadSeatAllocation()
-
-            uiState = uiState.copy(isInProgress = false)
-        }*/
 
         // loadSeatAllocation()
         uiState = uiState.copy(isInProgress = true)
@@ -187,8 +141,6 @@ class PaymentEditViewModel @Inject constructor(
         if(paymentFormState.value.office==null && uiState.lastPayment?.officeId!=null){
             loadOffice(officeId = uiState.lastPayment!!.officeId)
         }
-//        loadPaymentTypeSetting(paymentType ?: paymentFormState.value.paymentType)
-//            loadPaymentTypeSetting(paymentFormState.value.paymentType)
 
 
         uiState = uiState.copy(isInProgress = false)
@@ -206,9 +158,6 @@ class PaymentEditViewModel @Inject constructor(
                 .collect { newState ->
                     paymentFormState.value = newState
                     Timber.d("#101 observeFormChanges collect: ${newState}")
-
-
-//             TODO       loadPaymentTypeSetting(paymentFormState.value.paymentType)
                 }
         }
 
@@ -233,8 +182,6 @@ class PaymentEditViewModel @Inject constructor(
         return state.copy(
 
             isEnabled = isValid && isModified,
-//            isDeleteEnabled = state.isForDelete()
-//                        usernameError = usernameError
         )
     }
 
@@ -307,14 +254,6 @@ class PaymentEditViewModel @Inject constructor(
 
     fun onPaymentModeChanged(paymentMode: String) {
         paymentFormState.value = paymentFormState.value.copy(paymentMode = paymentMode)
-
-        /*if (paymentFormState.value.paymentTypeSettings[paymentMode] == null
-            && paymentMode != DataConstants.Payment.TYPE_MONTHLY_FEE
-        ) {
-            viewModelScope.launch { loadPaymentTypeSetting(paymentMode) }
-        } else {
-            paymentFormState.value = paymentFormState.value.updateAmountForPaymentType(paymentMode)
-        }*/
     }
 
     /* **************************************************************************************
@@ -367,37 +306,37 @@ class PaymentEditViewModel @Inject constructor(
     fun onPopBackStack(entry: NavBackStackEntry?) {
         val resultArgs = if (uiState.isUpdated) {
 
-            PaymentEditResultArg(
+            PaymentCreateResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
                 data = uiState.payment,
             )
         } else {
-            PaymentEditResultArg(
+            PaymentCreateResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
                 data = uiState.payment,
             )
         }
 
-        entry?.savedStateHandle?.set(PaymentEditResultArg.RESULT_KEY, resultArgs)
+        entry?.savedStateHandle?.set(PaymentCreateResultArg.RESULT_KEY, resultArgs)
     }
 
     fun navigateBack() {
         appNavigator.tryNavigateBack(
             result = getResultArgs(),
-            resultKey = PaymentEditResultArg.RESULT_KEY
+            resultKey = PaymentCreateResultArg.RESULT_KEY
         )
 
     }
 
-    fun getResultArgs(): PaymentEditResultArg {
+    fun getResultArgs(): PaymentCreateResultArg {
         return if (uiState.isUpdated) {
 
-            PaymentEditResultArg(
+            PaymentCreateResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultSuccess,
                 data = uiState.payment,
             )
         } else {
-            PaymentEditResultArg(
+            PaymentCreateResultArg(
                 resultArg = UiConstants.NavigationResultArgs.resultCanceled,
                 data = uiState.payment,
             )
@@ -409,8 +348,6 @@ class PaymentEditViewModel @Inject constructor(
    */
 
     private suspend fun loadPaymentTypeSetting(paymentType: String) {
-
-//        if (paymentType != null || uiState.office == null) return;
 
         if (paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) return;
         val office =
@@ -427,7 +364,6 @@ class PaymentEditViewModel @Inject constructor(
         } else {
             if (result is DomainResult.Failure) {
                 result.throwable?.printStackTrace()
-//                uiState.eventSnackbar
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
@@ -454,14 +390,9 @@ class PaymentEditViewModel @Inject constructor(
             uiState = uiState.copy(
                 lastPayment = result.value
             )
-
-
-//            bindForm(payment = result.value)
         } else {
             if (result is DomainResult.Failure) {
                 result.throwable?.printStackTrace()
-//                uiState.eventSnackbar
-//                result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
     }
@@ -489,7 +420,7 @@ class PaymentEditViewModel @Inject constructor(
                 officesRepository.byId(uiState.student?.seatAllocation?.officeId!!)
 
             if (resultOfficeSeat is DomainResult.Success) {
-                Timber.d("PaymentEditViewModel loadOffice: ${resultOfficeSeat.value}")
+                Timber.d("PaymentCreateViewModel loadOffice: ${resultOfficeSeat.value}")
                 uiState = uiState.copy(
                     shifts = resultOfficeSeat.value.shifts ?: emptyList(),
                     seatOffice = resultOfficeSeat.value,
@@ -509,7 +440,7 @@ class PaymentEditViewModel @Inject constructor(
                 officesRepository.byId(uiState.student?.lockerAllocation?.officeId!!)
 
             if (resultOfficeLocker is DomainResult.Success) {
-                Timber.d("PaymentEditViewModel loadOffice: ${resultOfficeLocker.value}")
+                Timber.d("PaymentCreateViewModel loadOffice: ${resultOfficeLocker.value}")
                 uiState = uiState.copy(
                     shifts = resultOfficeLocker.value.shifts ?: emptyList(),
                     lockerOffice = resultOfficeLocker.value
@@ -543,33 +474,10 @@ class PaymentEditViewModel @Inject constructor(
             if (result is DomainResult.Failure) {
 
                 result.throwable?.printStackTrace()
-//                uiState.eventSnackbar
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
     }
-
-    /* private suspend fun loadAllocations() {
-         var officeId = uiState.office?.id;
-         if (officeId == null) return;
-         var result = paymentsRepository.getAllocations(officeId)
-
-         if (result is DomainResult.Success) {
-             Timber.d("loadSeatAllocation: ${result.value}")
-
-             uiState = uiState.copy(
-                 allocations = result.value
-             )
-
-         } else {
-             if (result is DomainResult.Failure) {
-
-                 result.throwable?.printStackTrace()
- //                uiState.eventSnackbar
-                 result.throwable?.message?.let { triggerEventSnackbar(it) }
-             }
-         }
-     }*/
 
 
     private suspend fun createPayment(
@@ -580,10 +488,6 @@ class PaymentEditViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
             Timber.d("loadSeatAllocation: ${result.value}")
-//            uiState = uiState.copy(
-//                office = result.value
-//            )
-//            updateForm(office = result.value)
 
             return result.value
 
@@ -592,7 +496,6 @@ class PaymentEditViewModel @Inject constructor(
             if (result is DomainResult.Failure) {
 
                 result.throwable?.printStackTrace()
-//                uiState.eventSnackbar
                 result.throwable?.message?.let { triggerEventSnackbar(it) }
             }
         }
@@ -617,5 +520,3 @@ class PaymentEditViewModel @Inject constructor(
 
 
 }
-
-

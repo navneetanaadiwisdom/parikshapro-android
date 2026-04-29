@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.edit.forms
+package com.parikshapro.library.ui.pages.payments.create.forms
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +35,8 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.domain.parts.auth.states.rememberLibraryId
-import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.domain.parts.tenants.states.rememberTenantById
-import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.students.StudentRM
-import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.payments.inputs.PaymentModeInputField
@@ -143,7 +138,7 @@ fun PaymentFormWidget(
 
                     PhotoButtonWidget(
                         Modifier
-                            .height(TextFieldDefaults.MinHeight)// 👈 will match the TextField height
+                            .height(TextFieldDefaults.MinHeight)// \ud83d\udc48 will match the TextField height
                             .aspectRatio(1f),
                         iconSize = TdResDimens.dp28,
                         localIcon = R.drawable.ic_round_qr_code_2_24,

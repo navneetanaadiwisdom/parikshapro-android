@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.payments.edit.forms
+package com.parikshapro.library.ui.pages.payments.create.forms
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.payments.dto.PaymentEditDto

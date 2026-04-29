@@ -467,7 +467,7 @@ class SeatAllocationEditViewModel @Inject constructor(
                 officesRepository.byId(officeId)
 
             if (resultOffice is DomainResult.Success) {
-                Timber.d("PaymentEditViewModel loadOffice: ${resultOffice.value}")
+                Timber.d("PaymentCreateViewModel loadOffice: ${resultOffice.value}")
                 setOffice(resultOffice.value)
             } else {
                 if (resultOffice is DomainResult.Failure) {

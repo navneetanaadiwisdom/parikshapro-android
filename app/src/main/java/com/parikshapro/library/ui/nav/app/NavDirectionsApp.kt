@@ -26,7 +26,7 @@ import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
 import com.parikshapro.library.ui.pages.lockers.LockersPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
-import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
+import com.parikshapro.library.ui.pages.payments.create.PaymentCreatePage
 import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
 import com.parikshapro.library.ui.pages.payments.pendings.locker.StudentsLockerPendingPaymentsPage
@@ -62,7 +62,7 @@ sealed class NavDirectionsApp(val route: String) {
     object Configure : NavDirectionsApp(UiConstants.DashboardRoutes.CONFIGURE)
     object OfficeEdit : NavDirectionsApp("office_edit/")
     object Payments : NavDirectionsApp("payments")
-    object PaymentEditForStudent : NavDirectionsApp("payments_edit_by_student/")
+    object PaymentCreateForStudent : NavDirectionsApp("payments_create_by_student/")
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
     object PaymentHistory : NavDirectionsApp("payment_history/")
     object StudentsPendingPayments : NavDirectionsApp("students_pending_payments/")
@@ -200,7 +200,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         composable(NavDirectionsApp.Payments.route) { PaymentsListPage() }
 
         composable(
-            "${NavDirectionsApp.PaymentEditForStudent.route}{studentId}?paymentType={paymentType}",
+            "${NavDirectionsApp.PaymentCreateForStudent.route}{studentId}?paymentType={paymentType}",
 
             arguments = listOf(
                 navArgument("studentId") {
@@ -222,7 +222,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
             studentId = if (studentId?.isNotBlank() == true) studentId else null;
 //            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
-            PaymentEditPage(it, hiltViewModel(it), null, studentId)
+            PaymentCreatePage(it, hiltViewModel(it), null, studentId)
         }
 
         composable(
