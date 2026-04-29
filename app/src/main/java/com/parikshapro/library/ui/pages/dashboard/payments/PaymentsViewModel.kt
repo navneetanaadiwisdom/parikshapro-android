@@ -98,6 +98,14 @@ class PaymentsViewModel @Inject constructor(
         )*/
     }
 
+    fun navigateToEdit(payment: PaymentRM) {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.PaymentEdit.route}${payment.paymentId}?studentId=${payment.studentId}",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun onSearchQueryChanged(searchQuery: String) {
         uiState = uiState.copy(searchQuery = searchQuery)
         loadPager() // refresh list

@@ -23,6 +23,14 @@ class PaymentsApi @Inject constructor(
         return@withContext handleApi { apiPoint.create(editDto) }
     }
 
+    suspend fun update(id: Int, editDto: PaymentEditDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.update(id, editDto) }
+    }
+
+    suspend fun getById(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getById(id) }
+    }
+
 
     suspend fun lastByStudentId(studentId: Int, paymentType: String?) =
         withContext(Dispatchers.IO) {

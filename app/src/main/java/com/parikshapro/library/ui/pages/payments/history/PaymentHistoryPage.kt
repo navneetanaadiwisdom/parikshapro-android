@@ -108,6 +108,9 @@ fun PaymentHistoryPage(
             },
             onClickItem = {
                 viewModel.navigateToReceipt(it)
+            },
+            onEditItem = {
+                viewModel.navigateToEdit(it)
             }
 
 
@@ -139,7 +142,8 @@ fun PaymentHistoryScreen(
     uiState: PaymentHistoryUiState,
     navigateBack: () -> Unit = {},
     onEdit: () -> Unit = {},
-    onClickItem: (PaymentHistoryRM) -> Unit = {}
+    onClickItem: (PaymentHistoryRM) -> Unit = {},
+    onEditItem: (PaymentHistoryRM) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     val student by rememberStudentById(uiState.studentId)
@@ -246,6 +250,9 @@ fun PaymentHistoryScreen(
                     onClick = {
                         onClickItem?.invoke(entity)
 
+                    },
+                    onEdit = {
+                        onEditItem.invoke(entity)
                     }
                 )
             }

@@ -37,10 +37,35 @@ class PaymentsRepository @Inject constructor(
 ) {
 
     private val lastByStudentCache = mutableMapOf<Int, PaymentRM>()
+    private val paymentCache = mutableMapOf<Int, PaymentRM>()
     private val historyByStudentCache = mutableMapOf<Int, List<PaymentHistoryRM>>()
     fun clearAll() {
         lastByStudentCache.clear()
+        paymentCache.clear()
         historyByStudentCache.clear()
+    }
+
+    suspend fun byId(id: Int, isLocalFirst: Boolean = true): DomainResult<PaymentRM> {
+        if (isLocalFirst) {
+            paymentCache[id]?.let {
+                return DomainResult.Success(it)
+            }
+        }
+
+        /*
+        // TEMPORARY: NO API IMPLEMENTED YET
+        val apiResult = paymentsApi.getById(id)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                val payment = apiResult.data
+                paymentCache[payment.paymentId] = payment
+                DomainResult.Success(payment)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+            is ApiResult.Exception -> DomainResult.Failure(apiResult.throwable)
+        }
+        */
+        return DomainResult.Failure(Throwable("Payment not found in cache (Temporary logic)"))
     }
 
     suspend fun create(createDto: PaymentEditDto): DomainResult<PaymentRM> {
@@ -48,7 +73,9 @@ class PaymentsRepository @Inject constructor(
 
         when (apiResult) {
             is ApiResult.Success -> {
-                return DomainResult.Success(apiResult.data)
+                val payment = apiResult.data
+                paymentCache[payment.paymentId] = payment
+                return DomainResult.Success(payment)
             }
 
             is ApiResult.Exception -> {
@@ -63,6 +90,28 @@ class PaymentsRepository @Inject constructor(
         return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 
 
+    }
+
+    suspend fun update(id: Int, editDto: PaymentEditDto): DomainResult<PaymentRM> {
+        val apiResult = paymentsApi.update(id, editDto)
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                val payment = apiResult.data
+                paymentCache[payment.paymentId] = payment
+                return DomainResult.Success(payment)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
 
     suspend fun lastByStudentIdPreferredType(
@@ -99,6 +148,7 @@ class PaymentsRepository @Inject constructor(
             is ApiResult.Success -> {
                 val payment = apiResult.data;
                 lastByStudentCache[studentId] = payment
+                paymentCache[payment.paymentId] = payment
                 return DomainResult.Success(payment)
             }
 
@@ -136,7 +186,10 @@ class PaymentsRepository @Inject constructor(
                     endDate = endDate,
                     month = month,
                     year = year,
-                    onTotalAmountExtracted
+                    onTotalAmountExtracted = onTotalAmountExtracted,
+                    onDataLoaded = { list ->
+                        list.forEach { paymentCache[it.paymentId] = it }
+                    }
                 )
             }
         ).flow

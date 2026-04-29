@@ -112,6 +112,14 @@ class PaymentHistoryViewModel @Inject constructor(
         )
     }
 
+    fun navigateToEdit(paymentHistory: PaymentHistoryRM) {
+        appNavigator.tryNavigateToInApp(
+            "${NavDirectionsApp.PaymentEdit.route}${paymentHistory.paymentId}?studentId=${paymentHistory.studentId}",
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     private fun updateOffices(students: List<StudentRM>) {
         /* uiState = uiState.copy(
              students = students

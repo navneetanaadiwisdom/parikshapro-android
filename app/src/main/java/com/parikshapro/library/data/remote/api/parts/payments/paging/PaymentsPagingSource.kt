@@ -24,6 +24,7 @@ class PaymentsPagingSource (
     var month: Int? = null,
     var year: String? = null,
     private val onTotalAmountExtracted: ((Int?) -> Unit)? =  null,
+    private val onDataLoaded: ((List<PaymentRM>) -> Unit)? = null,
 
 ) : PagingSource<Int, PaymentRM>() {
 
@@ -55,6 +56,7 @@ class PaymentsPagingSource (
                         val totalTransactionAmount = dataList.firstOrNull()?.totalTransactionAmount
                         onTotalAmountExtracted?.invoke(totalTransactionAmount)
                     }
+                    onDataLoaded?.invoke(dataList)
                     LoadResult.Page(
                         data = dataList,
                         nextKey = if (dataList.size == PAGE_SIZE) page + 1 else null,

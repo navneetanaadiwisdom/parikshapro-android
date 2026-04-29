@@ -8,6 +8,7 @@ import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.pages.payments.create.forms.PaymentCreateFormState
+import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentEditFormState
 import java.util.Date
 
 
@@ -40,6 +41,23 @@ object DummyDataPayment {
     )
 
     val FORM_EDIT = PaymentCreateFormState(
+        studentId = 962,
+        officeId = 92,
+        shiftId = null,
+        seatNumber = null,
+        lockerNumber = null,
+        transactionAmount = 400.0,
+        paymentMode = "UPI",
+        paymentDate = Date(1720559400000), // 2025-07-09T18:30:00.000+0000
+        validFrom = Date(1717170600000),   // 2025-05-31T18:30:00.000+0000
+        validTo = Date(1722297000000),     // 2025-06-29T18:30:00.000+0000
+        paymentType = "MONTHLY_FEE",
+        initialPaymentId = 2140,
+        isEnabled = true,
+        submissionSuccess = false
+    )
+
+    val FORM_EDIT_STATE = PaymentEditFormState(
         studentId = 962,
         officeId = 92,
         shiftId = null,

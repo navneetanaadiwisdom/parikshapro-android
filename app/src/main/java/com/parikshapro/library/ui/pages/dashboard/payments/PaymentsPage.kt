@@ -115,6 +115,9 @@ fun PaymentsPage(
             },
             onClickItem = {
                 viewModel.navigateToReceipt(it)
+            },
+            onEditItem = {
+                viewModel.navigateToEdit(it)
             }
         )
 
@@ -149,7 +152,8 @@ fun PaymentsScreen(
     onAdd: () -> Unit = {},
 
     onFiltersChanged: (PaymentFilters) -> Unit = {},
-    onClickItem: (PaymentRM) -> Unit = {}
+    onClickItem: (PaymentRM) -> Unit = {},
+    onEditItem: (PaymentRM) -> Unit = {}
 
     ) {
     val pagingItems = pagingStateFlow.collectAsLazyPagingItems()
@@ -180,9 +184,15 @@ fun PaymentsScreen(
         ) {
             items(pagingItems.itemCount) { index ->
                 pagingItems[index]?.let { entity ->
-                    PaymentItemCard(payment = entity,  onClick = {
-                        onClickItem.invoke(entity)
-                    })
+                    PaymentItemCard(
+                        payment = entity,
+                        onClick = {
+                            onClickItem.invoke(entity)
+                        },
+                        onEdit = {
+                            onEditItem.invoke(entity)
+                        }
+                    )
                 }
             }
             pagingItems.apply {

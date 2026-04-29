@@ -114,7 +114,12 @@ fun PaymentsListScreen(
             ) {
                 items(pagingItems.itemCount) { index ->
                     pagingItems[index]?.let { entity ->
-                        PaymentItemCard(payment = entity)
+                        PaymentItemCard(
+                            payment = entity,
+                            onEdit = {
+                                // viewModel.navigateToEdit(entity)
+                            }
+                        )
                         Spacer(Modifier.height(12.dp))
                     }
                 }

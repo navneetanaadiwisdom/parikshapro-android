@@ -27,6 +27,7 @@ import com.parikshapro.library.ui.pages.lockers.LockersPage
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditPage
 import com.parikshapro.library.ui.pages.offices.list.OfficesPage
 import com.parikshapro.library.ui.pages.payments.create.PaymentCreatePage
+import com.parikshapro.library.ui.pages.payments.edit.PaymentEditPage
 import com.parikshapro.library.ui.pages.payments.history.PaymentHistoryPage
 import com.parikshapro.library.ui.pages.payments.list.PaymentsListPage
 import com.parikshapro.library.ui.pages.payments.pendings.locker.StudentsLockerPendingPaymentsPage
@@ -63,6 +64,7 @@ sealed class NavDirectionsApp(val route: String) {
     object OfficeEdit : NavDirectionsApp("office_edit/")
     object Payments : NavDirectionsApp("payments")
     object PaymentCreateForStudent : NavDirectionsApp("payments_create_by_student/")
+    object PaymentEdit : NavDirectionsApp("payment_edit/")
     object SeatAllocationEdit : NavDirectionsApp("seat_allocation_edit/")
     object PaymentHistory : NavDirectionsApp("payment_history/")
     object StudentsPendingPayments : NavDirectionsApp("students_pending_payments/")
@@ -223,6 +225,29 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             studentId = if (studentId?.isNotBlank() == true) studentId else null;
 //            Timber.d("composable 2: ${NavDirectionsApp.SeatAllocationEdit.route}: ${id}")
             PaymentCreatePage(it, hiltViewModel(it), null, studentId)
+        }
+
+        composable(
+            "${NavDirectionsApp.PaymentEdit.route}{id}?studentId={studentId}",
+
+            arguments = listOf(
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+                navArgument("studentId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+
+            val id = it.arguments?.getString("id")
+            val studentId = it.arguments?.getString("studentId")
+
+            PaymentEditPage(it, hiltViewModel(it), id, studentId)
         }
 
         composable(

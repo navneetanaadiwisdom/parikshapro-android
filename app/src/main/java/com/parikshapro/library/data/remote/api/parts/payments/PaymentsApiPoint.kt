@@ -29,6 +29,13 @@ interface PaymentsApiPoint {
         @Body() editDto: PaymentEditDto
     ): Response<PaymentRM>
 
+    @Authorized
+    @PUT("library/payment/{id}")
+    suspend fun update(
+        @Path("id") id: Int,
+        @Body() editDto: PaymentEditDto
+    ): Response<PaymentRM>
+
 
     @Authorized
     @GET("library/payment/last/{studentId}")
@@ -44,6 +51,13 @@ interface PaymentsApiPoint {
         @Path("paymentType") paymentType: String
     ): Response<PaymentRM>
 
+
+
+    @Authorized
+    @GET("library/payment/{id}")
+    suspend fun getById(
+        @Path("id") id: Int
+    ): Response<PaymentRM>
 
 
     @Authorized
