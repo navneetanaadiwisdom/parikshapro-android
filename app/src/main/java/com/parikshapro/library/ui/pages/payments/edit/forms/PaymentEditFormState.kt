@@ -125,7 +125,6 @@ data class PaymentEditFormState(
     fun bindStudent(student: StudentRM): PaymentEditFormState {
         return copy(
             studentId = student.id,
-            initialPaymentId = student.id,
 //            officeId = student.officeId,
             shiftId = student.seatAllocation?.shiftId,
             selectedShiftIds = student.seatAllocation?.getShiftIds() ?: emptyList(),

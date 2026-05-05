@@ -100,6 +100,7 @@ fun PaymentEditPage(
             uiState = viewModel.uiState,
             snackbarHostState,
             viewModel.paymentEditFormState,
+            isEditMode = viewModel.uiState.paymentId != null,
             navigateBack = {
                 viewModel.navigateBack()
             },
@@ -152,7 +153,7 @@ fun PaymentEditScreen(
     uiState: PaymentEditUiState,
     snackbarHostState: SnackbarHostState,
     paymentEditFormState: MutableState<PaymentEditFormState>,
-
+    isEditMode: Boolean = false,
     navigateBack: () -> Unit = {},
 
     onSeatAllocation: () ->  Unit = {},
@@ -198,6 +199,7 @@ fun PaymentEditScreen(
                 PaymentEditFormWidget(
                     formState = paymentEditFormState,
                     student = uiState.student,
+                    isEditMode = isEditMode,
                     onPaymentTypeChanged = onPaymentTypeChanged,
                     onPaymentModeChanged = onPaymentModeChanged,
                     onLockerAllocation = onLockerAllocation,

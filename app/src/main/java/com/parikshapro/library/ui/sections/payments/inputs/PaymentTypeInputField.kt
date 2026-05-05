@@ -32,7 +32,7 @@ fun PaymentTypeInputField(
     modifier: Modifier = Modifier,
     value: String =  DataConstants.Payment.TYPE_MONTHLY_FEE,
     onValueChange: (String) -> Unit = { },
-
+    enabled: Boolean = true
     ) {
     var expandedState by remember { mutableStateOf(false) }
     val selectedLabel = remember(value) {
@@ -43,15 +43,17 @@ fun PaymentTypeInputField(
 //                    modifier = Modifier.weight(1f),
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expandedState = true },
+                .clickable(enabled = enabled) { expandedState = true },
             label = "Payment Type",
-            disableTypingForClick = true,
+            disableTypingForClick = enabled,
             value = selectedLabel,
-
+            enabled = enabled,
             onValueChange = {
             },
             trailingIcon = {
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                if (enabled) {
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                }
             }
         )
         DropdownMenu(

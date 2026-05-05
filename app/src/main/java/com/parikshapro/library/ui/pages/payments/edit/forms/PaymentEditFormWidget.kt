@@ -61,6 +61,7 @@ fun PaymentEditFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<PaymentEditFormState>,
     student: StudentRM? = null,
+    isEditMode: Boolean = false,
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
     onPaymentModeChanged: (paymentMode: String) -> Unit = {},
     onSeatAllocation: () -> Unit = {},
@@ -103,6 +104,7 @@ fun PaymentEditFormWidget(
             PaymentTypeInputField(
                 modifier = Modifier.weight(3f),
                 value = formState.value.paymentType,
+                enabled = !isEditMode,
                 onValueChange = {
 //                    formState.value = formState.value.updateAmountForPaymentType(
 //                        it
@@ -115,6 +117,7 @@ fun PaymentEditFormWidget(
             PaymentModeInputField(
                 modifier = Modifier.weight(2f),
                 value = formState.value.paymentMode,
+                enabled = !isEditMode,
                 onValueChange = {
                     onPaymentModeChanged.invoke(it)
 //                    formState.value = formState.value.copy(

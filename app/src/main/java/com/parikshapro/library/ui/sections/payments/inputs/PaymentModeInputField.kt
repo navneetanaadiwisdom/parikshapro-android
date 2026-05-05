@@ -31,7 +31,7 @@ fun PaymentModeInputField (
     modifier: Modifier = Modifier,
     value: String =  DataConstants.Payment.MODE_CASH,
     onValueChange: (String) -> Unit = { },
-
+    enabled: Boolean = true
     ) {
     var expandedState by remember { mutableStateOf(false) }
     val selectedLabel = remember(value) {
@@ -42,10 +42,11 @@ fun PaymentModeInputField (
 //                    modifier = Modifier.weight(1f),
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expandedState = true },
+                .clickable(enabled = enabled) { expandedState = true },
             label = "Mode",
-            disableTypingForClick = true,
+            disableTypingForClick = enabled,
             value = selectedLabel,
+            enabled = enabled,
             onValueChange = {
 //                        formState.value =
 //                            formState.value.copy(state = it.trimStart().trimEnd())
@@ -53,7 +54,9 @@ fun PaymentModeInputField (
 //                it.toIntOrNull()?.let(onValueChange)
             },
             trailingIcon = {
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                if (enabled) {
+                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                }
             }
         )
         DropdownMenu(
