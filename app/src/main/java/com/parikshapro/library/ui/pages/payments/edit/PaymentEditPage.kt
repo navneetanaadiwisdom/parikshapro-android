@@ -40,6 +40,7 @@ import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentEditFormState
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentEditFormWidget
+import com.parikshapro.library.ui.pages.payments.edit.parts.PaymentEditOtpDialog
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
@@ -91,6 +92,8 @@ fun PaymentEditPage(
         )
 
     }
+
+    PaymentEditOtpDialog(controller = viewModel.alertsController)
 
     Box {
         PaymentEditScreen(

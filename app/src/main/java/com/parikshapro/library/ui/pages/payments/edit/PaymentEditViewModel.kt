@@ -15,6 +15,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.domain.parts.permission.PermissionRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
@@ -26,6 +27,7 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentEditFormState
+import com.parikshapro.library.ui.pages.payments.edit.parts.PaymentEditAlertsController
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -69,6 +71,7 @@ class PaymentEditViewModel @Inject constructor(
     val paymentsRepository: PaymentsRepository,
     val officesRepository: OfficesRepository,
     val studentsRepository: StudentsRepository,
+    val permissionRepository: PermissionRepository,
     val sharedRepository: SharedRepository,
 ) : ViewModel() {
 
@@ -86,6 +89,14 @@ class PaymentEditViewModel @Inject constructor(
 
 
     var paymentEditFormState = mutableStateOf(PaymentEditFormState())
+
+    val alertsController = PaymentEditAlertsController(
+        scope = viewModelScope,
+        permissionRepository = permissionRepository,
+        onVerified = {
+            bFormSubmitInternal()
+        }
+    )
 
     init {
         observeFormChanges()
@@ -131,12 +142,13 @@ class PaymentEditViewModel @Inject constructor(
             initialStudentId = uiState.studentId
         )
 
+        loadStudent()
+        loadOffice()
+
         if (uiState.paymentId != null) {
             loadPayment()
         }
 
-        loadStudent()
-        loadOffice()
         //paymentType
         onPaymentTypeChanged(paymentType ?: paymentEditFormState.value.paymentType)
 
@@ -196,6 +208,14 @@ class PaymentEditViewModel @Inject constructor(
 
 
     fun bFormSubmit() {
+        if (uiState.paymentId != null) {
+            alertsController.showOtpVerification(uiState.paymentId)
+        } else {
+            bFormSubmitInternal()
+        }
+    }
+
+    private fun bFormSubmitInternal() {
         viewModelScope.launch {
             val dto = paymentEditFormState.value.toDto()
             uiState = uiState.copy(isInProgress = true)
@@ -237,6 +257,9 @@ class PaymentEditViewModel @Inject constructor(
 
     fun onPaymentTypeChanged(paymentType: String) {
         viewModelScope.launch {
+            if (paymentEditFormState.value.paymentType == paymentType && paymentEditFormState.value.transactionAmount != null) {
+                return@launch
+            }
             paymentEditFormState.value = paymentEditFormState.value.copy(paymentType = paymentType)
 
             // TODO LOAD_OFFICE

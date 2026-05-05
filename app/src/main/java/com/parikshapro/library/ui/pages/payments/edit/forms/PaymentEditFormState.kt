@@ -102,6 +102,8 @@ data class PaymentEditFormState(
     }
 
     fun bind(payment: PaymentRM): PaymentEditFormState {
+        Timber.d("#paymentEdit bind: ${payment.paymentId}, ${payment.transactionAmount}")
+
         return copy(
             studentId = payment.studentId,
             officeId = payment.officeId,
@@ -147,9 +149,6 @@ data class PaymentEditFormState(
             office = office,
             officeId = office?.id
         )
-            .updateAmountForPaymentTypeInternal(
-                paymentType
-            )
         Timber.d("#101 bindOffice: ${result}")
         return result
 
@@ -198,9 +197,10 @@ data class PaymentEditFormState(
     private fun updateAmountForPaymentTypeInternal(paymentType: String): PaymentEditFormState {
         Timber.d("#101 updateAmountForPaymentTypeInternal 1: ${paymentType}")
         if (paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) {
+            if (office == null) return this
             val result = copy(
-                transactionAmount = selectedShiftIds.sumOf { shiftId ->
-                    office?.shifts?.firstOrNull { it.id == shiftId }?.amountPerMonth ?: 0.0
+                transactionAmount = selectedShiftIds.sumOf { sId ->
+                    office.shifts?.firstOrNull { it.id == sId }?.amountPerMonth ?: 0.0
                 })
 
             Timber.d("#101 updateAmountForPaymentTypeInternal 2: ${result.transactionAmount} ${office}")
