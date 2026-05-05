@@ -4,7 +4,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
@@ -15,9 +14,9 @@ import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentExportedRM
 import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
-import okhttp3.ResponseBody
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -123,7 +122,7 @@ class StudentsRepository @Inject constructor(
         val apiResult = studentsApi.getById(id)
         when (apiResult) {
             is ApiResult.Success -> {
-                val office = apiResult.data;
+                val office = apiResult.data
                 studentCache[id] = office
                 return DomainResult.Success(office)
             }
@@ -241,25 +240,22 @@ class StudentsRepository @Inject constructor(
 
     }
 
-    suspend fun downloadExcel(): DomainResult<ResponseBody> {
+    suspend fun downloadExcel(): DomainResult<List<StudentExportedRM>> {
         val apiResult = studentsApi.downloadExcel()
 
-        when (apiResult) {
+        return when (apiResult) {
             is ApiResult.Success -> {
-                return DomainResult.Success(apiResult.data)
+                DomainResult.Success(apiResult.data)
             }
 
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
             }
 
             is ApiResult.Message -> {
-                return DomainResult.Failure(Throwable("${apiResult.message}"))
+                DomainResult.Failure(Throwable("${apiResult.message}"))
             }
         }
-
-        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
-
-
     }
 }

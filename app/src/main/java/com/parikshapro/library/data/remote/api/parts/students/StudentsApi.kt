@@ -5,12 +5,13 @@ import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQueryDto
+import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.data.remote.base.handleApi
+import com.parikshapro.library.types.students.StudentExportedRM
 import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.ResponseBody
 import javax.inject.Inject
 
 
@@ -83,8 +84,8 @@ class StudentsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getLockerUnallocated() }
     }
 
-    suspend fun downloadExcel() = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.downloadExcel() }
+    suspend fun downloadExcel(): ApiResult<List<StudentExportedRM>> = withContext(Dispatchers.IO) {
+        handleApi { apiPoint.downloadExcel() }
     }
 
 

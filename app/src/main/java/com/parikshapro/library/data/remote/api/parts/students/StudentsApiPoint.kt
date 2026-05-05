@@ -8,9 +8,9 @@ import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllD
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQueryDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentExportedRM
 import com.parikshapro.library.types.students.StudentRM
 import okhttp3.RequestBody
-import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -83,6 +83,6 @@ interface StudentsApiPoint {
 
     @Authorized
     @GET("students/excel")
-    suspend fun downloadExcel(): Response<ResponseBody>
+    suspend fun downloadExcel(): Response<List<StudentExportedRM>>
 
 }

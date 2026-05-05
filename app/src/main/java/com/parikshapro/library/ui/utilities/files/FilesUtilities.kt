@@ -245,6 +245,57 @@ object FilesUtilities {
         }
     }
 
+    fun saveTextFileToDownloads(context: Context, content: String, fileName: String, mimeType: String = "text/csv"): String? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveTextFileToDownloadsApi29Plus(context, content, fileName, mimeType)
+        } else {
+            saveTextFileToDownloadsLegacy(content, fileName)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveTextFileToDownloadsApi29Plus(
+        context: Context,
+        content: String,
+        fileName: String,
+        mimeType: String
+    ): String? {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+
+        resolver.openOutputStream(uri)?.use { out ->
+            out.write(content.toByteArray())
+        } ?: return null
+
+        values.clear()
+        values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
+
+        return uri.toString()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveTextFileToDownloadsLegacy(
+        content: String,
+        fileName: String
+    ): String? {
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!downloads.exists()) downloads.mkdirs()
+        val file = File(downloads, fileName)
+        FileOutputStream(file).use { out ->
+            out.write(content.toByteArray())
+        }
+        return file.absolutePath
+    }
+
+
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun saveFileToDownloadsApi29Plus(
         context: Context,

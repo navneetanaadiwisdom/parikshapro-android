@@ -11,6 +11,8 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
+import com.parikshapro.library.types.students.StudentExportedRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -271,12 +273,15 @@ class DashboardViewModel @Inject constructor(
             when (result) {
                 is DomainResult.Success -> {
                     val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    val fileName = "Students_$timeStamp.xlsx"
-                    val path = FilesUtilities.saveFileToDownloads(
+                    val fileName = "Students_$timeStamp.csv"
+                    
+                    val csvContent = convertToCsv(result.value)
+                    
+                    val path = FilesUtilities.saveTextFileToDownloads(
                         context,
-                        result.value,
+                        csvContent,
                         fileName,
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        "text/csv"
                     )
                     if (path != null) {
                         triggerEventSnackbar("File saved to Downloads: $fileName")
@@ -285,10 +290,42 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
                 is DomainResult.Failure -> {
-                    triggerEventSnackbar(result.throwable?.message ?: "Failed to download excel")
+                    triggerEventSnackbar(result.throwable?.message ?: "Failed to download data")
                 }
             }
         }
+    }
+
+    private fun convertToCsv(students: List<StudentExportedRM>): String {
+        val header = "First Name,Middle Name,Last Name,Email ID,Contact,Gender,WhatsApp Contact,Address,City,State,Country,Zipcode,Registration Date,Exam,Guardian Name,Relation,Education,Blood Group,Emergency Contact,Status,Photo Path,Signature Path,Govt ID Path"
+        val rows = students.joinToString("\n") { s ->
+            listOf(
+                s.firstName,
+                s.middleName ?: "",
+                s.lastName ?: "",
+                s.emailId ?: "",
+                s.contact ?: "",
+                s.gender ?: "",
+                s.whatsAppContact ?: "",
+                (s.address ?: "").replace(",", " "),
+                s.city ?: "",
+                s.state ?: "",
+                s.country ?: "",
+                s.zipcode ?: "",
+                s.registrationDate ?: "",
+                s.exam ?: "",
+                s.guardianName ?: "",
+                s.relation ?: "",
+                s.educationalQualification ?: "",
+                s.bloodGroup ?: "",
+                s.guardianEmergencyContact ?: "",
+                s.status,
+                s.photoPath ?: "",
+                s.signaturePath ?: "",
+                s.govtIdPath ?: ""
+            ).joinToString(",") { "\"$it\"" }
+        }
+        return "$header\n$rows"
     }
 
 
