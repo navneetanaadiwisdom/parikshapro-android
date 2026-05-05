@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,6 +61,7 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.NavigationHelper
 import com.parikshapro.library.ui.nav.base.NavigationIntent
+import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.nav.dashboard.dashboardGraph
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardScaffold
@@ -84,6 +86,8 @@ fun DashboardPage(
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val context = LocalContext.current
 
     val navController = rememberNavController()
     LocalNavigationState.dashboardNavigation.setNavController(navController)
@@ -135,7 +139,8 @@ fun DashboardPage(
             snackbarHostState, viewModel.uiState,
             onRouteSelected = { viewModel.onRouteSelected(it) },
             onClickInstruction = {viewModel.navigateToInstruction()},
-            onClickAccount = {viewModel.navigateToAccount()}
+            onClickAccount = {viewModel.navigateToAccount()},
+            onClickExport = { viewModel.exportStudentsExcel(context) }
         )
 
         if (viewModel.uiState.isInProgress) {
@@ -168,7 +173,8 @@ fun DashboardScreen(
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
     onClickInstruction: () -> Unit = {},
-    onClickAccount:() -> Unit = {}
+    onClickAccount:() -> Unit = {},
+    onClickExport: () -> Unit = {}
     ) {
     val lazyListState = rememberLazyListState()
 
@@ -250,6 +256,15 @@ fun DashboardScreen(
                             style = TdResTextStyles.h4,)
                     },
                     actions = {
+                        if (uiSate.activeTab == NavDirectionsDashboard.Students.route) {
+                            IconButton(onClick = onClickExport) {
+                                Icon(
+                                    painterResource(id = R.drawable.ic_round_download_24),
+                                    contentDescription = "Export"
+                                )
+                            }
+                        }
+
                         StudentAvatarWidget(
                             modifier = Modifier.padding(horizontal = 12.dp).clickable {
                                 onClickAccount.invoke()

@@ -17,6 +17,7 @@ import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import kotlinx.coroutines.flow.Flow
+import okhttp3.ResponseBody
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -220,6 +221,28 @@ class StudentsRepository @Inject constructor(
 
     suspend fun getLockerUnallocated(): DomainResult<List<StudentRM>> {
         val apiResult = studentsApi.getLockerUnallocated()
+
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
+
+
+    }
+
+    suspend fun downloadExcel(): DomainResult<ResponseBody> {
+        val apiResult = studentsApi.downloadExcel()
 
         when (apiResult) {
             is ApiResult.Success -> {

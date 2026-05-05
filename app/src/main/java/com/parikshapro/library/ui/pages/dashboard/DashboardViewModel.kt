@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.pages.dashboard
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,17 +10,22 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
+import com.parikshapro.library.ui.utilities.files.FilesUtilities
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -45,7 +51,8 @@ data class DashboardUiState(
 class DashboardViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
     var mSharedRepository: SharedRepository,
-    var mOfficesRepository: OfficesRepository
+    var mOfficesRepository: OfficesRepository,
+    var mStudentsRepository: StudentsRepository
 
 
     ) : ViewModel() {
@@ -255,6 +262,34 @@ class DashboardViewModel @Inject constructor(
     }
 
 
+    fun exportStudentsExcel(context: Context) {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val result = mStudentsRepository.downloadExcel()
+            uiState = uiState.copy(isInProgress = false)
+
+            when (result) {
+                is DomainResult.Success -> {
+                    val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                    val fileName = "Students_$timeStamp.xlsx"
+                    val path = FilesUtilities.saveFileToDownloads(
+                        context,
+                        result.value,
+                        fileName,
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    )
+                    if (path != null) {
+                        triggerEventSnackbar("File saved to Downloads: $fileName")
+                    } else {
+                        triggerEventSnackbar("Failed to save file")
+                    }
+                }
+                is DomainResult.Failure -> {
+                    triggerEventSnackbar(result.throwable?.message ?: "Failed to download excel")
+                }
+            }
+        }
+    }
 
 
 }

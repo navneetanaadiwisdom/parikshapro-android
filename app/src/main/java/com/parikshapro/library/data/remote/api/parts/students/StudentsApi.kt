@@ -10,6 +10,7 @@ import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.ResponseBody
 import javax.inject.Inject
 
 
@@ -80,6 +81,10 @@ class StudentsApi @Inject constructor(
 
     suspend fun getLockerUnallocated() = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.getLockerUnallocated() }
+    }
+
+    suspend fun downloadExcel() = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.downloadExcel() }
     }
 
 

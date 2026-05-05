@@ -10,6 +10,7 @@ import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -79,5 +80,9 @@ interface StudentsApiPoint {
     @Authorized
     @GET("students/locker/unallocated")
     suspend fun getLockerUnallocated(): Response<List<StudentRM>>
+
+    @Authorized
+    @GET("students/excel")
+    suspend fun downloadExcel(): Response<ResponseBody>
 
 }

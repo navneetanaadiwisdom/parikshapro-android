@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URLEncoder
@@ -235,6 +236,56 @@ object FilesUtilities {
         return file.absolutePath
     }
 
+
+    fun saveFileToDownloads(context: Context, responseBody: ResponseBody, fileName: String, mimeType: String): String? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveFileToDownloadsApi29Plus(context, responseBody, fileName, mimeType)
+        } else {
+            saveFileToDownloadsLegacy(responseBody, fileName)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveFileToDownloadsApi29Plus(
+        context: Context,
+        responseBody: ResponseBody,
+        fileName: String,
+        mimeType: String
+    ): String? {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+
+        resolver.openOutputStream(uri)?.use { out ->
+            responseBody.byteStream().copyTo(out)
+        } ?: return null
+
+        values.clear()
+        values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
+
+        return uri.toString()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveFileToDownloadsLegacy(
+        responseBody: ResponseBody,
+        fileName: String
+    ): String? {
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!downloads.exists()) downloads.mkdirs()
+        val file = File(downloads, fileName)
+        FileOutputStream(file).use { out ->
+            responseBody.byteStream().copyTo(out)
+        }
+        return file.absolutePath
+    }
 
 
 }
