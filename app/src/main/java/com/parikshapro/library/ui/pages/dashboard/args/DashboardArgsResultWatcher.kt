@@ -12,6 +12,7 @@ import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEdi
 import com.parikshapro.library.ui.pages.lockers.LockersResultArg
 import com.parikshapro.library.ui.pages.offices.list.OfficesResultArg
 import com.parikshapro.library.ui.pages.payments.create.PaymentCreateResultArg
+import com.parikshapro.library.ui.pages.payments.edit.PaymentEditResultArg
 import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
@@ -57,6 +58,9 @@ fun DashboardArgsResultWatcher(
 
         val paymentEditLive =
             saved.getLiveData<PaymentCreateResultArg>(PaymentCreateResultArg.RESULT_KEY)
+
+        val paymentUpdateLive =
+            saved.getLiveData<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
 
         val shiftObserver = Observer<ShiftEditResultArg?> { result ->
             if (result != null) {
@@ -140,6 +144,15 @@ fun DashboardArgsResultWatcher(
             }
         }
 
+        val paymentUpdateObserver = Observer<PaymentEditResultArg?> { result ->
+            if (result != null) {
+                saved.remove<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
 
 
         shiftLive.observeForever(shiftObserver)
@@ -151,6 +164,7 @@ fun DashboardArgsResultWatcher(
         seatAllocationEditLive.observeForever(seatAllocationEditObserver)
         lockerAllocationEditLive.observeForever(lockerAllocationEditObserver)
         paymentEditLive.observeForever(paymentEditObserver)
+        paymentUpdateLive.observeForever(paymentUpdateObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
@@ -162,6 +176,7 @@ fun DashboardArgsResultWatcher(
             seatAllocationEditLive.removeObserver(seatAllocationEditObserver)
             lockerAllocationEditLive.removeObserver(lockerAllocationEditObserver)
             paymentEditLive.removeObserver(paymentEditObserver)
+            paymentUpdateLive.removeObserver(paymentUpdateObserver)
 
         }
     }

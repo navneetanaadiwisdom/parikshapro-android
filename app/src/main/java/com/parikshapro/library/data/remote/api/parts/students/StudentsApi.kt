@@ -1,8 +1,6 @@
 package com.parikshapro.library.data.remote.api.parts.students
 
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
-import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentGetAllQueryDto
 import com.parikshapro.library.data.remote.base.ApiResult
