@@ -9,6 +9,7 @@ import androidx.navigation.navigation
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.pages.auth.login.AuthLoginPage
 import com.parikshapro.library.ui.pages.auth.password.change.AuthChangePasswordPage
+import com.parikshapro.library.ui.pages.auth.password.changev2.AuthChangePasswordV2Page
 import com.parikshapro.library.ui.pages.auth.password.forget.AuthForgotPasswordPage
 import com.parikshapro.library.ui.pages.auth.root.AuthRootPage
 import com.parikshapro.library.ui.pages.auth.signup.AuthSignupPage
@@ -26,6 +27,7 @@ sealed class NavDirectionsAuth(val route: String) {
     object Login : NavDirectionsAuth("authLogin")
     object Signup : NavDirectionsAuth("authSignup")
     object ChangePassword : NavDirectionsAuth("changePassword")
+    object ChangePasswordV2 : NavDirectionsAuth("changePasswordV2")
     object ForgotPassword : NavDirectionsAuth("forgotPassword")
 
     //
@@ -59,6 +61,11 @@ fun NavGraphBuilder.authGraph(navController: NavController) {
         }
         composable(NavDirectionsAuth.ChangePassword.route) {
             AuthChangePasswordPage(
+                viewModel = hiltViewModel(it)
+            )
+        }
+        composable(NavDirectionsAuth.ChangePasswordV2.route) {
+            AuthChangePasswordV2Page(
                 viewModel = hiltViewModel(it)
             )
         }

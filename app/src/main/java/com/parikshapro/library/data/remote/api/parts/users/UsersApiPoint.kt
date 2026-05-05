@@ -39,4 +39,19 @@ interface UsersApiPoint {
         @Query("oldpassword") oldPassword: String,
         @Query("newpassword") newPassword: String
     ): Response<Boolean>
+
+    @Authorized
+    @POST("users/sentotp/{username}/{oldPassword}")
+    suspend fun sendOtpForPasswordChange(
+        @Path("username") username: String,
+        @Path("oldPassword") oldPassword: String
+    ): Response<Boolean>
+
+    @Authorized
+    @POST("users/resetpwd")
+    suspend fun resetPassword(
+        @Query("username") username: String,
+        @Query("randomToken") randomToken: String,
+        @Query("password") password: String
+    ): Response<Boolean>
 }

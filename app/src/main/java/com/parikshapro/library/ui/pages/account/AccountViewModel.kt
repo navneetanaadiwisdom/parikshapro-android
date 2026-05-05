@@ -150,7 +150,7 @@ class AccountViewModel @Inject constructor(
 
     private fun navigateToChangePassword() {
         appNavigator.tryNavigateToInApp(
-            route = NavDirectionsAuth.ChangePassword.route,
+            route = NavDirectionsAuth.ChangePasswordV2.route,
 //            popUpToRoute = NavDirectionsApp.Splash.route,
 //            inclusive = true
         )
