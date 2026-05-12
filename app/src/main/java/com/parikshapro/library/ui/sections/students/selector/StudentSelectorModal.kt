@@ -220,6 +220,19 @@ fun StudentSelectorScreen(
                         entity,  uiState.selectedStudent, onSelected
                     )
                 }
+
+                if (uiState.unallocated.isEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().background(
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                shape = RoundedCornerShape(TdResDimens.dp20)
+                            ).padding( 20.dp)
+                        ) {
+                            Text("No students available", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
+                        }
+                    }
+                }
             }else {
 
                 items(pagingItems.itemCount) { index ->

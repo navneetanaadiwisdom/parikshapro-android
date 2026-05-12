@@ -330,6 +330,7 @@ class OfficeEditViewModel @Inject constructor(
 //                office = result.value
 //            )
 //            updateForm(office = result.value)
+            sharedRepository.setOfficeSelected(office = result.value)
 
             return result.value
 

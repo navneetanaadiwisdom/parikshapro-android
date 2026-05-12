@@ -338,7 +338,7 @@ class PaymentsRepository @Inject constructor(
         pendingPayment: StudentPendingPaymentRM,
         student: StudentRM,
         purpose: String
-    ): String? {
+    ): String {
         var breakdown = "Dear ${student.getFullName()},\n\n"
 
         breakdown += "This is a friendly reminder about ${purpose} pending payment.\n\n"

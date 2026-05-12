@@ -134,6 +134,8 @@ fun SeatsPage(
 */
 
     DashboardArgsResultWatcher(entry) {
+
+        Timber.d("#officeschanges Seats Page: ")
         viewModel.loadStates()
     }
 

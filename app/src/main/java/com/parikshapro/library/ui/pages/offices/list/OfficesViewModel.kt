@@ -140,6 +140,9 @@ class OfficesViewModel @Inject constructor(
 
         }
     }
+
+
+
     /* ********************************************************************
      *                              Domain
      */
