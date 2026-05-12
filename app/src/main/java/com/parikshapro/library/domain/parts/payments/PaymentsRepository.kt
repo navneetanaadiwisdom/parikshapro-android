@@ -336,11 +336,12 @@ class PaymentsRepository @Inject constructor(
 
     fun getShareableMessageForPending(
         pendingPayment: StudentPendingPaymentRM,
-        student: StudentRM
+        student: StudentRM,
+        purpose: String
     ): String? {
         var breakdown = "Dear ${student.getFullName()},\n\n"
 
-        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+        breakdown += "This is a friendly reminder about ${purpose} pending payment.\n\n"
 
         breakdown += "*Allocation Details:*\n"
         breakdown += "- Office: ${pendingPayment.officeName}\n"

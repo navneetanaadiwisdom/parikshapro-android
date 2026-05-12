@@ -140,7 +140,7 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
         student: StudentRM
     ): String? {
 
-        return paymentsRepository.getShareableMessageForPending(pendingPayment, student)
+        return paymentsRepository.getShareableMessageForPending(pendingPayment, student, "seat")
         /*var breakdown = "Dear ${student.getFullName()},\n\n"
 
         breakdown += "This is a friendly reminder about seat pending payment.\n\n"

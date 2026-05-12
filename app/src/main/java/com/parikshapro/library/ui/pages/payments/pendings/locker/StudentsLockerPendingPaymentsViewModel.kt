@@ -154,7 +154,7 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
         pendingPayment: StudentPendingPaymentRM,
         student: StudentRM
     ): String? {
-        return paymentsRepository.getShareableMessageForPending(pendingPayment, student)
+        return paymentsRepository.getShareableMessageForPending(pendingPayment, student, "locker")
     }
 
     fun getShareableMessageForPendingSeat(
