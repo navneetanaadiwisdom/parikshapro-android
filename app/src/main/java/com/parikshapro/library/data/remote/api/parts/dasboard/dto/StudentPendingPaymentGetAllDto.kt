@@ -11,6 +11,8 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class StudentPendingPaymentGetAllDto(
     var totalCount: Int,
-    var data: List<StudentPendingPaymentRM>
+    var data: List<StudentPendingPaymentRM>,
+    var field: String?,// "amountDue",
+    var total: Double?
 ) {
 }

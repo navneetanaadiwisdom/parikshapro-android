@@ -5,6 +5,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.parts.allocations.AllocationApi
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
+import com.parikshapro.library.data.remote.api.parts.dasboard.dto.StudentPendingPaymentGetAllDto
 import com.parikshapro.library.data.remote.api.parts.dasboard.paging.StudentsLockerPendingPaymentPagingSource
 import com.parikshapro.library.data.remote.api.parts.dasboard.paging.StudentsPendingPaymentPagingSource
 import com.parikshapro.library.data.remote.api.parts.payments.PaymentsApi
@@ -276,12 +277,12 @@ class PaymentsRepository @Inject constructor(
         ).flow
     }
 
-    suspend fun getStudentsPendingFirstPage(): DomainResult<List<StudentPendingPaymentRM>> {
+    suspend fun getStudentsPendingFirstPage(): DomainResult<StudentPendingPaymentGetAllDto> {
 
         val apiResult = dashboardApi.pendingPayments(page = 0, dueDate = UtilDate.formatJsDate(Calendar.getInstance().time))
         when (apiResult) {
             is ApiResult.Success -> {
-                return DomainResult.Success(apiResult.data.data)
+                return DomainResult.Success(apiResult.data)
             }
 
             is ApiResult.Exception -> {
@@ -302,12 +303,12 @@ class PaymentsRepository @Inject constructor(
         return emptyList()*/
     }
 
-    suspend fun getStudentsLockerPendingFirstPage(): DomainResult<List<StudentPendingPaymentRM>> {
+    suspend fun getStudentsLockerPendingFirstPage(): DomainResult<StudentPendingPaymentGetAllDto> {
 
         val apiResult = dashboardApi.lockerPendingPayments(page = 0, dueDate = UtilDate.formatJsDate(Calendar.getInstance().time))
         when (apiResult) {
             is ApiResult.Success -> {
-                return DomainResult.Success(apiResult.data.data)
+                return DomainResult.Success(apiResult.data)
             }
 
             is ApiResult.Exception -> {

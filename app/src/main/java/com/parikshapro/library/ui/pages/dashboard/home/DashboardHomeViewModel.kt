@@ -33,7 +33,9 @@ import javax.inject.Named
 data class DashboardHomeUiState(
     val state: Int = 0,
     val studentsPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
+    val totalMonthlyDue: Double? = null,
     val lockerPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
+    val totalLockerDue: Double? = null,
 
     val office: OfficeRM? = null,
 
@@ -228,7 +230,10 @@ class DashboardHomeViewModel @Inject constructor(
 
             val studentPendingResult = mPaymentsRepository.getStudentsPendingFirstPage()
             if (studentPendingResult is DomainResult.Success) {
-                uiState = uiState.copy(studentsPendingPayments = studentPendingResult.value)
+                uiState = uiState.copy(
+                    studentsPendingPayments = studentPendingResult.value.data,
+                    totalMonthlyDue = studentPendingResult.value.total
+                )
                 return@launch
             }
 
@@ -240,7 +245,10 @@ class DashboardHomeViewModel @Inject constructor(
 
             val lockerPendingResult = mPaymentsRepository.getStudentsLockerPendingFirstPage()
             if (lockerPendingResult is DomainResult.Success) {
-                uiState = uiState.copy(lockerPendingPayments = lockerPendingResult.value)
+                uiState = uiState.copy(
+                    lockerPendingPayments = lockerPendingResult.value.data,
+                    totalLockerDue = lockerPendingResult.value.total
+                )
                 return@launch
             }
 

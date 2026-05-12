@@ -36,6 +36,7 @@ import timber.log.Timber
 fun StudentsLockerPendingPaymentsWidget(
     modifier: Modifier = Modifier,
     entities: List<StudentPendingPaymentRM> = listOf(),
+    totalDue: Double? = null,
 
     onStudentPaymentClick: (Int) -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {},
@@ -58,12 +59,21 @@ fun StudentsLockerPendingPaymentsWidget(
                 .padding(horizontal = TdResDimens.dp12)
                 .heightIn(min = 28.dp)
         ) {
-            Text(
-                modifier = Modifier.weight(1f),
-                text = "Pending Locker Payment",
-                style = TdResTextStyles.h6Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Pending Locker Payment",
+                    style = TdResTextStyles.h6Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                if (totalDue != null) {
+                    Text(
+                        text = "₹${totalDue.toInt()}",
+                        style = TdResTextStyles.h1Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
 
 
             SeeAllButtonWidget(

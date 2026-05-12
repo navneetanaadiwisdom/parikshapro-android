@@ -224,6 +224,7 @@ fun DashboardHomeScreen(
             StudentsPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.studentsPendingPayments,
+                totalDue = uiState.totalMonthlyDue,
                 onStudentPaymentClick = {
                     onClickPayment(it)
                 },
@@ -239,6 +240,7 @@ fun DashboardHomeScreen(
             StudentsLockerPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.lockerPendingPayments,
+                totalDue = uiState.totalLockerDue,
                 onStudentPaymentClick = {
                     onClickLockerPayment(it)
                 },
