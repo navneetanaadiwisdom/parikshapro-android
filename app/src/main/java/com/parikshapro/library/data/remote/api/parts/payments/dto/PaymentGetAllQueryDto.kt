@@ -21,5 +21,6 @@ data class PaymentGetAllQueryDto(
     var endDate: String? = null,
     var month: Int? = null,
     var year: String? = null,
+    var shiftId: String? = null,
 ) {
 }

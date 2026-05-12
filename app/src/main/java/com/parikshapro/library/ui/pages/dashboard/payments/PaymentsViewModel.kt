@@ -139,6 +139,8 @@ class PaymentsViewModel @Inject constructor(
                 uiState.searchQuery.ifBlank { null },
                 officeId = uiState.filters.office?.id,
                 month = month,
+                shiftIds = uiState.filters.getShiftIds(),
+
                 year = year?.toString(),
                 startDate = if (month == null && year == null) uiState.filters.dateRange.getDateFrom() else null,
                 endDate = if (month == null && year == null) uiState.filters.dateRange.getDateTo() else null

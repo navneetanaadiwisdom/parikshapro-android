@@ -250,7 +250,7 @@ fun SeatAllocationFormWidget(
         ) {
             TdDatePickerField(
                 modifier = Modifier.weight(1f),
-                label = "Valid Form",
+                label = "Valid From",
 
                 value = formState.value.validFrom,
                 onValueChange = {

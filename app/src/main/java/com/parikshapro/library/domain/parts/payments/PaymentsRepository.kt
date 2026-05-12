@@ -172,6 +172,7 @@ class PaymentsRepository @Inject constructor(
         endDate: String? = null,
         month: Int? = null,
         year: String? = null,
+        shiftIds: String? = null,
         onTotalAmountExtracted: ((Int?) -> Unit)? = null
     ): Flow<PagingData<PaymentRM>> {
         return Pager(
@@ -187,6 +188,7 @@ class PaymentsRepository @Inject constructor(
                     month = month,
                     year = year,
                     onTotalAmountExtracted = onTotalAmountExtracted,
+                    shiftIds = shiftIds,
                     onDataLoaded = { list ->
                         list.forEach { paymentCache[it.paymentId] = it }
                     }

@@ -56,6 +56,7 @@ class PaymentsApi @Inject constructor(
         officeId: Int? = null,
         month: Int? = null,
         year: String? = null,
+        shiftIds: String? = null,
     ) = withContext(Dispatchers.IO) {
         return@withContext handleApi {
             apiPoint.searchAll(
@@ -66,6 +67,7 @@ class PaymentsApi @Inject constructor(
                     endDate = endDate,
                     month = month,
                     year = year,
+                    shiftId = shiftIds,
                 )
             )
         }

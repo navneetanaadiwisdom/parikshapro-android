@@ -58,7 +58,7 @@ class PaymentFiltersViewModel @Inject constructor(
 
         if (office?.id != uiState.paymentFilters.office?.id) {
             uiState = uiState.copy(
-                uiState.paymentFilters.copy(
+                paymentFilters = uiState.paymentFilters.copy(
                     office = office,
                     selectedShifts = emptyList()
                 )
@@ -92,7 +92,7 @@ class PaymentFiltersViewModel @Inject constructor(
 
     fun setSelectedShifts(shifts: List<ShiftRM>) {
         uiState = uiState.copy(
-            uiState.paymentFilters.copy(selectedShifts = shifts),
+            paymentFilters = uiState.paymentFilters.copy(selectedShifts = shifts),
             isShiftSelectorOpen = false
         )
     }
@@ -100,18 +100,18 @@ class PaymentFiltersViewModel @Inject constructor(
     fun removeShift(shift: ShiftRM) {
         uiState =
             uiState.copy(
-                uiState.paymentFilters
+                paymentFilters = uiState.paymentFilters
                     .copy(selectedShifts = uiState.paymentFilters.selectedShifts - shift)
             )
     }
 
     fun clearShifts() {
-        uiState = uiState.copy(uiState.paymentFilters.copy(selectedShifts = emptyList()))
+        uiState = uiState.copy(paymentFilters = uiState.paymentFilters.copy(selectedShifts = emptyList()))
     }
 
 
     fun setDateRange(dateRange: FilterDateRange) {
-        uiState = uiState.copy(uiState.paymentFilters.copy(dateRange = dateRange))
+        uiState = uiState.copy(paymentFilters = uiState.paymentFilters.copy(dateRange = dateRange))
     }
 
 

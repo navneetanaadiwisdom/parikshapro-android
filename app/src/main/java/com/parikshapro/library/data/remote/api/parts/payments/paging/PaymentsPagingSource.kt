@@ -23,6 +23,7 @@ class PaymentsPagingSource (
     var endDate: String? = null,
     var month: Int? = null,
     var year: String? = null,
+    var shiftIds: String? = null,
     private val onTotalAmountExtracted: ((Int?) -> Unit)? =  null,
     private val onDataLoaded: ((List<PaymentRM>) -> Unit)? = null,
 
@@ -40,6 +41,7 @@ class PaymentsPagingSource (
                 officeId= officeId,
                 searchTerm = searchTerm,
                 startDate = startDate,
+                shiftIds = shiftIds,
                 endDate = endDate,
                 month = month,
                 year = year)
