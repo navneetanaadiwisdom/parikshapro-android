@@ -39,6 +39,7 @@ fun TdDateRangePickerField(
     label: String = "Allocation Period",
     startDate: Date? = null,
     endDate: Date? = null,
+    enabled: Boolean = true,
     onDateRangeChange: (start: Date, end: Date) -> Unit = { start, end -> }
 ) {
     val context = LocalContext.current
@@ -71,7 +72,7 @@ fun TdDateRangePickerField(
     }
 
     TdOutlinedTextField(
-        modifier = modifier.clickable { showDialog = true },
+        modifier = modifier.clickable(enabled = enabled) { showDialog = true },
         value = formattedRange,
         onValueChange = {},
         label = label,
@@ -82,13 +83,8 @@ fun TdDateRangePickerField(
                 contentDescription = null
             )
         },
-        enabled = false, // so text is not editable
-        colors = OutlinedTextFieldDefaults.colors(
-            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            disabledBorderColor = MaterialTheme.colorScheme.onSurface,
-            disabledLabelColor = MaterialTheme.colorScheme.onSurface,
-            disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface,
-        )
+        disableTypingForClick = enabled,
+        enabled = enabled
     )
 }
 
@@ -98,6 +94,7 @@ fun TdDateRangePickerFieldOld(
     label: String = "Allocation Period",
     startDate: Date? = null,
     endDate: Date? = null,
+    enabled: Boolean = true,
     onDateRangeChange: (start: Date, end: Date) -> Unit = { start, end -> }
 ) {
     val context = LocalContext.current
@@ -137,7 +134,7 @@ fun TdDateRangePickerFieldOld(
     }
 
     TdOutlinedTextField(
-        modifier = modifier.clickable { showDialog = true },
+        modifier = modifier.clickable(enabled = enabled) { showDialog = true },
         value = formattedRange,
         onValueChange = {},
         label = label,

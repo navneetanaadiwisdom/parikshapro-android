@@ -44,15 +44,17 @@ data class PaymentEditFormState(
 
 
     fun isValid(): Boolean {
+        val isMonthlyFee = paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE
+        val isLockerFee = paymentType == DataConstants.Payment.TYPE_LOCKER_FEE
+        val isRegFee = paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE
 
-        Timber.d(
-            "#paymentEdit isValid: alloc: ${
-                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) ||
-                        (lockerNumber != null && paymentType == DataConstants.Payment.TYPE_LOCKER_FEE)
-                        || (paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE))
-            }"
-        )
+        val hasShifts = selectedShiftIds.isNotEmpty() || !shiftId.isNullOrBlank()
+        val hasLocker = lockerNumber != null
 
+        val isEdit = initialPaymentId != null
+        val allocValid = (isMonthlyFee && hasShifts) || (isLockerFee && hasLocker) || isRegFee || isEdit
+
+        Timber.d("#paymentEdit isValid: alloc: $allocValid (type=$paymentType, hasShifts=$hasShifts, hasLocker=$hasLocker, isReg=$isRegFee, isEdit=$isEdit)")
 
         Timber.d("#paymentEdit isValid: transactionAmount: ${transactionAmount != null}")
         Timber.d(
@@ -69,24 +71,22 @@ data class PaymentEditFormState(
         )
         Timber.d("#paymentEdit isValid: paymentType: ${paymentType.isNotBlank()}")
 
+        val hasTransaction = ((transactionId != null && paymentMode == DataConstants.Payment.MODE_UPI) || paymentMode == DataConstants.Payment.MODE_CASH)
+        val hasPeriod = (paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE || (validFrom != null && validTo != null))
 
         return studentId != null &&
                 officeId != null &&
-                ((selectedShiftIds.isNotEmpty() && paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) ||
-                        (lockerNumber != null && paymentType == DataConstants.Payment.TYPE_LOCKER_FEE)
-                        || (paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE)) &&
+                allocValid &&
                 transactionAmount != null &&
-                ((transactionId != null && paymentMode == DataConstants.Payment.MODE_UPI) || paymentMode == DataConstants.Payment.MODE_CASH) &&
+                hasTransaction &&
                 paymentDate != null &&
-                (paymentType != DataConstants.Payment.TYPE_REGISTRATION_FEE && (validFrom != null &&
-                        validTo != null) || paymentType == DataConstants.Payment.TYPE_REGISTRATION_FEE) &&
+                hasPeriod &&
                 paymentType.isNotBlank()
     }
 
     fun isModified(payment: PaymentRM?): Boolean {
-        return payment?.let {
-            studentId != initialStudentId ||
-                    studentId != it.studentId ||
+        var ismodified =  payment?.let {
+            studentId != it.studentId ||
                     officeId != it.officeId ||
                     shiftId != it.shiftId ||
                     seatNumber != it.seatNumber ||
@@ -99,6 +99,9 @@ data class PaymentEditFormState(
                     it.validTo.fromIsoToDateOrNull()?.time != validTo?.time ||
                     paymentType != it.paymentType
         } ?: true
+        Timber.d("#paymentEdit isModified, ${ismodified}")
+
+        return ismodified
     }
 
     fun bind(payment: PaymentRM): PaymentEditFormState {

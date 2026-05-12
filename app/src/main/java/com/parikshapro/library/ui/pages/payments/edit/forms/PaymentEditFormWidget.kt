@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastRoundToInt
 import com.parikshapro.library.R
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataPayment
@@ -61,11 +60,8 @@ fun PaymentEditFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<PaymentEditFormState>,
     student: StudentRM? = null,
-    isEditMode: Boolean = false,
     onPaymentTypeChanged: (paymentType: String) -> Unit = {},
     onPaymentModeChanged: (paymentMode: String) -> Unit = {},
-    onSeatAllocation: () -> Unit = {},
-    onLockerAllocation: () -> Unit = {},
     onClickOpenOffice:() -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {}
@@ -86,6 +82,7 @@ fun PaymentEditFormWidget(
         StudentInputField(
             value = student,
             initialValueId = formState.value.initialStudentId,
+            enabled = false,
             onValueChange = {
                 formState.value = formState.value.copy(studentId = it?.id)
             }
@@ -104,7 +101,7 @@ fun PaymentEditFormWidget(
             PaymentTypeInputField(
                 modifier = Modifier.weight(3f),
                 value = formState.value.paymentType,
-                enabled = !isEditMode,
+                enabled = false,
                 onValueChange = {
 //                    formState.value = formState.value.updateAmountForPaymentType(
 //                        it
@@ -117,7 +114,7 @@ fun PaymentEditFormWidget(
             PaymentModeInputField(
                 modifier = Modifier.weight(2f),
                 value = formState.value.paymentMode,
-                enabled = !isEditMode,
+                enabled = false,
                 onValueChange = {
                     onPaymentModeChanged.invoke(it)
 //                    formState.value = formState.value.copy(
@@ -129,7 +126,7 @@ fun PaymentEditFormWidget(
         }
 
 //        if()
-        if (formState.value.paymentMode == DataConstants.Payment.MODE_UPI) {
+        if (formState.value.paymentMode == DataConstants.Payment.MODE_UPI || formState.value.paymentMode == DataConstants.Payment.MODE_CASH) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -138,7 +135,7 @@ fun PaymentEditFormWidget(
                 ), verticalAlignment = Alignment.Bottom
             ) {
 
-                if (tenant?.qrCodePath != null) {
+                if (formState.value.paymentMode == DataConstants.Payment.MODE_UPI && tenant?.qrCodePath != null) {
 
                     PhotoButtonWidget(
                         Modifier
@@ -153,7 +150,7 @@ fun PaymentEditFormWidget(
                 }
                 TdOutlinedTextField(
                     modifier = Modifier.weight(1f),
-                    label = "Transaction Id*",
+                    label = if (formState.value.paymentMode == DataConstants.Payment.MODE_UPI) "Transaction Id*" else "Transaction Id",
                     value = formState.value.transactionId ?: "",
                     onValueChange = {
                         formState.value =
@@ -172,13 +169,13 @@ fun PaymentEditFormWidget(
 //                modifier = Modifier.padding(horizontal = 20.dp),
                     student = student!!,
                     strictMode = true,
-                    onLockerAllocation = onLockerAllocation
+                    onLockerAllocation = null
                 )
             } else if (formState.value.paymentType == DataConstants.Payment.TYPE_MONTHLY_FEE) {
                 StudentSeatAllocationCard(
 //                modifier = Modifier.padding(horizontal = 20.dp),
                     student = student!!,
-                    onSeatAllocation = onSeatAllocation
+                    onSeatAllocation = null
                 )
             } else {
                 // Office
@@ -215,12 +212,12 @@ fun PaymentEditFormWidget(
         TdOutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             label = "Amount",
-            value = formState.value.transactionAmount?.fastRoundToInt()?.toString() ?: "",
+            value = formState.value.transactionAmount?.let {
+                if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString()
+            } ?: "",
             onValueChange = {
                 formState.value =
                     formState.value.copy(transactionAmount = it.toDoubleOrNull())
-//                text = it
-//                it.toIntOrNull()?.let(onValueChange)
             },
             prefix = {
                 Text(text = "₹", style = TdResTextStyles.h4)
@@ -235,6 +232,7 @@ fun PaymentEditFormWidget(
 
                 startDate = formState.value.validFrom,
                 endDate = formState.value.validTo,
+                enabled = false,
                 onDateRangeChange = { from, to ->
                     formState.value =
                         formState.value.copy(validFrom = from, validTo = to)

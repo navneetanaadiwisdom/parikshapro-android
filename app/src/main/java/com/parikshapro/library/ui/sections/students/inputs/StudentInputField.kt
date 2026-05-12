@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
 import com.parikshapro.library.data.dummy.DummyDataPayment
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
@@ -38,6 +39,7 @@ fun StudentInputField(
     onlyUnallocated: Boolean =  false,
     value: StudentRM? =  null,
     initialValueId: Int? = null,
+    enabled: Boolean = true,
 
     onValueChange: (StudentRM?) -> Unit = { },
 ) {
@@ -61,10 +63,12 @@ fun StudentInputField(
             }
         )
     }
+    val isInteractionEnabled = enabled && initialValueId == null
     OutlinedCard(
-    modifier = Modifier.fillMaxWidth()
-        .clickable(enabled = initialValueId==null) {  showStudentSelector.value = true },
-    RoundedCornerShape(16.dp)
+        modifier = Modifier.fillMaxWidth()
+            .clickable(enabled = isInteractionEnabled) {  showStudentSelector.value = true }
+            .graphicsLayer { alpha = if (enabled) 1f else 0.38f },
+        RoundedCornerShape(16.dp)
     ) {
         Row(
             modifier = Modifier
@@ -90,7 +94,7 @@ fun StudentInputField(
                     Text(it.getContactInfo(), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if(initialValueId==null) {
+            if(isInteractionEnabled) {
                 IconButton(onClick = {
                     showStudentSelector.value = true
                 }) {

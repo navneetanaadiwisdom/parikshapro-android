@@ -40,6 +40,10 @@ fun TdOutlinedTextField(
         focusedBorderColor = MaterialTheme.colorScheme.onSurface,
         cursorColor = Color.Black.copy(0.75f),
         unfocusedBorderColor = MaterialTheme.colorScheme.onSurface.copy(0.75f),
+        disabledTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledLabelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        disabledTrailingIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
     ),
     disableTypingColors: TextFieldColors = OutlinedTextFieldDefaults.colors(
         disabledTextColor = MaterialTheme.colorScheme.onSurface,

@@ -186,7 +186,11 @@ fun StudentSeatAllocationCard(
 
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                    .clickable { onSeatAllocation?.invoke() }
+                    .let {
+                        if (onSeatAllocation != null) {
+                            it.clickable { onSeatAllocation.invoke() }
+                        } else it
+                    }
                     .padding(vertical = 16.dp, horizontal = 16.dp)
             ) {
                 Row(
@@ -199,11 +203,13 @@ fun StudentSeatAllocationCard(
                         style = TdResTextStyles.button,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Icon(
-                        Icons.Default.Add,
-                        contentDescription = "Add",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                    if (onSeatAllocation != null) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = "Add",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
         }
