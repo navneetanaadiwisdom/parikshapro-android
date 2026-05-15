@@ -30,6 +30,7 @@ interface DashboardApiPoint {
         @Query("size") size: Int,
         @Query("page") page: Int,
         @Query("dueDate") dueDate: String?,
+        @Query("officeId") officeId: Int?,
         ): Response<StudentPendingPaymentGetAllDto>
 
 
@@ -40,5 +41,6 @@ interface DashboardApiPoint {
         @Query("size") size: Int,
         @Query("page") page: Int,
         @Query("dueDate") dueDate: String?,
+        @Query("officeId") officeId: Int?,
     ): Response<StudentPendingPaymentGetAllDto>
 }

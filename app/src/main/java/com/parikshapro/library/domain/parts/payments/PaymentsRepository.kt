@@ -247,6 +247,7 @@ class PaymentsRepository @Inject constructor(
 
     fun searchStudentsPendingAllPager(
         dueDate: String =  UtilDate.formatUtc(Calendar.getInstance().time),
+        officeId: Int? = null,
     ): Flow<PagingData<StudentPendingPaymentRM>> {
         return Pager(
             config = PagingConfig(
@@ -255,7 +256,8 @@ class PaymentsRepository @Inject constructor(
             pagingSourceFactory = {
                 StudentsPendingPaymentPagingSource(
                     dashboardApi,
-                    dueDate = dueDate
+                    dueDate = dueDate,
+                    officeId = officeId
                 )
             }
         ).flow
@@ -263,6 +265,7 @@ class PaymentsRepository @Inject constructor(
 
     fun searchStudentsLockerPendingAllPager(
         dueDate: String =  UtilDate.formatUtc(Calendar.getInstance().time),
+        officeId: Int? = null,
     ): Flow<PagingData<StudentPendingPaymentRM>> {
         return Pager(
             config = PagingConfig(
@@ -271,7 +274,8 @@ class PaymentsRepository @Inject constructor(
             pagingSourceFactory = {
                 StudentsLockerPendingPaymentPagingSource(
                     dashboardApi,
-                    dueDate = dueDate
+                    dueDate = dueDate,
+                    officeId = officeId
                 )
             }
         ).flow

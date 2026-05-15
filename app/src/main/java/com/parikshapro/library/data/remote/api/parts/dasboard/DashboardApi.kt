@@ -35,22 +35,24 @@ class DashboardApi @Inject constructor(
         size: Int =  DataConstants.Pagination.PAGE_SIZE_SMALLEST,
         page: Int,
         dueDate: String ,
+        officeId: Int? = null,
     )= withContext(Dispatchers.IO) {
 
         Timber.d("pendingPayments dueDate: $dueDate")
 
-        return@withContext handleApi { apiPoint.pendingPayments(size, page, dueDate) }
+        return@withContext handleApi { apiPoint.pendingPayments(size, page, dueDate, officeId) }
     }
 
     suspend fun lockerPendingPayments(
         size: Int =  DataConstants.Pagination.PAGE_SIZE_SMALLEST,
         page: Int,
         dueDate: String ,
+        officeId: Int? = null,
     )= withContext(Dispatchers.IO) {
 
         Timber.d("pendingPayments dueDate: $dueDate")
 
-        return@withContext handleApi { apiPoint.lockerPendingPayments(size, page, dueDate) }
+        return@withContext handleApi { apiPoint.lockerPendingPayments(size, page, dueDate, officeId) }
     }
 
 

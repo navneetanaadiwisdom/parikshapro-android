@@ -15,7 +15,8 @@ import java.util.Calendar
  */
 class StudentsLockerPendingPaymentPagingSource(
     private val dashboardApi: DashboardApi,
-    var dueDate: String
+    var dueDate: String,
+    var officeId: Int? = null,
 ) : PagingSource<Int, StudentPendingPaymentRM>() {
 
     companion object {
@@ -28,7 +29,8 @@ class StudentsLockerPendingPaymentPagingSource(
 //            val pageSize = params.loadSize
             val apiResult = dashboardApi.lockerPendingPayments(
                 PAGE_SIZE, page,
-                dueDate = dueDate
+                dueDate = dueDate,
+                officeId = officeId,
             )
 
             when (apiResult) {

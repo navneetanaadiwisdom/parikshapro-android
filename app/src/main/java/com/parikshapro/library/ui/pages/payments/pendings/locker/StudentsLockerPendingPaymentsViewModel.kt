@@ -16,6 +16,7 @@ import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -45,6 +46,7 @@ data class StudentsLockerPendingPaymentsUiState(
     val isInProgress: Boolean = false,
 
     val dueDate: Date= Calendar.getInstance().time,
+    val selectedOffice: OfficeRM? = null,
     val isUpdated: Boolean = false,
 //    val searchQuery: String = "",
 //    val search: String = "",
@@ -199,6 +201,11 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
         loadPager() // refresh list
     }
 
+    fun onFilterOfficeChange(office: OfficeRM?) {
+        uiState = uiState.copy(selectedOffice = office)
+        loadPager() // refresh list
+    }
+
 
     /* ********************************************************************
      *                              Domain
@@ -209,7 +216,8 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
         recentJob = viewModelScope.launch {
 //            Timber.d("SearchFriendsViewModel ${uiState.search}")
             val result = paymentsRepository.searchStudentsLockerPendingAllPager(
-                dueDate = uiState.getDueDateFormatted()
+                dueDate = uiState.getDueDateFormatted(),
+                officeId = uiState.selectedOffice?.id
             )
             result.cachedIn(viewModelScope).collect {
                 _pagingDataState.value = it

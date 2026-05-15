@@ -15,7 +15,9 @@ import java.util.Calendar
  */
 class StudentsPendingPaymentPagingSource (
     private val dashboardApi: DashboardApi,
-    var dueDate: String  ) : PagingSource<Int, StudentPendingPaymentRM>() {
+    var dueDate: String,
+    var officeId: Int? = null,
+) : PagingSource<Int, StudentPendingPaymentRM>() {
 
     companion object {
         const val PAGE_SIZE = DataConstants.Pagination.PAGE_SIZE
@@ -27,6 +29,7 @@ class StudentsPendingPaymentPagingSource (
 //            val pageSize = params.loadSize
             val apiResult = dashboardApi.pendingPayments( PAGE_SIZE, page,
                 dueDate = dueDate,
+                officeId = officeId,
                 )
 
             when (apiResult) {

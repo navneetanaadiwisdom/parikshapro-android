@@ -24,7 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,10 +40,12 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.payments.create.PaymentCreateResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.sections.payments.parts.StudentLockerPendingPaymentItemCard
@@ -48,6 +53,7 @@ import com.parikshapro.library.ui.sections.payments.parts.StudentPendingPaymentI
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.utilities.ShareUtilities
 import com.parikshapro.library.ui.widgets.filters.FilterDateButtonWidget
+import com.parikshapro.library.ui.widgets.filters.FiltersButtonWidget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.flow.MutableStateFlow
 import timber.log.Timber
@@ -116,6 +122,9 @@ fun StudentsLockerPendingPaymentsPage (
         onFilterDueDate = {
             viewModel.onFilterDueDateChange(it)
         },
+        onFilterOffice = {
+            viewModel.onFilterOfficeChange(it)
+        },
         onClickDetail = {
             viewModel.navigateToDetail(it)
         },
@@ -144,6 +153,7 @@ fun StudentsLockerPendingPaymentsScreen(
     navigateBack: () -> Unit = {},
     pagingStateFlow: MutableStateFlow<PagingData<StudentPendingPaymentRM>> = MutableStateFlow(value = PagingData.empty()),
     onFilterDueDate: (Date) -> Unit = {},
+    onFilterOffice: (OfficeRM?) -> Unit = {},
     onClickDetail: (StudentRM) -> Unit = {},
     onclickShare:((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
 
@@ -151,6 +161,24 @@ fun StudentsLockerPendingPaymentsScreen(
 ) {
     val pagingItems: LazyPagingItems<StudentPendingPaymentRM> =
         pagingStateFlow.collectAsLazyPagingItems()
+
+    var showOfficeSelectorModal by remember { mutableStateOf(false) }
+
+    if (showOfficeSelectorModal) {
+        OfficeSelectorModal(
+            isGlobal = false,
+            selectedOffice = uiState.selectedOffice,
+            dismissTouchOutside = {
+                showOfficeSelectorModal = false
+            },
+
+            onDone = {
+                onFilterOffice(it)
+                showOfficeSelectorModal = false
+            }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -187,6 +215,20 @@ fun StudentsLockerPendingPaymentsScreen(
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
             ) {
+                FiltersButtonWidget(
+                    modifier = Modifier.weight(1f),
+                    selectedLabel = uiState.selectedOffice?.name,
+                    defaultLabel = "Select Office",
+                    isDropdownAction = true,
+                    isClearable = true,
+                    onClickRemove = {
+                        onFilterOffice(null)
+                    },
+                    color = MaterialTheme.colorScheme.primary,
+                    onClick = {
+                        showOfficeSelectorModal = true
+                    }
+                )
                 FilterDateButtonWidget(
                     modifier = Modifier.weight(1f),
                     date = uiState.dueDate,

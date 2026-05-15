@@ -69,7 +69,7 @@ fun StudentsLockerPendingPaymentsWidget(
                 if (totalDue != null) {
                     Text(
                         text = "₹${totalDue.toInt()}",
-                        style = TdResTextStyles.h1Bold,
+                        style = TdResTextStyles.h2SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -116,9 +116,11 @@ fun StudentsLockerPendingPaymentsWidgetPreview() {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
             StudentsLockerPendingPaymentsWidget(
+
                 entities = listOf(
                     DummyDataPayment.PENDING_LOCKER_PAYMENT
-                )
+                ),
+                totalDue = 200.0
 
             )
 

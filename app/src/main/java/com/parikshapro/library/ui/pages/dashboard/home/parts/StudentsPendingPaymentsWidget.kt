@@ -68,7 +68,7 @@ fun StudentsPendingPaymentsWidget(
                 if (totalDue != null) {
                     Text(
                         text = "₹${totalDue.toInt()}",
-                        style = TdResTextStyles.h1Bold,
+                        style = TdResTextStyles.h2SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
