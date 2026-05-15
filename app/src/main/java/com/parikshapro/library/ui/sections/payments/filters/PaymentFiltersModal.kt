@@ -247,6 +247,7 @@ fun PaymentFiltersScreen(
                 onSelectOffice.invoke()
             }
         }
+        /*
         if (uiState.paymentFilters.office != null) {
 
             Column(
@@ -312,6 +313,7 @@ fun PaymentFiltersScreen(
 
             }
         }
+        */
 
 
         FilterDateRangeWidget(

@@ -194,6 +194,7 @@ fun StudentsPendingPaymentsScreen(
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
             ) {
+                // TODO add office selector
                 FilterDateButtonWidget(
                     modifier = Modifier.weight(1f),
                     date = uiState.dueDate,
