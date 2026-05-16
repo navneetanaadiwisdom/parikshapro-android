@@ -1,11 +1,13 @@
 package com.parikshapro.library.ui.pages.dashboard.home.parts
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -82,6 +84,23 @@ fun StudentsLockerPendingPaymentsWidget(
 
         }
 
+        if (entities.isEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp12)
+                    .background(
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                        shape = RoundedCornerShape(TdResDimens.dp20)
+                    )
+                    .padding(20.dp)
+            ) {
+                Text(
+                    "No pending payments available",
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                )
+            }
+        }
         entities.forEach {
             StudentLockerPendingPaymentItemCard(
                 Modifier.fillMaxWidth(),
@@ -119,6 +138,14 @@ fun StudentsLockerPendingPaymentsWidgetPreview() {
 
                 entities = listOf(
                     DummyDataPayment.PENDING_LOCKER_PAYMENT
+                ),
+                totalDue = 200.0
+
+            )
+
+            StudentsLockerPendingPaymentsWidget(
+
+                entities = listOf(
                 ),
                 totalDue = 200.0
 

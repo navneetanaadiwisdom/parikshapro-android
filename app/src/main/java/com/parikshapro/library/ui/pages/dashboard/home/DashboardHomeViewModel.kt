@@ -22,6 +22,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -42,6 +43,7 @@ data class DashboardHomeUiState(
     val shifts: List<ShiftRM> = emptyList(),
     val activeShifts: List<ShiftRM> = emptyList(),
     val isInProgress: Boolean = false,
+    val pendingPaymentsLoaded: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 
 
@@ -98,10 +100,13 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun loadStates() {
         Timber.d("#homeDashboard loadStates")
+        uiState = uiState.copy(pendingPaymentsLoaded = false)
         viewModelScope.launch {
 //            loadAllocations()
-            loadStudentsPendingPayments()
-            loadLockerPendingPayments()
+            val job1 = loadStudentsPendingPayments()
+            val job2 = loadLockerPendingPayments()
+            joinAll(job1, job2)
+            uiState = uiState.copy(pendingPaymentsLoaded = true)
         }
     }
 
@@ -225,8 +230,7 @@ class DashboardHomeViewModel @Inject constructor(
      *                  Domain
      */
 
-    fun loadStudentsPendingPayments() {
-        viewModelScope.launch {
+    fun loadStudentsPendingPayments() = viewModelScope.launch {
 
             val studentPendingResult = mPaymentsRepository.getStudentsPendingFirstPage()
             if (studentPendingResult is DomainResult.Success) {
@@ -234,14 +238,11 @@ class DashboardHomeViewModel @Inject constructor(
                     studentsPendingPayments = studentPendingResult.value.data,
                     totalMonthlyDue = studentPendingResult.value.total
                 )
-                return@launch
             }
 
         }
-    }
 
-    fun loadLockerPendingPayments() {
-        viewModelScope.launch {
+    fun loadLockerPendingPayments() = viewModelScope.launch {
 
             val lockerPendingResult = mPaymentsRepository.getStudentsLockerPendingFirstPage()
             if (lockerPendingResult is DomainResult.Success) {
@@ -249,11 +250,9 @@ class DashboardHomeViewModel @Inject constructor(
                     lockerPendingPayments = lockerPendingResult.value.data,
                     totalLockerDue = lockerPendingResult.value.total
                 )
-                return@launch
             }
 
         }
-    }
 
 
     /* *******************************************************************

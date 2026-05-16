@@ -220,7 +220,7 @@ fun DashboardHomeScreen(
         }
 
 
-        if (uiState.studentsPendingPayments.isNotEmpty()) {
+        if (uiState.pendingPaymentsLoaded) {
             StudentsPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.studentsPendingPayments,
@@ -236,7 +236,7 @@ fun DashboardHomeScreen(
             )
         }
 
-        if (uiState.lockerPendingPayments.isNotEmpty()) {
+        if (uiState.pendingPaymentsLoaded) {
             StudentsLockerPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.lockerPendingPayments,
