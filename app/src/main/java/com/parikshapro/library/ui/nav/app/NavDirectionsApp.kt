@@ -41,6 +41,7 @@ import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
 import com.parikshapro.library.ui.pages.dashboard.NavigationEffects
 import com.parikshapro.library.ui.pages.others.RefundsPage
+import com.parikshapro.library.ui.pages.others.SupportChatPage
 import com.parikshapro.library.ui.pages.payments.receipt.PaymentReceiptPage
 import timber.log.Timber
 
@@ -78,6 +79,7 @@ sealed class NavDirectionsApp(val route: String) {
     object SubscriptionPackages : NavDirectionsApp("subscription_packages/")
     object PaymentReceipt : NavDirectionsApp("payment_receipt/")
     object Terms : NavDirectionsApp("terms/")
+    object SupportChat : NavDirectionsApp("support_chat")
 
 }
 
@@ -427,6 +429,12 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         composable(NavDirectionsApp.Terms.route) {
             RefundsPage(
+                LocalNavigationState.rootNavigation.getNavController
+            )
+        }
+
+        composable(NavDirectionsApp.SupportChat.route) {
+            SupportChatPage(
                 LocalNavigationState.rootNavigation.getNavController
             )
         }

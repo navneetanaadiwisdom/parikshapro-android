@@ -52,9 +52,10 @@ fun HelpbookPage(viewModel: HelpbookViewModel = hiltViewModel()) {
     HelpbookScreen(
         uiState = viewModel.uiState,
         onToggleExpanded = { viewModel.toggleExpanded(it) },
+        onClickSupportChat = { viewModel.navigateToSupportChat() },
         navigateBack = {
-        viewModel.navigateBack()
-    },
+            viewModel.navigateBack()
+        },
     )
 }
 
@@ -65,6 +66,7 @@ fun HelpbookScreen(
     uiState: HelpbookUiState,
     navigateBack: () -> Unit = {},
     onToggleExpanded: (String) -> Unit = {},
+    onClickSupportChat: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     Scaffold(
@@ -94,7 +96,7 @@ fun HelpbookScreen(
                 contentPadding = PaddingValues(bottom = 32.dp)
             ) {
                 item {
-                    HelpbookHeroSection()
+                    HelpbookHeroSection(onClickSupportChat = onClickSupportChat)
                 }
                 uiState.groupedItems.forEach { (groupTitle, items) ->
                     // group header

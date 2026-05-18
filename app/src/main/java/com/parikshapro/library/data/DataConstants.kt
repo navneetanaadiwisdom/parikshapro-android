@@ -16,6 +16,7 @@ object DataConstants {
 
     object URLS {
         const val PHOTO = BuildConfig.PHOTO_BASE_URL
+        const val SUPPORT_CHAT = "https://tawk.to/chat/697aff880c5b971c38a594a6/1jg48h11k"
     }
 
     object Pagination {

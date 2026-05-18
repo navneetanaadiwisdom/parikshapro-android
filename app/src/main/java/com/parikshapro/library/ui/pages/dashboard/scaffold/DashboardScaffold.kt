@@ -60,7 +60,7 @@ fun DashboardScaffold(
             otherList= otherList,
             onRouteSelected = onRouteSelected,
             selectedRoute = currentTabRoute,
-            onClickInstruction= onClickInstruction
+            onClickInstruction= onClickInstruction,
 //            onRouteSelected =
         )
     }) {

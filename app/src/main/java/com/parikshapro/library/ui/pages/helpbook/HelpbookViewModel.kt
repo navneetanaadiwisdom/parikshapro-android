@@ -63,6 +63,17 @@ class HelpbookViewModel @Inject constructor(
         }
 
     }
+
+    fun navigateToSupportChat() {
+        appNavigator.tryNavigateToOtherApp(
+            com.parikshapro.library.ui.nav.app.NavDirectionsApp.SupportChat.route,
+            appRoute = com.parikshapro.library.ui.UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateBack() {
         appNavigator.tryNavigateBack<Any>()
     }

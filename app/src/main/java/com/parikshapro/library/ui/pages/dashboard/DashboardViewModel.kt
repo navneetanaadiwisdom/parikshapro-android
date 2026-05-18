@@ -99,6 +99,16 @@ class DashboardViewModel @Inject constructor(
         )
     }
 
+    fun navigateToSupportChat() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsApp.SupportChat.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun clearTabSelection() {
         Timber.d("#activeTab: clearTabSelection")
         uiState = uiState.copy(activeTabIndex = 0)

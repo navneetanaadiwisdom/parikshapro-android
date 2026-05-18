@@ -209,7 +209,7 @@ fun DashboardScreen(
 
             onRouteSelected.invoke(it)
         },
-        onClickInstruction = onClickInstruction
+        onClickInstruction = onClickInstruction,
     ) {
         Scaffold(
             modifier = Modifier
