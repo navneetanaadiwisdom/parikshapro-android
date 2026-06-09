@@ -35,6 +35,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.data.dummy.DummyDataOffice
+import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
@@ -120,7 +122,8 @@ fun DashboardHomePage(
             },
             onclickShare = { pendingPayment, student ->
                 val message = viewModel.getShareableMessageForPending(pendingPayment, student)
-                val phone = student.whatsAppContact.takeIf { !it.isNullOrBlank() } ?: student.contact
+                val phone =
+                    student.whatsAppContact.takeIf { !it.isNullOrBlank() } ?: student.contact
 
                 if (phone != null) {
                     ShareUtilities.shareMessageViaWhatsApp(
@@ -373,6 +376,12 @@ fun DashboardHomePreview() {
 //    }
     val snackbarHostState = remember { SnackbarHostState() }
     ParikshaProLibraryTheme(darkTheme = true, dynamicColor = false) {
-        DashboardHomeScreen(uiState = DashboardHomeUiState())
+        DashboardHomeScreen(
+            uiState = DashboardHomeUiState(
+                shifts = DummyDataShift.SHIFTS,
+                office = DummyDataOffice.OFFICE,
+                pendingPaymentsLoaded = true,
+            ),
+        )
     }
 }
