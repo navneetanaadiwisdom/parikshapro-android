@@ -281,9 +281,12 @@ class PaymentsRepository @Inject constructor(
         ).flow
     }
 
-    suspend fun getStudentsPendingFirstPage(): DomainResult<StudentPendingPaymentGetAllDto> {
+    suspend fun getStudentsPendingFirstPage(
+        dueDate: String = UtilDate.formatJsDate(Calendar.getInstance().time),
+        officeId: Int? = null
+    ): DomainResult<StudentPendingPaymentGetAllDto> {
 
-        val apiResult = dashboardApi.pendingPayments(page = 0, dueDate = UtilDate.formatJsDate(Calendar.getInstance().time))
+        val apiResult = dashboardApi.pendingPayments(page = 0, dueDate = dueDate, officeId = officeId)
         when (apiResult) {
             is ApiResult.Success -> {
                 return DomainResult.Success(apiResult.data)
@@ -307,9 +310,12 @@ class PaymentsRepository @Inject constructor(
         return emptyList()*/
     }
 
-    suspend fun getStudentsLockerPendingFirstPage(): DomainResult<StudentPendingPaymentGetAllDto> {
+    suspend fun getStudentsLockerPendingFirstPage(
+        dueDate: String = UtilDate.formatJsDate(Calendar.getInstance().time),
+        officeId: Int? = null
+    ): DomainResult<StudentPendingPaymentGetAllDto> {
 
-        val apiResult = dashboardApi.lockerPendingPayments(page = 0, dueDate = UtilDate.formatJsDate(Calendar.getInstance().time))
+        val apiResult = dashboardApi.lockerPendingPayments(page = 0, dueDate = dueDate, officeId = officeId)
         when (apiResult) {
             is ApiResult.Success -> {
                 return DomainResult.Success(apiResult.data)

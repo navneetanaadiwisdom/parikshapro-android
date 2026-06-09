@@ -46,6 +46,7 @@ fun FiltersButtonWidget(
     defaultLabel: String = "Add",
     isAddAction: Boolean = true,
     isDropdownAction: Boolean = false,
+    isCompact: Boolean = false,
     isClearable: Boolean = false,
     disabled: Boolean = false,
     trailingIcon: @Composable (() -> Unit)? = null,
@@ -72,7 +73,7 @@ fun FiltersButtonWidget(
                     onClick()
                 }
             }
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = if (isCompact) 36.dp else 48.dp)
             .padding(horizontal = 16.dp, vertical = 4.dp)
     ) {
         /*Checkbox(
@@ -91,7 +92,7 @@ fun FiltersButtonWidget(
 
         Spacer(Modifier.width(8.dp))
 
-        if(trailingIcon!=null){
+        if (trailingIcon != null) {
             trailingIcon.invoke()
 
         } else if (isClearable && selectedLabel != null) {
@@ -119,20 +120,20 @@ fun FiltersButtonWidget(
                 modifier = Modifier.size(18.dp)
             )
         } else if (selectedLabel != null) {
-                Icon(
-                    painterResource(R.drawable.ic_if_tick_square),
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(18.dp)
-                )
-            }  else if (isAddAction) {
-                Icon(
-                    painterResource(R.drawable.ic_if_add),
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                painterResource(R.drawable.ic_if_tick_square),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
+        } else if (isAddAction) {
+            Icon(
+                painterResource(R.drawable.ic_if_add),
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
+        }
 
     }
 }

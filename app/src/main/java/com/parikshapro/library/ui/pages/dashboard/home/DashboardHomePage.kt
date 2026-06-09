@@ -45,6 +45,7 @@ import com.parikshapro.library.ui.pages.dashboard.home.parts.SeatsOverviewWidget
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsLockerPendingPaymentsWidget
 import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentsPendingPaymentsWidget
+import com.parikshapro.library.ui.pages.dashboard.home.parts.pending.StudentsPendingPaymentsWidgetV2
 import com.parikshapro.library.ui.pages.dashboard.seats.parts.SeatShiftsFilter
 import com.parikshapro.library.ui.shared.office.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -224,7 +225,19 @@ fun DashboardHomeScreen(
 
 
         if (uiState.pendingPaymentsLoaded) {
-            StudentsPendingPaymentsWidget(
+            StudentsPendingPaymentsWidgetV2(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                onStudentPaymentClick = {
+                    onClickPayment(it)
+                },
+                onClickStudentPendingPaymentAll = {
+                    onClickStudentPendingPaymentAll()
+                },
+                onClickDetail = onClickDetail,
+                onclickShare = onclickShare,
+            )
+
+            /*StudentsPendingPaymentsWidget(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 entities = uiState.studentsPendingPayments,
                 totalDue = uiState.totalMonthlyDue,
@@ -236,7 +249,7 @@ fun DashboardHomeScreen(
                 },
                 onClickDetail = onClickDetail,
                 onclickShare = onclickShare,
-            )
+            )*/
         }
 
         if (uiState.pendingPaymentsLoaded) {

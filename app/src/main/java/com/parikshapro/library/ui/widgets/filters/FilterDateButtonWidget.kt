@@ -41,6 +41,7 @@ import java.util.Date
 fun FilterDateButtonWidget(
     modifier: Modifier = Modifier,
     defaultLabel: String = "Select Date",
+    isCompact: Boolean = false,
     color: Color = MaterialTheme.colorScheme.onSurface,
     date: Date? = null,
     onDateChange: (date: Date) -> Unit = { }
@@ -93,6 +94,7 @@ fun FilterDateButtonWidget(
             modifier,
 
         isClearable = true,
+        isCompact = isCompact,
         defaultLabel = defaultLabel,
         selectedLabel = formattedDate,
         color = color,
