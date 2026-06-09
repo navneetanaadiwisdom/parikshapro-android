@@ -282,7 +282,7 @@ class PaymentsRepository @Inject constructor(
     }
 
     suspend fun getStudentsPendingFirstPage(
-        dueDate: String = UtilDate.formatJsDate(Calendar.getInstance().time),
+        dueDate: String = UtilDate.formatJsDate(UtilDate.getUpcomingDueDate()),
         officeId: Int? = null
     ): DomainResult<StudentPendingPaymentGetAllDto> {
 
@@ -311,7 +311,7 @@ class PaymentsRepository @Inject constructor(
     }
 
     suspend fun getStudentsLockerPendingFirstPage(
-        dueDate: String = UtilDate.formatJsDate(Calendar.getInstance().time),
+        dueDate: String = UtilDate.formatJsDate(UtilDate.getUpcomingDueDate()),
         officeId: Int? = null
     ): DomainResult<StudentPendingPaymentGetAllDto> {
 

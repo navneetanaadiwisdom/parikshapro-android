@@ -31,7 +31,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.Calendar
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
@@ -45,7 +44,7 @@ data class StudentsLockerPendingPaymentsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
 
-    val dueDate: Date= Calendar.getInstance().time,
+    val dueDate: Date= UtilDate.getUpcomingDueDate(),
     val selectedOffice: OfficeRM? = null,
     val isUpdated: Boolean = false,
 //    val searchQuery: String = "",
@@ -166,7 +165,7 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
     ) : String? {
         var breakdown  = "Dear ${student.getFullName()},\n\n"
 
-        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+        breakdown += "This is a friendly reminder about locker pending payment.\n\n"
 
         breakdown += "*Allocation Details:*\n\n"
         breakdown += "- Office: ${pendingPayment.officeName}\n"

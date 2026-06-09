@@ -45,7 +45,7 @@ data class StudentsPendingPaymentsUiState(
     val state: Int = 0,
     val isInProgress: Boolean = false,
 
-    val dueDate: Date = Calendar.getInstance().time,
+    val dueDate: Date = UtilDate.getUpcomingDueDate(),
     val selectedOffice: OfficeRM? = null,
     val isUpdated: Boolean = false,
 //    val searchQuery: String = "",

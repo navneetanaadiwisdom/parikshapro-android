@@ -18,7 +18,6 @@ import com.parikshapro.library.utils.UtilDate
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import java.util.Date
 
 /**
@@ -28,7 +27,7 @@ import java.util.Date
 data class StudentsPendingPaymentsState(
     val entities: List<StudentPendingPaymentRM> = emptyList(),
     val totalDue: Double? = null,
-    val dueDate: Date = Calendar.getInstance().time,
+    val dueDate: Date = UtilDate.getUpcomingDueDate(),
     val selectedOffice: OfficeRM? = null,
     val isLoading: Boolean = false
 ) {

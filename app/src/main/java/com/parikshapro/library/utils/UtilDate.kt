@@ -136,4 +136,10 @@ object UtilDate {
         return calendar.time
     }
 
+    fun getUpcomingDueDate(days: Int = 5): Date {
+        return Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, days)
+        }.time
+    }
+
 }
