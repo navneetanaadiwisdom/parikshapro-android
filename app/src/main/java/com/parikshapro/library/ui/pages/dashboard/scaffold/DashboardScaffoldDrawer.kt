@@ -109,6 +109,7 @@ fun DashboardScaffoldDrawer(
                     PhotoWidget(
                         size = 64.dp,
                         widthIn = 76.dp,
+                        heightIn = 56.dp,
                         contentScale = ContentScale.Fit,
                         localIcon = R.drawable.ic_round_apartment_24,
                         name = tenant?.organizationName,
