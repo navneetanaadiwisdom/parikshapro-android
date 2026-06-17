@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -125,7 +127,7 @@ fun StudentsPendingPaymentsWidgetV2(
                 }
             )
             FilterDateButtonWidget(
-                modifier = Modifier.wrapContentWidth(),
+                modifier = Modifier.width(164.dp),
                 date = state.dueDate,
                 isCompact = true,
                 onDateChange = {

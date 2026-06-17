@@ -85,7 +85,7 @@ fun FiltersButtonWidget(
 //        Spacer(Modifier.width(8.dp))
         Text(
             selectedLabel?.takeIf { it.isNotBlank() } ?: defaultLabel,
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
             style = TdResTextStyles.h5,
             color = tint
         )
