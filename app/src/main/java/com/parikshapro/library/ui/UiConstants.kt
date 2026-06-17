@@ -1,16 +1,15 @@
 package com.parikshapro.library.ui
 
 import com.parikshapro.library.R
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.CONFIGURE
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.HOME
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.LOCKERS
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.OFFICES
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.PAYMENTS
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.SEATS
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.SHIFTS
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.STUDENTS
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.CONFIGURE
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.HOME
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.LOCKERS
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.OFFICES
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.PAYMENTS
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.SEATS
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.SHIFTS
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.STUDENTS
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
-import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 
 /**
  * Created by Niraj on 3-01-2025.
@@ -24,7 +23,7 @@ object UiConstants {
         const val ROOT = "root"
     }
 
-    object DashboardRoutes {
+    object OwnerDashboardRoutes {
         const val HOME = "home"
         const val SEATS = "seats"
         const val STUDENTS = "students"
@@ -74,7 +73,7 @@ object UiConstants {
 
     }
 
-    object DashboardTabs {
+    object OwnerDashboardTabs {
 
         /* const val HOME = "home"
          const val SEATS = "seats"
@@ -114,22 +113,22 @@ object UiConstants {
 
         val TAB_ITEMS = listOf<DashboardNavigationItem>(
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(HOME, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(HOME, ""),
                 inApp = true,
                 route = HOME
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(SEATS, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(SEATS, ""),
                 inApp = true,
                 route = SEATS
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(STUDENTS, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(STUDENTS, ""),
                 inApp = true,
                 route = STUDENTS
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(PAYMENTS, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(PAYMENTS, ""),
                 inApp = true,
                 route = PAYMENTS
             ),
@@ -137,34 +136,34 @@ object UiConstants {
 
     }
 
-    object DashboardDrawers {
+    object OwnerDashboardDrawers {
 
 
         val DRAWER_OTHERS = listOf<DashboardNavigationItem>(
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(SHIFTS, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(SHIFTS, ""),
                 inApp = false,
                 route = SHIFTS
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(OFFICES, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(OFFICES, ""),
                 inApp = false,
                 route = OFFICES
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(LOCKERS, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(LOCKERS, ""),
                 inApp = false,
                 route = LOCKERS
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(CONFIGURE, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(CONFIGURE, ""),
                 inApp = false,
                 route = CONFIGURE
             ),
             DashboardNavigationItem(
-                label = DashboardRoutes.ROUTE_NAMES.getOrDefault(DashboardRoutes.EXPENSES, ""),
+                label = OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(OwnerDashboardRoutes.EXPENSES, ""),
                 inApp = false,
-                route = DashboardRoutes.EXPENSES
+                route = OwnerDashboardRoutes.EXPENSES
             ),
         )
 

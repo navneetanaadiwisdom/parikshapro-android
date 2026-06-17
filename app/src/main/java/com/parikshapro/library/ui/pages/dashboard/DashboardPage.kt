@@ -8,16 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
@@ -61,11 +55,10 @@ import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.NavigationHelper
 import com.parikshapro.library.ui.nav.base.NavigationIntent
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.nav.dashboard.dashboardGraph
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardScaffold
-import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
@@ -256,7 +249,7 @@ fun DashboardScreen(
                             style = TdResTextStyles.h4,)
                     },
                     actions = {
-                        if (uiSate.activeTab == NavDirectionsDashboard.Students.route) {
+                        if (uiSate.activeTab == NavDirectionsOwnerDashboard.Students.route) {
                             IconButton(onClick = onClickExport) {
                                 Icon(
                                     painterResource(id = R.drawable.ic_round_download_24),

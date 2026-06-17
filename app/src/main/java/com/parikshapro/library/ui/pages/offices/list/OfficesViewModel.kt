@@ -13,11 +13,9 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -116,7 +114,7 @@ class OfficesViewModel @Inject constructor(
 
     fun navigateToEdit(office: OfficeRM?) {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.OfficeEdit.route}${office?.id ?: ""}",
+            "${NavDirectionsOwnerApp.OfficeEdit.route}${office?.id ?: ""}",
             popUpToRoute = null,
             inclusive = false
         )

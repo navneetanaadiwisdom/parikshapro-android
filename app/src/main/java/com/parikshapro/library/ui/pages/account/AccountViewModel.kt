@@ -26,7 +26,7 @@ import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.account.args.UserDetailResultArg
@@ -132,7 +132,7 @@ class AccountViewModel @Inject constructor(
 
         appNavigator.tryNavigateToInApp(
 //            NavDirectionsApp.Dashboard.route,
-            NavDirectionsApp.SubscriptionPackages.route,
+            NavDirectionsOwnerApp.SubscriptionPackages.route,
 
         )
     }
@@ -140,10 +140,10 @@ class AccountViewModel @Inject constructor(
     private fun navigateToLauncher() {
 
         appNavigator.tryNavigateToInApp(
-            route = NavDirectionsApp.Splash.route,
+            route = NavDirectionsOwnerApp.Splash.route,
 //            startRoute = null,// NavDirectionsApp.Splash.route,
 //            appRoute = UiConstants.AppRoute.ROOT,
-            popUpToRoute = NavDirectionsApp.Dashboard.route,
+            popUpToRoute = NavDirectionsOwnerApp.Dashboard.route,
             inclusive = true,
         )
     }

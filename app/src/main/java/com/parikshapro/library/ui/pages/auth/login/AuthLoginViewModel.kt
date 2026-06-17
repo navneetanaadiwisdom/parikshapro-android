@@ -16,18 +16,15 @@ import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
-import com.parikshapro.library.providers.google.GoogleSignInLegacy
-import com.parikshapro.library.providers.google.GoogleSignInProvider
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
-import com.parikshapro.library.ui.utilities.validators.TdInputValidators
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -104,9 +101,9 @@ class AuthLoginViewModel @Inject constructor(
         appNavigator.tryNavigateToOtherApp(
 //            NavDirectionsApp.Dashboard.route,
             route = null,
-            startRoute = NavDirectionsDashboard.Home.route,
+            startRoute = NavDirectionsOwnerDashboard.Home.route,
             appRoute = UiConstants.AppRoute.DASHBOARD,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true,
 
             )
@@ -116,8 +113,8 @@ class AuthLoginViewModel @Inject constructor(
 
         appNavigator.tryNavigateToInApp(
 //            NavDirectionsApp.Dashboard.route,
-            NavDirectionsApp.SubscriptionPackages.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            NavDirectionsOwnerApp.SubscriptionPackages.route,
+            popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true
 
         )

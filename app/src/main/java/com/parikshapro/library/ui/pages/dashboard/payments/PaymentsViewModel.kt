@@ -10,9 +10,8 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
-import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.payments.PaymentRM
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.sections.payments.filters.PaymentFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -92,7 +91,7 @@ class PaymentsViewModel @Inject constructor(
         /*
         TODO implement in future
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.PaymentReceipt.route}${payment.studentId}/${payment.paymentId}",
+            "${NavDirectionsOwnerApp.PaymentReceipt.route}${payment.studentId}/${payment.paymentId}",
             popUpToRoute = null,
             inclusive = false
         )*/
@@ -100,7 +99,7 @@ class PaymentsViewModel @Inject constructor(
 
     fun navigateToEdit(payment: PaymentRM) {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.PaymentEdit.route}${payment.paymentId}?studentId=${payment.studentId}",
+            "${NavDirectionsOwnerApp.PaymentEdit.route}${payment.paymentId}?studentId=${payment.studentId}",
             popUpToRoute = null,
             inclusive = false
         )

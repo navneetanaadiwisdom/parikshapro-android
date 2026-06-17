@@ -10,7 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.auth.tenant.form.AuthTenantFormState
@@ -84,7 +84,7 @@ class AuthTenantViewModel @Inject constructor(
 //        NavDirectionsAuth.
         appNavigator.tryNavigateToInApp(
             NavDirectionsAuth.Signup.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true
         )
     }

@@ -18,7 +18,7 @@ import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.utils.UtilDate
@@ -114,13 +114,13 @@ class StudentsLockerPendingPaymentsViewModel @Inject constructor(
 
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+            "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",
         )
     }
 
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

@@ -29,7 +29,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardTabItem
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import timber.log.Timber
 
@@ -146,13 +145,13 @@ fun DashboardScaffoldInner(
                 item(
                     selected = currentTabRoute == it.route,
                     icon = {
-                        UiConstants.DashboardRoutes.ROUTE_ICONS[it.route]?.let { icon ->
+                        UiConstants.OwnerDashboardRoutes.ROUTE_ICONS[it.route]?.let { icon ->
                             Icon(painterResource(icon), contentDescription = it.label)
                         }
                     },
                     label = {
                         Text(
-                            UiConstants.DashboardRoutes.ROUTE_NAMES.getOrDefault(
+                            UiConstants.OwnerDashboardRoutes.ROUTE_NAMES.getOrDefault(
                                 key = it.route,
                                 defaultValue = ""
                             )
@@ -242,7 +241,7 @@ fun DashboardScaffoldPreview() {
     ParikshaProLibraryTheme(darkTheme = true)  {
         DashboardScaffold(
 
-            tabList = UiConstants.DashboardTabs.TAB_ITEMS,
+            tabList = UiConstants.OwnerDashboardTabs.TAB_ITEMS,
             drawerState = drawerState
         ) {
 

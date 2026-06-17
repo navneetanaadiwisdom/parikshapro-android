@@ -14,11 +14,10 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -84,9 +83,9 @@ class SplashViewModel @Inject constructor(
             NavDirectionsDashboard.Home.route)*/
         appNavigator.tryNavigateToOtherApp(
             route = null,
-            startRoute = NavDirectionsDashboard.Home.route,
+            startRoute = NavDirectionsOwnerDashboard.Home.route,
             appRoute = UiConstants.AppRoute.DASHBOARD,
-            popUpToRoute = NavDirectionsApp.Splash.route,
+            popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
         )
     }
@@ -94,7 +93,7 @@ class SplashViewModel @Inject constructor(
     private fun navigateToLogin() {
         appNavigator.tryNavigateToInApp(
             route = NavDirectionsAuth.Login.route,
-            popUpToRoute = NavDirectionsApp.Splash.route,
+            popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
         )
     }
@@ -103,7 +102,7 @@ class SplashViewModel @Inject constructor(
 
         appNavigator.tryNavigateToInApp(
             route = NavDirectionsAuth.Tenant.route,
-            popUpToRoute = NavDirectionsApp.Splash.route,
+            popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
         )
 
@@ -113,8 +112,8 @@ class SplashViewModel @Inject constructor(
 
         appNavigator.tryNavigateToInApp(
 //            NavDirectionsApp.Dashboard.route,
-            NavDirectionsApp.SubscriptionPackages.route,
-            popUpToRoute = NavDirectionsApp.Splash.route,
+            NavDirectionsOwnerApp.SubscriptionPackages.route,
+            popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
 
         )

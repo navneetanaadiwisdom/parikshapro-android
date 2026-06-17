@@ -12,11 +12,10 @@ import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentExportedRM
-import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
 import com.parikshapro.library.ui.utilities.files.FilesUtilities
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,18 +39,18 @@ data class DashboardUiState(
     val isInProgress: Boolean = false,
     val isIntroOpen: Boolean = false,
 //    val isInitialHomeLoaded: Boolean = false,
-    val currentRoute: String = NavDirectionsDashboard.Root.route,
+    val currentRoute: String = NavDirectionsOwnerDashboard.Root.route,
     val activeTab: String? = null,
 
-    val navigationTabs: List<DashboardNavigationItem> = UiConstants.DashboardTabs.TAB_ITEMS,
-    val drawerOtherRoutes: List<DashboardNavigationItem> = UiConstants.DashboardDrawers.DRAWER_OTHERS,
+    val navigationTabs: List<DashboardNavigationItem> = UiConstants.OwnerDashboardTabs.TAB_ITEMS,
+    val drawerOtherRoutes: List<DashboardNavigationItem> = UiConstants.OwnerDashboardDrawers.DRAWER_OTHERS,
 
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 )
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
     var mSharedRepository: SharedRepository,
     var mOfficesRepository: OfficesRepository,
     var mStudentsRepository: StudentsRepository
@@ -79,7 +78,7 @@ class DashboardViewModel @Inject constructor(
 
     fun navigateToAccount() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.Account.route,
+            NavDirectionsOwnerApp.Account.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -91,7 +90,7 @@ class DashboardViewModel @Inject constructor(
 
     fun navigateToInstruction() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.Helpbook.route,
+            NavDirectionsOwnerApp.Helpbook.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -101,7 +100,7 @@ class DashboardViewModel @Inject constructor(
 
     fun navigateToSupportChat() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.SupportChat.route,
+            NavDirectionsOwnerApp.SupportChat.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -219,10 +218,10 @@ class DashboardViewModel @Inject constructor(
         if (routes == null) return;
         uiState = uiState.copy(currentRoute = routes)
 
-        if (routes == NavDirectionsDashboard.Home.route ||
-            routes == NavDirectionsDashboard.Seats.route ||
-            routes == NavDirectionsDashboard.Payments.route ||
-            routes == NavDirectionsDashboard.Students.route
+        if (routes == NavDirectionsOwnerDashboard.Home.route ||
+            routes == NavDirectionsOwnerDashboard.Seats.route ||
+            routes == NavDirectionsOwnerDashboard.Payments.route ||
+            routes == NavDirectionsOwnerDashboard.Students.route
         ) {
             uiState = uiState.copy(activeTab = routes)
         } else {

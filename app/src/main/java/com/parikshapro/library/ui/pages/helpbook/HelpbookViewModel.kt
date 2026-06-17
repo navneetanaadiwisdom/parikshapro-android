@@ -11,6 +11,7 @@ import com.parikshapro.library.data.remote.DataHelpBook
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.types.instructions.InstructionLM
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
@@ -66,7 +67,7 @@ class HelpbookViewModel @Inject constructor(
 
     fun navigateToSupportChat() {
         appNavigator.tryNavigateToOtherApp(
-            com.parikshapro.library.ui.nav.app.NavDirectionsApp.SupportChat.route,
+           NavDirectionsOwnerApp.SupportChat.route,
             appRoute = com.parikshapro.library.ui.UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

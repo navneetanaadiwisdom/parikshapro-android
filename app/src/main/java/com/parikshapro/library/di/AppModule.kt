@@ -1,7 +1,7 @@
 package com.parikshapro.library.di
 
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.dashboard.impl.DashboardAppNavigator
+import com.parikshapro.library.ui.nav.dashboard.impl.OwnerDashboardAppNavigator
 import com.parikshapro.library.ui.nav.app.impl.RootAppNavigator
 import dagger.Binds
 import dagger.Module
@@ -20,7 +20,7 @@ abstract class AppModule {
 
     companion object {
         const val NAVIGATOR_ROOT = "navigator.root"
-        const val NAVIGATOR_DASHBOARD = "navigator.dashboard"
+        const val NAVIGATOR_OWNER_DASHBOARD = "navigator.dashboard"
     }
 
 
@@ -29,10 +29,10 @@ abstract class AppModule {
     @Binds
     abstract fun bindAppNavigator(appNavigatorImpl: RootAppNavigator): AppNavigator
 
-    @Named(NAVIGATOR_DASHBOARD)
+    @Named(NAVIGATOR_OWNER_DASHBOARD)
     @Singleton
     @Binds
-    abstract fun bindAppNavigatorDashboard(appNavigatorImpl: DashboardAppNavigator): AppNavigator
+    abstract fun bindAppNavigatorDashboard(appNavigatorImpl: OwnerDashboardAppNavigator): AppNavigator
 
 
 }

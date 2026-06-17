@@ -16,7 +16,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.providers.google.GoogleSignInLegacy
 import com.parikshapro.library.providers.google.GoogleSignInProvider
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -111,7 +111,7 @@ class LabsViewModel @Inject constructor(
             Timber.d("OfficeEditResultArg 2: ${it}")
         }*/
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.OfficeEdit.route}92",
+            "${NavDirectionsOwnerApp.OfficeEdit.route}92",
             popUpToRoute = null,
             inclusive = false
         )
@@ -126,7 +126,7 @@ class LabsViewModel @Inject constructor(
             Timber.d("OfficeEditResultArg 2: ${it}")
         }*/
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.ShiftEdit.route}204",
+            "${NavDirectionsOwnerApp.ShiftEdit.route}204",
             popUpToRoute = null,
             inclusive = false
         )
@@ -135,7 +135,7 @@ class LabsViewModel @Inject constructor(
 
     fun navigateToStudentDetails(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.StudentDetails.route}962",
+            "${NavDirectionsOwnerApp.StudentDetails.route}962",
             popUpToRoute = null,
             inclusive = false
         )
@@ -144,7 +144,7 @@ class LabsViewModel @Inject constructor(
 
     fun navigateToStudentEdit(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.StudentEdits.route}962",
+            "${NavDirectionsOwnerApp.StudentEdits.route}962",
             popUpToRoute = null,
             inclusive = false
         )
@@ -152,7 +152,7 @@ class LabsViewModel @Inject constructor(
 
     fun navigateToSeatAllocationEdit(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.SeatAllocationEdit.route}753",
+            "${NavDirectionsOwnerApp.SeatAllocationEdit.route}753",
             popUpToRoute = null,
             inclusive = false
         )
@@ -160,7 +160,7 @@ class LabsViewModel @Inject constructor(
 
     fun navigateToLockerAllocationEdit(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.LockerAllocationEdit.route}90",
+            "${NavDirectionsOwnerApp.LockerAllocationEdit.route}90",
             popUpToRoute = null,
             inclusive = false
         )
@@ -168,7 +168,7 @@ class LabsViewModel @Inject constructor(
 
     fun navigateToPaymentEdit(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.PaymentCreateForStudent.route}962",
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}962",
             popUpToRoute = null,
             inclusive = false
         )

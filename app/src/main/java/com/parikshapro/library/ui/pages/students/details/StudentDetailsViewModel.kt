@@ -13,11 +13,8 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeAddressFormState
-import com.parikshapro.library.ui.pages.offices.edit.forms.OfficeInfoFormState
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -113,7 +110,7 @@ class StudentDetailsViewModel @Inject constructor(
     fun navigateToEdit() {
         /*entity: StudentRM?*/
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.StudentEdits.route}${uiState.studentId ?: ""}",
+            "${NavDirectionsOwnerApp.StudentEdits.route}${uiState.studentId ?: ""}",
             popUpToRoute = null,
             inclusive = false
         )
@@ -123,13 +120,13 @@ class StudentDetailsViewModel @Inject constructor(
 
         if(uiState.student?.seatAllocation!=null &&  uiState.student?.seatAllocation?.isActive==true){
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
+                "${NavDirectionsOwnerApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
                 popUpToRoute = null,
                 inclusive = false
             )
         }else {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                "${NavDirectionsOwnerApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
                 popUpToRoute = null,
                 inclusive = false
             )
@@ -140,13 +137,13 @@ class StudentDetailsViewModel @Inject constructor(
     fun navigateToLockerAllocation() {
         if(uiState.student?.lockerAllocation!=null &&  uiState.student?.lockerAllocation?.isActive==true){
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
+                "${NavDirectionsOwnerApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
                 popUpToRoute = null,
                 inclusive = false
             )
         }else {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                "${NavDirectionsOwnerApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
                 popUpToRoute = null,
                 inclusive = false
             )
@@ -155,7 +152,7 @@ class StudentDetailsViewModel @Inject constructor(
 
     fun navigateToPaymentHistory() {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.PaymentHistory.route}${uiState.studentId?: ""}",
+            "${NavDirectionsOwnerApp.PaymentHistory.route}${uiState.studentId?: ""}",
             popUpToRoute = null,
             inclusive = false
         )

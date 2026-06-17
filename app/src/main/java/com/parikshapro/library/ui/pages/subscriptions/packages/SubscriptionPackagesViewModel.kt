@@ -1,7 +1,6 @@
 package com.parikshapro.library.ui.pages.subscriptions.packages
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,23 +23,18 @@ import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepositor
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.domain.parts.users.UsersRepository
 import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.subscription_pay.SubscriptionPayOrderRM
 import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.pages.students.args.StudentResultArg
-import com.parikshapro.library.ui.pages.students.list.StudentsListUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -127,10 +121,10 @@ class SubscriptionPackagesViewModel @Inject constructor(
     private fun navigateToLauncher() {
 
         appNavigator.tryNavigateToInApp(
-            route = NavDirectionsApp.Splash.route,
+            route = NavDirectionsOwnerApp.Splash.route,
 //            startRoute = null,// NavDirectionsApp.Splash.route,
 //            appRoute = UiConstants.AppRoute.ROOT,
-            popUpToRoute = NavDirectionsApp.Dashboard.route,
+            popUpToRoute = NavDirectionsOwnerApp.Dashboard.route,
             inclusive = true,
         )
     }
@@ -138,7 +132,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
     fun navigateToHome() {
         appNavigator.tryNavigateBack<Any>(
             inclusive = true,
-            route = NavDirectionsApp.Account.route
+            route = NavDirectionsOwnerApp.Account.route
 //            result = getResultArgs(),
 
 //            resultKey = StudentResultArg.RESULT_KEY

@@ -10,7 +10,7 @@ This document outlines the core architecture and patterns used in the Pariksha P
 - **Sections/Parts**: Reusable UI components specific to a feature (e.g., `StudentInfoCard.kt`).
 - **Widgets**: Highly reusable, atomic UI elements (e.g., `FiltersButtonWidget.kt`).
 - **Themes**: Material 3 based theming system (`TdThemeM3`).
-- **Navigation**: Uses Jetpack Compose Navigation with a centralized `NavDirections` pattern. Note: The current navigation is primarily structured for the **Owner Space**. A future global navigation layer will be implemented to unify Owner and Student flows.
+- **Navigation**: Uses Jetpack Compose Navigation with a centralized `NavDirections` pattern. Note: The current navigation is primarily structured for the **Owner Space** (e.g., `NavDirectionsOwnerApp`, `NavDirectionsOwnerDashboard`). A future global navigation layer will be implemented to unify Owner and Student flows.
 
 ### 2. Domain Layer (`domain/`)
 - **Repositories**: Interfaces and implementations that orchestrate data flow (e.g., `StudentsRepository.kt`).

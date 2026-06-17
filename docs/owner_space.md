@@ -32,5 +32,5 @@ The Owner Space APIs primarily handle administrative tasks:
 - `PaymentsApi`: Recording and fetching transaction history.
 
 ## Navigation Graph
-- `NavGraphApp`: The root graph handling Splash, Auth, and Dashboard transitions.
+- `NavGraphOwnerApp`: The root graph handling Splash, Auth, and Dashboard transitions.
 - `dashboardGraph`: Nested graph for the owner-specific dashboard views.

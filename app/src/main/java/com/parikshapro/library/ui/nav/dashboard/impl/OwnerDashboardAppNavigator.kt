@@ -10,7 +10,7 @@ import javax.inject.Inject
 /**
  *Created by Niraj on 3-01-2025
  */
-class DashboardAppNavigator @Inject constructor() :
+class OwnerDashboardAppNavigator @Inject constructor() :
     AppNavigator {
 
     override val navigationChannel = Channel<NavigationIntent>(

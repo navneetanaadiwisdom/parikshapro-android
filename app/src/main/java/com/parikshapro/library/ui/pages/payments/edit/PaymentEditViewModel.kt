@@ -24,7 +24,7 @@ import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.edit.forms.PaymentEditFormState
 import com.parikshapro.library.ui.pages.payments.edit.parts.PaymentEditAlertsController
@@ -284,7 +284,7 @@ class PaymentEditViewModel @Inject constructor(
 
     fun navigateToPaymentHistory() {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.PaymentHistory.route}${uiState.studentId ?: ""}",
+            "${NavDirectionsOwnerApp.PaymentHistory.route}${uiState.studentId ?: ""}",
             popUpToRoute = null,
             inclusive = false
         )
@@ -295,13 +295,13 @@ class PaymentEditViewModel @Inject constructor(
 
         if (uiState.student?.seatAllocation != null  && uiState.student?.seatAllocation?.isActive == true) {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
+                "${NavDirectionsOwnerApp.SeatAllocationEdit.route}${uiState.student?.seatAllocation?.seatAllocationId}",
                 popUpToRoute = null,
                 inclusive = false
             )
         } else {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                "${NavDirectionsOwnerApp.SeatAllocationEdit.route}${""}?studentId=${uiState.studentId}",
                 popUpToRoute = null,
                 inclusive = false
             )
@@ -312,13 +312,13 @@ class PaymentEditViewModel @Inject constructor(
     fun navigateToLockerAllocation() {
         if (uiState.student?.lockerAllocation != null && uiState.student?.lockerAllocation?.isActive == true) {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
+                "${NavDirectionsOwnerApp.LockerAllocationEdit.route}${uiState.student?.lockerAllocation?.lockerAllocationId}",
                 popUpToRoute = null,
                 inclusive = false
             )
         } else {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
+                "${NavDirectionsOwnerApp.LockerAllocationEdit.route}${""}?studentId=${uiState.studentId}",
                 popUpToRoute = null,
                 inclusive = false
             )

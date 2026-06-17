@@ -33,9 +33,9 @@ Before making any changes, please review these documents:
 - Use `DomainResult<T>` for all repository return types.
 
 ### 4. Navigation & Architecture
-- **Current State**: Most routes in `NavDirectionsApp` are currently tied to the Owner Space.
+- **Current State**: Most routes in `NavDirectionsOwnerApp` are currently tied to the Owner Space.
 - **Perspective Switching**: Be mindful that the current architecture is management-heavy. Future updates will involve a global navigation entry point that routes to either the Owner or Student space based on the user's role/selection.
-- Add new routes to `NavDirectionsApp`.
+- Add new routes to `NavDirectionsOwnerApp`.
 
 ## Coding Style
 - Follow Kotlin best practices and ensure proper null safety.

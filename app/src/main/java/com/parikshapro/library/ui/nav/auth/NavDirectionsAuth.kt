@@ -4,9 +4,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
 import androidx.navigation.navigation
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.pages.auth.login.AuthLoginPage
 import com.parikshapro.library.ui.pages.auth.password.change.AuthChangePasswordPage
 import com.parikshapro.library.ui.pages.auth.password.changev2.AuthChangePasswordV2Page
@@ -14,7 +13,6 @@ import com.parikshapro.library.ui.pages.auth.password.forget.AuthForgotPasswordP
 import com.parikshapro.library.ui.pages.auth.root.AuthRootPage
 import com.parikshapro.library.ui.pages.auth.signup.AuthSignupPage
 import com.parikshapro.library.ui.pages.auth.tenant.AuthTenantPage
-import timber.log.Timber
 
 
 /**
@@ -40,7 +38,7 @@ sealed class NavDirectionsAuth(val route: String) {
 fun NavGraphBuilder.authGraph(navController: NavController) {
 
 //    Timber.d("dashboardGraph : ${appState.getStartDestination}")
-    navigation(startDestination = NavDirectionsAuth.Root.route, route = NavDirectionsApp.Auth.route) {
+    navigation(startDestination = NavDirectionsAuth.Root.route, route = NavDirectionsOwnerApp.Auth.route) {
         composable(NavDirectionsAuth.Tenant.route) {
             AuthTenantPage(
                 onboarding = false,

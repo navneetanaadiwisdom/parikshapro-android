@@ -20,9 +20,8 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -382,7 +381,7 @@ class SeatAllocationEditViewModel @Inject constructor(
 
     fun navigateToAddShift(){
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.ShiftEdit.route}?officeId=${uiState.office?.id}",
+            "${NavDirectionsOwnerApp.ShiftEdit.route}?officeId=${uiState.office?.id}",
 //            appRoute = UiConstants.AppRoute.ROOT,
 //            startRoute = null,
             popUpToRoute = null,

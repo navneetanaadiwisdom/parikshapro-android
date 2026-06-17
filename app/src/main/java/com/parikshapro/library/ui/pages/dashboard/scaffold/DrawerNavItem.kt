@@ -22,9 +22,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.UiConstants.DashboardRoutes.ROUTE_ICONS
+import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.ROUTE_ICONS
 import com.parikshapro.library.ui.resources.values.TdResColors
-import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
@@ -72,13 +71,13 @@ fun DrawerNavItem(
 @Preview(showBackground =false)
 @Composable
 fun DrawerNavItemPreview() {
-    var selectedRoute = UiConstants.DashboardRoutes.HOME
+    var selectedRoute = UiConstants.OwnerDashboardRoutes.HOME
     ParikshaProLibraryTheme(darkTheme = true, dynamicColor = false)  {
 
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            UiConstants.DashboardTabs.TAB_ITEMS.map { drawerItem -> DrawerNavItem(
+            UiConstants.OwnerDashboardTabs.TAB_ITEMS.map { drawerItem -> DrawerNavItem(
                 item = drawerItem,
                 selectedRoute = selectedRoute,
                 onClick = {}

@@ -15,7 +15,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.sections.students.filters.StudentFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -87,7 +87,7 @@ class StudentsViewModel @Inject constructor(
 
     fun navigateToEdit(entity: StudentRM?) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.StudentEdits.route}${entity?.id ?: ""}",
+            "${NavDirectionsOwnerApp.StudentEdits.route}${entity?.id ?: ""}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -97,7 +97,7 @@ class StudentsViewModel @Inject constructor(
 
     fun navigateToSeatAllocation(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.SeatAllocationEdit.route}${""}?studentId=${entity.id}",
+            "${NavDirectionsOwnerApp.SeatAllocationEdit.route}${""}?studentId=${entity.id}",
             startRoute = null,
             appRoute = UiConstants.AppRoute.ROOT,
             popUpToRoute = null,
@@ -108,7 +108,7 @@ class StudentsViewModel @Inject constructor(
 
     fun navigateToLockerAllocation(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.LockerAllocationEdit.route}${""}?studentId=${entity.id}",
+            "${NavDirectionsOwnerApp.LockerAllocationEdit.route}${""}?studentId=${entity.id}",
             startRoute = null,
             appRoute = UiConstants.AppRoute.ROOT,
             popUpToRoute = null,
@@ -121,7 +121,7 @@ class StudentsViewModel @Inject constructor(
 
         if(entity.lockerAllocation!=null && entity.seatAllocation==null){
             appNavigator.tryNavigateToOtherApp(
-                "${NavDirectionsApp.PaymentCreateForStudent.route}${entity.id}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+                "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${entity.id}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
                 appRoute = UiConstants.AppRoute.ROOT,
                 startRoute = null,
                 popUpToRoute = null,
@@ -131,7 +131,7 @@ class StudentsViewModel @Inject constructor(
             return
         }
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentCreateForStudent.route}${entity.id}",
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${entity.id}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -141,7 +141,7 @@ class StudentsViewModel @Inject constructor(
 
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+            "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -151,7 +151,7 @@ class StudentsViewModel @Inject constructor(
 
     fun navigateToAddOffice() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.OfficeEdit.route,
+            NavDirectionsOwnerApp.OfficeEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

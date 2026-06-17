@@ -18,10 +18,10 @@ import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.auth.common.forms.AuthOtpVerifyFormState
 import com.parikshapro.library.ui.pages.auth.signup.form.AuthSignupFormState
 import com.parikshapro.library.ui.utilities.validators.TdInputValidators
@@ -93,9 +93,9 @@ class AuthSignupViewModel @Inject constructor(
         appNavigator.tryNavigateToOtherApp(
 //            NavDirectionsApp.Dashboard.route,
             route = null,
-            startRoute = NavDirectionsDashboard.Home.route,
+            startRoute = NavDirectionsOwnerDashboard.Home.route,
             appRoute = UiConstants.AppRoute.DASHBOARD,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true,
 
             )

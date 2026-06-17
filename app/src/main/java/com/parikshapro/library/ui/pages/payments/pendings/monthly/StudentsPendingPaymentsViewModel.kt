@@ -14,11 +14,10 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
-import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPaymentArgs
 import com.parikshapro.library.utils.UtilDate
@@ -31,7 +30,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.Calendar
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
@@ -115,13 +113,13 @@ class StudentsPendingPaymentsViewModel @Inject constructor(
 
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+            "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",
         )
     }
 
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

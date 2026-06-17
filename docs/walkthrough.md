@@ -7,7 +7,7 @@ This document provides a guided tour of the Pariksha Pro Library codebase. It's 
 - **`DataConstants.kt`**: Located in `app/src/main/java/com/parikshapro/library/data/`. This is the "brain" for URLs, pagination, status labels, and feature flags.
 
 ## 2. Navigation Flow
-- **`NavDirectionsApp.kt`**: The central authority for all top-level app routes. Current routes are predominantly focused on the Owner Space.
+- **`NavDirectionsOwnerApp.kt`**: The central authority for all top-level app routes. Current routes are predominantly focused on the Owner Space.
 - **`DashboardPage.kt`**: The main container for the Owner Space. It uses `dashboardGraph` to manage its internal tabs.
 - **`NavigationHelper.kt`**: Contains the logic for triggering navigation intents across the app.
 
@@ -27,7 +27,7 @@ This document provides a guided tour of the Pariksha Pro Library codebase. It's 
 
 ## 6. Development Workflow
 1. **Adding a Feature**:
-   - Define new routes in `NavDirectionsApp`.
+   - Define new routes in `NavDirectionsOwnerApp`.
    - Create the `UiState` and `ViewModel`.
    - Implement the `Page` composable.
    - Update the Repository and API interfaces if needed.

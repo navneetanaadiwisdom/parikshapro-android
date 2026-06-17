@@ -13,7 +13,7 @@ import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -44,7 +44,7 @@ data class SeatsUiState(
 
 @HiltViewModel
 class SeatsViewModel @Inject constructor(
-    @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
     val sharedRepository: SharedRepository,
     val allocationsRepository: SeatAllocationsRepository,
 //    private val authVerifyUseCase: AuthVerifyUseCase
@@ -101,7 +101,7 @@ class SeatsViewModel @Inject constructor(
     }
     fun navigateToAddOffice() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.OfficeEdit.route,
+            NavDirectionsOwnerApp.OfficeEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -111,7 +111,7 @@ class SeatsViewModel @Inject constructor(
 
     fun navigateToAddShift(){
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.ShiftEdit.route,
+            NavDirectionsOwnerApp.ShiftEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -128,7 +128,7 @@ class SeatsViewModel @Inject constructor(
         }*/
         if(allocationId!=null) {
             appNavigator.tryNavigateToOtherApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}$allocationId",
+                "${NavDirectionsOwnerApp.SeatAllocationEdit.route}$allocationId",
                 startRoute = null,
                 appRoute = UiConstants.AppRoute.ROOT,
                 popUpToRoute = null,
@@ -136,7 +136,7 @@ class SeatsViewModel @Inject constructor(
             )
         }else {
             appNavigator.tryNavigateToOtherApp(
-                "${NavDirectionsApp.SeatAllocationEdit.route}${""}?shiftIds=${shiftIds}&seatNumber=${seatNumber}&officeId=${uiState.office?.id}",
+                "${NavDirectionsOwnerApp.SeatAllocationEdit.route}${""}?shiftIds=${shiftIds}&seatNumber=${seatNumber}&officeId=${uiState.office?.id}",
                startRoute = null,
                 appRoute = UiConstants.AppRoute.ROOT,
                 popUpToRoute = null,

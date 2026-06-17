@@ -12,7 +12,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -129,7 +129,7 @@ class LockersViewModel @Inject constructor(
 
     fun navigateToAddOffice() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.OfficeEdit.route,
+            NavDirectionsOwnerApp.OfficeEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -150,14 +150,14 @@ class LockersViewModel @Inject constructor(
         }*/
         if (allocationId != null) {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}$allocationId",
+                "${NavDirectionsOwnerApp.LockerAllocationEdit.route}$allocationId",
 
                 popUpToRoute = null,
                 inclusive = false
             )
         } else {
             appNavigator.tryNavigateToInApp(
-                "${NavDirectionsApp.LockerAllocationEdit.route}${""}?lockerNumber=${lockerNumber}&officeId=${uiState.office?.id}",
+                "${NavDirectionsOwnerApp.LockerAllocationEdit.route}${""}?lockerNumber=${lockerNumber}&officeId=${uiState.office?.id}",
                 popUpToRoute = null,
                 inclusive = false
             )

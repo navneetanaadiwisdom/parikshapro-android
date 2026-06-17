@@ -1,6 +1,5 @@
 package com.parikshapro.library.ui.labs.root
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,12 +34,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
-import com.parikshapro.library.providers.google.GoogleSignInProvider2
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
@@ -296,7 +294,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Splash.route
+                        NavDirectionsOwnerApp.Splash.route
                     )
                 },
                 modifier = Modifier
@@ -309,9 +307,9 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.dashboardNavigation.setStartDestination(
-                        NavDirectionsDashboard.Home.route
+                        NavDirectionsOwnerDashboard.Home.route
                     )
-                    LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsApp.Dashboard.route)
+                    LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsOwnerApp.Dashboard.route)
 //                    LocalNavigationState.dashboardNavigation.setStartDestination(
 //                        NavDirectionsDashboard.Root.route
 //                    )
@@ -340,7 +338,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Helpbook.route
+                        NavDirectionsOwnerApp.Helpbook.route
                     )
                 },
                 modifier = Modifier
@@ -530,7 +528,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Students.route
+                        NavDirectionsOwnerApp.Students.route
                     )
                 },
                 modifier = Modifier
@@ -573,7 +571,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Shifts.route
+                        NavDirectionsOwnerApp.Shifts.route
                     )
                 },
                 modifier = Modifier
@@ -587,7 +585,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Offices.route
+                        NavDirectionsOwnerApp.Offices.route
                     )
                 },
                 modifier = Modifier
@@ -601,7 +599,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.OfficeEdit.route
+                        NavDirectionsOwnerApp.OfficeEdit.route
                     )
                 },
                 modifier = Modifier
@@ -689,7 +687,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Payments.route
+                        NavDirectionsOwnerApp.Payments.route
                     )
                 },
                 modifier = Modifier

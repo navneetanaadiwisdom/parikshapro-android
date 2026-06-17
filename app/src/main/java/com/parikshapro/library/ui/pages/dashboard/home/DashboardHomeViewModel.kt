@@ -10,13 +10,12 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
-import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -53,7 +52,7 @@ data class DashboardHomeUiState(
 
 @HiltViewModel
 class DashboardHomeViewModel @Inject constructor(
-    @Named(AppModule.NAVIGATOR_DASHBOARD) val appNavigator: AppNavigator,
+    @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
     val sharedRepository: SharedRepository,
     val mPaymentsRepository: PaymentsRepository
 //    private val authVerifyUseCase: AuthVerifyUseCase
@@ -115,7 +114,7 @@ class DashboardHomeViewModel @Inject constructor(
   */
     fun navigateToAddOffice() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.OfficeEdit.route,
+            NavDirectionsOwnerApp.OfficeEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -125,7 +124,7 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToAddShift() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.ShiftEdit.route,
+            NavDirectionsOwnerApp.ShiftEdit.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -135,7 +134,7 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -145,7 +144,7 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToLockerPaymentEdit(studentId: Int) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -155,7 +154,7 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToPendingPayment() {
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.StudentsPendingPayments.route,
+            NavDirectionsOwnerApp.StudentsPendingPayments.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -165,7 +164,7 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToLockerPendingPayment(){
         appNavigator.tryNavigateToOtherApp(
-            NavDirectionsApp.StudentsLockerPendingPayments.route,
+            NavDirectionsOwnerApp.StudentsLockerPendingPayments.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -175,7 +174,7 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
-            "${NavDirectionsApp.StudentDetails.route}${entity.id}",
+            "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,

@@ -8,19 +8,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
-import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.dashboard.NavDirectionsDashboard
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.auth.password.forget.forms.AuthForgotPasswordFormState
 import com.parikshapro.library.ui.pages.auth.password.forget.forms.AuthResetPasswordFormState
-import com.parikshapro.library.ui.utilities.validators.TdInputValidators
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -77,7 +75,7 @@ class AuthForgotPasswordViewModel @Inject constructor(
     fun navigateToLogin() {
         appNavigator.tryNavigateToInApp(
             NavDirectionsAuth.Login.route,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true
         )
     }
@@ -88,9 +86,9 @@ class AuthForgotPasswordViewModel @Inject constructor(
         appNavigator.tryNavigateToOtherApp(
 //            NavDirectionsApp.Dashboard.route,
             route = null,
-            startRoute = NavDirectionsDashboard.Home.route,
+            startRoute = NavDirectionsOwnerDashboard.Home.route,
             appRoute = UiConstants.AppRoute.DASHBOARD,
-            popUpToRoute = NavDirectionsApp.Auth.route,
+            popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true,
 
             )

@@ -14,9 +14,8 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.expenses.ExpensesRepository
 import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.types.expenses.ExpenseRM
-import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.app.NavDirectionsApp
+import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.expenses.args.ExpenseEditResultArg
 import com.parikshapro.library.ui.pages.expenses.list.filters.ExpenseFilters
@@ -110,7 +109,7 @@ class ExpensesViewModel @Inject constructor(
 
     fun navigateToEdit(expense: ExpenseRM?) {
         appNavigator.tryNavigateToInApp(
-            "${NavDirectionsApp.ExpenseEdit.route}${expense?.id ?: ""}",
+            "${NavDirectionsOwnerApp.ExpenseEdit.route}${expense?.id ?: ""}",
             popUpToRoute = null,
             inclusive = false
         )
