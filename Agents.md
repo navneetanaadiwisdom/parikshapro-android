@@ -33,9 +33,11 @@ Before making any changes, please review these documents:
 - Use `DomainResult<T>` for all repository return types.
 
 ### 4. Navigation & Architecture
-- **Current State**: Most routes in `NavDirectionsOwnerApp` are currently tied to the Owner Space.
+- **Current State**: Routes are divided by space. Owner routes are primarily in `ui/owner/nav/`.
+- **Modularization**: Navigation is modularized using `NavGraphBuilder` extension functions. When adding new routes, add them to the appropriate function (e.g., `ownerAppGraph` for root pages, `ownerDashboardGraph` for dashboard tabs).
+- **Naming Convention**: Use the `Owner` prefix for management-level features and the `Student` prefix for student-facing features.
 - **Perspective Switching**: Be mindful that the current architecture is management-heavy. Future updates will involve a global navigation entry point that routes to either the Owner or Student space based on the user's role/selection.
-- Add new routes to `NavDirectionsOwnerApp`.
+- Add new routes to the appropriate modular graph in `NavDirectionsOwnerApp`.
 
 ## Coding Style
 - Follow Kotlin best practices and ensure proper null safety.
