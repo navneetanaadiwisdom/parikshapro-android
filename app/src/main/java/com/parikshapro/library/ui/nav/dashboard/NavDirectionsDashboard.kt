@@ -3,20 +3,11 @@ package com.parikshapro.library.ui.nav.dashboard
 import android.net.Uri
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.SnackbarHostState
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.MultiNavigationAppState
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
-import com.parikshapro.library.ui.nav.owner.ownerDashboardGraph
-import com.parikshapro.library.ui.pages.dashboard.DashboardUiState
-import com.parikshapro.library.ui.pages.dashboard.home.DashboardHomePage
-import com.parikshapro.library.ui.pages.dashboard.payments.PaymentsPage
-import com.parikshapro.library.ui.pages.dashboard.root.DashboardRootPage
-import com.parikshapro.library.ui.pages.dashboard.seats.SeatsPage
-import com.parikshapro.library.ui.pages.dashboard.students.StudentsPage
+import com.parikshapro.library.ui.owner.nav.ownerDashboardGraph
+import com.parikshapro.library.ui.owner.pages.dashboard.DashboardUiState
 import timber.log.Timber
 
 

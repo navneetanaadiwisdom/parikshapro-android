@@ -20,10 +20,10 @@ import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.auth.login.form.AuthLoginFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext

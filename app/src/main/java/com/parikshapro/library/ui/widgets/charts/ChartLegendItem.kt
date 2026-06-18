@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataShared
-import com.parikshapro.library.ui.pages.dashboard.home.parts.StudentJoiningOverviewWidget
+import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.StudentJoiningOverviewWidget
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 

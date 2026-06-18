@@ -1,0 +1,278 @@
+package com.parikshapro.library.ui.owner.pages.dashboard.home
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.payments.PaymentsRepository
+import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.StudentRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
+
+/**
+ *Created by Niraj on 7-01-2025
+ */
+data class DashboardHomeUiState(
+    val state: Int = 0,
+    val studentsPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
+    val totalMonthlyDue: Double? = null,
+    val lockerPendingPayments: List<StudentPendingPaymentRM> = emptyList(),
+    val totalLockerDue: Double? = null,
+
+    val office: OfficeRM? = null,
+
+    val shifts: List<ShiftRM> = emptyList(),
+    val activeShifts: List<ShiftRM> = emptyList(),
+    val isInProgress: Boolean = false,
+    val pendingPaymentsLoaded: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed(),
+
+
+//    val dayCycle: DayCycle
+
+)
+
+@HiltViewModel
+class DashboardHomeViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
+    val sharedRepository: SharedRepository,
+    val mPaymentsRepository: PaymentsRepository
+//    private val authVerifyUseCase: AuthVerifyUseCase
+
+) : ViewModel() {
+
+    var uiState by mutableStateOf(DashboardHomeUiState())
+        private set
+
+    init {
+        Timber.tag("gjkf").d("init DashboardHomeViewModel $uiState")
+        uiState = uiState.copy(state = 1)
+
+
+        Timber.d("init DashboardHomeViewModel  : : $uiState")
+
+        viewModelScope.launch {
+            sharedRepository.selectedOfficeFlow.collect { result ->
+                uiState = uiState.copy(
+                    shifts = result?.shifts ?: emptyList(),
+                    activeShifts = result?.shifts ?: emptyList(),
+                    office = result,
+
+//                    selectedOffice = result
+                )
+
+               /* if (result != null) {
+                    loadStates()
+                } else {
+                    uiState = uiState.copy(
+                        allocations = emptyList()
+                    )
+
+                }*/
+
+
+                Timber.d("Office: .......... $result")
+
+
+            }
+        }
+        loadStates()
+    }
+
+    fun loadStates() {
+        Timber.d("#homeDashboard loadStates")
+        uiState = uiState.copy(pendingPaymentsLoaded = false)
+        viewModelScope.launch {
+//            loadAllocations()
+            val job1 = loadStudentsPendingPayments()
+            val job2 = loadLockerPendingPayments()
+            joinAll(job1, job2)
+            uiState = uiState.copy(pendingPaymentsLoaded = true)
+        }
+    }
+
+    /* ************************************************************************
+                                 navigation
+  */
+    fun navigateToAddOffice() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.OfficeEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToAddShift() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.ShiftEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToPaymentEdit(studentId: Int) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_MONTHLY_FEE}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToLockerPaymentEdit(studentId: Int) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsOwnerApp.PaymentCreateForStudent.route}${studentId}?paymentType=${DataConstants.Payment.TYPE_LOCKER_FEE}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToPendingPayment() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.StudentsPendingPayments.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToLockerPendingPayment(){
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.StudentsLockerPendingPayments.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToDetail(entity: StudentRM) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+
+
+    fun getShareableMessageForPending(
+        pendingPayment: StudentPendingPaymentRM,
+        student: StudentRM
+    ): String? {
+        var breakdown = "Dear ${student.getFullName()},\n\n"
+
+        breakdown += "This is a friendly reminder about seat pending payment.\n\n"
+
+        breakdown += "*Allocation Details:*\n"
+        breakdown += "- Office: ${pendingPayment.officeName}\n"
+        if (pendingPayment.seatNumber != null) {
+            breakdown += "- Seat No: ${pendingPayment.seatNumber}\n"
+        }
+        if (pendingPayment.lockerNumber != null) {
+            breakdown += "- Locker No: ${pendingPayment.lockerNumber}\n"
+        }
+        breakdown += "\n"
+
+        breakdown += "*Payment Details:*\n"
+        breakdown += "- Due Amount: ${pendingPayment.amountDueFormatted}\n"
+        breakdown += "- Due Date: ${pendingPayment.dueDateDisplayFull}\n"
+
+        breakdown += "\n"
+
+        breakdown += "Please make the payment at your earliest convenience.\n\n"
+
+        breakdown += "Thank you for your cooperation!\n\n"
+
+        breakdown += "Best regards,\n"
+        breakdown += "Library Management Team\n"
+
+        return breakdown
+    }
+
+    fun onActiveShiftsChanged(activeShifts: List<ShiftRM>) {
+        uiState = uiState.copy(
+            activeShifts = activeShifts
+        )
+    }
+
+
+    /* ************************************************************************
+     *                  Domain
+     */
+
+    fun loadStudentsPendingPayments() = viewModelScope.launch {
+
+            val studentPendingResult = mPaymentsRepository.getStudentsPendingFirstPage()
+            if (studentPendingResult is DomainResult.Success) {
+                uiState = uiState.copy(
+                    studentsPendingPayments = studentPendingResult.value.data,
+                    totalMonthlyDue = studentPendingResult.value.total
+                )
+            }
+
+        }
+
+    fun loadLockerPendingPayments() = viewModelScope.launch {
+
+            val lockerPendingResult = mPaymentsRepository.getStudentsLockerPendingFirstPage()
+            if (lockerPendingResult is DomainResult.Success) {
+                uiState = uiState.copy(
+                    lockerPendingPayments = lockerPendingResult.value.data,
+                    totalLockerDue = lockerPendingResult.value.total
+                )
+            }
+
+        }
+
+
+    /* *******************************************************************
+     *                               Firebase
+     */
+
+
+    /* ******************************************************************************
+        *                            Event
+        */
+
+    fun onConsumedEventSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+
+    fun triggerEventSnackbar(message: String) {
+        uiState = uiState.copy(eventSnackbar = triggered(message))
+    }
+
+
+
+
+}

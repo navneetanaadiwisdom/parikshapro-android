@@ -15,9 +15,9 @@ import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepositor
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent

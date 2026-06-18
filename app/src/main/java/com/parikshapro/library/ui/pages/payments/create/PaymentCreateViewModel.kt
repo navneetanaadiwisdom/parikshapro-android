@@ -24,7 +24,7 @@ import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.create.forms.PaymentCreateFormState
 import com.parikshapro.library.utils.getNonBlankOrNullString

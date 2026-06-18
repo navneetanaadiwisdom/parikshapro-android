@@ -16,7 +16,7 @@ import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.providers.google.GoogleSignInLegacy
 import com.parikshapro.library.providers.google.GoogleSignInProvider
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext

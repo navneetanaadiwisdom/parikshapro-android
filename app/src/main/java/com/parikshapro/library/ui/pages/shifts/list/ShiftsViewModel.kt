@@ -16,7 +16,7 @@ import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext

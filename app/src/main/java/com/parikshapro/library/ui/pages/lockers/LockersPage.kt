@@ -51,7 +51,7 @@ import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
 import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditResultArg
-import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
+import com.parikshapro.library.ui.owner.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.lockers.selector.LockersSelectorWidget
 import com.parikshapro.library.ui.shared.office.OfficeSelector

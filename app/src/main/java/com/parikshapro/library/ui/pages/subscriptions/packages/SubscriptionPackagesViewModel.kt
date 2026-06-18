@@ -28,7 +28,7 @@ import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext

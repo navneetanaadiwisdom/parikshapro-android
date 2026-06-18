@@ -41,7 +41,7 @@ import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.forms.SeatAllocationFormWidget
-import com.parikshapro.library.ui.pages.dashboard.args.DashboardArgsResultWatcher
+import com.parikshapro.library.ui.owner.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber

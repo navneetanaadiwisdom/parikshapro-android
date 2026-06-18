@@ -11,7 +11,7 @@ import com.parikshapro.library.data.remote.DataHelpBook
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.types.instructions.InstructionLM
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch

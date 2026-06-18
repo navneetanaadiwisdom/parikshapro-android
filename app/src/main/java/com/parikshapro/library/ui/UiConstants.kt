@@ -9,7 +9,7 @@ import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.PAYMENTS
 import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.SEATS
 import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.SHIFTS
 import com.parikshapro.library.ui.UiConstants.OwnerDashboardRoutes.STUDENTS
-import com.parikshapro.library.ui.pages.dashboard.scaffold.DashboardNavigationItem
+import com.parikshapro.library.ui.owner.pages.dashboard.scaffold.DashboardNavigationItem
 
 /**
  * Created by Niraj on 3-01-2025.

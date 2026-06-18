@@ -13,10 +13,10 @@ import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
-import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.auth.password.forget.forms.AuthForgotPasswordFormState
 import com.parikshapro.library.ui.pages.auth.password.forget.forms.AuthResetPasswordFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
