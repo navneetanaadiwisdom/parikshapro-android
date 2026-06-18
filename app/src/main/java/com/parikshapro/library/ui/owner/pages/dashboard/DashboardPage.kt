@@ -79,12 +79,12 @@ fun DashboardPage(
     val context = LocalContext.current
 
     val navController = rememberNavController()
-    LocalNavigationState.dashboardNavigation.setNavController(navController)
+    LocalNavigationState.ownerDashboardNavigation.setNavController(navController)
 
 
     LaunchedEffect(navController) {
         Timber.d("dashboardNavigation LaunchedEffect")
-        LocalNavigationState.dashboardNavigation.getNavController.addOnDestinationChangedListener { controller, _, _ ->
+        LocalNavigationState.ownerDashboardNavigation.getNavController.addOnDestinationChangedListener { controller, _, _ ->
             val routes = controller
                 .currentDestination?.route
 //                .map { it.destination.route }
@@ -110,7 +110,7 @@ fun DashboardPage(
         }
     }
     SideEffect {
-        Timber.d(" DashboardPage LocalNavigationState: ${LocalNavigationState.dashboardNavigation.getStartDestination}")
+        Timber.d(" DashboardPage LocalNavigationState: ${LocalNavigationState.ownerDashboardNavigation.getStartDestination}")
     }
     NavigationEffects(
         navigationChannel = viewModel.navigationChannel,
@@ -295,14 +295,14 @@ fun DashboardScreen(
 //                        .padding(innerPadding)
 
 
-                    navController = LocalNavigationState.dashboardNavigation.getNavController,
+                    navController = LocalNavigationState.ownerDashboardNavigation.getNavController,
                     startDestination = UiConstants.AppRoute.OWNER_DASHBOARD,
 //            route = UiConstants.AppRoute.ROOT
                 ) {
 //            composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
 
                     ownerDashboardGraph(
-                        LocalNavigationState.dashboardNavigation,
+                        LocalNavigationState.ownerDashboardNavigation,
                         UiConstants.AppRoute.OWNER_DASHBOARD,
                         snackbarHostState,
                         uiSate,

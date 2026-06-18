@@ -44,6 +44,8 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.sections.students.filters.StudentFiltersModal
 import com.parikshapro.library.ui.sections.students.selector.StudentSelectorModal
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.utilities.BrowserUtilities
 import com.parikshapro.library.ui.widgets.buttons.FilterIconBadgeWidget
@@ -306,7 +308,7 @@ fun LabsScreen(
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
                 onClick = {
-                    LocalNavigationState.dashboardNavigation.setStartDestination(
+                    LocalNavigationState.ownerDashboardNavigation.setStartDestination(
                         NavDirectionsOwnerDashboard.Home.route
                     )
                     LocalNavigationState.rootNavigation.getNavController.navigate(NavDirectionsOwnerApp.Dashboard.route)
@@ -321,6 +323,27 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "App")
+            }
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.studentDashboardNavigation.setStartDestination(
+                        NavDirectionsStudentDashboard.Home.route
+                    )
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsStudentApp.Dashboard.route)
+//                    LocalNavigationState.dashboardNavigation.setStartDestination(
+//                        NavDirectionsDashboard.Root.route
+//                    )
+//                    navController.navigate(NavDirectionsApp.Dashboard.route )
+
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Student App")
             }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))

@@ -12,6 +12,8 @@ import com.parikshapro.library.ui.nav.NavigationEffects
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.owner.nav.ownerAppGraph
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
+import com.parikshapro.library.ui.student.nav.studentAppGraph
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 
 /**
@@ -31,7 +33,8 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
             startDestination =
                 if (BuildConfig.DEBUG_OVERALL) "labs1" else NavDirectionsOwnerApp.Splash.route
         ),
-        dashboardNavigation = rememberMultiNavigationAppState(startDestination = NavDirectionsOwnerDashboard.Root.route),
+        ownerDashboardNavigation = rememberMultiNavigationAppState(startDestination = NavDirectionsOwnerDashboard.Root.route),
+        studentDashboardNavigation = rememberMultiNavigationAppState(startDestination = NavDirectionsStudentDashboard.Root.route),
     )
     // rememberMultiNavigationAppState(startDestination = "dsd"),
 
@@ -54,6 +57,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
     ) {
 
         ownerAppGraph(navController)
+        studentAppGraph(navController)
 //        // startDestination "labs1"
 ////        val viewModelHome: HomeViewModel = HomeViewModel()
 ////        val viewModelSensor: SensorViewModel = SensorViewModel()

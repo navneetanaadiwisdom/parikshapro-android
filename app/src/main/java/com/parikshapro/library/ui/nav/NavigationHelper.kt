@@ -16,9 +16,11 @@ object NavigationHelper {
 //            LocalNavigationState.authNavigation
 //        }
         return if (appRoute == UiConstants.AppRoute.OWNER_DASHBOARD) {
-            LocalNavigationState.dashboardNavigation
-        } else if (appRoute == UiConstants.AppRoute.LABS_MULTI_NAV) {
-            LocalNavigationState.dashboardNavigation
+            LocalNavigationState.ownerDashboardNavigation
+        } else if (appRoute == UiConstants.AppRoute.STUDENT_DASHBOARD) {
+            LocalNavigationState.studentDashboardNavigation
+        }else if (appRoute == UiConstants.AppRoute.LABS_MULTI_NAV) {
+            LocalNavigationState.ownerDashboardNavigation
         } else {
             LocalNavigationState.rootNavigation
         }
@@ -75,6 +77,22 @@ object NavigationHelper {
             if (route == UiConstants.AppRoute.OWNER_DASHBOARD && intent.selfAppRoute != UiConstants.AppRoute.OWNER_DASHBOARD) {
                 val dashboardNavController =
                     getNavigation(appRoute = UiConstants.AppRoute.OWNER_DASHBOARD).getNavController
+
+                Timber.d(
+                    "NavigationHelper navigateBack Pop 0 dashboard: ${
+                        dashboardNavController.currentBackStackEntry
+                            ?.savedStateHandle == null
+                    } ${intent.result}"
+                )
+                dashboardNavController.currentBackStackEntry
+                    ?.savedStateHandle
+                    ?.set(
+                        intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
+                        intent.result
+                    )
+            }else if (route == UiConstants.AppRoute.STUDENT_DASHBOARD && intent.selfAppRoute != UiConstants.AppRoute.STUDENT_DASHBOARD) {
+                val dashboardNavController =
+                    getNavigation(appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD).getNavController
 
                 Timber.d(
                     "NavigationHelper navigateBack Pop 0 dashboard: ${
