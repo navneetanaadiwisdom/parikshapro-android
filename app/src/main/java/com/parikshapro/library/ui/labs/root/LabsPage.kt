@@ -36,7 +36,7 @@ import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
-import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
+import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg

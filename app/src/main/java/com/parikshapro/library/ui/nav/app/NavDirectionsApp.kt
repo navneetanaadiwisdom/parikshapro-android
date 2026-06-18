@@ -20,10 +20,7 @@ import com.parikshapro.library.ui.pages.dashboard.NavigationEffects
 
 
 
-sealed class NavDirectionsStudentApp(val route: String) {
-    object Terms : NavDirectionsStudentApp("student-terms/")
 
-}
 
 
 

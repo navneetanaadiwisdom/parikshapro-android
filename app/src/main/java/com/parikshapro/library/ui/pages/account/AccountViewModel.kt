@@ -27,7 +27,7 @@ import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
+import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.account.args.UserDetailResultArg
 import com.parikshapro.library.ui.pages.account.forms.UserAddressFormState

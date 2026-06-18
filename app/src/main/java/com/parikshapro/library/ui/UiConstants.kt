@@ -18,7 +18,7 @@ object UiConstants {
 
     object AppRoute {
         const val DASHBOARD = "dashboard"
-        const val AUTH = "auth"
+//        const val AUTH = "auth"
         const val LABS_MULTI_NAV = "labsMultiNav"
         const val ROOT = "root"
     }

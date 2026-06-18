@@ -14,7 +14,7 @@ import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
+import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.pages.auth.password.forget.forms.AuthForgotPasswordFormState

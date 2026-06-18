@@ -11,7 +11,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.ui.nav.owner.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.nav.auth.NavDirectionsAuth
+import com.parikshapro.library.ui.nav.owner.NavDirectionsAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.auth.tenant.form.AuthTenantFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
