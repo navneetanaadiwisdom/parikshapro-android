@@ -84,7 +84,7 @@ class SplashViewModel @Inject constructor(
         appNavigator.tryNavigateToOtherApp(
             route = null,
             startRoute = NavDirectionsOwnerDashboard.Home.route,
-            appRoute = UiConstants.AppRoute.DASHBOARD,
+            appRoute = UiConstants.AppRoute.OWNER_DASHBOARD,
             popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
         )

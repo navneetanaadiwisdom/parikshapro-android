@@ -87,7 +87,7 @@ class AuthForgotPasswordViewModel @Inject constructor(
 //            NavDirectionsApp.Dashboard.route,
             route = null,
             startRoute = NavDirectionsOwnerDashboard.Home.route,
-            appRoute = UiConstants.AppRoute.DASHBOARD,
+            appRoute = UiConstants.AppRoute.OWNER_DASHBOARD,
             popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true,
 

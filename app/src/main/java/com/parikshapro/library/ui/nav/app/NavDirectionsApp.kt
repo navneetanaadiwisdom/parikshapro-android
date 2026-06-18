@@ -8,11 +8,11 @@ import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.MultiNavigationStates
+import com.parikshapro.library.ui.nav.NavigationEffects
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.owner.nav.ownerAppGraph
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
-import com.parikshapro.library.ui.owner.pages.dashboard.NavigationEffects
 
 /**
  * Created by Niraj on 03-01-2025.

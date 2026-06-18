@@ -44,7 +44,7 @@ import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPacka
 
 sealed class NavDirectionsOwnerApp(val route: String) {
     object Root : NavDirectionsOwnerApp("appRoot")
-    object Dashboard : NavDirectionsOwnerApp("dashboard")
+    object Dashboard : NavDirectionsOwnerApp("owner_dashboard")
     object LabsMultiNavOwner : NavDirectionsOwnerApp("lab_multi_nav")
     object Splash : NavDirectionsOwnerApp("splash_page")
     object Helpbook : NavDirectionsOwnerApp("helpbook_page")

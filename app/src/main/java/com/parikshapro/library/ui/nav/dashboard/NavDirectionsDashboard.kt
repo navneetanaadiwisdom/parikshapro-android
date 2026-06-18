@@ -7,6 +7,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.parikshapro.library.ui.nav.MultiNavigationAppState
 import com.parikshapro.library.ui.owner.nav.ownerDashboardGraph
+import com.parikshapro.library.ui.owner.nav.ownerDashboardGraphInner
 import com.parikshapro.library.ui.owner.pages.dashboard.DashboardUiState
 import timber.log.Timber
 
@@ -18,6 +19,7 @@ import timber.log.Timber
 
 
 //@OptIn(ExperimentalPagerApi::class)
+@Deprecated("don't use")
 fun NavGraphBuilder.dashboardGraph(
     appState: MultiNavigationAppState, route: String,
     snackbarHostState: SnackbarHostState,
@@ -27,7 +29,7 @@ fun NavGraphBuilder.dashboardGraph(
 
     Timber.d("dashboardGraph : ${appState.getStartDestination}")
     navigation(startDestination = appState.getStartDestination, route = route) {
-        ownerDashboardGraph(snackbarHostState, paddingValues)
+        ownerDashboardGraphInner(snackbarHostState, paddingValues)
 //
 //        composable(NavDirectionsOwnerDashboard.Root.route) { DashboardRootPage() }
 //

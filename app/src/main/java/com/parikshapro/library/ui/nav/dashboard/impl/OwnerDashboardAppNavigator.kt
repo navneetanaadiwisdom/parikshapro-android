@@ -22,7 +22,7 @@ class OwnerDashboardAppNavigator @Inject constructor() :
             NavigationIntent.NavigationIntentBack<Any?>(
                 route = route,
                 inclusive = inclusive,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD,
+                selfAppRoute = UiConstants.AppRoute.OWNER_DASHBOARD,
             )
         )
     }
@@ -34,7 +34,7 @@ class OwnerDashboardAppNavigator @Inject constructor() :
             NavigationIntent.NavigationIntentBack(
                 route = route,
                 inclusive = inclusive,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD,
+                selfAppRoute = UiConstants.AppRoute.OWNER_DASHBOARD,
                 result =  result,
                 resultKey = resultKey
 
@@ -57,7 +57,7 @@ class OwnerDashboardAppNavigator @Inject constructor() :
                 popUpToRoute = popUpToRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.OWNER_DASHBOARD
             )
         )
 
@@ -80,7 +80,7 @@ class OwnerDashboardAppNavigator @Inject constructor() :
                 appRoute = appRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.OWNER_DASHBOARD
             )
         )
     }
@@ -98,7 +98,7 @@ class OwnerDashboardAppNavigator @Inject constructor() :
                 popUpToRoute = popUpToRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.OWNER_DASHBOARD
             )
         )
     }
@@ -119,7 +119,7 @@ class OwnerDashboardAppNavigator @Inject constructor() :
                 appRoute = appRoute,
                 inclusive = inclusive,
                 isSingleTop = isSingleTop,
-                selfAppRoute = UiConstants.AppRoute.DASHBOARD
+                selfAppRoute = UiConstants.AppRoute.OWNER_DASHBOARD
             )
         )
     }

@@ -15,7 +15,7 @@ object NavigationHelper {
 //        else if(appRoute == UiConstants.AppRoute.AUTH){
 //            LocalNavigationState.authNavigation
 //        }
-        return if (appRoute == UiConstants.AppRoute.DASHBOARD) {
+        return if (appRoute == UiConstants.AppRoute.OWNER_DASHBOARD) {
             LocalNavigationState.dashboardNavigation
         } else if (appRoute == UiConstants.AppRoute.LABS_MULTI_NAV) {
             LocalNavigationState.dashboardNavigation
@@ -72,9 +72,9 @@ object NavigationHelper {
 
         val route = navHostController.previousBackStackEntry?.destination?.route
         if (intent.result != null) {
-            if (route == UiConstants.AppRoute.DASHBOARD && intent.selfAppRoute != UiConstants.AppRoute.DASHBOARD) {
+            if (route == UiConstants.AppRoute.OWNER_DASHBOARD && intent.selfAppRoute != UiConstants.AppRoute.OWNER_DASHBOARD) {
                 val dashboardNavController =
-                    getNavigation(appRoute = UiConstants.AppRoute.DASHBOARD).getNavController
+                    getNavigation(appRoute = UiConstants.AppRoute.OWNER_DASHBOARD).getNavController
 
                 Timber.d(
                     "NavigationHelper navigateBack Pop 0 dashboard: ${

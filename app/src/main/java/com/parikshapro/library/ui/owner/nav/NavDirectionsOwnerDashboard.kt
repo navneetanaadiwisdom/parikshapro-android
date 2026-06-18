@@ -1,16 +1,21 @@
 package com.parikshapro.library.ui.owner.nav
 
+import android.net.Uri
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.SnackbarHostState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navigation
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.MultiNavigationAppState
+import com.parikshapro.library.ui.owner.pages.dashboard.DashboardUiState
 import com.parikshapro.library.ui.owner.pages.dashboard.home.DashboardHomePage
 import com.parikshapro.library.ui.owner.pages.dashboard.payments.PaymentsPage
 import com.parikshapro.library.ui.owner.pages.dashboard.root.DashboardRootPage
 import com.parikshapro.library.ui.owner.pages.dashboard.seats.SeatsPage
 import com.parikshapro.library.ui.owner.pages.dashboard.students.StudentsPage
+import timber.log.Timber
 
 
 /**
@@ -30,10 +35,26 @@ sealed class NavDirectionsOwnerDashboard(val route: String) {
 
 }
 
+
+fun NavGraphBuilder.ownerDashboardGraph(
+    appState: MultiNavigationAppState, route: String,
+    snackbarHostState: SnackbarHostState,
+    uiSate: DashboardUiState = DashboardUiState(),
+    paddingValues: PaddingValues = PaddingValues()) {
+    var parsedParams = Uri.parse(appState.getStartDestination)
+
+    Timber.d("dashboardGraph : ${appState.getStartDestination}")
+    navigation(startDestination = appState.getStartDestination, route = route) {
+        ownerDashboardGraphInner(snackbarHostState, paddingValues)
+
+
+    }
+}
+
 /**
  * Extension function for Owner Dashboard internal routes.
  */
-fun NavGraphBuilder.ownerDashboardGraph(
+fun NavGraphBuilder.ownerDashboardGraphInner(
     snackbarHostState: SnackbarHostState,
     paddingValues: PaddingValues = PaddingValues()
 ) {

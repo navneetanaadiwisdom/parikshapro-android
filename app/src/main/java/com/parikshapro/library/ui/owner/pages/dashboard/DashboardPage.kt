@@ -1,7 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.dashboard
 
 import android.annotation.SuppressLint
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,10 +52,9 @@ import com.parikshapro.library.domain.parts.users.states.rememberActiveUserDetai
 import com.parikshapro.library.domain.parts.users.states.rememberActiveUserName
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
-import com.parikshapro.library.ui.nav.NavigationHelper
-import com.parikshapro.library.ui.nav.base.NavigationIntent
+import com.parikshapro.library.ui.nav.NavigationEffects
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
-import com.parikshapro.library.ui.nav.dashboard.dashboardGraph
+import com.parikshapro.library.ui.owner.nav.ownerDashboardGraph
 import com.parikshapro.library.ui.owner.pages.dashboard.scaffold.DashboardNavigationItem
 import com.parikshapro.library.ui.owner.pages.dashboard.scaffold.DashboardScaffold
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
@@ -64,8 +62,6 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -300,14 +296,14 @@ fun DashboardScreen(
 
 
                     navController = LocalNavigationState.dashboardNavigation.getNavController,
-                    startDestination = UiConstants.AppRoute.DASHBOARD,
+                    startDestination = UiConstants.AppRoute.OWNER_DASHBOARD,
 //            route = UiConstants.AppRoute.ROOT
                 ) {
 //            composable(NavDirectionsDashboard.Root.route) { DashboardRootPage() }
 
-                    dashboardGraph(
+                    ownerDashboardGraph(
                         LocalNavigationState.dashboardNavigation,
-                        UiConstants.AppRoute.DASHBOARD,
+                        UiConstants.AppRoute.OWNER_DASHBOARD,
                         snackbarHostState,
                         uiSate,
                     )
@@ -330,31 +326,31 @@ fun DashboardPreview() {
 }
 
 
-@Composable
-fun NavigationEffects(
-    navigationChannel: Channel<NavigationIntent>,
-//    navHostController: NavHostController
-) {
-    val activity = (LocalActivity.current)
-    LaunchedEffect(activity, navigationChannel) {
-        navigationChannel.receiveAsFlow().collect { intent ->
-            if (activity?.isFinishing == true) {
-                return@collect
-            }
-            when (intent) {
-                is NavigationIntent.NavigationIntentBack<*> -> {
-
-                    NavigationHelper.navigateBack(intent)
-                }
-
-                is NavigationIntent.NavigationIntentInApp -> {
-                    NavigationHelper.navigationIntentInApp(intent)
-                }
-
-                is NavigationIntent.NavigationIntentOtherApp -> {
-                    NavigationHelper.navigationIntentOtherApp(intent)
-                }
-            }
-        }
-    }
-}
+//@Composable
+//fun NavigationEffects(
+//    navigationChannel: Channel<NavigationIntent>,
+////    navHostController: NavHostController
+//) {
+//    val activity = (LocalActivity.current)
+//    LaunchedEffect(activity, navigationChannel) {
+//        navigationChannel.receiveAsFlow().collect { intent ->
+//            if (activity?.isFinishing == true) {
+//                return@collect
+//            }
+//            when (intent) {
+//                is NavigationIntent.NavigationIntentBack<*> -> {
+//
+//                    NavigationHelper.navigateBack(intent)
+//                }
+//
+//                is NavigationIntent.NavigationIntentInApp -> {
+//                    NavigationHelper.navigationIntentInApp(intent)
+//                }
+//
+//                is NavigationIntent.NavigationIntentOtherApp -> {
+//                    NavigationHelper.navigationIntentOtherApp(intent)
+//                }
+//            }
+//        }
+//    }
+//}

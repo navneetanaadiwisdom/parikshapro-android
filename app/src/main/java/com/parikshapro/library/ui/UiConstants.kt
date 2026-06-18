@@ -17,7 +17,7 @@ import com.parikshapro.library.ui.owner.pages.dashboard.scaffold.DashboardNaviga
 object UiConstants {
 
     object AppRoute {
-        const val DASHBOARD = "dashboard"
+        const val OWNER_DASHBOARD = "owner_dashboard"
 //        const val AUTH = "auth"
         const val LABS_MULTI_NAV = "labsMultiNav"
         const val ROOT = "root"
