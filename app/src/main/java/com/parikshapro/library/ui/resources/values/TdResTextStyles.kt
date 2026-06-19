@@ -30,7 +30,7 @@ object TdResTextStyles {
 
     val fontNameAlbert = GoogleFont("Albert Sans")
 
-    private val fontsAlbert = FontFamily(
+    val fontsAlbert = FontFamily(
 
         Font(googleFont= fontNameAlbert ,
             fontProvider = provider, weight =  FontWeight.Light),

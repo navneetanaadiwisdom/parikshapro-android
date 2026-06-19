@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.composable
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
@@ -15,6 +16,8 @@ import com.parikshapro.library.ui.owner.nav.ownerAppGraph
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
 import com.parikshapro.library.ui.student.nav.studentAppGraph
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
+import com.parikshapro.library.ui.pages.launcher.LauncherPage
+import com.parikshapro.library.ui.pages.splash.SplashPage
 
 /**
  * Created by Niraj on 03-01-2025.
@@ -22,6 +25,9 @@ import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
 
 
 
+sealed class NavDirectionsApp(val route: String) {
+    object Launcher : NavDirectionsApp("app_launcher")
+}
 
 
 
@@ -58,6 +64,9 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
 
         ownerAppGraph(navController)
         studentAppGraph(navController)
+
+        composable(NavDirectionsApp.Launcher.route) { LauncherPage(hiltViewModel(it)) }
+
 //        // startDestination "labs1"
 ////        val viewModelHome: HomeViewModel = HomeViewModel()
 ////        val viewModelSensor: SensorViewModel = SensorViewModel()

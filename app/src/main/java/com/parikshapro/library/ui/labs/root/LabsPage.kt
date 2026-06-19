@@ -36,6 +36,7 @@ import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
@@ -296,7 +297,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsOwnerApp.Splash.route
+                        NavDirectionsApp.Launcher.route
                     )
                 },
                 modifier = Modifier
@@ -305,6 +306,20 @@ fun LabsScreen(
             ) {
                 Text(text = "Launcher")
             }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsOwnerApp.Splash.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Library")
+            }
+
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
                 onClick = {

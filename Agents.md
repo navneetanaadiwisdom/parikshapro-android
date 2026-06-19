@@ -12,10 +12,11 @@ Pariksha Pro Library is a comprehensive management system for libraries.
 Before making any changes, please review these documents:
 1. **[Project Walkthrough](docs/walkthrough.md)**: A guided tour of the codebase and project structure.
 2. **[Project Architecture](docs/architecture.md)**: Understand the Clean Architecture + MVVM layers.
-2. **[UI Resources & Theming](docs/ui_resources.md)**: **CRITICAL** - Read this before touching any UI code to ensure consistency with common vs. space-specific resources.
-3. **[Owner Space Details](docs/owner_space.md)**: Context on existing administrative features.
-4. **[Common Elements](docs/common_elements.md)**: List of reusable widgets and logic patterns.
-5. **[API Documentation](docs/api_documentation.md)**: Overview of Retrofit interfaces and data mapping.
+3. **[UI Resources & Theming](docs/ui_resources.md)**: **CRITICAL** - Read this before touching any UI code to ensure consistency with common vs. space-specific resources.
+4. **[V2 Widgets](docs/v2_widgets.md)**: Documentation for the new generation of widgets used in the Student Space.
+5. **[Owner Space Details](docs/owner_space.md)**: Context on existing administrative features.
+6. **[Common Elements](docs/common_elements.md)**: List of reusable widgets and logic patterns.
+7. **[API Documentation](docs/api_documentation.md)**: Overview of Retrofit interfaces and data mapping.
 
 ## AI Agent Instructions
 
