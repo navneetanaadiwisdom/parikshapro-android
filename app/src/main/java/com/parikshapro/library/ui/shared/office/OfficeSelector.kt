@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
+import com.parikshapro.library.domain.owner.shared.states.rememberActiveOffice
 import com.parikshapro.library.ui.sections.office.selector.OfficeSelectorModal
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget

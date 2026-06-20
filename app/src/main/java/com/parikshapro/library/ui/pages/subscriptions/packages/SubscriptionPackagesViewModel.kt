@@ -16,7 +16,7 @@ import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
@@ -75,7 +75,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
     val subscriptionsRepository: SubscriptionsRepository,
     val authRepository: AuthRepository,
     val usersRepository: UsersRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val studentsRepository: StudentsRepository,
     val officesRepository: OfficesRepository,
     val paymentsRepository: PaymentsRepository,
@@ -142,7 +142,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
     fun bLogout() {
         viewModelScope.launch {
             authRepository.logout()
-            sharedRepository.clearAll()
+            sharedOwnerRepository.clearAll()
             usersRepository.clearAll()
             studentsRepository.clearAll()
             officesRepository.clearAll()
@@ -223,7 +223,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
             val subscriptionPayPayment = loadOrderStatus(merchantOrderId) ?: return@launch
             val subscriptionId = uiState.selectedPackage?.subscriptionId ?: return@launch
 
-            val tenantId = sharedRepository.getTenantId() ?: return@launch
+            val tenantId = sharedOwnerRepository.getTenantId() ?: return@launch
 
             val paymentMethod = subscriptionPayPayment.getPaymentMethod() ?: return@launch
             val dto = ClientPaymentReqDto(
@@ -294,7 +294,7 @@ class SubscriptionPackagesViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
-            sharedRepository.setCurrentClientSubscription(result.value)
+            sharedOwnerRepository.setCurrentClientSubscription(result.value)
             uiState = uiState.copy(
                 clientSubscription = result.value
             )
@@ -368,9 +368,9 @@ class SubscriptionPackagesViewModel @Inject constructor(
             return null;
         }
 
-        val tenantId = sharedRepository.getTenantId() ?: return null
+        val tenantId = sharedOwnerRepository.getTenantId() ?: return null
 
-        val userDetailId = sharedRepository.getUserDetailId() ?: return null
+        val userDetailId = sharedOwnerRepository.getUserDetailId() ?: return null
 
         val seatPrice: Double = uiState.selectedPackage?.price ?: 0.0;
         val seatsCount: Int = uiState.offices.fold(0) { c, office -> c + (office.totalSeat ?: 0) }

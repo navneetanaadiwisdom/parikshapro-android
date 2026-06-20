@@ -16,7 +16,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
@@ -67,7 +67,7 @@ class LockerAllocationEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     val officesRepository: OfficesRepository,
     val allocationsRepository: LockerAllocationsRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
 
     ) : ViewModel() {
 

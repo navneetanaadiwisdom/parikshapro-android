@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,7 +41,7 @@ data class OfficeSelectorUiState(
 
 @HiltViewModel
 class OfficeSelectorViewModel @Inject constructor(
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val officeRepository: OfficesRepository,
 
     @ApplicationContext var context: Context,
@@ -92,7 +92,7 @@ class OfficeSelectorViewModel @Inject constructor(
         globalListenJob?.cancel()
         globalListenJob = null
         globalListenJob = viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
+            sharedOwnerRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     selectedOffice = result
                 )
@@ -111,7 +111,7 @@ class OfficeSelectorViewModel @Inject constructor(
     fun onSelected(office: OfficeRM?) {
         viewModelScope.launch {
             if (uiState.isGlobal && office != null) {
-                sharedRepository.setOfficeSelected(office)
+                sharedOwnerRepository.setOfficeSelected(office)
             }
             uiState = uiState.copy(
                 selectedOffice = office,

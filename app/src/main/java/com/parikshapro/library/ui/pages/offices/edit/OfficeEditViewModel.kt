@@ -13,7 +13,7 @@ import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -59,7 +59,7 @@ class OfficeEditViewModel @Inject constructor(
 
     savedStateHandle: SavedStateHandle,
     val officesRepository: OfficesRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
 
     ) : ViewModel() {
 
@@ -215,7 +215,7 @@ class OfficeEditViewModel @Inject constructor(
             var isCreated = false
             if (uiState.officeId == null && result != null) {
                 isCreated = true
-                sharedRepository.assignIfNotPrevOffice(result)
+                sharedOwnerRepository.assignIfNotPrevOffice(result)
             }
 
           /*  if (isCreated) {
@@ -330,7 +330,7 @@ class OfficeEditViewModel @Inject constructor(
 //                office = result.value
 //            )
 //            updateForm(office = result.value)
-            sharedRepository.setOfficeSelected(office = result.value)
+            sharedOwnerRepository.setOfficeSelected(office = result.value)
 
             return result.value
 

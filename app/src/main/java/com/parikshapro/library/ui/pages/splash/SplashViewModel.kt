@@ -10,7 +10,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.ui.UiConstants
@@ -49,7 +49,7 @@ class SplashViewModel @Inject constructor(
 
     private var authRepository: AuthRepository,
     private val officesRepository: OfficesRepository,
-    private val sharedRepository: SharedRepository,
+    private val sharedOwnerRepository: SharedOwnerRepository,
 
     private val subscriptionsRepository: SubscriptionsRepository,
 ) : ViewModel() {
@@ -161,7 +161,7 @@ class SplashViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
-            sharedRepository.setCurrentClientSubscription(result.value)
+            sharedOwnerRepository.setCurrentClientSubscription(result.value)
 
             return result.value
 
@@ -179,10 +179,10 @@ class SplashViewModel @Inject constructor(
 
     private suspend fun preloadData() {
 
-        val currentOfficeId = sharedRepository.getOfficeId()
+        val currentOfficeId = sharedOwnerRepository.getOfficeId()
         if (currentOfficeId != null) {
 
-            sharedRepository.setSelectedOfficeId(currentOfficeId)
+            sharedOwnerRepository.setSelectedOfficeId(currentOfficeId)
             return;
         }
 
@@ -190,7 +190,7 @@ class SplashViewModel @Inject constructor(
         Timber.d("preloadData: 1: ")
         if (officesResult is DomainResult.Success) {
             Timber.d("preloadData: 2: ${officesResult.value}")
-            sharedRepository.setOfficeSelected(officesResult.value.firstOrNull())
+            sharedOwnerRepository.setOfficeSelected(officesResult.value.firstOrNull())
         }
 
     }

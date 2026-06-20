@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -45,7 +45,7 @@ data class SeatsUiState(
 @HiltViewModel
 class SeatsViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val allocationsRepository: SeatAllocationsRepository,
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
@@ -66,7 +66,7 @@ class SeatsViewModel @Inject constructor(
 
         Timber.d("init: ..........")
         viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
+            sharedOwnerRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
                     activeShifts = result?.shifts ?: emptyList(),

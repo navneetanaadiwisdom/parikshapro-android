@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentRM
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,7 +43,7 @@ data class StudentSelectorUiState(
 
 @HiltViewModel
 class StudentSelectorViewModel @Inject constructor(
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val studentRepository: StudentsRepository,
 
     @ApplicationContext var context: Context,

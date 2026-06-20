@@ -48,7 +48,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.data.dummy.DummyDataOffice
 import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
-import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
+import com.parikshapro.library.domain.owner.shared.states.rememberActiveOffice
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditResultArg
 import com.parikshapro.library.ui.owner.pages.dashboard.args.DashboardArgsResultWatcher

@@ -13,7 +13,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
@@ -56,7 +56,7 @@ class AuthLoginViewModel @Inject constructor(
     @ApplicationContext var context: Context,
     private var authRepository: AuthRepository,
     private val subscriptionsRepository: SubscriptionsRepository,
-    private val sharedRepository: SharedRepository,
+    private val sharedOwnerRepository: SharedOwnerRepository,
 ) : ViewModel() {
 
 
@@ -320,7 +320,7 @@ class AuthLoginViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
-            sharedRepository.setCurrentClientSubscription(result.value)
+            sharedOwnerRepository.setCurrentClientSubscription(result.value)
 
             return result.value
 

@@ -32,13 +32,12 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.parikshapro.library.domain.parts.shared.states.rememberActiveOffice
+import com.parikshapro.library.domain.owner.shared.states.rememberActiveOffice
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.parts.ShiftItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
-import com.parikshapro.library.ui.sections.pager.ErrorMessage
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.shared.office.OfficeSelector

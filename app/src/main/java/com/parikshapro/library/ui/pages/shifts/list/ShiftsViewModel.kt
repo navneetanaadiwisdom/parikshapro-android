@@ -11,7 +11,7 @@ import androidx.paging.cachedIn
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -48,7 +48,7 @@ data class ShiftsUiState(
 @HiltViewModel
 class ShiftsViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val shiftsRepository: ShiftsRepository,
     val seatAllocationsRepository: SeatAllocationsRepository,
 
@@ -71,7 +71,7 @@ class ShiftsViewModel @Inject constructor(
 
         Timber.d("init: ..........")
         viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
+            sharedOwnerRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     selectedOffice = result
                 )

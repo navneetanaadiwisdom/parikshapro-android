@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.auth.AuthRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.providers.google.GoogleSignInLegacy
 import com.parikshapro.library.providers.google.GoogleSignInProvider
@@ -41,10 +41,10 @@ class LabsViewModel @Inject constructor(
     @ApplicationContext var context: Context,
 
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val authRepository: AuthRepository,
 
-   var savedStateHandle: SavedStateHandle,
+    var savedStateHandle: SavedStateHandle,
     var googleSignInProvider: GoogleSignInProvider,
     var googleSignInLegacy: GoogleSignInLegacy
 ) : ViewModel() {

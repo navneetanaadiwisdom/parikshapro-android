@@ -8,9 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.shifts.ShiftRM
 import dagger.hilt.android.lifecycle.HiltViewModel

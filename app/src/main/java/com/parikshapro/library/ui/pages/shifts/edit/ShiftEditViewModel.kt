@@ -13,7 +13,7 @@ import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -64,7 +64,7 @@ class ShiftEditViewModel  @Inject constructor(
     savedStateHandle: SavedStateHandle,
     val shiftsRepository: ShiftsRepository,
     val officesRepository: OfficesRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
 
     ) : ViewModel() {
 
@@ -92,7 +92,7 @@ class ShiftEditViewModel  @Inject constructor(
 
         if(officeId ==null) {
             viewModelScope.launch {
-                sharedRepository.selectedOfficeFlow.collect { result ->
+                sharedOwnerRepository.selectedOfficeFlow.collect { result ->
                     uiState = uiState.copy(
                         office = result
                     )
@@ -225,7 +225,7 @@ class ShiftEditViewModel  @Inject constructor(
                 shiftId = result?.id?:uiState.shiftId,
                 isUpdated = uiState.isUpdated || result != null)
             if(result!=null){
-                sharedRepository.reloadOffice()
+                sharedOwnerRepository.reloadOffice()
             }
             uiState = uiState.copy(isInProgress = false)
 

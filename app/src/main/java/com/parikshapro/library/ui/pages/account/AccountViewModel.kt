@@ -17,7 +17,7 @@ import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.subscriptions.SubscriptionsRepository
@@ -77,7 +77,7 @@ class AccountViewModel @Inject constructor(
     val subscriptionsRepository: SubscriptionsRepository,
     val authRepository: AuthRepository,
     val usersRepository: UsersRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val studentsRepository: StudentsRepository,
     val officesRepository: OfficesRepository,
     val paymentsRepository: PaymentsRepository,
@@ -114,10 +114,10 @@ class AccountViewModel @Inject constructor(
 //        Timber.d("loadStates: ${uiState.officeId}")
         viewModelScope.launch {
 
-            Timber.d("loadStates: ${sharedRepository.getUserId()}")
+            Timber.d("loadStates: ${sharedOwnerRepository.getUserId()}")
             uiState = uiState.copy(
-                userDetailId = sharedRepository.getUserDetailId(),
-                userId = sharedRepository.getUserId()
+                userDetailId = sharedOwnerRepository.getUserDetailId(),
+                userId = sharedOwnerRepository.getUserId()
             )
             loadUser()
 //            loadSubscriptionStats()
@@ -393,7 +393,7 @@ class AccountViewModel @Inject constructor(
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
-            sharedRepository.setCurrentClientSubscription(result.value)
+            sharedOwnerRepository.setCurrentClientSubscription(result.value)
             uiState = uiState.copy(
                 clientSubscription = result.value
             )
@@ -526,7 +526,7 @@ class AccountViewModel @Inject constructor(
     fun bLogout() {
         viewModelScope.launch {
             authRepository.logout()
-            sharedRepository.clearAll()
+            sharedOwnerRepository.clearAll()
             usersRepository.clearAll()
             studentsRepository.clearAll()
             officesRepository.clearAll()

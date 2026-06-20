@@ -2,7 +2,7 @@ package com.parikshapro.library.ui.owner.pages.dashboard.home.parts
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.parikshapro.library.domain.parts.shared.states.rememberDashboardByQuery
+import com.parikshapro.library.domain.owner.shared.states.rememberDashboardByQuery
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import timber.log.Timber

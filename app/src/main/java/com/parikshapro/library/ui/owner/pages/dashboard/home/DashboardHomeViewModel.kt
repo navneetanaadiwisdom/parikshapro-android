@@ -9,7 +9,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -53,7 +53,7 @@ data class DashboardHomeUiState(
 @HiltViewModel
 class DashboardHomeViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val mPaymentsRepository: PaymentsRepository
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
@@ -70,7 +70,7 @@ class DashboardHomeViewModel @Inject constructor(
         Timber.d("init DashboardHomeViewModel  : : $uiState")
 
         viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
+            sharedOwnerRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
                     activeShifts = result?.shifts ?: emptyList(),

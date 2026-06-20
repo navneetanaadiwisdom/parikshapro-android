@@ -7,26 +7,22 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsHelper
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.parts.tenants.TenantsRepository
 import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.payments.create.PaymentCreateResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
-import com.parikshapro.library.utils.orDash
-import com.parikshapro.library.utils.orDefaultIfBlank
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -67,7 +63,7 @@ class PaymentReceiptViewModel @Inject constructor(
     val officesRepository: OfficesRepository,
     val tenantsRepository: TenantsRepository,
     val paymentsRepository: PaymentsRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
 ) : ViewModel() {
 
 //    private val paymentArg: PaymentHistoryRM? = savedStateHandle.get<PaymentHistoryRM>("payment")
@@ -94,7 +90,7 @@ class PaymentReceiptViewModel @Inject constructor(
 //                val paymentType = paymentCreateFormState.value.paymentType
             uiState = uiState.copy(
                 isLoading = true,
-                tenantId = sharedRepository.getTenantId(),
+                tenantId = sharedOwnerRepository.getTenantId(),
             )
             loadPaymentHistory()
             loadOffice()

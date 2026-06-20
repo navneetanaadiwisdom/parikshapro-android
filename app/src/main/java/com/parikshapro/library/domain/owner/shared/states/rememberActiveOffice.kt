@@ -1,4 +1,4 @@
-package com.parikshapro.library.domain.parts.shared.states
+package com.parikshapro.library.domain.owner.shared.states
 
 import android.app.Application
 import androidx.compose.runtime.Composable
@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.parikshapro.library.data.dummy.DummyDataOffice
-import com.parikshapro.library.data.dummy.DummyDataShared
 import com.parikshapro.library.di.entries.SharedRepositoryEntryPoint
 import com.parikshapro.library.types.offices.OfficeRM
 import dagger.hilt.android.EntryPointAccessors

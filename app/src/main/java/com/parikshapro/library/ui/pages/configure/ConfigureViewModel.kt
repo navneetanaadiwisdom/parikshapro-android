@@ -12,7 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.remote.api.parts.tenants.dto.TenantEditDto
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.tenants.TenantsRepository
 import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.tenants.TenantRM
@@ -22,7 +22,6 @@ import com.parikshapro.library.ui.pages.configure.args.TenantResultArg
 import com.parikshapro.library.ui.pages.configure.forms.TenantAddressFormState
 import com.parikshapro.library.ui.pages.configure.forms.TenantDocumentFormState
 import com.parikshapro.library.ui.pages.configure.forms.TenantInfoFormState
-import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
@@ -63,10 +62,10 @@ class ConfigureViewModel @Inject constructor(
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
     val tenantsRepository: TenantsRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val uploadImageRepository: UploadImageRepository,
 
-) : ViewModel(){
+    ) : ViewModel(){
 
     var uiState by mutableStateOf(
         ConfigureEditUiState(
@@ -95,8 +94,8 @@ class ConfigureViewModel @Inject constructor(
 //        Timber.d("loadStates: ${uiState.officeId}")
         viewModelScope.launch {
 
-        Timber.d("loadStates: ${sharedRepository.getTenantId()}")
-           uiState = uiState.copy( tenantId = sharedRepository.getTenantId())
+        Timber.d("loadStates: ${sharedOwnerRepository.getTenantId()}")
+           uiState = uiState.copy( tenantId = sharedOwnerRepository.getTenantId())
             loadTenant()
 
         }

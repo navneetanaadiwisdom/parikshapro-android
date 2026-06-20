@@ -11,7 +11,7 @@ import androidx.paging.cachedIn
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
@@ -50,7 +50,7 @@ data class StudentsUiState(
 @HiltViewModel
 class StudentsViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val studentsRepository: StudentsRepository,
 
     @ApplicationContext var context: Context,

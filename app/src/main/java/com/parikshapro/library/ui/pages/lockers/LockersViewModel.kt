@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.lockers.LockerAllocationsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
@@ -43,7 +43,7 @@ data class LockersUiState(
 @HiltViewModel
 class LockersViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val allocationsRepository: LockerAllocationsRepository,
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
@@ -64,7 +64,7 @@ class LockersViewModel @Inject constructor(
 
         Timber.d("init: ..........")
         viewModelScope.launch {
-            sharedRepository.selectedOfficeFlow.collect { result ->
+            sharedOwnerRepository.selectedOfficeFlow.collect { result ->
                 uiState = uiState.copy(
 
                     office = result,

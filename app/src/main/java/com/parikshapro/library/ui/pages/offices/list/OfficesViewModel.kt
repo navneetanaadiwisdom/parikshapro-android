@@ -11,7 +11,7 @@ import androidx.paging.cachedIn
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
@@ -48,7 +48,7 @@ data class OfficesUiState(
 @HiltViewModel
 class OfficesViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
     val officesRepository: OfficesRepository,
 
     @ApplicationContext var context: Context,
@@ -128,7 +128,7 @@ class OfficesViewModel @Inject constructor(
             val result = removeOffice(office)
 //            uiState = uiState.copy(  isUpdated = result!=null)
             if (result) {
-                sharedRepository.assignAlternativeOnRemove(
+                sharedOwnerRepository.assignAlternativeOnRemove(
                     officesRepository.getAvailableOffices(),
                     office.id
                 )

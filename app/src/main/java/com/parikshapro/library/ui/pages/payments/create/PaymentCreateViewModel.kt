@@ -16,7 +16,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
@@ -71,7 +71,7 @@ class PaymentCreateViewModel @Inject constructor(
     val paymentsRepository: PaymentsRepository,
     val officesRepository: OfficesRepository,
     val studentsRepository: StudentsRepository,
-    val sharedRepository: SharedRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(

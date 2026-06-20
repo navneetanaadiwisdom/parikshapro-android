@@ -12,15 +12,13 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.expenses.ExpensesRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.expenses.ExpenseRM
-import com.parikshapro.library.types.expenses.ExpenseTypeRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.expenses.args.ExpenseEditResultArg
 import com.parikshapro.library.ui.pages.expenses.edit.forms.ExpenseFormState
-import com.parikshapro.library.utils.UtilDate.parseIsoDate
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,7 +29,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.Date
-import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -56,7 +53,7 @@ class ExpenseEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val expensesRepository: ExpensesRepository,
     private val officesRepository: OfficesRepository,
-    private val sharedRepository: SharedRepository,
+    private val sharedOwnerRepository: SharedOwnerRepository,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(

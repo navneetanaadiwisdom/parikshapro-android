@@ -1,7 +1,6 @@
-package com.parikshapro.library.domain.parts.shared
+package com.parikshapro.library.domain.owner.shared
 
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
-import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
 import com.parikshapro.library.data.remote.api.parts.dasboard.DashboardApi
 import com.parikshapro.library.data.remote.api.parts.dasboard.dto.DashboardQueryDto
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
@@ -14,19 +13,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
-
 /**
  * Created by Niraj on 24/06/2025
  */
 @Singleton
-class SharedRepository @Inject constructor(
+class SharedOwnerRepository @Inject constructor(
     private val dashboardApi: DashboardApi,
     private val officesApi: OfficesApi,
     private val mPreferenceStorage: PreferenceStorage,

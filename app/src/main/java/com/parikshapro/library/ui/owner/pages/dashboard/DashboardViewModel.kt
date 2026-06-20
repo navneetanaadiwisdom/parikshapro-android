@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.shared.SharedRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentExportedRM
 import com.parikshapro.library.ui.UiConstants
@@ -51,7 +51,7 @@ data class DashboardUiState(
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
-    var mSharedRepository: SharedRepository,
+    var mSharedOwnerRepository: SharedOwnerRepository,
     var mOfficesRepository: OfficesRepository,
     var mStudentsRepository: StudentsRepository
 
@@ -236,7 +236,7 @@ class DashboardViewModel @Inject constructor(
     private fun loadInitial() {
 
         viewModelScope.launch {
-            var officeId = mSharedRepository.getOfficeId()
+            var officeId = mSharedOwnerRepository.getOfficeId()
             if(officeId!=null){
                 return@launch
 
@@ -244,7 +244,7 @@ class DashboardViewModel @Inject constructor(
             var officesResult = mOfficesRepository.getPreloadedList(true)
             if(officesResult is DomainResult.Success){
                 officesResult.value.firstOrNull()?.let {
-                    mSharedRepository.setOfficeSelected(it)
+                    mSharedOwnerRepository.setOfficeSelected(it)
                 }
                 return@launch
             }
