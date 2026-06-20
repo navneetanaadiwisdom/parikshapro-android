@@ -37,7 +37,7 @@ import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.ui.labs.NavDirectionsLabs
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.app.NavDirectionsApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.pages.offices.edit.OfficeEditResultArg
@@ -478,7 +478,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsAuth.Tenant.route
+                        NavDirectionsOwnerAuth.Tenant.route
                     )
                 },
                 modifier = Modifier
@@ -492,7 +492,7 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsAuth.Login.route
+                        NavDirectionsOwnerAuth.Login.route
                     )
                 },
                 modifier = Modifier

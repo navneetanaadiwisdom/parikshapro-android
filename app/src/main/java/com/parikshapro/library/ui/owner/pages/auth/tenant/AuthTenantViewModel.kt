@@ -11,7 +11,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.pages.auth.tenant.forms.AuthTenantFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -74,7 +74,7 @@ class AuthTenantViewModel @Inject constructor(
     private fun navigateToLogin() {
 //        NavDirectionsAuth.
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.Login.route,
+            NavDirectionsOwnerAuth.Login.route,
 //            popUpToRoute = NavDirectionsApp.Auth.route,
 //            inclusive = true
         )
@@ -83,7 +83,7 @@ class AuthTenantViewModel @Inject constructor(
     private fun navigateToSignup() {
 //        NavDirectionsAuth.
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.Signup.route,
+            NavDirectionsOwnerAuth.Signup.route,
             popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true
         )

@@ -14,7 +14,7 @@ import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.pages.auth.password.forgot.forms.AuthForgotPasswordFormState
@@ -74,7 +74,7 @@ class AuthForgotPasswordViewModel @Inject constructor(
     }
     fun navigateToLogin() {
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.Login.route,
+            NavDirectionsOwnerAuth.Login.route,
             popUpToRoute = NavDirectionsOwnerApp.Auth.route,
             inclusive = true
         )

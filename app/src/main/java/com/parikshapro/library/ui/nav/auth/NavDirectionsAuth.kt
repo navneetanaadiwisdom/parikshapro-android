@@ -3,9 +3,10 @@ package com.parikshapro.library.ui.nav.auth
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.owner.nav.ownerAuthGraph
+import com.parikshapro.library.ui.student.nav.studentAuthGraph
 
 
 /**
@@ -18,9 +19,10 @@ import com.parikshapro.library.ui.owner.nav.ownerAuthGraph
 fun NavGraphBuilder.authGraph(navController: NavController) {
 
 //    Timber.d("dashboardGraph : ${appState.getStartDestination}")
-    navigation(startDestination = NavDirectionsAuth.Root.route, route = NavDirectionsOwnerApp.Auth.route) {
+    navigation(startDestination = NavDirectionsOwnerAuth.Root.route, route = NavDirectionsOwnerApp.Auth.route) {
 
         ownerAuthGraph(navController)
+        studentAuthGraph(navController)
 
 //        composable(NavDirectionsAuth.Tenant.route) {
 //            AuthTenantPage(

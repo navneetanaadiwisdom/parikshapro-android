@@ -19,7 +19,7 @@ import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.pages.auth.common.forms.AuthOtpVerifyFormState
@@ -81,8 +81,8 @@ class AuthSignupViewModel @Inject constructor(
     }
     fun navigateToLogin() {
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.Login.route,
-            popUpToRoute = NavDirectionsAuth.Signup.route,
+            NavDirectionsOwnerAuth.Login.route,
+            popUpToRoute = NavDirectionsOwnerAuth.Signup.route,
             inclusive = true
         )
     }

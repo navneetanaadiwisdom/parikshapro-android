@@ -16,7 +16,7 @@ import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -92,7 +92,7 @@ class SplashViewModel @Inject constructor(
 
     private fun navigateToLogin() {
         appNavigator.tryNavigateToInApp(
-            route = NavDirectionsAuth.Login.route,
+            route = NavDirectionsOwnerAuth.Login.route,
             popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
         )
@@ -101,7 +101,7 @@ class SplashViewModel @Inject constructor(
     private fun navigateToAuthTenant() {
 
         appNavigator.tryNavigateToInApp(
-            route = NavDirectionsAuth.Tenant.route,
+            route = NavDirectionsOwnerAuth.Tenant.route,
             popUpToRoute = NavDirectionsOwnerApp.Splash.route,
             inclusive = true
         )

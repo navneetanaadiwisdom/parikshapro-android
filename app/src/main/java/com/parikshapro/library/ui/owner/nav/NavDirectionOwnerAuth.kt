@@ -16,14 +16,14 @@ import com.parikshapro.library.ui.owner.pages.auth.tenant.AuthTenantPage
 /**
  * Created by Niraj on 18-06-2026
  */
-sealed class NavDirectionsAuth(val route: String) {
-    object Root : NavDirectionsAuth("authRoot")
-    object Tenant : NavDirectionsAuth("authTenant")
-    object Login : NavDirectionsAuth("authLogin")
-    object Signup : NavDirectionsAuth("authSignup")
-    object ChangePassword : NavDirectionsAuth("changePassword")
-    object ChangePasswordV2 : NavDirectionsAuth("changePasswordV2")
-    object ForgotPassword : NavDirectionsAuth("forgotPassword")
+sealed class NavDirectionsOwnerAuth(val route: String) {
+    object Root : NavDirectionsOwnerAuth("authRoot")
+    object Tenant : NavDirectionsOwnerAuth("authTenant")
+    object Login : NavDirectionsOwnerAuth("authLogin")
+    object Signup : NavDirectionsOwnerAuth("authSignup")
+    object ChangePassword : NavDirectionsOwnerAuth("changePassword")
+    object ChangePasswordV2 : NavDirectionsOwnerAuth("changePasswordV2")
+    object ForgotPassword : NavDirectionsOwnerAuth("forgotPassword")
 
     //
 //    object Phone : NavDirectionsAuth("phone")
@@ -37,41 +37,41 @@ sealed class NavDirectionsAuth(val route: String) {
  * This can be reused or moved as the app grows.
  */
 fun NavGraphBuilder.ownerAuthGraph(navController: NavController) {
-    composable(NavDirectionsAuth.Tenant.route) {
+    composable(NavDirectionsOwnerAuth.Tenant.route) {
         AuthTenantPage(
             onboarding = false,
             viewModel = hiltViewModel(it)
         )
     }
-    composable(NavDirectionsAuth.Login.route) {
+    composable(NavDirectionsOwnerAuth.Login.route) {
         AuthLoginPage(
             onboarding = false,
             viewModel = hiltViewModel(it)
         )
     }
-    composable(NavDirectionsAuth.Signup.route) {
+    composable(NavDirectionsOwnerAuth.Signup.route) {
         AuthSignupPage(
             onboarding = false,
             viewModel = hiltViewModel(it)
         )
     }
-    composable(NavDirectionsAuth.ChangePassword.route) {
+    composable(NavDirectionsOwnerAuth.ChangePassword.route) {
         AuthChangePasswordPage(
             viewModel = hiltViewModel(it)
         )
     }
-    composable(NavDirectionsAuth.ChangePasswordV2.route) {
+    composable(NavDirectionsOwnerAuth.ChangePasswordV2.route) {
         AuthChangePasswordV2Page(
             viewModel = hiltViewModel(it)
         )
     }
-    composable(NavDirectionsAuth.ForgotPassword.route) {
+    composable(NavDirectionsOwnerAuth.ForgotPassword.route) {
         AuthForgotPasswordPage(
             viewModel = hiltViewModel(it)
         )
     }
 
-    composable(NavDirectionsAuth.Root.route) {
+    composable(NavDirectionsOwnerAuth.Root.route) {
         AuthRootPage(navController)
     }
 }

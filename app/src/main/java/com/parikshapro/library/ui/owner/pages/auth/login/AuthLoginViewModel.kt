@@ -21,7 +21,7 @@ import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
 import com.parikshapro.library.ui.owner.pages.auth.login.forms.AuthLoginFormState
@@ -80,8 +80,8 @@ class AuthLoginViewModel @Inject constructor(
 
     fun navigateToForgotPassword() {
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.ForgotPassword.route,
-            popUpToRoute = NavDirectionsAuth.Login.route,
+            NavDirectionsOwnerAuth.ForgotPassword.route,
+            popUpToRoute = NavDirectionsOwnerAuth.Login.route,
             inclusive = true
         )
     }
@@ -89,8 +89,8 @@ class AuthLoginViewModel @Inject constructor(
 
     fun navigateToSignup() {
         appNavigator.tryNavigateToInApp(
-            NavDirectionsAuth.Signup.route,
-            popUpToRoute = NavDirectionsAuth.Login.route,
+            NavDirectionsOwnerAuth.Signup.route,
+            popUpToRoute = NavDirectionsOwnerAuth.Login.route,
             inclusive = true
         )
     }

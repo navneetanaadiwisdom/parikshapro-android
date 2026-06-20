@@ -27,7 +27,7 @@ import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.ui.owner.nav.NavDirectionsAuth
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.account.args.UserDetailResultArg
 import com.parikshapro.library.ui.pages.account.forms.UserAddressFormState
@@ -150,7 +150,7 @@ class AccountViewModel @Inject constructor(
 
     private fun navigateToChangePassword() {
         appNavigator.tryNavigateToInApp(
-            route = NavDirectionsAuth.ChangePasswordV2.route,
+            route = NavDirectionsOwnerAuth.ChangePasswordV2.route,
 //            popUpToRoute = NavDirectionsApp.Splash.route,
 //            inclusive = true
         )

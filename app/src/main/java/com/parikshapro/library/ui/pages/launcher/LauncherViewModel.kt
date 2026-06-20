@@ -5,6 +5,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerDashboard
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentAuth
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -35,6 +36,13 @@ class LauncherViewModel @Inject constructor(
             appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD,
             popUpToRoute = "launcher_page",
             inclusive = true,
+        )
+    }
+
+
+    fun navigateToStudentAuth() {
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsStudentAuth.Selector.route
         )
     }
 }
