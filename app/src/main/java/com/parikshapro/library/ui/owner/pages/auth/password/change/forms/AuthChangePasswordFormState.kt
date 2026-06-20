@@ -1,0 +1,32 @@
+package com.parikshapro.library.ui.owner.pages.auth.password.change.forms
+
+import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
+
+/**
+ * Created by Niraj on 22-08-2025
+ */
+data class AuthChangePasswordFormState(
+
+    val passwordNew: String = "",
+    val obscureTextNew: Boolean = true,
+    val passwordOld: String = "",
+    val obscureTextOld: Boolean = true,
+    val isEnabled: Boolean = false,
+    val submissionSuccess: Boolean = false
+) {
+
+    fun isValid(): Boolean {
+        return  passwordOld.isNotBlank() && passwordNew.isNotBlank()
+    }
+
+
+
+    fun toDto(): ChangePasswordDto {
+
+        return ChangePasswordDto(
+            newPassword = passwordNew,
+            oldPassword = passwordOld
+
+        )
+    }
+}

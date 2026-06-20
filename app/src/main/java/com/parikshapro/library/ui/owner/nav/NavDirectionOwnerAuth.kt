@@ -4,13 +4,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.parikshapro.library.ui.owner.auth.login.AuthLoginPage
-import com.parikshapro.library.ui.owner.auth.password.change.AuthChangePasswordPage
-import com.parikshapro.library.ui.owner.auth.password.changev2.AuthChangePasswordV2Page
-import com.parikshapro.library.ui.owner.auth.password.forgot.AuthForgotPasswordPage
-import com.parikshapro.library.ui.owner.auth.root.AuthRootPage
-import com.parikshapro.library.ui.owner.auth.signup.AuthSignupPage
-import com.parikshapro.library.ui.owner.auth.tenant.AuthTenantPage
+import com.parikshapro.library.ui.owner.pages.auth.login.AuthLoginPage
+import com.parikshapro.library.ui.owner.pages.auth.password.change.AuthChangePasswordPage
+import com.parikshapro.library.ui.owner.pages.auth.password.changev2.AuthChangePasswordV2Page
+import com.parikshapro.library.ui.owner.pages.auth.password.forgot.AuthForgotPasswordPage
+import com.parikshapro.library.ui.owner.pages.auth.root.AuthRootPage
+import com.parikshapro.library.ui.owner.pages.auth.signup.AuthSignupPage
+import com.parikshapro.library.ui.owner.pages.auth.tenant.AuthTenantPage
 
 
 /**
