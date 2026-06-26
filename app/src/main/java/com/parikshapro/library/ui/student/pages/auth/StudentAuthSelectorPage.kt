@@ -110,7 +110,7 @@ fun StudentAuthSelectorPage(
 
                 SolidButtonV2Widget(
                     modifier = Modifier.fillMaxWidth(),
-                    label = "Create an account",
+                    label = "Login to Account",
                     colorPrimary = TdResColors.ParikshaProPurple,
                     enabled = true,
                     onClick = onCreateAccount
@@ -120,10 +120,10 @@ fun StudentAuthSelectorPage(
 
                 val annotatedString = buildAnnotatedString {
                     withStyle(style = SpanStyle(color = subContentColor)) {
-                        append("Already have an account? ")
+                        append("Don't have an account? ")
                     }
                     withStyle(style = SpanStyle(color = TdResColors.ParikshaProPurple, fontWeight = FontWeight.Bold)) {
-                        append("Login")
+                        append("Create")
                     }
                 }
 
