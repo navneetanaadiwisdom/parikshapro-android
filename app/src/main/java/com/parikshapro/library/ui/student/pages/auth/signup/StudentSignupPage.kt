@@ -5,37 +5,55 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.GoogleButtonWidget
 import com.parikshapro.library.ui.student.pages.auth.signup.forms.StudentSignupFormWidget
+import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
 
 /**
  * Created by Niraj on 20-06-2026
@@ -46,26 +64,92 @@ fun StudentSignupPage(
     onGoogleSignupClick: () -> Unit = {},
     onLoginClick: () -> Unit = {}
 ) {
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    StudentSignupScreen(snackbarHostState)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StudentSignupScreen(
+
+    snackbarHostState: SnackbarHostState,
+    navigateBack: () -> Unit = {},
+    onSignupClick: (StudentSignupFormState) -> Unit = {},
+    onGoogleSignupClick: () -> Unit = {},
+    onLoginClick: () -> Unit = {}
+) {
+
+
     val formState = remember { mutableStateOf(StudentSignupFormState()) }
     val isDarkTheme = isSystemInDarkTheme()
     val backgroundColor = if (isDarkTheme) Color(0xFF26252D) else Color(0xFFE5E1E7)
     val contentColor = if (isDarkTheme) Color.White else TdResColors.ParikshaProPurple10
-    val subContentColor = if (isDarkTheme) Color.White.copy(alpha = 0.7f) else TdResColors.ParikshaProPurple10.copy(alpha = 0.6f)
+    val subContentColor =
+        if (isDarkTheme) Color.White.copy(alpha = 0.7f) else TdResColors.ParikshaProPurple10.copy(
+            alpha = 0.6f
+        )
     val lazyListState = rememberLazyListState()
+    val firstVisibleItemIndex = remember {
+        lazyListState.firstVisibleItemIndex
+    }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = backgroundColor
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                windowInsets = WindowInsets(right = 20.dp),
+
+//                modifier = Modifier.padding(horizontal = 16.dp),
+                colors = if (firstVisibleItemIndex > 0) TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.1f), //Add your own color here, just to clarify.
+                ) else TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent //Add your own color here, just to clarify.
+                ),
+//                colors =  TopAppBarDefaults.topAppBarColors(
+//                    containerColor = Color.Red //Add your own color here, just to clarify.
+//                ),
+
+                navigationIcon = {
+//                    IconButton(onClick = navigateBack) {
+//                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+//                    }
+                },
+                actions = {
+                    AppIconButtonV2Widget(
+                        icon = {
+                            Icon(
+                                painterResource(id = R.drawable.ic_if_cancel),
+                                modifier = Modifier.size(TdResDimens.dp24),
+                                contentDescription = null,
+                            )
+                        }
+                    )
+                },
+
+
+                title = {
+//                    Text("Top app bar")
+                }
+            )
+        }
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = TdResDimens.dp24, vertical = TdResDimens.dp48),
+            contentPadding = it,
+//            contentPadding = PaddingValues(horizontal = TdResDimens.dp24, vertical = TdResDimens.dp48),
             verticalArrangement = Arrangement.spacedBy(TdResDimens.dp24),
             state = lazyListState
         ) {
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(top = TdResDimens.dp20)
+                        .padding(horizontal = TdResDimens.dp24),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -85,8 +169,14 @@ fun StudentSignupPage(
             }
 
             item {
+//                Spacer(modifier = Modifier.weight(1f))
+
+                Spacer(modifier = Modifier.height(0.dp))
+            }
+            item {
                 GoogleButtonWidget(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = TdResDimens.dp24),
                     submitLabel = "Sign up with Google",
                     onSubmit = onGoogleSignupClick
                 )
@@ -94,7 +184,9 @@ fun StudentSignupPage(
 
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = TdResDimens.dp24),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     HorizontalDivider(
@@ -115,16 +207,30 @@ fun StudentSignupPage(
             }
 
             item {
-                StudentSignupFormWidget(
-                    formState = formState,
-                    modifier = Modifier.fillMaxWidth()
-                )
+
+                Column(
+                    modifier = Modifier
+
+                        .fillMaxWidth()
+                        .padding(start = TdResDimens.dp24, end = TdResDimens.dp24),
+                    verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+//        horizontalAlignment =
+                ) {
+                    StudentSignupFormWidget(
+                        formState = formState,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
 
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = TdResDimens.dp24),
+                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Button(
                         colors = ButtonDefaults.buttonColors(
@@ -153,7 +259,10 @@ fun StudentSignupPage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .wrapContentWidth(Alignment.CenterHorizontally),
-                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        TdResDimens.dp8,
+                        Alignment.CenterHorizontally
+                    ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -178,7 +287,9 @@ fun StudentSignupPage(
             }
         }
     }
+
 }
+
 
 @Preview(showBackground = true)
 @Composable
