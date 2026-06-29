@@ -4,25 +4,37 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.parikshapro.library.ui.student.pages.auth.StudentAuthSelectorPage
-
+import com.parikshapro.library.ui.student.pages.auth.signup.StudentSignupPage
 
 /**
  * Created by Niraj on 20-06-2026
  */
 sealed class NavDirectionsStudentAuth(val route: String) {
     object Selector : NavDirectionsStudentAuth("st_authSelector")
+    object Login : NavDirectionsStudentAuth("st_auth_login")
+    object Signup : NavDirectionsStudentAuth("st_auth_signup")
 }
 
-
 /**
- * Extension function containing specific Owner Auth routes.
- * This can be reused or moved as the app grows.
+ * Extension function containing specific Student Auth routes.
  */
 fun NavGraphBuilder.studentAuthGraph(navController: NavController) {
     composable(NavDirectionsStudentAuth.Selector.route) {
-        StudentAuthSelectorPage (
-//            onboarding = false,
-//            viewModel = hiltViewModel(it)
+        StudentAuthSelectorPage(
+            onLogin = {
+                navController.navigate(NavDirectionsStudentAuth.Login.route)
+            },
+            onCreateAccount = {
+                navController.navigate(NavDirectionsStudentAuth.Signup.route)
+            }
         )
+    }
+
+    composable(NavDirectionsStudentAuth.Signup.route) {
+        StudentSignupPage()
+    }
+    
+    composable(NavDirectionsStudentAuth.Login.route) {
+        // TODO: StudentLoginPage()
     }
 }

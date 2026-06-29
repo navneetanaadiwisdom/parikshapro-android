@@ -51,6 +51,11 @@ object DataConstants {
 
     }
 
+    object Auth {
+        const val ROLE_STUDENT = "STUDENT"
+//        const val ROLE_ = "STUDENT"
+    }
+
     object Student {
 
         const val STATUS_ACTIVE = "ACTIVE"
