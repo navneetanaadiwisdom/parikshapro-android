@@ -37,6 +37,7 @@ object DataConstants {
 
     object TokenType {
         const val AUTH_IN_TENANT = "AUTH_IN_TENANT"
+        const val AUTH_STUDENT = "AUTH_STUDENT"
         const val ONLY_TENANT = "ONLY_TENANT"
     }
 

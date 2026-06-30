@@ -45,7 +45,16 @@ class AuthRepository @Inject constructor(
     var mSignupDto: UserSignupDto? = null
         private set
 
-    suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
+
+    suspend fun switchRole(role: String) {
+
+        Timber.d("AuthRepository: switchRole: ${role}")
+        mPreferenceStorage.setCurrentActiveRole(role)
+
+    }
+
+
+        suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
 
         val apiResult = authApi.validateTenant(
             tenantId
@@ -105,12 +114,12 @@ class AuthRepository @Inject constructor(
 
             if (role == DataConstants.Auth.ROLE_LIBRARY) {
 
-//            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
                 mPreferenceStorage.ownerSetUserId(apiResult.data.id)
                 mPreferenceStorage.ownerSetUserDetailId(apiResult.data.userDetailId)
                 mPreferenceStorage.ownerSetUsername(apiResult.data.username)
                 mPreferenceStorage.ownerSetPassword(password)
                 mPreferenceStorage.ownerSetSignInType(signInType)
+                mPreferenceStorage.setCurrentActiveRole(DataConstants.Auth.ROLE_LIBRARY)
 
                 val authToken =
                     apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
@@ -121,12 +130,12 @@ class AuthRepository @Inject constructor(
                 }
             } else {
 
-//            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
                 mPreferenceStorage.studentSetUserId(apiResult.data.id)
                 mPreferenceStorage.studentSetUserDetailId(apiResult.data.userDetailId)
                 mPreferenceStorage.studentSetUsername(apiResult.data.username)
                 mPreferenceStorage.studentSetPassword(password)
                 mPreferenceStorage.studentSetSignInType(signInType)
+                mPreferenceStorage.setCurrentActiveRole(DataConstants.Auth.ROLE_LIBRARY)
 
                 val authToken =
                     apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
@@ -398,9 +407,7 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun launchGoogleCredentialManager(context: Activity): GoogleCredentialSignInResult {
-//        viewModelScope.launch {
         return googleSignInProvider.launchCredentialManager(context)
-//        }
 
     }
 
@@ -410,11 +417,8 @@ class AuthRepository @Inject constructor(
         val accessToken = mPreferenceStorage.ownerAccessToken.first()
         val password = mPreferenceStorage.ownerPassword.first()
 
-
 //        Timber.d("hasAccount refreshToken: $refreshToken")
         return accessToken != null && password != null
-
-
     }
 
     suspend fun logout(

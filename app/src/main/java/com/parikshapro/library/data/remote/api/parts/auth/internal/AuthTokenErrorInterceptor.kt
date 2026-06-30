@@ -34,7 +34,7 @@ class AuthTokenErrorInterceptor @Inject constructor(
             Timber.Forest.i("AuthErrorInterceptor 401 ------------")
             try {
 //                response.close()
-                var responseRefresh = refreshToken()
+                var responseRefresh = refreshToken(DataConstants.Auth.ROLE_LIBRARY)
                 Timber.Forest.i("refresh 4")
 
                 if (responseRefresh is AuthTokenEntity) {
@@ -46,7 +46,6 @@ class AuthTokenErrorInterceptor @Inject constructor(
 ////                        mPreferenceStorage.setAccessToken(responseRefresh.data.token)
 //                    }
                     Timber.Forest.i("responseRefresh.status 2:")
-//
                     val newAuthenticationRequest = originalRequest.newBuilder()
                         .removeHeader(DataConstants.Authorization.HEADER_X_AUTH_TOKEN)
                         .addHeader(
@@ -55,7 +54,6 @@ class AuthTokenErrorInterceptor @Inject constructor(
                         )
                         .build()
                     Timber.Forest.i("${newAuthenticationRequest.headers}")
-
                     response.close()
 //                        var requestNew = chain.call().clone().request()
 
@@ -87,12 +85,46 @@ class AuthTokenErrorInterceptor @Inject constructor(
 
             //=
 //            EventBus.getDefault().post(UnauthorizedEvent.instance())
+        } else if (authRequestType == DataConstants.TokenType.AUTH_STUDENT && response.code == 401) {
+            Timber.Forest.i("AuthErrorInterceptor 401 ------------")
+            try {
+                val responseRefresh = refreshToken(DataConstants.Auth.ROLE_STUDENT)
+                Timber.Forest.i("refresh 4")
+
+                if (responseRefresh is AuthTokenEntity) {
+
+                    Timber.Forest.i("responseRefresh.status: ${responseRefresh.token}")
+                    Timber.Forest.i("responseRefresh.status 2:")
+                    val newAuthenticationRequest = originalRequest.newBuilder()
+                        .removeHeader(DataConstants.Authorization.HEADER_X_AUTH_TOKEN)
+                        .addHeader(
+                            DataConstants.Authorization.HEADER_X_AUTH_TOKEN,
+                            responseRefresh.token
+                        )
+                        .build()
+                    Timber.Forest.i("${newAuthenticationRequest.headers}")
+                    response.close()
+//                        var requestNew = chain.call().clone().request()
+
+                    return chain.proceed(newAuthenticationRequest)
+
+                } else {
+                    Timber.Forest.i("responseRefresh: error: logout")
+                    // TODO Logout
+                }
+
+            } catch (e: Throwable) {
+                e.printStackTrace()
+            }
+
+            //=
+//            EventBus.getDefault().post(UnauthorizedEvent.instance())
         }
         return response
     }
 
 
-    private fun refreshToken(): AuthTokenEntity? = runBlocking {
-        return@runBlocking mTokenProvider.refreshAccessToken()// refresh()
+    private fun refreshToken(role: String): AuthTokenEntity? = runBlocking {
+        return@runBlocking mTokenProvider.refreshAccessToken(role)// refresh()
     }
 }

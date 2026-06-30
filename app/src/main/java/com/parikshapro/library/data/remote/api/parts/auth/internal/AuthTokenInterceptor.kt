@@ -58,6 +58,9 @@ class AuthTokenInterceptor @Inject constructor(
                 } else if (authRequestType == DataConstants.TokenType.ONLY_TENANT) {
                     tenantId = mTokenProvider.getValidTenantId()
 
+                }else if (authRequestType == DataConstants.TokenType.AUTH_STUDENT) {
+                    localToken = mTokenProvider.getValidStudentAuth()
+
                 }
             }
 

@@ -27,6 +27,11 @@ class TokenProvider @Inject constructor(
         )
     }
 
+    suspend fun getValidStudentAuth(): AuthTokenEntity? {
+        val accessToken: String = mPreferenceStorage.studentAccessToken.first() ?: return null
+        return AuthTokenEntity(accessToken, null)
+    }
+
     suspend fun getValidTenantId(): String? {
         val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
 
@@ -34,9 +39,9 @@ class TokenProvider @Inject constructor(
 
     }
 
-    suspend fun refreshAccessToken(): AuthTokenEntity? {
+    suspend fun refreshAccessToken(role: String): AuthTokenEntity? {
 
-        val role = mPreferenceStorage.currentActiveRole.first() ?: DataConstants.Auth.DEFAULT_ROLE
+//        val role = mPreferenceStorage.currentActiveRole.first() ?: DataConstants.Auth.DEFAULT_ROLE
 
         if(role== DataConstants.Auth.ROLE_LIBRARY){
             return refreshAccessTokenOwner()

@@ -202,7 +202,7 @@ class SplashViewModel @Inject constructor(
         if (tenantId.isNullOrEmpty()) {
             return false;
         }
-        var result = authRepository.validateTenant(tenantId)
+        val result = authRepository.validateTenant(tenantId)
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
