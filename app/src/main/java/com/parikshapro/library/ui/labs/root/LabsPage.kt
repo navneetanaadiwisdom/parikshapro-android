@@ -317,6 +317,19 @@ fun LabsScreen(
                     .fillMaxWidth()
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
+                Text(text = "Owner Launcher")
+            }
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    LocalNavigationState.rootNavigation.getNavController.navigate(
+                        NavDirectionsOwnerApp.Splash.route
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
                 Text(text = "Library")
             }
 

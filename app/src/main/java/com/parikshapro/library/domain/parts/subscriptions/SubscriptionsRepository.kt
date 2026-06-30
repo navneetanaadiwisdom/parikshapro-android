@@ -6,16 +6,12 @@ import com.parikshapro.library.data.remote.api.parts.subscription_pay.dto.Subscr
 import com.parikshapro.library.data.remote.api.parts.subscription_pay.dto.SubscriptionPayCreateOrderReqDto
 import com.parikshapro.library.data.remote.api.parts.subscriptions.SubscriptionsApi
 import com.parikshapro.library.data.remote.api.parts.subscriptions.dto.ClientPaymentReqDto
-import com.parikshapro.library.data.remote.api.parts.tenants.TenantsApi
-import com.parikshapro.library.data.remote.api.parts.tenants.dto.TenantEditDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.payments.PaymentRM
 import com.parikshapro.library.types.subscription_pay.SubscriptionPayPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientPaymentRM
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.subscriptions.SubscriptionPackageRM
-import com.parikshapro.library.types.tenants.TenantRM
 import kotlinx.coroutines.flow.first
 import timber.log.Timber
 import javax.inject.Inject
@@ -62,7 +58,7 @@ class SubscriptionsRepository @Inject constructor(
     suspend fun clientSubscription(): DomainResult<ClientSubscriptionRM> {
         Timber.d("byId")
 
-        val tenantId = mPreferenceStorage.tenantId.first()
+        val tenantId = mPreferenceStorage.ownerTenantId.first()
         if (tenantId == null) {
             return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
         }

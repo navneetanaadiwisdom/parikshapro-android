@@ -1,8 +1,6 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
-import androidx.browser.trusted.Token
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserGoogleLoginDto
@@ -11,8 +9,6 @@ import com.parikshapro.library.data.remote.base.handleApi
 import com.parikshapro.library.data.remote.base.handleApiForHeaders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import retrofit2.Response
-import retrofit2.http.Path
 import javax.inject.Inject
 
 /**
@@ -40,8 +36,8 @@ class AuthApi @Inject constructor(
         ) { apiPoint.createTenant(TenantCreateDto(tenantId)) }
     }
 
-    suspend fun googleLogin(idToken: String) = withContext(Dispatchers.IO) {
-        return@withContext handleApi{ apiPoint.googleLogin(UserGoogleLoginDto(idToken = idToken)) }
+    suspend fun googleLogin(idToken: String, role: String?) = withContext(Dispatchers.IO) {
+        return@withContext handleApi{ apiPoint.googleLogin(UserGoogleLoginDto(idToken = idToken, role)) }
     }
 
     suspend fun login(username: String, password: String) = withContext(Dispatchers.IO) {

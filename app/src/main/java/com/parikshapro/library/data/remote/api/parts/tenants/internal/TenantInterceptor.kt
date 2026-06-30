@@ -4,8 +4,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.internal.ApiMethodRequestCache
 import com.parikshapro.library.data.remote.api.internal.ApiRequestHelper
-import com.parikshapro.library.data.remote.api.parts.auth.internal.TokenProvider
-import com.parikshapro.library.types.auth.TenantAuth
+import com.parikshapro.library.types.auth.AuthTokenEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
@@ -50,11 +49,11 @@ class TenantInterceptor @Inject constructor(
 
 
             // TODO-aware change localToken if expired
-            var localToken: TenantAuth? = null;
+            var localToken: AuthTokenEntity? = null;
             var tenantId: String? = null
             runBlocking {
                 if (authRequestType == DataConstants.TokenType.ONLY_TENANT) {
-                    tenantId = mPreferenceStorage.tenantId.first()
+                    tenantId = mPreferenceStorage.ownerTenantId.first()
 
                 }
             }

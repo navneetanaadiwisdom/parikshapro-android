@@ -4,7 +4,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
 import com.parikshapro.library.data.remote.base.ApiResult
-import com.parikshapro.library.types.auth.TenantAuth
+import com.parikshapro.library.types.auth.AuthTokenEntity
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -18,29 +18,43 @@ class TokenProvider @Inject constructor(
 ) {
 
 
-    suspend fun getValidTenantAuth(): TenantAuth? {
-        val accessToken: String = mPreferenceStorage.accessToken.first() ?: return null
-        val tenantId: String = mPreferenceStorage.tenantId.first() ?: return null
+    suspend fun getValidTenantAuth(): AuthTokenEntity? {
+        val accessToken: String = mPreferenceStorage.ownerAccessToken.first() ?: return null
+        val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
 
-        return TenantAuth(
+        return AuthTokenEntity(
             accessToken, tenantId
         )
     }
 
     suspend fun getValidTenantId(): String? {
-        val tenantId: String = mPreferenceStorage.tenantId.first() ?: return null
+        val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
 
         return tenantId
 
     }
 
-    suspend fun refreshAccessToken(): TenantAuth? {
+    suspend fun refreshAccessToken(): AuthTokenEntity? {
+
+        val role = mPreferenceStorage.currentActiveRole.first() ?: DataConstants.Auth.DEFAULT_ROLE
+
+        if(role== DataConstants.Auth.ROLE_LIBRARY){
+            return refreshAccessTokenOwner()
+        }else if(role== DataConstants.Auth.ROLE_STUDENT){
+            return refreshAccessTokenStudent()
+        }
+
+        return null
+    }
 
 
-        val username: String = mPreferenceStorage.username.first() ?: return null
-        val password: String = mPreferenceStorage.password.first() ?: return null
+    suspend fun refreshAccessTokenOwner(): AuthTokenEntity? {
 
-        val tenantId: String = mPreferenceStorage.tenantId.first() ?: return null
+
+        val username: String = mPreferenceStorage.ownerUsername.first() ?: return null
+        val password: String = mPreferenceStorage.ownerPassword.first() ?: return null
+
+        val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
 
         val response = authApi.login(
             username, password
@@ -52,10 +66,37 @@ class TokenProvider @Inject constructor(
             if (authToken == null) return null
 
 
-            var tenantAuth = TenantAuth(authToken, tenantId)
+            var authTokenEntity = AuthTokenEntity(authToken, tenantId)
 
-            mPreferenceStorage.setAccessToken(authToken)
-            return tenantAuth
+            mPreferenceStorage.ownerSetAccessToken(authToken)
+            return authTokenEntity
+        }
+
+        return null
+    }
+
+    suspend fun refreshAccessTokenStudent(): AuthTokenEntity? {
+
+
+        val username: String = mPreferenceStorage.studentUsername.first() ?: return null
+        val password: String = mPreferenceStorage.studentPassword.first() ?: return null
+
+//        val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
+
+        val response = authApi.login(
+            username, password
+        )
+
+        if (response is ApiResult.Success) {
+            var authToken =
+                response.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
+            if (authToken == null) return null
+
+
+            var authTokenEntity = AuthTokenEntity(authToken, null)
+
+            mPreferenceStorage.ownerSetAccessToken(authToken)
+            return authTokenEntity
         }
 
         return null

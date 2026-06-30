@@ -79,7 +79,7 @@ class AuthChangePasswordV2ViewModel @Inject constructor(
 
     private fun requestOtp() {
         viewModelScope.launch {
-            val username = preferenceStorage.username.first()
+            val username = preferenceStorage.ownerUsername.first()
             if (username == null) {
                 triggerEventSnackbar("Username not found")
                 return@launch

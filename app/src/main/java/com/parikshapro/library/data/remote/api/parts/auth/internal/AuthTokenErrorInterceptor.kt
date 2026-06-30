@@ -3,7 +3,7 @@ package com.parikshapro.library.data.remote.api.parts.auth.internal
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.internal.ApiMethodRequestCache
 import com.parikshapro.library.data.remote.api.internal.ApiRequestHelper
-import com.parikshapro.library.types.auth.TenantAuth
+import com.parikshapro.library.types.auth.AuthTokenEntity
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -37,7 +37,7 @@ class AuthTokenErrorInterceptor @Inject constructor(
                 var responseRefresh = refreshToken()
                 Timber.Forest.i("refresh 4")
 
-                if (responseRefresh is TenantAuth) {
+                if (responseRefresh is AuthTokenEntity) {
 
                     Timber.Forest.i("responseRefresh.status: ${responseRefresh.token}")
 //                    onApiResponse(it.data!!, phone)
@@ -92,7 +92,7 @@ class AuthTokenErrorInterceptor @Inject constructor(
     }
 
 
-    private fun refreshToken(): TenantAuth? = runBlocking {
+    private fun refreshToken(): AuthTokenEntity? = runBlocking {
         return@runBlocking mTokenProvider.refreshAccessToken()// refresh()
     }
 }

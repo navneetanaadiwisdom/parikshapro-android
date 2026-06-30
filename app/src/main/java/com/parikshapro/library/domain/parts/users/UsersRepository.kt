@@ -2,13 +2,10 @@ package com.parikshapro.library.domain.parts.users
 
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
-import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.api.parts.users.UsersApi
 import com.parikshapro.library.data.remote.api.parts.users.dto.UserEditDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.users.AuthUserRM
 import com.parikshapro.library.types.users.UserDetailRM
 import timber.log.Timber
 import javax.inject.Inject
@@ -28,13 +25,16 @@ class UsersRepository @Inject constructor(
 
     private val userDetailCache = mutableMapOf<Int, UserDetailRM>()
 
-     fun clearAll() {
+    fun clearAll() {
 
-     userDetailCache.clear()
+        userDetailCache.clear()
 
     }
 
-    suspend fun detailsById(detailId: Int, isLocalFirst: Boolean = false): DomainResult<UserDetailRM> {
+    suspend fun detailsById(
+        detailId: Int,
+        isLocalFirst: Boolean = false
+    ): DomainResult<UserDetailRM> {
         Timber.d("detailsById")
 
         if (isLocalFirst) {
@@ -67,7 +67,7 @@ class UsersRepository @Inject constructor(
 
 //    val userDetailId = sharedRepository.getUserDetailId()
 
-    suspend fun update(detailId: Int,  updateDto: UserEditDto, ): DomainResult<UserDetailRM> {
+    suspend fun update(detailId: Int, updateDto: UserEditDto): DomainResult<UserDetailRM> {
         val apiResult = usersApi.update(detailId, updateDto)
 
         when (apiResult) {
@@ -100,7 +100,7 @@ class UsersRepository @Inject constructor(
 
                 //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
 //                mSignupDto = reqDto
-                mPreferenceStorage.setPassword(reqDto.newPassword)
+                mPreferenceStorage.ownerSetPassword(reqDto.newPassword)
 
                 return DomainResult.Success(apiResult.data)
             }
@@ -118,7 +118,10 @@ class UsersRepository @Inject constructor(
 
     }
 
-    suspend fun sendOtpForPasswordChange(username: String, oldPassword: String): DomainResult<Boolean> {
+    suspend fun sendOtpForPasswordChange(
+        username: String,
+        oldPassword: String
+    ): DomainResult<Boolean> {
         val apiResult = usersApi.sendOtpForPasswordChange(username, oldPassword)
         when (apiResult) {
             is ApiResult.Success -> {

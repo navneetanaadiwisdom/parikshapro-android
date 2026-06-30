@@ -9,7 +9,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -21,23 +20,27 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
+import com.parikshapro.library.ui.owner.pages.auth.common.forms.AuthOtpVerifyFormState
 import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.student.pages.auth.signup.forms.StudentSignupFormState
 import com.parikshapro.library.ui.student.pages.auth.signup.screens.StudentSignupOtpVerifyScreen
 import com.parikshapro.library.ui.student.pages.auth.signup.screens.StudentSignupSubScreen
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
 import de.palm.composestateevents.EventEffect
 import kotlinx.coroutines.launch
@@ -90,9 +93,11 @@ fun StudentSignupPage(
                                 is GoogleCredentialSignInResult.Error -> {
                                     launcher.launch(viewModel.getGoogleSignInIntent())
                                 }
+
                                 is GoogleCredentialSignInResult.Success -> {
                                     viewModel.loginWithGoogleIdToken(result.idToken)
                                 }
+
                                 else -> {}
                             }
                         }
@@ -138,61 +143,109 @@ fun StudentSignupScreen(
     val isDarkTheme = isSystemInDarkTheme()
     val backgroundColor = if (isDarkTheme) Color(0xFF26252D) else Color(0xFFE5E1E7)
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = backgroundColor
-    ) {
-        Scaffold(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding(),
-            containerColor = Color.Transparent,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            topBar = {
-                TopAppBar(
-                    windowInsets = TopAppBarDefaults.windowInsets,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent
-                    ),
-                    navigationIcon = {},
-                    actions = {
-                        Box(modifier = Modifier.padding(end = 20.dp)) {
-                            AppIconButtonV2Widget(
-                                icon = {
-                                    Icon(
-                                        painterResource(id = R.drawable.ic_if_cancel),
-                                        modifier = Modifier.size(TdResDimens.dp24),
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = navigateBack
-                            )
-                        }
-                    },
-                    title = {}
-                )
-            }
-        ) { paddingValues ->
-            if (uiState.isOtpVerifyActive) {
-                StudentSignupOtpVerifyScreen(
-                    paddingValues = paddingValues,
-                    snackbarHostState=snackbarHostState,
-                    editFormState = otpVerifyFormState,
-                    onClickSubmit = onClickSubmitOtp,
-                    onClickCancel = onClickCancelOtp,
-                    onClickResendCode = onClickResendCode
-                )
-            } else {
-                StudentSignupSubScreen(
-                    uiState = uiState,
-                    paddingValues = paddingValues,
-                    snackbarHostState= snackbarHostState,
-                    editFormState = signupFormState,
-                    onClickSubmit = onClickSubmitSignup,
-                    onClickLogin = onClickLogin,
-                    onClickGoogleLogin = onClickGoogleLogin
-                )
-            }
+//    Surface(
+//        modifier = Modifier.fillMaxSize(),
+//        color = backgroundColor
+//    ) {
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
+//            containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                windowInsets = TopAppBarDefaults.windowInsets,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                ),
+                navigationIcon = {},
+                actions = {
+                    Box(modifier = Modifier.padding(end = 20.dp)) {
+                        AppIconButtonV2Widget(
+                            icon = {
+                                Icon(
+                                    painterResource(id = R.drawable.ic_if_cancel),
+                                    modifier = Modifier.size(TdResDimens.dp24),
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = navigateBack
+                        )
+                    }
+                },
+                title = {}
+            )
         }
+    ) { paddingValues ->
+        if (uiState.isOtpVerifyActive) {
+            StudentSignupOtpVerifyScreen(
+                paddingValues = paddingValues,
+                snackbarHostState = snackbarHostState,
+                editFormState = otpVerifyFormState,
+                onClickSubmit = onClickSubmitOtp,
+                onClickCancel = onClickCancelOtp,
+                onClickResendCode = onClickResendCode
+            )
+        } else {
+            StudentSignupSubScreen(
+                uiState = uiState,
+                paddingValues = paddingValues,
+                snackbarHostState = snackbarHostState,
+                editFormState = signupFormState,
+                onClickSubmit = onClickSubmitSignup,
+                onClickLogin = onClickLogin,
+                onClickGoogleLogin = onClickGoogleLogin
+            )
+        }
+    }
+
+}
+
+
+@Preview()
+@Composable
+fun StudentSignupScreenPreview() {
+    var signupFormState = remember {
+        mutableStateOf(StudentSignupFormState())
+    }
+    var otpVerifyFormState = remember {
+        mutableStateOf(AuthOtpVerifyFormState())
+    }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = true) {
+        StudentSignupScreen(
+            StudentSignupUiState(
+                isOtpVerifyActive = false
+            ),
+            snackbarHostState,
+            signupFormState,
+            otpVerifyFormState
+        )
+    }
+}
+
+
+@Preview()
+@Composable
+fun StudentSignup1ScreenPreview2() {
+    var signupFormState = remember {
+        mutableStateOf(StudentSignupFormState())
+    }
+    var otpVerifyFormState = remember {
+        mutableStateOf(AuthOtpVerifyFormState())
+    }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = false) {
+        StudentSignupScreen(
+            StudentSignupUiState(
+                isOtpVerifyActive = false
+            ),
+            snackbarHostState,
+            signupFormState,
+            otpVerifyFormState
+        )
     }
 }

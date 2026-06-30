@@ -3,7 +3,7 @@ package com.parikshapro.library.data.remote.api.parts.auth.internal
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.internal.ApiMethodRequestCache
 import com.parikshapro.library.data.remote.api.internal.ApiRequestHelper
-import com.parikshapro.library.types.auth.TenantAuth
+import com.parikshapro.library.types.auth.AuthTokenEntity
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Request
@@ -48,7 +48,7 @@ class AuthTokenInterceptor @Inject constructor(
 
 
             // TODO-aware change localToken if expired
-            var localToken: TenantAuth? = null;
+            var localToken: AuthTokenEntity? = null;
             var tenantId: String? = null
             runBlocking {
                 if (authRequestType == DataConstants.TokenType.AUTH_IN_TENANT) {
@@ -69,11 +69,13 @@ class AuthTokenInterceptor @Inject constructor(
                     DataConstants.Authorization.HEADER_X_AUTH_TOKEN,
                     localToken.token
                 )
-                request = authenticateRequest(
-                    request,
-                    DataConstants.Authorization.HEADER_X_LIBRARY_TENANT,
-                    localToken.tenantId
-                )
+                localToken.tenantId?.let {
+                    request = authenticateRequest(
+                        request,
+                        DataConstants.Authorization.HEADER_X_LIBRARY_TENANT,
+                        it
+                    )
+                }
             } else if (tenantId != null) {
                 tokenAttached = true
                 request = authenticateRequest(

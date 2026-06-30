@@ -34,13 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.ui.owner.pages.auth.signup.AuthSignupUiState
-import com.parikshapro.library.ui.owner.pages.auth.signup.forms.AuthSignupFormState
-import com.parikshapro.library.ui.owner.pages.auth.signup.screens.AuthSignupSubScreen
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.student.pages.auth.signup.StudentSignupFormState
+import com.parikshapro.library.ui.student.pages.auth.signup.forms.StudentSignupFormState
 import com.parikshapro.library.ui.student.pages.auth.signup.StudentSignupUiState
 import com.parikshapro.library.ui.student.pages.auth.signup.forms.StudentSignupFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -60,8 +57,11 @@ fun StudentSignupSubScreen(
     onClickGoogleLogin: () -> Unit = {}
 ) {
     val isDarkTheme = isSystemInDarkTheme()
-    val contentColor = if (isDarkTheme) Color.White else TdResColors.ParikshaProPurple10
-    val subContentColor = if (isDarkTheme) Color.White.copy(alpha = 0.7f) else TdResColors.ParikshaProPurple10.copy(alpha = 0.6f)
+//    val contentColor = if (isDarkTheme) Color.White else TdResColors.ParikshaProPurple10
+    val subContentColor =
+        if (isDarkTheme) Color.White.copy(alpha = 0.7f) else TdResColors.ParikshaProPurple10.copy(
+            alpha = 0.6f
+        )
     val lazyListState = rememberLazyListState()
 
     LazyColumn(
@@ -83,14 +83,14 @@ fun StudentSignupSubScreen(
                 Text(
                     text = "Create Account",
                     style = TdResTextStyles.h1Bold,
-                    color = contentColor,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = "Join us and start your study journey",
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
                     style = TdResTextStyles.p1,
-                    color = subContentColor,
                     textAlign = TextAlign.Center
                 )
             }
@@ -115,17 +115,17 @@ fun StudentSignupSubScreen(
             ) {
                 HorizontalDivider(
                     modifier = Modifier.weight(1f),
-                    color = subContentColor.copy(alpha = 0.2f)
+                    color =  MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
                 )
                 Text(
                     text = " OR ",
                     style = TdResTextStyles.caption,
-                    color = subContentColor,
+ color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.56f),
                     modifier = Modifier.padding(horizontal = TdResDimens.dp8)
                 )
                 HorizontalDivider(
                     modifier = Modifier.weight(1f),
-                    color = subContentColor.copy(alpha = 0.2f)
+                    color =  MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
                 )
             }
         }
@@ -181,12 +181,19 @@ fun StudentSignupSubScreen(
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.CenterHorizontally)
                     .padding(horizontal = TdResDimens.dp24),
-                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(
+                    TdResDimens.dp8,
+                    Alignment.CenterHorizontally
+                ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Already have an account?",
-                    style = TdResTextStyles.h6.copy(color = subContentColor)
+                    style = TdResTextStyles.h6.copy(
+                        color = MaterialTheme.colorScheme.onSurface.copy(
+                            alpha = 0.75f
+                        ),
+                    )
                 )
 
                 TextButton(

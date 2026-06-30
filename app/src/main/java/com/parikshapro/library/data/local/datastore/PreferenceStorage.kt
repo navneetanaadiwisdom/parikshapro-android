@@ -1,8 +1,6 @@
 package com.parikshapro.library.data.local.datastore
 
-import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.flow.Flow
-import java.util.Date
 
 
 /**
@@ -10,23 +8,45 @@ import java.util.Date
  */
 interface PreferenceStorage {
 
-    suspend fun setSignInType(type: Int?)
-    suspend fun setAccessToken(accessToken: String?)
-    suspend fun setTenantId(tenantId: String?)
-    suspend fun setUserId(userId: Int?)
-    suspend fun setUserDetailId(userDetailId: Int?)
-    suspend fun setUsername(username: String?)
-    suspend fun setPassword(password: String?)
-    suspend fun setDefaultOfficeId(officeId: Int?)
+    val currentActiveRole: Flow<String?>
+    suspend fun setCurrentActiveRole(role: String?)
 
-    val signInType: Flow<Int?>
-    val accessToken: Flow<String?>
-    val userId: Flow<Int?>
-    val userDetailId: Flow<Int?>
-    val username: Flow<String?>
-    val password: Flow<String?>
-    val tenantId: Flow<String?>
-    val officeId: Flow<Int?>
+    suspend fun ownerSetSignInType(type: Int?)
+    suspend fun ownerSetAccessToken(accessToken: String?)
+    suspend fun ownerSetTenantId(tenantId: String?)
+    suspend fun ownerSetUserId(userId: Int?)
+    suspend fun ownerSetUserDetailId(userDetailId: Int?)
+    suspend fun ownerSetUsername(username: String?)
+    suspend fun ownerSetPassword(password: String?)
+    suspend fun ownerSetDefaultOfficeId(officeId: Int?)
 
+    val ownerSignInType: Flow<Int?>
+    val ownerAccessToken: Flow<String?>
+    val ownerUserId: Flow<Int?>
+    val ownerUserDetailId: Flow<Int?>
+    val ownerUsername: Flow<String?>
+    val ownerPassword: Flow<String?>
+    val ownerTenantId: Flow<String?>
+    val ownerOfficeId: Flow<Int?>
+
+
+
+    suspend fun studentSetSignInType(type: Int?)
+    suspend fun studentSetAccessToken(accessToken: String?)
+    suspend fun studentSetUserId(userId: Int?)
+    suspend fun studentSetUserDetailId(userDetailId: Int?)
+    suspend fun studentSetUsername(username: String?)
+    suspend fun studentSetPassword(password: String?)
+
+    val studentSignInType: Flow<Int?>
+    val studentAccessToken: Flow<String?>
+    val studentUserId: Flow<Int?>
+    val studentUserDetailId: Flow<Int?>
+    val studentUsername: Flow<String?>
+    val studentPassword: Flow<String?>
+
+
+    suspend fun clearStudent()
+    suspend fun clearOwner()
     suspend fun clearAll()
 }

@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.student.pages.auth.signup
+package com.parikshapro.library.ui.student.pages.auth.signup.forms
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto

@@ -53,6 +53,9 @@ object DataConstants {
 
     object Auth {
         const val ROLE_STUDENT = "STUDENT"
+        const val ROLE_LIBRARY = "LIBRARY"
+
+        const val DEFAULT_ROLE = ROLE_LIBRARY
 //        const val ROLE_ = "STUDENT"
     }
 

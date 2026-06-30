@@ -1,6 +1,5 @@
 package com.parikshapro.library.domain.parts.offices
 
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -9,24 +8,19 @@ import com.parikshapro.library.data.remote.api.parts.locker_allocations.LockerAl
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationCheckDto
 import com.parikshapro.library.data.remote.api.parts.offices.OfficesApi
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeEditDto
-import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.api.parts.offices.paging.OfficePagingSource
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.SeatAllocationsApi
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationCheckDto
-import com.parikshapro.library.data.remote.api.parts.shifts.dto.ShiftEditDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.offices.OfficePaymentSettingRM
 import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.shifts.ShiftRM
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.printStackTrace
 
 
 /**
@@ -262,7 +256,7 @@ class OfficesRepository @Inject constructor(
 
 
     suspend fun getAllClientForTenant(): DomainResult<List<OfficeRM>> {
-        val tenantId = mPreferenceStorage.tenantId.first()
+        val tenantId = mPreferenceStorage.ownerTenantId.first()
         if(tenantId==null) {
             return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
         }

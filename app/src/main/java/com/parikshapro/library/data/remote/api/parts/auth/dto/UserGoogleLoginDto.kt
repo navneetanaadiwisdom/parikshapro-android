@@ -10,5 +10,6 @@ import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
 data class UserGoogleLoginDto(
-    val idToken: String
+    val idToken: String,
+    val role: String?
 )

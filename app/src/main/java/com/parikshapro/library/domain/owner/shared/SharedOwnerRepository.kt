@@ -36,13 +36,12 @@ class SharedOwnerRepository @Inject constructor(
 //
 
 
-
-
     private val _selectedOfficeFlow = MutableSharedFlow<OfficeRM?>(replay = 1)
     val selectedOfficeFlow: SharedFlow<OfficeRM?> = _selectedOfficeFlow
 
-        var mClientSubscription: ClientSubscriptionRM? = null
+    var mClientSubscription: ClientSubscriptionRM? = null
         private set
+
     private val _clientSubscriptionFlow = MutableSharedFlow<ClientSubscriptionRM?>(replay = 1)
     val clientSubscriptionFlow: SharedFlow<ClientSubscriptionRM?> = _clientSubscriptionFlow
 
@@ -57,32 +56,35 @@ class SharedOwnerRepository @Inject constructor(
 
 
     }
+
     suspend fun getUsername(): String? {
-        return  mPreferenceStorage.username.first()
+        return mPreferenceStorage.ownerUsername.first()
     }
+
     suspend fun getOfficeId(): Int? {
-        return  mPreferenceStorage.officeId.first()
+        return mPreferenceStorage.ownerOfficeId.first()
     }
 
     suspend fun getTenantId(): String? {
-      return  mPreferenceStorage.tenantId.first()
+        return mPreferenceStorage.ownerTenantId.first()
     }
 
     suspend fun getUserId(): Int? {
-        return  mPreferenceStorage.userId.first()
+        return mPreferenceStorage.ownerUserId.first()
     }
+
     suspend fun getUserDetailId(): Int? {
-        return  mPreferenceStorage.userDetailId.first()
+        return mPreferenceStorage.ownerUserDetailId.first()
     }
 
     suspend fun setOfficeSelected(office: OfficeRM?) {
-        mPreferenceStorage.setDefaultOfficeId(office?.id)
+        mPreferenceStorage.ownerSetDefaultOfficeId(office?.id)
 //        _selectedOfficeIdFlow.emit(office?.id)
         _selectedOfficeFlow.emit(office)
     }
 
     suspend fun setSelectedOfficeId(officeId: Int?) {
-        mPreferenceStorage.setDefaultOfficeId(officeId)
+        mPreferenceStorage.ownerSetDefaultOfficeId(officeId)
 //        _selectedOfficeIdFlow.emit(officeId)
         Timber.d("setSelectedOfficeId 1: ${officeId}")
 
@@ -114,7 +116,7 @@ class SharedOwnerRepository @Inject constructor(
     }
 
     private suspend fun loadOffice() {
-        var officeId = mPreferenceStorage.officeId.first()
+        var officeId = mPreferenceStorage.ownerOfficeId.first()
         Timber.d("loadOffice: 1 ${officeId}")
         if (officeId == null) {
             return;
@@ -138,7 +140,7 @@ class SharedOwnerRepository @Inject constructor(
     }
 
     suspend fun reloadOffice() {
-        var officeId = mPreferenceStorage.officeId.first()
+        var officeId = mPreferenceStorage.ownerOfficeId.first()
         Timber.d("loadOffice")
         if (officeId == null) {
             return;
@@ -153,9 +155,9 @@ class SharedOwnerRepository @Inject constructor(
     }
 
     suspend fun assignIfNotPrevOffice(office: OfficeRM) {
-        val officeId = mPreferenceStorage.officeId.first()
+        val officeId = mPreferenceStorage.ownerOfficeId.first()
         Timber.d("loadOffice")
-        if (officeId ==null) {
+        if (officeId == null) {
             setOfficeSelected(office = office)
         }
 
@@ -163,7 +165,7 @@ class SharedOwnerRepository @Inject constructor(
     }
 
     suspend fun assignAlternativeOnRemove(offices: List<OfficeRM>, removedId: Int) {
-        var officeId = mPreferenceStorage.officeId.first()
+        var officeId = mPreferenceStorage.ownerOfficeId.first()
         Timber.d("loadOffice")
         if (officeId != removedId) {
             return;
@@ -177,7 +179,7 @@ class SharedOwnerRepository @Inject constructor(
 //        mDashboardDetails = null
         _selectedOfficeFlow.emit(null)
         _clientSubscriptionFlow.emit(null)
-        mClientSubscription =  null
+        mClientSubscription = null
 
     }
 

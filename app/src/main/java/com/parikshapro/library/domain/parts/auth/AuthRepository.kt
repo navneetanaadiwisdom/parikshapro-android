@@ -32,14 +32,14 @@ class AuthRepository @Inject constructor(
     private var googleSignInProvider: GoogleSignInProvider,
     private var googleSignInLegacy: GoogleSignInLegacy
 
-    ) {
+) {
 
     var mTenant: TenantRM? = null
         private set
 
 
-    var mUser: AuthUserRM? = null
-        private set
+//    var mUser: AuthUserRM? = null
+//        private set
 
 
     var mSignupDto: UserSignupDto? = null
@@ -53,7 +53,7 @@ class AuthRepository @Inject constructor(
         if (apiResult is ApiResult.Success) {
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
 
-            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+            mPreferenceStorage.ownerSetTenantId(apiResult.data.tenantId)
             mTenant = apiResult.data
 
             return DomainResult.Success(apiResult.data)
@@ -76,7 +76,7 @@ class AuthRepository @Inject constructor(
         if (apiResult is ApiResult.Success) {
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
 
-            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+            mPreferenceStorage.ownerSetTenantId(apiResult.data.tenantId)
             mTenant = apiResult.data
 
             return DomainResult.Success(apiResult.data)
@@ -90,9 +90,12 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun login(username: String,
-                      password: String,
-                      signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT): DomainResult<AuthUserRM> {
+    suspend fun login(
+        username: String,
+        password: String,
+        signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT,
+        role: String = DataConstants.Auth.DEFAULT_ROLE
+    ): DomainResult<AuthUserRM> {
 
         val apiResult = authApi.login(
             username, password
@@ -100,21 +103,41 @@ class AuthRepository @Inject constructor(
         if (apiResult is ApiResult.Success) {
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
 
+            if (role == DataConstants.Auth.ROLE_LIBRARY) {
+
 //            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
-            mPreferenceStorage.setUserId(apiResult.data.id)
-            mPreferenceStorage.setUserDetailId(apiResult.data.userDetailId)
-            mPreferenceStorage.setUsername(apiResult.data.username)
-            mPreferenceStorage.setPassword(password)
-            mPreferenceStorage.setSignInType(signInType)
+                mPreferenceStorage.ownerSetUserId(apiResult.data.id)
+                mPreferenceStorage.ownerSetUserDetailId(apiResult.data.userDetailId)
+                mPreferenceStorage.ownerSetUsername(apiResult.data.username)
+                mPreferenceStorage.ownerSetPassword(password)
+                mPreferenceStorage.ownerSetSignInType(signInType)
 
-            var authToken =
-                apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
+                val authToken =
+                    apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
 
-            if (authToken?.isNotBlank() == true) {
-                mPreferenceStorage.setAccessToken(accessToken = authToken)
-                Timber.d("login: ${authToken}")
+                if (authToken?.isNotBlank() == true) {
+                    mPreferenceStorage.ownerSetAccessToken(accessToken = authToken)
+                    Timber.d("login: ${authToken}")
+                }
+            } else {
+
+//            mPreferenceStorage.setTenantId(apiResult.data.tenantId)
+                mPreferenceStorage.studentSetUserId(apiResult.data.id)
+                mPreferenceStorage.studentSetUserDetailId(apiResult.data.userDetailId)
+                mPreferenceStorage.studentSetUsername(apiResult.data.username)
+                mPreferenceStorage.studentSetPassword(password)
+                mPreferenceStorage.studentSetSignInType(signInType)
+
+                val authToken =
+                    apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
+
+                if (authToken?.isNotBlank() == true) {
+                    mPreferenceStorage.studentSetAccessToken(accessToken = authToken)
+                    Timber.d("login: ${authToken}")
+                }
+
             }
-            mUser = apiResult.data
+//            mUser = apiResult.data
             mSignupDto = null
 
             return DomainResult.Success(apiResult.data)
@@ -128,10 +151,11 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun googleLogin(idToken: String): DomainResult<AuthGoogleUserRM> {
+    suspend fun googleLogin(idToken: String, role: String = DataConstants.Auth.DEFAULT_ROLE): DomainResult<AuthGoogleUserRM> {
 
         val apiResult = authApi.googleLogin(
-            idToken
+            idToken,
+            if(role == DataConstants.Auth.ROLE_STUDENT) role else null
         )
         if (apiResult is ApiResult.Success) {
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
@@ -150,7 +174,7 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun signup(reqDto: UserSignupDto): DomainResult<Boolean> {
+    suspend fun signup(reqDto: UserSignupDto, ): DomainResult<Boolean> {
 
         val apiResult = authApi.signup(
             reqDto
@@ -180,14 +204,13 @@ class AuthRepository @Inject constructor(
     }
 
 
-
-     suspend fun  signupResendCode(username: String): DomainResult<Boolean> {
+    suspend fun signupResendCode(username: String): DomainResult<Boolean> {
 
         val apiResult = authApi.signupResendCode(username)
         when (apiResult) {
             is ApiResult.Success -> {
 //                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
-                 return DomainResult.Success(apiResult.data)
+                return DomainResult.Success(apiResult.data)
             }
 
             is ApiResult.Exception -> {
@@ -244,12 +267,12 @@ class AuthRepository @Inject constructor(
             )
         }
 
-        if(activateResult is DomainResult.Success  && !activateResult.value){
+        if (activateResult is DomainResult.Success && !activateResult.value) {
             return DomainResult.Failure(Throwable("Code not verified"))
         }
 
         val signupDto = mSignupDto
-        if(signupDto==null || signupDto.username==null || signupDto.password == null){
+        if (signupDto == null || signupDto.username == null || signupDto.password == null) {
             return DomainResult.Failure(Throwable("unable to login"))
         }
 
@@ -262,7 +285,8 @@ class AuthRepository @Inject constructor(
 
     suspend fun forgotPassword(username: String): DomainResult<Boolean> {
 
-        val apiResult = authApi.forgotPassword(username
+        val apiResult = authApi.forgotPassword(
+            username
 
         )
         when (apiResult) {
@@ -290,7 +314,8 @@ class AuthRepository @Inject constructor(
 
     suspend fun forgotPasswordResendCode(username: String): DomainResult<Boolean> {
 
-        val apiResult = authApi.forgotPasswordResendCode(username
+        val apiResult = authApi.forgotPasswordResendCode(
+            username
 
         )
         when (apiResult) {
@@ -382,8 +407,8 @@ class AuthRepository @Inject constructor(
 
     suspend fun hasAccount(
     ): Boolean {
-        val accessToken = mPreferenceStorage.accessToken.first()
-        val password = mPreferenceStorage.password.first()
+        val accessToken = mPreferenceStorage.ownerAccessToken.first()
+        val password = mPreferenceStorage.ownerPassword.first()
 
 
 //        Timber.d("hasAccount refreshToken: $refreshToken")
@@ -395,25 +420,43 @@ class AuthRepository @Inject constructor(
     suspend fun logout(
     ): Boolean {
 //        box.removeAllObjects()
-        val signInType = mPreferenceStorage.signInType.first()
-        if(signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY){
-            Timber.d("#logout -- legacy")
-            googleSignInLegacy.signOut()
-        } else if(signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL){
-            googleSignInProvider.signOut()
+
+       val role =  mPreferenceStorage.currentActiveRole.first()?:null;
+
+        if(role== DataConstants.Auth.ROLE_STUDENT){
+            mPreferenceStorage.clearStudent()
+
+        }else if(role== DataConstants.Auth.ROLE_LIBRARY){
+            mPreferenceStorage.clearOwner()
+            mTenant = null
+        }else {
+            mPreferenceStorage.clearAll()
+            val signInType = mPreferenceStorage.ownerSignInType.first()
+            if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY) {
+                Timber.d("#logout -- legacy")
+                googleSignInLegacy.signOut()
+            } else if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL) {
+                googleSignInProvider.signOut()
+            }
         }
-        mPreferenceStorage.clearAll()
+//        val signInType = mPreferenceStorage.ownerSignInType.first()
+//        if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY) {
+//            Timber.d("#logout -- legacy")
+//            googleSignInLegacy.signOut()
+//        } else if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_CREDENTIAL) {
+//            googleSignInProvider.signOut()
+//        }
 //        App.instance?.storage?.clearPreferences()
 
-        mTenant = null
-        mUser = null
+
+//        mUser = null
         return true
 
     }
 
     suspend fun getTenantId(
     ): String? {
-        val tenantId = mPreferenceStorage.tenantId.first()
+        val tenantId = mPreferenceStorage.ownerTenantId.first()
 
 
 //        Timber.d("hasAccount refreshToken: $refreshToken")
