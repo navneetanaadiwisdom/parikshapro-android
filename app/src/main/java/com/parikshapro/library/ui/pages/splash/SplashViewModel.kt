@@ -137,7 +137,7 @@ class SplashViewModel @Inject constructor(
      */
 
     private suspend fun validateLoggedIn(): Boolean {
-        if (authRepository.hasAccount()) {
+        if (authRepository.hasOwnerAccount()) {
 
             var subscriptionStats = loadSubscriptionStats()
             if(subscriptionStats!=null && subscriptionStats.isActive()){

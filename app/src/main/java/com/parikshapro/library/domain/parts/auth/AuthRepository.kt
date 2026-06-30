@@ -412,25 +412,35 @@ class AuthRepository @Inject constructor(
     }
 
 
-    suspend fun hasAccount(
+    suspend fun hasOwnerAccount(
     ): Boolean {
         val accessToken = mPreferenceStorage.ownerAccessToken.first()
         val password = mPreferenceStorage.ownerPassword.first()
+
+        Timber.d("hasOwnerAccount accessToken: $accessToken")
+        return accessToken != null && password != null
+    }
+
+    suspend fun hasStudentAccount(
+    ): Boolean {
+        val accessToken = mPreferenceStorage.studentAccessToken.first()
+        val password = mPreferenceStorage.studentPassword.first()
 
 //        Timber.d("hasAccount refreshToken: $refreshToken")
         return accessToken != null && password != null
     }
 
     suspend fun logout(
+        role: String? = null
     ): Boolean {
 //        box.removeAllObjects()
 
-       val role =  mPreferenceStorage.currentActiveRole.first()?:null;
+       val roleLocal = role ?: mPreferenceStorage.currentActiveRole.first()?: null;
 
-        if(role== DataConstants.Auth.ROLE_STUDENT){
+        if(roleLocal== DataConstants.Auth.ROLE_STUDENT){
             mPreferenceStorage.clearStudent()
 
-        }else if(role== DataConstants.Auth.ROLE_LIBRARY){
+        }else if(roleLocal== DataConstants.Auth.ROLE_LIBRARY){
             mPreferenceStorage.clearOwner()
             mTenant = null
         }else {
