@@ -200,7 +200,7 @@ class StudentSignupViewModel @Inject constructor(
     }
 
     private suspend fun googleLogin(idToken: String): AuthGoogleUserRM? {
-        val result = authRepository.googleLogin(idToken)
+        val result = authRepository.googleLogin(idToken, role = DataConstants.Auth.ROLE_STUDENT)
         if (result is DomainResult.Success) return result.value
         if (result is DomainResult.Failure) {
             result.throwable?.message?.let { triggerEventSnackbar(it) }
@@ -212,7 +212,7 @@ class StudentSignupViewModel @Inject constructor(
         username: String, password: String,
         signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT
     ): Boolean {
-        val result = authRepository.login(username, password, signInType)
+        val result = authRepository.login(username, password, signInType, role = DataConstants.Auth.ROLE_STUDENT)
         if (result is DomainResult.Success) return true
         if (result is DomainResult.Failure) {
             result.throwable?.message?.let { triggerEventSnackbar(it) }
