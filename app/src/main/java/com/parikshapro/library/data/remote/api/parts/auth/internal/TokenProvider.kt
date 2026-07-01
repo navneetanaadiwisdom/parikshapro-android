@@ -61,7 +61,7 @@ class TokenProvider @Inject constructor(
 
         val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
 
-        val response = authApi.login(
+        val response = authApi.loginOwner(
             username, password
         )
 
@@ -88,7 +88,7 @@ class TokenProvider @Inject constructor(
 
 //        val tenantId: String = mPreferenceStorage.ownerTenantId.first() ?: return null
 
-        val response = authApi.login(
+        val response = authApi.loginStudent(
             username, password
         )
 

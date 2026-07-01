@@ -40,13 +40,21 @@ class AuthApi @Inject constructor(
         return@withContext handleApi{ apiPoint.googleLogin(UserGoogleLoginDto(idToken = idToken, role)) }
     }
 
-    suspend fun login(username: String, password: String) = withContext(Dispatchers.IO) {
+    suspend fun loginOwner(username: String, password: String) = withContext(Dispatchers.IO) {
         return@withContext handleApiForHeaders(
             headerKeys = listOf(
                 DataConstants.Authorization.HEADER_X_AUTH_TOKEN,
                 DataConstants.Authorization.HEADER_X_LIBRARY_TENANT
             )
-        ) { apiPoint.login(username, password) }
+        ) { apiPoint.loginOwner(username, password) }
+    }
+
+    suspend fun loginStudent(username: String, password: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApiForHeaders(
+            headerKeys = listOf(
+                DataConstants.Authorization.HEADER_X_AUTH_TOKEN
+            )
+        ) { apiPoint.loginOwner(username, password) }
     }
 
     suspend fun signup(body: UserSignupDto) = withContext(Dispatchers.IO) {

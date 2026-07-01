@@ -1,10 +1,8 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
-import com.parikshapro.library.data.remote.api.parts.auth.dto.ChangePasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserGoogleLoginDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
-import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
@@ -39,7 +37,15 @@ interface AuthApiPoint {
     @OnlyTenant
     @FormUrlEncoded
     @POST("login")
-    suspend fun login(
+    suspend fun loginOwner(
+        @Field("username") username: String,
+        @Field("password") password: String
+    ): Response<AuthUserRM>
+
+
+    @FormUrlEncoded
+    @POST("login")
+    suspend fun loginStudent(
         @Field("username") username: String,
         @Field("password") password: String
     ): Response<AuthUserRM>

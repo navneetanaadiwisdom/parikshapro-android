@@ -54,7 +54,7 @@ class AuthRepository @Inject constructor(
     }
 
 
-        suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
+    suspend fun validateTenant(tenantId: String): DomainResult<TenantRM> {
 
         val apiResult = authApi.validateTenant(
             tenantId
@@ -106,7 +106,9 @@ class AuthRepository @Inject constructor(
         role: String = DataConstants.Auth.DEFAULT_ROLE
     ): DomainResult<AuthUserRM> {
 
-        val apiResult = authApi.login(
+        val apiResult = if (role == DataConstants.Auth.ROLE_LIBRARY) authApi.loginOwner(
+            username, password
+        ) else authApi.loginStudent(
             username, password
         )
         if (apiResult is ApiResult.Success) {
@@ -160,11 +162,14 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun googleLogin(idToken: String, role: String = DataConstants.Auth.DEFAULT_ROLE): DomainResult<AuthGoogleUserRM> {
+    suspend fun googleLogin(
+        idToken: String,
+        role: String = DataConstants.Auth.DEFAULT_ROLE
+    ): DomainResult<AuthGoogleUserRM> {
 
         val apiResult = authApi.googleLogin(
             idToken,
-            if(role == DataConstants.Auth.ROLE_STUDENT) role else null
+            if (role == DataConstants.Auth.ROLE_STUDENT) role else null
         )
         if (apiResult is ApiResult.Success) {
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
@@ -183,7 +188,7 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun signup(reqDto: UserSignupDto, ): DomainResult<Boolean> {
+    suspend fun signup(reqDto: UserSignupDto): DomainResult<Boolean> {
 
         val apiResult = authApi.signup(
             reqDto
@@ -435,15 +440,15 @@ class AuthRepository @Inject constructor(
     ): Boolean {
 //        box.removeAllObjects()
 
-       val roleLocal = role ?: mPreferenceStorage.currentActiveRole.first()?: null;
+        val roleLocal = role ?: mPreferenceStorage.currentActiveRole.first() ?: null;
 
-        if(roleLocal== DataConstants.Auth.ROLE_STUDENT){
+        if (roleLocal == DataConstants.Auth.ROLE_STUDENT) {
             mPreferenceStorage.clearStudent()
 
-        }else if(roleLocal== DataConstants.Auth.ROLE_LIBRARY){
+        } else if (roleLocal == DataConstants.Auth.ROLE_LIBRARY) {
             mPreferenceStorage.clearOwner()
             mTenant = null
-        }else {
+        } else {
             mPreferenceStorage.clearAll()
             val signInType = mPreferenceStorage.ownerSignInType.first()
             if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY) {
