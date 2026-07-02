@@ -16,6 +16,7 @@ import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.providers.google.GoogleCredentialSignInResult
 import com.parikshapro.library.types.users.AuthGoogleUserRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentAuth
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
@@ -113,7 +114,7 @@ class StudentLoginViewModel @Inject constructor(
             route = null,
             startRoute = NavDirectionsStudentDashboard.Home.route,
             appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD,
-            popUpToRoute = "st_auth",
+            popUpToRoute = NavDirectionsApp.Launcher.route,
             inclusive = true,
         )
     }

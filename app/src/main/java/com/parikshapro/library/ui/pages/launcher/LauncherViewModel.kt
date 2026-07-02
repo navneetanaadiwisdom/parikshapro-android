@@ -66,7 +66,7 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch {
             authRepository.switchRole(DataConstants.Auth.ROLE_LIBRARY)
 
-            if(uiState.ownerHasSubscription){
+            if (uiState.ownerHasSubscription) {
                 appNavigator.tryNavigateToOtherApp(
                     route = null,
                     startRoute = NavDirectionsOwnerDashboard.Home.route,
@@ -74,16 +74,16 @@ class LauncherViewModel @Inject constructor(
                     popUpToRoute = NavDirectionsApp.Launcher.route,
                     inclusive = true,
                 )
-            } else  if(uiState.ownerLoggedIn){
+            } else if (uiState.ownerLoggedIn) {
 
                 navigateToSubscriptionPackages()
-            } else if(uiState.ownerIsValidTenant){
+            } else if (uiState.ownerIsValidTenant) {
                 appNavigator.tryNavigateToInApp(
                     route = NavDirectionsOwnerAuth.Login.route,
                     popUpToRoute = NavDirectionsApp.Launcher.route,
                     inclusive = true
                 )
-            }else {
+            } else {
                 navigateToAuthTenant()
 
             }
@@ -96,8 +96,8 @@ class LauncherViewModel @Inject constructor(
 
         appNavigator.tryNavigateToInApp(
             route = NavDirectionsOwnerAuth.Tenant.route,
-            popUpToRoute = NavDirectionsApp.Launcher.route,
-            inclusive = true
+//            popUpToRoute = NavDirectionsApp.Launcher.route,
+//            inclusive = true
         )
 
     }
@@ -118,26 +118,32 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch {
             authRepository.switchRole(DataConstants.Auth.ROLE_STUDENT)
 
-            appNavigator.tryNavigateToOtherApp(
-                route = null,
-                startRoute = NavDirectionsStudentDashboard.Root.route,
-                appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD,
-                popUpToRoute = NavDirectionsApp.Launcher.route,
-                inclusive = true,
-            )
+
+            if (uiState.studentLoggedIn) {
+                appNavigator.tryNavigateToOtherApp(
+                    route = null,
+                    startRoute = NavDirectionsStudentDashboard.Home.route,
+                    appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD,
+                    popUpToRoute = NavDirectionsApp.Launcher.route,
+                    inclusive = true,
+                )
+            } else {
+                navigateToStudentAuth()
+            }
+
 
         }
     }
 
 
     fun navigateToStudentAuth() {
-        viewModelScope.launch {
-            authRepository.switchRole(DataConstants.Auth.ROLE_STUDENT)
+//        viewModelScope.launch {
+//            authRepository.switchRole(DataConstants.Auth.ROLE_STUDENT)
 
-            appNavigator.tryNavigateToInApp(
-                route = NavDirectionsStudentAuth.Selector.route
-            )
-        }
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsStudentAuth.Selector.route
+        )
+//        }
     }
 
 
@@ -218,18 +224,17 @@ class LauncherViewModel @Inject constructor(
     }
 
 
-
     private suspend fun ownerValidateLoggedIn(): Boolean {
         if (authRepository.hasOwnerAccount()) {
 
             var subscriptionStats = ownerLoadSubscriptionStats()
-            if(subscriptionStats!=null && subscriptionStats.isActive()){
+            if (subscriptionStats != null && subscriptionStats.isActive()) {
                 ownerPreloadData()
                 uiState = uiState.copy(ownerHasSubscription = true)
 //         TODO        navigateToHome()
 
 
-            }else {
+            } else {
                 uiState = uiState.copy(ownerLoggedIn = true)
 //          TODO      navigateToSubscriptionPackages()
             }

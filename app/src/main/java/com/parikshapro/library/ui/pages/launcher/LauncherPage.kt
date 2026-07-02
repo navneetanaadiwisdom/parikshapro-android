@@ -54,7 +54,7 @@ fun LauncherPage(
     Box(){
     LauncherScreen(
         onManageLibraryClick = { viewModel.navigateToOwnerSpace() },
-        onExploreSpaceClick = { viewModel.navigateToStudentAuth() }
+        onExploreSpaceClick = { viewModel.navigateToStudentSpace() }
     )
 
     if (viewModel.uiState.isInProgress) {

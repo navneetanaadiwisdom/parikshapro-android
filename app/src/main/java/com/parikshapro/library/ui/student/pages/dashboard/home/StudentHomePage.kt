@@ -10,7 +10,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 
 @Composable
 fun StudentHomePage() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Text(text = "Home Page", style = TdResTextStyles.h2)
     }
 }
