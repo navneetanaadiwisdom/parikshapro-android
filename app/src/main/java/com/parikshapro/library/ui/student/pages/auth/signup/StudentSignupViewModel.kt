@@ -67,7 +67,8 @@ class StudentSignupViewModel @Inject constructor(
             snapshotFlow { signupEditFormState.value }
                 .map { state ->
                     val isValid = state.isValid()
-                    val emailError = if (state.email.isBlank() || TdInputValidators.isValidEmail(state.email)) null else "Invalid email format"
+                    val emailError =
+                        if (state.email.isBlank() || TdInputValidators.isValidEmail(state.email)) null else "Invalid email format"
                     state.copy(
                         isEnabled = isValid,
                         emailError = emailError
@@ -159,7 +160,7 @@ class StudentSignupViewModel @Inject constructor(
             route = null,
             startRoute = NavDirectionsStudentDashboard.Home.route,
             appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD,
-            popUpToRoute = null, 
+            popUpToRoute = null,
             inclusive = true,
         )
     }
@@ -175,7 +176,8 @@ class StudentSignupViewModel @Inject constructor(
                 uiState = uiState.copy(isInProgress = false)
                 return@launch
             }
-            val isSubmitted = login(username = googleUser.email, password = googleUser.email, signInType)
+            val isSubmitted =
+                login(username = googleUser.email, password = googleUser.email, signInType)
             uiState = uiState.copy(isInProgress = false)
             if (isSubmitted) {
                 navigateToHome()
@@ -212,7 +214,12 @@ class StudentSignupViewModel @Inject constructor(
         username: String, password: String,
         signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT
     ): Boolean {
-        val result = authRepository.login(username, password, signInType, role = DataConstants.Auth.ROLE_STUDENT)
+        val result = authRepository.login(
+            username,
+            password,
+            signInType,
+            role = DataConstants.Auth.ROLE_STUDENT
+        )
         if (result is DomainResult.Success) return true
         if (result is DomainResult.Failure) {
             result.throwable?.message?.let { triggerEventSnackbar(it) }

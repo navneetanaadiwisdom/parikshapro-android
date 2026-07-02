@@ -8,5 +8,9 @@ data class StudentLoginFormState(
     val password: String = "",
     val usernameError: String? = null,
     val obscureText: Boolean = true,
-    val isEnabled: Boolean = true
-)
+    val isEnabled: Boolean = true,
+) {
+    fun isValid(): Boolean {
+        return username.isNotBlank() && password.isNotBlank()
+    }
+}

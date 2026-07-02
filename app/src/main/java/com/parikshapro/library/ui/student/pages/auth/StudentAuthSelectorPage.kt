@@ -113,7 +113,7 @@ fun StudentAuthSelectorPage(
                     label = "Login to Account",
                     colorPrimary = TdResColors.ParikshaProPurple,
                     enabled = true,
-                    onClick = onCreateAccount
+                    onClick = onLogin
                 )
 
                 Spacer(modifier = Modifier.height(TdResDimens.dp24))
@@ -130,7 +130,7 @@ fun StudentAuthSelectorPage(
                 Text(
                     text = annotatedString,
                     style = TdResTextStyles.p1,
-                    modifier = Modifier.clickable { onLogin() }
+                    modifier = Modifier.clickable { onCreateAccount() }
                 )
             }
 

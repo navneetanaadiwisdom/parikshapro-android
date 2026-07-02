@@ -49,4 +49,6 @@ interface PreferenceStorage {
     suspend fun clearStudent()
     suspend fun clearOwner()
     suspend fun clearAll()
+
+    suspend fun printAll()
 }

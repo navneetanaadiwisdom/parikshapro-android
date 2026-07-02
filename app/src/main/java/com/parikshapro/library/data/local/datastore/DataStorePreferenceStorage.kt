@@ -8,7 +8,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.DataConstants
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import timber.log.Timber
 import javax.inject.Inject
 
 
@@ -169,6 +171,15 @@ class DataStorePreferenceStorage @Inject constructor(
         dataStore.edit { it.clear() }
     }
 
+    override suspend fun printAll() {
+        if (BuildConfig.DEBUG) {
+            val preferences = dataStore.data.first()
+            Timber.d("--- DataStore Preferences ---")
+            preferences.asMap().forEach { (key, value) ->
+                Timber.d("${key.name}: $value")
+            }
+        }
+    }
 
 
     object PreferenceKeys {

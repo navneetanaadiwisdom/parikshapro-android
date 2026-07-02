@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.auth.AuthRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
@@ -44,6 +45,7 @@ class LabsViewModel @Inject constructor(
     val sharedOwnerRepository: SharedOwnerRepository,
     val authRepository: AuthRepository,
 
+    private val mPreferenceStorage: PreferenceStorage,
     var savedStateHandle: SavedStateHandle,
     var googleSignInProvider: GoogleSignInProvider,
     var googleSignInLegacy: GoogleSignInLegacy
@@ -88,6 +90,12 @@ class LabsViewModel @Inject constructor(
     }
 
 
+    fun printPref(){
+        viewModelScope.launch {
+            mPreferenceStorage.printAll()
+        }
+
+    }
 
     fun logout(){
         viewModelScope.launch {

@@ -164,6 +164,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         },
         navigateToPaymentEdit = {
             viewModel.navigateToPaymentEdit()
+        },
+        printPreference = {
+            viewModel.printPref()
         }
 
 
@@ -184,7 +187,8 @@ fun LabsScreen(
     navigateToStudentEdit: () -> Unit = {},
     navigateToSeatAllocationEdit: () -> Unit = {},
     navigateToLockerAllocationEdit: () -> Unit = {},
-    navigateToPaymentEdit: () -> Unit = {}
+    navigateToPaymentEdit: () -> Unit = {},
+    printPreference: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
 ) {
@@ -451,6 +455,23 @@ fun LabsScreen(
             ) {
                 Text(text = "View Pager")
             }*/
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+
+            Button(
+                onClick = {
+                    /* LocalNavigationState.rootNavigation.getNavController.navigate(
+                         NavDirectionsApp.Terms.route
+                     )*/
+                    printPreference()
+
+
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Preference")
+            }
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
 
             FilterIconBadgeWidget(

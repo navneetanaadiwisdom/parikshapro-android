@@ -1,9 +1,11 @@
 package com.parikshapro.library.ui.student.nav
 
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.parikshapro.library.ui.student.pages.auth.StudentAuthSelectorPage
+import com.parikshapro.library.ui.student.pages.auth.login.StudentLoginPage
 import com.parikshapro.library.ui.student.pages.auth.signup.StudentSignupPage
 
 /**
@@ -31,10 +33,12 @@ fun NavGraphBuilder.studentAuthGraph(navController: NavController) {
     }
 
     composable(NavDirectionsStudentAuth.Signup.route) {
-        StudentSignupPage()
+        StudentSignupPage(
+            viewModel = hiltViewModel(it))
     }
     
     composable(NavDirectionsStudentAuth.Login.route) {
-        // TODO: StudentLoginPage()
+         StudentLoginPage(
+             viewModel = hiltViewModel(it))
     }
 }
