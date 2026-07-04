@@ -38,7 +38,6 @@ fun SolidButtonV2Widget(
     modifier: Modifier = Modifier,
     label: String = "Submit",
     colorPrimary: Color = MaterialTheme.colorScheme.primary,
-
     enabled: Boolean = false,
     onClick: () -> Unit = {},
 
