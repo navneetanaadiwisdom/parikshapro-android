@@ -1,0 +1,1493 @@
+{
+	"info": {
+		"_postman_id": "a0b6ab51-9db6-4486-8224-220a95f9d583",
+		"name": "ppl-prod",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "56483800",
+		"_collection_link": "https://indalhighschool-497113.postman.co/workspace/indalhigh-school's-Workspace~7b1910ef-f4f3-474a-8057-4f002413b69a/collection/56483800-a0b6ab51-9db6-4486-8224-220a95f9d583?action=share&source=collection_link&creator=56483800"
+	},
+	"item": [
+		{
+			"name": "https://bk.parikshapro.com/v1/users/75/tenants/suji@gmail.com",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/users/75/tenants/suji@gmail.com",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"users",
+						"75",
+						"tenants",
+						"suji@gmail.com"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example-1",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/users/75/tenants/suji@gmail.com",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"users",
+								"75",
+								"tenants",
+								"suji@gmail.com"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Thu, 06 Aug 2026 13:00:19 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "Content-Disposition",
+							"value": "inline;filename=f.txt"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    {\n        \"tenantId\": \"demolib\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"demo.library@example.com\",\n        \"contact\": \"5555555555\",\n        \"whatsAppContact\": \"5555555555\",\n        \"address\": \"Dwaraka, sect 23\",\n        \"seatAllocation\": {\n            \"seatAllocationId\": 2074,\n            \"studentId\": 2619,\n            \"seatNumber\": 23,\n            \"validTo\": \"2025-09-29T18:30:00.000+0000\",\n            \"validFrom\": \"2025-09-01T18:30:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\",\n                \"shifts\": [\n                    {\n                        \"id\": 319,\n                        \"shiftName\": \"Evening\",\n                        \"startTime\": \"13:00\",\n                        \"endTime\": \"18:00\",\n                        \"amountPerMonth\": 600\n                    },\n                    {\n                        \"id\": 389,\n                        \"shiftName\": \"Night\",\n                        \"startTime\": \"18:00\",\n                        \"endTime\": \"22:00\",\n                        \"amountPerMonth\": 450\n                    },\n                    {\n                        \"id\": 665,\n                        \"shiftName\": \"Morning\",\n                        \"startTime\": \"06:00\",\n                        \"endTime\": \"01:00\",\n                        \"amountPerMonth\": 600\n                    }\n                ]\n            }\n        },\n        \"lockerAllocation\": {\n            \"lockerAllocationId\": 184,\n            \"studentId\": 2619,\n            \"lockerNumber\": 18,\n            \"validTo\": \"2025-09-28T00:00:00.000+0000\",\n            \"validFrom\": \"2025-09-01T00:00:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\"\n            }\n        }\n    }\n]"
+				},
+				{
+					"name": "example- join-request",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/users/75/tenants/suji@gmail.com",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"users",
+								"75",
+								"tenants",
+								"suji@gmail.com"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Thu, 06 Aug 2026 13:44:10 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "Content-Disposition",
+							"value": "inline;filename=f.txt"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    {\n        \"tenantId\": \"demolib\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"demo.library@example.com\",\n        \"contact\": \"5555555555\",\n        \"whatsAppContact\": \"5555555555\",\n        \"address\": \"Dwaraka, sect 23\",\n        \"seatAllocation\": {\n            \"seatAllocationId\": 2074,\n            \"studentId\": 2619,\n            \"seatNumber\": 23,\n            \"validTo\": \"2025-09-29T18:30:00.000+0000\",\n            \"validFrom\": \"2025-09-01T18:30:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\",\n                \"shifts\": [\n                    {\n                        \"id\": 319,\n                        \"shiftName\": \"Evening\",\n                        \"startTime\": \"13:00\",\n                        \"endTime\": \"18:00\",\n                        \"amountPerMonth\": 600\n                    },\n                    {\n                        \"id\": 389,\n                        \"shiftName\": \"Night\",\n                        \"startTime\": \"18:00\",\n                        \"endTime\": \"22:00\",\n                        \"amountPerMonth\": 450\n                    },\n                    {\n                        \"id\": 665,\n                        \"shiftName\": \"Morning\",\n                        \"startTime\": \"06:00\",\n                        \"endTime\": \"01:00\",\n                        \"amountPerMonth\": 600\n                    }\n                ]\n            }\n        },\n        \"lockerAllocation\": {\n            \"lockerAllocationId\": 184,\n            \"studentId\": 2619,\n            \"lockerNumber\": 18,\n            \"validTo\": \"2025-09-28T00:00:00.000+0000\",\n            \"validFrom\": \"2025-09-01T00:00:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\"\n            }\n        }\n    },\n    {\n        \"tenantId\": \"pplpatna\",\n        \"organizationName\": \"ParikshaPro\",\n        \"emailId\": \"parikshaprolibrary@gmail.com\",\n        \"contact\": \"8252552819\",\n        \"whatsAppContact\": \"8252552819\",\n        \"address\": \"2nd Floor Dr Nashib Lal Complex Ramjaipal Road\",\n        \"pendingJoinRequest\": true\n    }\n]"
+				},
+				{
+					"name": "pending-seat-request",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/users/75/tenants/suji@gmail.com",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"users",
+								"75",
+								"tenants",
+								"suji@gmail.com"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 06:56:45 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "Content-Disposition",
+							"value": "inline;filename=f.txt"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    {\n        \"tenantId\": \"priya\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"chanda@example.com\",\n        \"contact\": \"8587059090\",\n        \"whatsAppContact\": \"8587059090\",\n        \"pendingSeatRequest\": {\n            \"id\": 1,\n            \"requestType\": \"BOOKING\",\n            \"status\": \"PENDING\",\n            \"requestedSeatNumber\": 50,\n            \"office\": {\n                \"id\": 275,\n                \"name\": \"Chanda Library\",\n                \"shifts\": [\n                    {\n                        \"id\": 481,\n                        \"shiftName\": \"Shift 1\",\n                        \"startTime\": \"06:01\",\n                        \"endTime\": \"12:01\",\n                        \"amountPerMonth\": 500\n                    },\n                    {\n                        \"id\": 482,\n                        \"shiftName\": \"Shift 2\",\n                        \"startTime\": \"12:05\",\n                        \"endTime\": \"18:05\",\n                        \"amountPerMonth\": 600\n                    }\n                ]\n            }\n        }\n    },\n    {\n        \"tenantId\": \"demolib\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"demo.library@example.com\",\n        \"contact\": \"5555555555\",\n        \"whatsAppContact\": \"5555555555\",\n        \"address\": \"Dwaraka, sect 23\",\n        \"seatAllocation\": {\n            \"seatAllocationId\": 2074,\n            \"studentId\": 2619,\n            \"seatNumber\": 23,\n            \"validTo\": \"2025-09-29T18:30:00.000+0000\",\n            \"validFrom\": \"2025-09-01T18:30:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\",\n                \"shifts\": [\n                    {\n                        \"id\": 319,\n                        \"shiftName\": \"Evening\",\n                        \"startTime\": \"13:00\",\n                        \"endTime\": \"18:00\",\n                        \"amountPerMonth\": 600\n                    },\n                    {\n                        \"id\": 389,\n                        \"shiftName\": \"Night\",\n                        \"startTime\": \"18:00\",\n                        \"endTime\": \"22:00\",\n                        \"amountPerMonth\": 450\n                    },\n                    {\n                        \"id\": 665,\n                        \"shiftName\": \"Morning\",\n                        \"startTime\": \"06:00\",\n                        \"endTime\": \"01:00\",\n                        \"amountPerMonth\": 600\n                    }\n                ]\n            }\n        },\n        \"lockerAllocation\": {\n            \"lockerAllocationId\": 184,\n            \"studentId\": 2619,\n            \"lockerNumber\": 18,\n            \"validTo\": \"2025-09-28T00:00:00.000+0000\",\n            \"validFrom\": \"2025-09-01T00:00:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\"\n            }\n        }\n    },\n    {\n        \"tenantId\": \"priya\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"chanda@example.com\",\n        \"contact\": \"8587059090\",\n        \"whatsAppContact\": \"8587059090\"\n    },\n    {\n        \"tenantId\": \"pplpatna\",\n        \"organizationName\": \"ParikshaPro\",\n        \"emailId\": \"parikshaprolibrary@gmail.com\",\n        \"contact\": \"8252552819\",\n        \"whatsAppContact\": \"8252552819\",\n        \"address\": \"2nd Floor Dr Nashib Lal Complex Ramjaipal Road\",\n        \"pendingJoinRequest\": true\n    },\n    {\n        \"tenantId\": \"priya\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"chanda@example.com\",\n        \"contact\": \"8587059090\",\n        \"whatsAppContact\": \"8587059090\",\n        \"pendingJoinRequest\": true\n    }\n]"
+				},
+				{
+					"name": "pending-locker-request",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/users/75/tenants/suji@gmail.com",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"users",
+								"75",
+								"tenants",
+								"suji@gmail.com"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 07:14:56 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "Content-Disposition",
+							"value": "inline;filename=f.txt"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    {\n        \"tenantId\": \"priya\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"chanda@example.com\",\n        \"contact\": \"8587059090\",\n        \"whatsAppContact\": \"8587059090\",\n        \"pendingSeatRequest\": {\n            \"id\": 1,\n            \"requestType\": \"BOOKING\",\n            \"status\": \"PENDING\",\n            \"requestedSeatNumber\": 50,\n            \"office\": {\n                \"id\": 275,\n                \"name\": \"Chanda Library\",\n                \"shifts\": [\n                    {\n                        \"id\": 481,\n                        \"shiftName\": \"Shift 1\",\n                        \"startTime\": \"06:01\",\n                        \"endTime\": \"12:01\",\n                        \"amountPerMonth\": 500\n                    },\n                    {\n                        \"id\": 482,\n                        \"shiftName\": \"Shift 2\",\n                        \"startTime\": \"12:05\",\n                        \"endTime\": \"18:05\",\n                        \"amountPerMonth\": 600\n                    }\n                ]\n            }\n        },\n        \"pendingLockerRequest\": {\n            \"id\": 1,\n            \"requestType\": \"BOOKING\",\n            \"status\": \"PENDING\",\n            \"requestedLockerNumber\": 50,\n            \"office\": {\n                \"id\": 275,\n                \"name\": \"Chanda Library\"\n            }\n        }\n    },\n    {\n        \"tenantId\": \"demolib\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"demo.library@example.com\",\n        \"contact\": \"5555555555\",\n        \"whatsAppContact\": \"5555555555\",\n        \"address\": \"Dwaraka, sect 23\",\n        \"seatAllocation\": {\n            \"seatAllocationId\": 2074,\n            \"studentId\": 2619,\n            \"seatNumber\": 23,\n            \"validTo\": \"2025-09-29T18:30:00.000+0000\",\n            \"validFrom\": \"2025-09-01T18:30:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\",\n                \"shifts\": [\n                    {\n                        \"id\": 319,\n                        \"shiftName\": \"Evening\",\n                        \"startTime\": \"13:00\",\n                        \"endTime\": \"18:00\",\n                        \"amountPerMonth\": 600\n                    },\n                    {\n                        \"id\": 389,\n                        \"shiftName\": \"Night\",\n                        \"startTime\": \"18:00\",\n                        \"endTime\": \"22:00\",\n                        \"amountPerMonth\": 450\n                    },\n                    {\n                        \"id\": 665,\n                        \"shiftName\": \"Morning\",\n                        \"startTime\": \"06:00\",\n                        \"endTime\": \"01:00\",\n                        \"amountPerMonth\": 600\n                    }\n                ]\n            }\n        },\n        \"lockerAllocation\": {\n            \"lockerAllocationId\": 184,\n            \"studentId\": 2619,\n            \"lockerNumber\": 18,\n            \"validTo\": \"2025-09-28T00:00:00.000+0000\",\n            \"validFrom\": \"2025-09-01T00:00:00.000+0000\",\n            \"office\": {\n                \"id\": 96,\n                \"name\": \"Demo Library\",\n                \"address\": \"Street 1, City Centre\"\n            }\n        }\n    },\n    {\n        \"tenantId\": \"priya\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"chanda@example.com\",\n        \"contact\": \"8587059090\",\n        \"whatsAppContact\": \"8587059090\"\n    },\n    {\n        \"tenantId\": \"pplpatna\",\n        \"organizationName\": \"ParikshaPro\",\n        \"emailId\": \"parikshaprolibrary@gmail.com\",\n        \"contact\": \"8252552819\",\n        \"whatsAppContact\": \"8252552819\",\n        \"address\": \"2nd Floor Dr Nashib Lal Complex Ramjaipal Road\",\n        \"pendingJoinRequest\": true\n    },\n    {\n        \"tenantId\": \"priya\",\n        \"organizationName\": \"Demo Library\",\n        \"emailId\": \"chanda@example.com\",\n        \"contact\": \"8587059090\",\n        \"whatsAppContact\": \"8587059090\",\n        \"pendingJoinRequest\": true\n    }\n]"
+				}
+			]
+		},
+		{
+			"name": "https://bk.parikshapro.com/login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "username",
+							"value": "suji@gmail.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "suji@gmail.com",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/login",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example1",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "suji@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "suji@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "https://bk.parikshapro.com/login",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "plain",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Thu, 06 Aug 2026 12:53:56 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "423"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "x-auth-token",
+							"value": "b97a9e90-488c-4591-ae58-bac748e1298b"
+						},
+						{
+							"key": "Set-Cookie",
+							"value": "PARIKSHAPRO=Yjk3YTllOTAtNDg4Yy00NTkxLWFlNTgtYmFjNzQ4ZTEyOThi; Domain=parikshapro.com; Path=/; HttpOnly; SameSite=Lax"
+						}
+					],
+					"cookie": [],
+					"body": "{\"password\":null,\"username\":\"suji@gmail.com\",\"authorities\":[{\"authority\":\"STUDENT\"}],\"accountNonExpired\":true,\"accountNonLocked\":true,\"credentialsNonExpired\":true,\"enabled\":true,\"id\":1459,\"userDetailId\":1225,\"firstName\":\"Sujata\",\"middleName\":null,\"lastName\":null,\"contact\":\"8587059090\",\"role\":\"STUDENT\",\"emailId\":\"suji@gmail.com\",\"gender\":\"FEMALE\",\"whatsAppContact\":\"8587059090\",\"maxConcurrentSessions\":1,\"isVerified\":true}"
+				},
+				{
+					"name": "example-2",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "suji@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "suji@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "https://bk.parikshapro.com/login",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "plain",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 06:06:15 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "423"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "x-auth-token",
+							"value": "b63d49b7-8e57-4bca-b2de-9f27b9b827ca"
+						},
+						{
+							"key": "Set-Cookie",
+							"value": "PARIKSHAPRO=YjYzZDQ5YjctOGU1Ny00YmNhLWIyZGUtOWYyN2I5YjgyN2Nh; Domain=parikshapro.com; Path=/; HttpOnly; SameSite=Lax"
+						}
+					],
+					"cookie": [],
+					"body": "{\"password\":null,\"username\":\"suji@gmail.com\",\"authorities\":[{\"authority\":\"STUDENT\"}],\"accountNonExpired\":true,\"accountNonLocked\":true,\"credentialsNonExpired\":true,\"enabled\":true,\"id\":1459,\"userDetailId\":1225,\"firstName\":\"Sujata\",\"middleName\":null,\"lastName\":null,\"contact\":\"8587059090\",\"role\":\"STUDENT\",\"emailId\":\"suji@gmail.com\",\"gender\":\"FEMALE\",\"whatsAppContact\":\"8587059090\",\"maxConcurrentSessions\":1,\"isVerified\":true}"
+				}
+			]
+		},
+		{
+			"name": "join_library_request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b63d49b7-8e57-4bca-b2de-9f27b9b827ca",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/student/request?userId=1225&tenantId=priya&notificationType=JOIN_LIBRARY_REQUEST",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"student",
+						"request"
+					],
+					"query": [
+						{
+							"key": "userId",
+							"value": "1225"
+						},
+						{
+							"key": "tenantId",
+							"value": "priya"
+						},
+						{
+							"key": "notificationType",
+							"value": "JOIN_LIBRARY_REQUEST"
+						}
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example-1",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/request?userId=1459&tenantId=pplpatna&notificationType=JOIN_LIBRARY_REQUEST",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"request"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "1459"
+								},
+								{
+									"key": "tenantId",
+									"value": "pplpatna"
+								},
+								{
+									"key": "notificationType",
+									"value": "JOIN_LIBRARY_REQUEST"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Thu, 06 Aug 2026 13:42:27 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"userId\": 1459,\n    \"tenantId\": \"pplpatna\",\n    \"type\": \"JOIN_LIBRARY_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"studentRead\": false,\n    \"adminRead\": false\n}"
+				},
+				{
+					"name": "example-2",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/request?userId=1459&tenantId=priya&notificationType=JOIN_LIBRARY_REQUEST",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"request"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "1459"
+								},
+								{
+									"key": "tenantId",
+									"value": "priya"
+								},
+								{
+									"key": "notificationType",
+									"value": "JOIN_LIBRARY_REQUEST"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Thu, 06 Aug 2026 14:37:28 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 2,\n    \"userId\": 1459,\n    \"tenantId\": \"priya\",\n    \"type\": \"JOIN_LIBRARY_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"studentRead\": false,\n    \"adminRead\": false\n}"
+				},
+				{
+					"name": "join_library_request",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b63d49b7-8e57-4bca-b2de-9f27b9b827ca",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/request?userId=1225&tenantId=priya&notificationType=JOIN_LIBRARY_REQUEST",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"request"
+							],
+							"query": [
+								{
+									"key": "userId",
+									"value": "1225"
+								},
+								{
+									"key": "tenantId",
+									"value": "priya"
+								},
+								{
+									"key": "notificationType",
+									"value": "JOIN_LIBRARY_REQUEST"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 06:23:19 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 4,\n    \"userId\": 1225,\n    \"tenantId\": \"priya\",\n    \"type\": \"JOIN_LIBRARY_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"studentRead\": false,\n    \"adminRead\": false\n}"
+				}
+			]
+		},
+		{
+			"name": "student_seat_book_request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"tenantId\": \"priya\",\r\n    \"studentId\": 5275,\r\n    \"requestedSeatNumber\": 50,\r\n    \"requestedShiftId\": \"481,482\",\r\n    \"requestedOfficeId\": 275,\r\n    \"validFrom\": \"2026-08-07\",\r\n    \"validTo\": \"2026-09-06\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/student/seat-request/book",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"student",
+						"seat-request",
+						"book"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example-1",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"tenantId\": \"priya\",\r\n    \"studentId\": 5275,\r\n    \"requestedSeatNumber\": 50,\r\n    \"requestedShiftId\": \"481,482\",\r\n    \"requestedOfficeId\": 275,\r\n    \"validFrom\": \"2026-08-07\",\r\n    \"validTo\": \"2026-09-06\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/seat-request/book",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"seat-request",
+								"book"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 06:55:50 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"tenantId\": \"priya\",\n    \"studentId\": 5275,\n    \"notificationId\": 5,\n    \"requestType\": \"BOOKING\",\n    \"status\": \"PENDING\",\n    \"currentSeatNumber\": null,\n    \"currentShiftId\": null,\n    \"currentOfficeId\": null,\n    \"seatAllocationId\": null,\n    \"requestedSeatNumber\": 50,\n    \"requestedShiftId\": \"481,482\",\n    \"requestedOfficeId\": 275,\n    \"validFrom\": \"2026-08-07T00:00:00.000+0000\",\n    \"validTo\": \"2026-09-06T00:00:00.000+0000\",\n    \"createdDate\": \"2026-08-07T06:55:50.488+0000\",\n    \"updatedDate\": \"2026-08-07T06:55:50.488+0000\"\n}"
+				}
+			]
+		},
+		{
+			"name": "student_locker_book_request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"tenantId\": \"priya\",\r\n    \"studentId\": 5275,\r\n    \"requestedLockerNumber\": 50,\r\n    \"requestedOfficeId\": 275,\r\n    \"validFrom\": \"2026-08-07\",\r\n    \"validTo\": \"2026-09-06\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/student/locker-request/book",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"student",
+						"locker-request",
+						"book"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example-1",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"tenantId\": \"priya\",\r\n    \"studentId\": 5275,\r\n    \"requestedSeatNumber\": 50,\r\n    \"requestedShiftId\": \"481,482\",\r\n    \"requestedOfficeId\": 275,\r\n    \"validFrom\": \"2026-08-07\",\r\n    \"validTo\": \"2026-09-06\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/seat-request/book",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"seat-request",
+								"book"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 06:55:50 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"tenantId\": \"priya\",\n    \"studentId\": 5275,\n    \"notificationId\": 5,\n    \"requestType\": \"BOOKING\",\n    \"status\": \"PENDING\",\n    \"currentSeatNumber\": null,\n    \"currentShiftId\": null,\n    \"currentOfficeId\": null,\n    \"seatAllocationId\": null,\n    \"requestedSeatNumber\": 50,\n    \"requestedShiftId\": \"481,482\",\n    \"requestedOfficeId\": 275,\n    \"validFrom\": \"2026-08-07T00:00:00.000+0000\",\n    \"validTo\": \"2026-09-06T00:00:00.000+0000\",\n    \"createdDate\": \"2026-08-07T06:55:50.488+0000\",\n    \"updatedDate\": \"2026-08-07T06:55:50.488+0000\"\n}"
+				},
+				{
+					"name": "example-2",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"tenantId\": \"priya\",\r\n    \"studentId\": 5275,\r\n    \"requestedLockerNumber\": 50,\r\n    \"requestedOfficeId\": 275,\r\n    \"validFrom\": \"2026-08-07\",\r\n    \"validTo\": \"2026-09-06\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/locker-request/book",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"locker-request",
+								"book"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Fri, 07 Aug 2026 07:02:42 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Transfer-Encoding",
+							"value": "chunked"
+						},
+						{
+							"key": "Connection",
+							"value": "keep-alive"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"tenantId\": \"priya\",\n    \"studentId\": 5275,\n    \"notificationId\": 6,\n    \"requestType\": \"BOOKING\",\n    \"status\": \"PENDING\",\n    \"currentLockerNumber\": null,\n    \"currentOfficeId\": null,\n    \"lockerAllocationId\": null,\n    \"requestedLockerNumber\": 50,\n    \"requestedOfficeId\": 275,\n    \"validFrom\": \"2026-08-07T00:00:00.000+0000\",\n    \"validTo\": \"2026-09-06T00:00:00.000+0000\",\n    \"createdDate\": \"2026-08-07T07:02:42.313+0000\",\n    \"updatedDate\": \"2026-08-07T07:02:42.313+0000\"\n}"
+				}
+			]
+		}
+	]
+}

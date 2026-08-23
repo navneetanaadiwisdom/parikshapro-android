@@ -165,6 +165,9 @@ fun LabsPage(viewModel: LabsViewModel = hiltViewModel(), entry: NavBackStackEntr
         navigateToPaymentEdit = {
             viewModel.navigateToPaymentEdit()
         },
+        toggleMockMode = {
+            viewModel.toggleMockMode()
+        },
         printPreference = {
             viewModel.printPref()
         }
@@ -188,6 +191,7 @@ fun LabsScreen(
     navigateToSeatAllocationEdit: () -> Unit = {},
     navigateToLockerAllocationEdit: () -> Unit = {},
     navigateToPaymentEdit: () -> Unit = {},
+    toggleMockMode: () -> Unit = {},
     printPreference: () -> Unit = {}
 //    imagePainter: Painter,
 //    scaleAnimation: Animatable<Float, AnimationVector1D>
@@ -296,6 +300,18 @@ fun LabsScreen(
                 fontSize = 16.sp
             )
             HorizontalDivider(color = Color.White, thickness = TdResDimens.dp1)
+
+            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            Button(
+                onClick = {
+                    toggleMockMode()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
+            ) {
+                Text(text = "Toggle Mock Mode: ${if (uiState.isMockMode) "ON" else "OFF"}")
+            }
 
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
@@ -506,7 +522,7 @@ fun LabsScreen(
                     .fillMaxWidth()
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
-                Text(text = "Reset  Pref")
+                Text(text = "Reset Pref")
             }
             Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(

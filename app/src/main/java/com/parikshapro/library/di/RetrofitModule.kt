@@ -23,6 +23,9 @@ import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
 import com.parikshapro.library.data.remote.api.parts.subscription_pay.SubscriptionPayApiPoint
 import com.parikshapro.library.data.remote.api.parts.subscriptions.SubscriptionsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.TenantsApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.tenants.MockSTTenantsApiPoint
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import com.parikshapro.library.data.remote.api.parts.users.UsersApiPoint
 import com.squareup.moshi.Moshi
@@ -31,6 +34,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.first
 import okhttp3.Cache
 import okhttp3.CacheControl
 import okhttp3.Interceptor
@@ -295,6 +299,26 @@ object RetrofitModule {
     @Provides
     fun provideApiPointTenants(@Named(RETROFIT_API) retrofit: Retrofit): TenantsApiPoint = retrofit.create(
         TenantsApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointSTTenants(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): STTenantsApiPoint {
+        val real = retrofit.create(STTenantsApiPoint::class.java)
+        val mock = MockSTTenantsApiPoint()
+        return object : STTenantsApiPoint {
+            override suspend fun getTenants(userId: Int, emailId: String): retrofit2.Response<List<com.parikshapro.library.types.branch.student.STTenantRM>> {
+                val isMock = if (BuildConfig.DEBUG_OVERALL) {
+                    preferenceStorage.isMockMode.first() ?: true
+                } else {
+                    false
+                }
+                return if (isMock) mock.getTenants(userId, emailId) else real.getTenants(userId, emailId)
+            }
+        }
+    }
 
 
     @Singleton

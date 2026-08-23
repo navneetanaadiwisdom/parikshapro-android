@@ -32,7 +32,7 @@ import javax.inject.Named
 
 data class LabsUiState(
     val state: Int = 0,
-
+    val isMockMode: Boolean = true,
     val selectedOldTab: Int = 1,
     val selectedTab: Int = 1,
 )
@@ -67,11 +67,17 @@ class LabsViewModel @Inject constructor(
 
     init {
         Timber.tag("gjkf").d("init LabsViewModel $uiState")
-//        savedStateHandle.consumeOnce<OfficeEditResultArg?>(UiConstants.NavigationResultArgs.RESULT_KEY) {
-////            _editedProfile.value = it
-//
-//            Timber.d("OfficeEditResultArg 1: ${it}")
-//        }
+        viewModelScope.launch {
+            mPreferenceStorage.isMockMode.collect { isMock ->
+                uiState = uiState.copy(isMockMode = isMock ?: true)
+            }
+        }
+    }
+
+    fun toggleMockMode() {
+        viewModelScope.launch {
+            mPreferenceStorage.setMockMode(!uiState.isMockMode)
+        }
     }
 
 

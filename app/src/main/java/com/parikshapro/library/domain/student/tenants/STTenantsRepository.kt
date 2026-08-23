@@ -1,0 +1,33 @@
+package com.parikshapro.library.domain.student.tenants
+
+import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApi
+import com.parikshapro.library.data.remote.base.ApiResult
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.branch.student.STTenantRM
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Created by AI Agent on 23-08-2026
+ */
+@Singleton
+class STTenantsRepository @Inject constructor(
+    private val tenantsApi: STTenantsApi
+) {
+
+    suspend fun getTenants(userId: Int, emailId: String): DomainResult<List<STTenantRM>> {
+        val apiResult = tenantsApi.getTenants(userId, emailId)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                DomainResult.Success(apiResult.data)
+            }
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> {
+                DomainResult.Failure(Throwable(apiResult.message))
+            }
+        }
+    }
+}

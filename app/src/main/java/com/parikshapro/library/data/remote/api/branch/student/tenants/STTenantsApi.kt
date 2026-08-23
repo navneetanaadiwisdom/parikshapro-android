@@ -1,0 +1,20 @@
+package com.parikshapro.library.data.remote.api.branch.student.tenants
+
+import com.parikshapro.library.data.remote.base.handleApi
+import com.squareup.moshi.Moshi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+/**
+ * Created by AI Agent on 23-08-2026
+ */
+class STTenantsApi @Inject constructor(
+    private val apiPoint: STTenantsApiPoint,
+    private val moshi: Moshi
+) {
+
+    suspend fun getTenants(userId: Int, emailId: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getTenants(userId, emailId) }
+    }
+}

@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.internal
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
+import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import retrofit2.Call
 import retrofit2.CallAdapter
@@ -20,6 +21,7 @@ class RetrofitAnnotationAdapterFactory @Inject constructor(var mApiMethodRequest
     ): CallAdapter<*, *>? {
         val auth = isAuthenticated(annotations)
 
+        val authStudent = isStudentAuthenticated(annotations)
 
         val tenant =    needTenant(annotations);
 
@@ -33,6 +35,13 @@ class RetrofitAnnotationAdapterFactory @Inject constructor(var mApiMethodRequest
                     return RetrofitAnnotationCallAdapter(
                         it1 as CallAdapter<Any, out Any>,
                         auth.tokenType,
+                        mApiMethodRequestCache)
+                }
+
+                authStudent?.let {
+                    return RetrofitAnnotationCallAdapter(
+                        it1 as CallAdapter<Any, out Any>,
+                        authStudent.tokenType,
                         mApiMethodRequestCache)
                 }
 
@@ -60,6 +69,13 @@ class RetrofitAnnotationAdapterFactory @Inject constructor(var mApiMethodRequest
     private fun isAuthenticated(annotations: Array<Annotation>): Authorized? {
         for (annotation in annotations) {
             if (Authorized::class == annotation.annotationClass) return annotation as Authorized
+        }
+        return null
+    }
+
+    private fun isStudentAuthenticated(annotations: Array<Annotation>): AuthorizedStudent? {
+        for (annotation in annotations) {
+            if (AuthorizedStudent::class == annotation.annotationClass) return annotation as AuthorizedStudent
         }
         return null
     }

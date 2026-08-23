@@ -135,9 +135,10 @@ class AuthRepository @Inject constructor(
                 mPreferenceStorage.studentSetUserId(apiResult.data.id)
                 mPreferenceStorage.studentSetUserDetailId(apiResult.data.userDetailId)
                 mPreferenceStorage.studentSetUsername(apiResult.data.username)
+                mPreferenceStorage.studentSetEmailId(apiResult.data.emailId)
                 mPreferenceStorage.studentSetPassword(password)
                 mPreferenceStorage.studentSetSignInType(signInType)
-                mPreferenceStorage.setCurrentActiveRole(DataConstants.Auth.ROLE_LIBRARY)
+                mPreferenceStorage.setCurrentActiveRole(DataConstants.Auth.ROLE_STUDENT)
 
                 val authToken =
                     apiResult.headers?.firstOrNull { e -> e.first == DataConstants.Authorization.HEADER_X_AUTH_TOKEN }?.second
@@ -445,10 +446,14 @@ class AuthRepository @Inject constructor(
         if (roleLocal == DataConstants.Auth.ROLE_STUDENT) {
             mPreferenceStorage.clearStudent()
 
+            Timber.d("#logout -- ROLE_STUDENT")
+
         } else if (roleLocal == DataConstants.Auth.ROLE_LIBRARY) {
             mPreferenceStorage.clearOwner()
+            Timber.d("#logout -- ROLE_LIBRARY")
             mTenant = null
         } else {
+            Timber.d("#logout -- ROLE_LIBRARY")
             mPreferenceStorage.clearAll()
             val signInType = mPreferenceStorage.ownerSignInType.first()
             if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY) {

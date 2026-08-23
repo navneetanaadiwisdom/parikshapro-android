@@ -100,7 +100,7 @@ class TokenProvider @Inject constructor(
 
             var authTokenEntity = AuthTokenEntity(authToken, null)
 
-            mPreferenceStorage.ownerSetAccessToken(authToken)
+            mPreferenceStorage.studentSetAccessToken(authToken)
             return authTokenEntity
         }
 

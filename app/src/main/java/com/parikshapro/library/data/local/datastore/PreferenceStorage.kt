@@ -36,13 +36,18 @@ interface PreferenceStorage {
     suspend fun studentSetUserId(userId: Int?)
     suspend fun studentSetUserDetailId(userDetailId: Int?)
     suspend fun studentSetUsername(username: String?)
+    suspend fun studentSetEmailId(emailId: String?)
     suspend fun studentSetPassword(password: String?)
+
+    val isMockMode: Flow<Boolean?>
+    suspend fun setMockMode(enabled: Boolean)
 
     val studentSignInType: Flow<Int?>
     val studentAccessToken: Flow<String?>
     val studentUserId: Flow<Int?>
     val studentUserDetailId: Flow<Int?>
     val studentUsername: Flow<String?>
+    val studentEmailId: Flow<String?>
     val studentPassword: Flow<String?>
 
 

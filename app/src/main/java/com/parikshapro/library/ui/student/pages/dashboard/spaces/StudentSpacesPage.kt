@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -86,9 +87,9 @@ fun StudentSpacesScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(TdResDimens.dp24)
         ) {
-            items(uiState.spaces) { space ->
-                StudentSpaceItem(
-                    space = space,
+            items(uiState.spaces) { tenant ->
+                StudentSpaceItemV2(
+                    tenant = tenant,
                     onCancelJoin = { /* TODO */ },
                     onMoreSeat = { /* TODO */ },
                     onCancelSeatPending = { /* TODO */ },
@@ -108,7 +109,7 @@ fun StudentSpacesPagePreview() {
     ParikshaProLibraryTheme {
         StudentSpacesScreen(
             uiState = StudentSpacesUiState(
-                spaces = dummySpaces
+                spaces = STDummyDataTenant.TENANTS
             )
         )
     }
@@ -120,7 +121,7 @@ fun StudentSpacesPageDarkPreview() {
     ParikshaProLibraryTheme(darkTheme = true) {
         StudentSpacesScreen(
             uiState = StudentSpacesUiState(
-                spaces = dummySpaces
+                spaces = STDummyDataTenant.TENANTS
             )
         )
     }

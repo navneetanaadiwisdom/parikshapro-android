@@ -54,7 +54,7 @@ class AuthApi @Inject constructor(
             headerKeys = listOf(
                 DataConstants.Authorization.HEADER_X_AUTH_TOKEN
             )
-        ) { apiPoint.loginOwner(username, password) }
+        ) { apiPoint.loginStudent(username, password) }
     }
 
     suspend fun signup(body: UserSignupDto) = withContext(Dispatchers.IO) {

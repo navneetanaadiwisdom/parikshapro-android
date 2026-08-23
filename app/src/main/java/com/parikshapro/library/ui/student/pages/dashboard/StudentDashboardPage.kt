@@ -70,9 +70,7 @@ fun StudentDashboardScreen(
         onTabSelected = onTabSelected
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(TdResDrawable.surfaceRadialGradient(MaterialTheme.colorScheme))
+            modifier = Modifier.fillMaxSize()
         ) {
             NavHost(
                 navController = LocalNavigationState.studentDashboardNavigation.getNavController,

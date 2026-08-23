@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.DataConstants
 import kotlinx.coroutines.flow.Flow
@@ -131,6 +132,10 @@ class DataStorePreferenceStorage @Inject constructor(
         save(PreferenceKeys.STUDENT_USERNAME, username)
     }
 
+    override suspend fun studentSetEmailId(emailId: String?) {
+        save(PreferenceKeys.STUDENT_EMAIL_ID, emailId)
+    }
+
     override suspend fun studentSetPassword(password: String?) {
         save(PreferenceKeys.STUDENT_PASSWORD, password)
     }
@@ -142,10 +147,14 @@ class DataStorePreferenceStorage @Inject constructor(
     override val studentUserId: Flow<Int?> get() = flow(PreferenceKeys.STUDENT_USER_ID)
     override val studentUserDetailId: Flow<Int?> get() = flow(PreferenceKeys.STUDENT_USER_DETAIL_ID)
     override val studentUsername: Flow<String?> get() = flow(PreferenceKeys.STUDENT_USERNAME)
+    override val studentEmailId: Flow<String?> get() = flow(PreferenceKeys.STUDENT_EMAIL_ID)
     override val studentPassword: Flow<String?> get() = flow(PreferenceKeys.STUDENT_PASSWORD)
 
+    override val isMockMode: Flow<Boolean?> get() = flow(PreferenceKeys.IS_MOCK_MODE)
 
-
+    override suspend fun setMockMode(enabled: Boolean) {
+        save(PreferenceKeys.IS_MOCK_MODE, enabled)
+    }
 
     override suspend fun clearStudent() {
         dataStore.edit { preferences ->
@@ -153,6 +162,7 @@ class DataStorePreferenceStorage @Inject constructor(
             preferences.remove(PreferenceKeys.STUDENT_USER_ID)
             preferences.remove(PreferenceKeys.STUDENT_USER_DETAIL_ID)
             preferences.remove(PreferenceKeys.STUDENT_USERNAME)
+            preferences.remove(PreferenceKeys.STUDENT_EMAIL_ID)
             preferences.remove(PreferenceKeys.STUDENT_PASSWORD)
             preferences.remove(PreferenceKeys.STUDENT_SIGN_IN_TYPE)
 
@@ -200,8 +210,11 @@ class DataStorePreferenceStorage @Inject constructor(
         val STUDENT_USER_ID = intPreferencesKey("STUDENT_USER_ID")
         val STUDENT_USER_DETAIL_ID = intPreferencesKey("STUDENT_USER_DETAIL_ID")
         val STUDENT_USERNAME = stringPreferencesKey("STUDENT_USERNAME")
+        val STUDENT_EMAIL_ID = stringPreferencesKey("STUDENT_EMAIL_ID")
         val STUDENT_PASSWORD = stringPreferencesKey("STUDENT_PASSWORD")
         val STUDENT_SIGN_IN_TYPE = intPreferencesKey("STUDENT_SIGN_IN_TYPE")
+
+        val IS_MOCK_MODE = booleanPreferencesKey("IS_MOCK_MODE")
 
     }
 

@@ -1,0 +1,119 @@
+package com.parikshapro.library.ui.student.pages.dashboard.spaces
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
+import com.parikshapro.library.types.branch.student.STTenantRM
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpaceLibraryHeader
+import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpaceLockerCard
+import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpacePendingJoinCard
+import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpaceSeatCard
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+
+/**
+ * Created by AI Agent on 23-08-2026
+ */
+
+@Composable
+fun StudentSpaceItemV2(
+    tenant: STTenantRM,
+    modifier: Modifier = Modifier,
+    onCancelJoin: () -> Unit = {},
+    onMoreSeat: () -> Unit = {},
+    onCancelSeatPending: () -> Unit = {},
+    onEditSeatPending: () -> Unit = {},
+    onCancelSeatRemove: () -> Unit = {},
+    onMoreLocker: () -> Unit = {},
+    onCancelLockerPending: () -> Unit = {},
+    onEditLockerPending: () -> Unit = {},
+    onCancelLockerRemove: () -> Unit = {},
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+    ) {
+        STStudentSpaceLibraryHeader(
+            name = tenant.organizationName ?: "",
+            imageUrl = null // logoPath not in STTenantRM yet, but available in Postman
+        )
+        
+        if (tenant.pendingJoinRequest == true) {
+            STStudentSpacePendingJoinCard(onCancel = onCancelJoin)
+        } else {
+            // Show Seat Card if either allocation or pending request exists
+            if ((tenant.seatAllocation != null) || (tenant.pendingSeatRequest != null)) {
+                STStudentSpaceSeatCard(
+                    allocation = tenant.seatAllocation,
+                    pendingRequest = tenant.pendingSeatRequest,
+                    onMoreClick = onMoreSeat,
+                    onCancelPending = onCancelSeatPending,
+                    onEditPending = onEditSeatPending,
+                    onCancelRemove = onCancelSeatRemove
+                )
+            }
+            
+            // Show Locker Card if either allocation or pending request exists
+            if ((tenant.lockerAllocation != null) || (tenant.pendingLockerRequest != null)) {
+                STStudentSpaceLockerCard(
+                    allocation = tenant.lockerAllocation,
+                    pendingRequest = tenant.pendingLockerRequest,
+                    onMoreClick = onMoreLocker,
+                    onCancelPending = onCancelLockerPending,
+                    onEditPending = onEditLockerPending,
+                    onCancelRemove = onCancelLockerRemove
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceItemV2AllocatedPreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceItemV2(
+            tenant = STDummyDataTenant.ALLOCATED,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceItemV2PendingJoinPreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceItemV2(
+            tenant = STDummyDataTenant.PENDING_JOIN,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceItemV2PendingSeatPreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceItemV2(
+            tenant = STDummyDataTenant.PENDING_SEAT,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceItemV2FullPreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceItemV2(
+            tenant = STDummyDataTenant.FULL,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
