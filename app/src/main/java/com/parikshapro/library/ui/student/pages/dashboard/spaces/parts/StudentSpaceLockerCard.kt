@@ -20,13 +20,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
+import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -45,8 +49,11 @@ fun StudentSpaceLockerCard(
     modifier: Modifier = Modifier,
     onMoreClick: () -> Unit = {},
     onCancelPending: () -> Unit = {},
-    onEditPending: () -> Unit = {}
+    onEditPending: () -> Unit = {},
+    onCancelRemove: () -> Unit = {}
 ) {
+    val office by rememberOfficeById(allocation.allocation?.officeId)
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -92,46 +99,48 @@ fun StudentSpaceLockerCard(
             }
         }
         
-        // Body
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp12)
-        ) {
-            Text(
-                text = allocation.officeName,
-                style = TdResTextStyles.h6Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            
-            Spacer(modifier = Modifier.height(TdResDimens.dp8))
-            
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // Locker Number Badge
-                Box(
-                    modifier = Modifier
-                        .size(TdResDimens.dp28)
-                        .background(color = TdResColors.CameraBlue, shape = CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = allocation.lockerNumber,
-                        style = TdResTextStyles.buttonSmall,
-                        color = Color.White
-                    )
-                }
+        // Body (Current Allocation)
+        allocation.allocation?.let { current ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp12)
+            ) {
+                Text(
+                    text = office?.name ?: "",
+                    style = TdResTextStyles.h6Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 
-                // Other locker circles (visual representation)
-                repeat(2) {
-                    Spacer(modifier = Modifier.width(TdResDimens.dp4))
+                Spacer(modifier = Modifier.height(TdResDimens.dp8))
+                
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Locker Number Badge
                     Box(
                         modifier = Modifier
                             .size(TdResDimens.dp28)
-                            .background(
-                                color = TdResColors.CameraBlue.copy(alpha = 0.15f),
-                                shape = CircleShape
-                            )
-                    )
+                            .background(color = TdResColors.CameraBlue, shape = CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "${current.lockerNumber}",
+                            style = TdResTextStyles.buttonSmall,
+                            color = Color.White
+                        )
+                    }
+                    
+                    // Other locker circles
+                    repeat(2) {
+                        Spacer(modifier = Modifier.width(TdResDimens.dp4))
+                        Box(
+                            modifier = Modifier
+                                .size(TdResDimens.dp28)
+                                .background(
+                                    color = TdResColors.CameraBlue.copy(alpha = 0.15f),
+                                    shape = CircleShape
+                                )
+                        )
+                    }
                 }
             }
         }
@@ -191,18 +200,28 @@ fun StudentSpaceLockerCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .height(TdResDimens.dp28)
-                            .width(36.dp)
-                            .border(1.dp, Color.Black.copy(0.4f), RoundedCornerShape(8.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = pending.lockerNumber,
-                            style = TdResTextStyles.h6SemiBold,
+                            text = pending.officeName,
+                            style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                        
+                        Spacer(modifier = Modifier.height(TdResDimens.dp4))
+                        
+                        Box(
+                            modifier = Modifier
+                                .height(24.dp)
+                                .width(32.dp)
+                                .border(1.dp, Color.Black.copy(0.4f), RoundedCornerShape(6.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = pending.lockerNumber,
+                                style = TdResTextStyles.buttonSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                     
                     IconButton(onClick = onEditPending, modifier = Modifier.size(TdResDimens.dp24)) {
@@ -215,34 +234,138 @@ fun StudentSpaceLockerCard(
                 }
             }
         }
+
+        // Pending Remove Section
+        if (allocation.isPendingRemove) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(TdResDimens.dp12)
+                    .background(
+                        color = TdResColors.StateErrorRed.copy(alpha = 0.05f),
+                        shape = RoundedCornerShape(TdResDimens.dp16)
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = TdResColors.StateErrorRed.copy(alpha = 0.1f),
+                        shape = RoundedCornerShape(TdResDimens.dp16)
+                    )
+                    .padding(TdResDimens.dp12)
+            ) {
+                Text(
+                    text = "Waiting For Approval",
+                    style = TdResTextStyles.p2,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+                
+                Spacer(modifier = Modifier.height(TdResDimens.dp12))
+                
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = TdResColors.StateErrorRed.copy(alpha = 0.05f),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = TdResColors.StateErrorRed.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .padding(TdResDimens.dp12),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_if_trash_outlined),
+                            contentDescription = null,
+                            tint = TdResColors.StateErrorRed,
+                            modifier = Modifier.size(TdResDimens.dp20)
+                        )
+                        Spacer(modifier = Modifier.width(TdResDimens.dp8))
+                        Text(
+                            text = "Requested to remove the locker.",
+                            style = TdResTextStyles.p2,
+                            color = TdResColors.StateErrorRed
+                        )
+                    }
+                    
+                    MiniButtonWidget(
+                        label = "Cancel",
+                        color = TdResColors.StateErrorRed,
+                        onClick = onCancelRemove
+                    )
+                }
+            }
+        }
     }
 }
 
-@Preview(showBackground = false)
+@Preview(showBackground = true)
 @Composable
 fun StudentSpaceLockerCardPreview() {
     ParikshaProLibraryTheme {
         StudentSpaceLockerCard(
             allocation = StudentSpaceLockerAllocationRM(
-                officeName = "Ext2 Library",
-                lockerNumber = "13"
+                allocation = LockerAllocationRM(
+                    lockerAllocationId = 1,
+                    studentId = 1,
+                    officeId = 1,
+                    lockerNumber = 13,
+                    validTo = null,
+                    validFrom = null,
+                    isActive = true
+                )
             ),
             modifier = Modifier.padding(16.dp)
         )
     }
 }
 
-@Preview(showBackground = false)
+@Preview(showBackground = true)
 @Composable
 fun StudentSpaceLockerCardPendingPreview() {
     ParikshaProLibraryTheme {
         StudentSpaceLockerCard(
             allocation = StudentSpaceLockerAllocationRM(
-                officeName = "Andh Library",
-                lockerNumber = "17",
+                allocation = LockerAllocationRM(
+                    lockerAllocationId = 1,
+                    studentId = 1,
+                    officeId = 1,
+                    lockerNumber = 17,
+                    validTo = null,
+                    validFrom = null,
+                    isActive = true
+                ),
                 pendingChange = StudentSpacePendingLockerChangeRM(
-                    lockerNumber = "53"
+                    officeName = "Common Library",
+                    lockerNumber = "51"
                 )
+            ),
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceLockerCardRemovePreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceLockerCard(
+            allocation = StudentSpaceLockerAllocationRM(
+                allocation = LockerAllocationRM(
+                    lockerAllocationId = 1,
+                    studentId = 1,
+                    officeId = 1,
+                    lockerNumber = 17,
+                    validTo = null,
+                    validFrom = null,
+                    isActive = true
+                ),
+                isPendingRemove = true
             ),
             modifier = Modifier.padding(16.dp)
         )

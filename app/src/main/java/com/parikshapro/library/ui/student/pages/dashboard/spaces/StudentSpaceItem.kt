@@ -27,9 +27,11 @@ fun StudentSpaceItem(
     onMoreSeat: () -> Unit = {},
     onCancelSeatPending: () -> Unit = {},
     onEditSeatPending: () -> Unit = {},
+    onCancelSeatRemove: () -> Unit = {},
     onMoreLocker: () -> Unit = {},
     onCancelLockerPending: () -> Unit = {},
-    onEditLockerPending: () -> Unit = {}
+    onEditLockerPending: () -> Unit = {},
+    onCancelLockerRemove: () -> Unit = {}
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -48,7 +50,8 @@ fun StudentSpaceItem(
                     allocation = seat,
                     onMoreClick = onMoreSeat,
                     onCancelPending = onCancelSeatPending,
-                    onEditPending = onEditSeatPending
+                    onEditPending = onEditSeatPending,
+                    onCancelRemove = onCancelSeatRemove
                 )
             }
             
@@ -57,7 +60,8 @@ fun StudentSpaceItem(
                     allocation = locker,
                     onMoreClick = onMoreLocker,
                     onCancelPending = onCancelLockerPending,
-                    onEditPending = onEditLockerPending
+                    onEditPending = onEditLockerPending,
+                    onCancelRemove = onCancelLockerRemove
                 )
             }
         }
@@ -92,6 +96,17 @@ fun StudentSpaceItemPendingChangesPreview() {
     ParikshaProLibraryTheme {
         StudentSpaceItem(
             space = dummySpaces[2],
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceItemPendingRemovePreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceItem(
+            space = dummySpaces[3],
             modifier = Modifier.padding(16.dp)
         )
     }

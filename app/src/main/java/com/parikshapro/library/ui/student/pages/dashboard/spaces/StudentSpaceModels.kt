@@ -1,5 +1,8 @@
 package com.parikshapro.library.ui.student.pages.dashboard.spaces
 
+import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+
 /**
  * Created by Niraj on 20-06-2026
  */
@@ -11,24 +14,25 @@ data class StudentSpaceLibraryRM(
 )
 
 data class StudentSpaceSeatAllocationRM(
-    val officeName: String,
-    val seatNumber: String,
-    val shifts: List<String>,
-    val pendingChange: StudentSpacePendingSeatChangeRM? = null
+    val allocation: SeatAllocationRM?,
+    val pendingChange: StudentSpacePendingSeatChangeRM? = null,
+    val isPendingRemove: Boolean = false
 )
 
 data class StudentSpacePendingSeatChangeRM(
+    val officeName: String,
     val seatNumber: String,
     val shifts: List<String>
 )
 
 data class StudentSpaceLockerAllocationRM(
-    val officeName: String,
-    val lockerNumber: String,
-    val pendingChange: StudentSpacePendingLockerChangeRM? = null
+    val allocation: LockerAllocationRM?,
+    val pendingChange: StudentSpacePendingLockerChangeRM? = null,
+    val isPendingRemove: Boolean = false
 )
 
 data class StudentSpacePendingLockerChangeRM(
+    val officeName: String,
     val lockerNumber: String
 )
 
@@ -47,32 +51,93 @@ val dummySpaces = listOf(
     StudentSpaceRM(
         library = StudentSpaceLibraryRM(2, "Akash Libraries"),
         seatAllocation = StudentSpaceSeatAllocationRM(
-            officeName = "Common Library",
-            seatNumber = "2",
-            shifts = listOf("Morning", "Evening")
+            allocation = SeatAllocationRM(
+                seatAllocationId = 1,
+                studentId = 1,
+                officeId = 1,
+                shiftId = "1,2",
+                seatNumber = 2,
+                validTo = null,
+                validFrom = null,
+                isActive = true,
+                autoDeallocation = false
+            )
         ),
         lockerAllocation = StudentSpaceLockerAllocationRM(
-            officeName = "Ext2 Library",
-            lockerNumber = "13"
+            allocation = LockerAllocationRM(
+                lockerAllocationId = 1,
+                studentId = 1,
+                officeId = 1,
+                lockerNumber = 13,
+                validTo = null,
+                validFrom = null,
+                isActive = true
+            )
         )
     ),
     StudentSpaceRM(
         library = StudentSpaceLibraryRM(3, "Allen Libraries"),
         seatAllocation = StudentSpaceSeatAllocationRM(
-            officeName = "Andh Library",
-            seatNumber = "7",
-            shifts = listOf("Morning", "Evening"),
+            allocation = SeatAllocationRM(
+                seatAllocationId = 2,
+                studentId = 1,
+                officeId = 2,
+                shiftId = "1,2",
+                seatNumber = 7,
+                validTo = null,
+                validFrom = null,
+                isActive = true,
+                autoDeallocation = false
+            ),
             pendingChange = StudentSpacePendingSeatChangeRM(
+                officeName = "Ext2 Library",
                 seatNumber = "21",
                 shifts = listOf("Morning", "Evening")
             )
         ),
         lockerAllocation = StudentSpaceLockerAllocationRM(
-            officeName = "Andh Library",
-            lockerNumber = "17",
+            allocation = LockerAllocationRM(
+                lockerAllocationId = 2,
+                studentId = 1,
+                officeId = 2,
+                lockerNumber = 17,
+                validTo = null,
+                validFrom = null,
+                isActive = true
+            ),
             pendingChange = StudentSpacePendingLockerChangeRM(
-                lockerNumber = "53"
+                officeName = "Common Library",
+                lockerNumber = "51"
             )
+        )
+    ),
+    StudentSpaceRM(
+        library = StudentSpaceLibraryRM(4, "Allen Libraries"),
+        seatAllocation = StudentSpaceSeatAllocationRM(
+            allocation = SeatAllocationRM(
+                seatAllocationId = 3,
+                studentId = 1,
+                officeId = 2,
+                shiftId = "1,2",
+                seatNumber = 7,
+                validTo = null,
+                validFrom = null,
+                isActive = true,
+                autoDeallocation = false
+            ),
+            isPendingRemove = true
+        ),
+        lockerAllocation = StudentSpaceLockerAllocationRM(
+            allocation = LockerAllocationRM(
+                lockerAllocationId = 3,
+                studentId = 1,
+                officeId = 2,
+                lockerNumber = 17,
+                validTo = null,
+                validFrom = null,
+                isActive = true
+            ),
+            isPendingRemove = true
         )
     )
 )
