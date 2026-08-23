@@ -1,14 +1,14 @@
 [versions]
-agp = "8.13.0"
+agp = "8.9.1"
 browser = "1.9.0"
 composeStateEvents = "2.2.0"
 coreSplashscreen = "1.0.1"
 exifinterface = "1.4.1"
-hiltAndroid = "2.55"
+hiltAndroid = "2.52"
 hiltNavigationCompose = "1.2.0"
 intentsdk = "5.3.0"
 jakewhartonTimber = "5.0.1"
-kotlin = "2.1.0"
+kotlin = "2.0.21"
 coreKtx = "1.16.0"
 junit = "4.13.2"
 junitVersion = "1.2.1"
@@ -20,7 +20,7 @@ navigationCompose = "2.9.0"
 playServicesAuth = "21.4.0"
 playServicesIdentity = "18.1.0"
 uiTextGoogleFonts = "1.8.2"
-googleKSP = "2.0.21-1.0.26"
+googleKSP = "2.0.21-1.0.25"
 moshi = "1.15.2"
 retrofit = "3.0.0"
 okhttp = "4.12.0"
@@ -101,10 +101,10 @@ google-identity = { module = "com.google.android.libraries.identity.googleid:goo
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hiltAndroid" }
 google-ksp = { id = "com.google.devtools.ksp", version.ref = "googleKSP" }
-kotlin-parcelize = { id = "kotlin-parcelize" }
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "googleServicesPlugin" }
 

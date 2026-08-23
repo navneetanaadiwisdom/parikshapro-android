@@ -33,20 +33,18 @@ fun findApkSignerPath(projectDir: File): String {
     return if (signer.exists()) signer.absolutePath else signerBat.absolutePath
 }
 
-val checkApkSignature by tasks.registering {
+tasks.register<Exec>("checkApkSignature") {
     group = "verification"
     description = "Verifies APK signature"
 
-    doLast {
+    doFirst {
         val apksignerPath = findApkSignerPath(project.projectDir)
-        exec {
-            commandLine(
-                apksignerPath,
-                "verify",
-                "--verbose",
-                "--print-certs",
-                "${layout.buildDirectory.get().asFile}/outputs/apk/release/app-release.apk"
-            )
-        }
+        commandLine(
+            apksignerPath,
+            "verify",
+            "--verbose",
+            "--print-certs",
+            "${layout.buildDirectory.get().asFile}/outputs/apk/release/app-release.apk"
+        )
     }
 }
