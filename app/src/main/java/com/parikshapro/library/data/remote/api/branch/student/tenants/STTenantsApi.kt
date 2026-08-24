@@ -22,7 +22,11 @@ class STTenantsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getTenantById(tenantId) }
     }
 
-    suspend fun joinLibraryRequest(userId: Int, tenantId: String) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.joinLibraryRequest(userId, tenantId) }
-    }
+    suspend fun joinLibraryRequest(
+        userId: Int,
+        tenantId: String
+    ): com.parikshapro.library.data.remote.base.ApiResult<com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM> =
+        withContext(Dispatchers.IO) {
+            return@withContext handleApi { apiPoint.joinLibraryRequest(userId, tenantId) }
+        }
 }

@@ -32,6 +32,6 @@ interface STTenantsApiPoint {
         @Query("userId") userId: Int,
         @Query("tenantId") tenantId: String,
         @Query("notificationType") notificationType: String = "JOIN_LIBRARY_REQUEST"
-    ): Response<Boolean>
+    ): Response<com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM>
 
 }

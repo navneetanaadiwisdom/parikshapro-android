@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.student.tenants
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
@@ -41,7 +42,7 @@ class STTenantsApiPointDispatcher(
         userId: Int,
         tenantId: String,
         notificationType: String
-    ): Response<Boolean> {
+    ): Response<STStudentRequestNotificationRM> {
         return if (isMock()) {
             mock.joinLibraryRequest(userId, tenantId, notificationType)
         } else {

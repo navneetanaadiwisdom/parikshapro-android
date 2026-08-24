@@ -51,7 +51,10 @@ class STTenantsRepository @Inject constructor(
         }
     }
 
-    suspend fun joinLibraryRequest(userId: Int, tenantId: String): DomainResult<Boolean> {
+    suspend fun joinLibraryRequest(
+        userId: Int,
+        tenantId: String
+    ): DomainResult<com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM> {
         val apiResult = tenantsApi.joinLibraryRequest(userId, tenantId)
         return when (apiResult) {
             is ApiResult.Success -> {

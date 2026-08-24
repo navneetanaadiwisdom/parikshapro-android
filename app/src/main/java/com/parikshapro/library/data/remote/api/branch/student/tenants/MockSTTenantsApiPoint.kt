@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.student.tenants
 
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
+import com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import retrofit2.Response
 import javax.inject.Inject
@@ -26,7 +27,17 @@ class MockSTTenantsApiPoint @Inject constructor() : STTenantsApiPoint {
         userId: Int,
         tenantId: String,
         notificationType: String
-    ): Response<Boolean> {
-        return Response.success(true)
+    ): Response<STStudentRequestNotificationRM> {
+        return Response.success(
+            STStudentRequestNotificationRM(
+                id = 1,
+                userId = userId,
+                tenantId = tenantId,
+                type = notificationType,
+                requestStatus = "PENDING",
+                adminRead = false,
+                studentRead = false
+            )
+        )
     }
 }
