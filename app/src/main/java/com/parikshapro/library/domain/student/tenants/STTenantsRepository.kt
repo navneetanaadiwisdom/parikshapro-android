@@ -21,10 +21,48 @@ class STTenantsRepository @Inject constructor(
             is ApiResult.Success -> {
                 DomainResult.Success(apiResult.data)
             }
+
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
                 DomainResult.Failure(apiResult.throwable)
             }
+
+            is ApiResult.Message -> {
+                DomainResult.Failure(Throwable(apiResult.message))
+            }
+        }
+    }
+
+    suspend fun getTenantById(tenantId: String): DomainResult<STTenantRM> {
+        val apiResult = tenantsApi.getTenantById(tenantId)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+
+            is ApiResult.Message -> {
+                DomainResult.Failure(Throwable(apiResult.message))
+            }
+        }
+    }
+
+    suspend fun joinLibraryRequest(userId: Int, tenantId: String): DomainResult<Boolean> {
+        val apiResult = tenantsApi.joinLibraryRequest(userId, tenantId)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+
             is ApiResult.Message -> {
                 DomainResult.Failure(Throwable(apiResult.message))
             }

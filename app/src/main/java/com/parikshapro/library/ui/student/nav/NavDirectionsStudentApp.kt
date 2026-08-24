@@ -12,7 +12,7 @@ import com.parikshapro.library.ui.student.pages.dashboard.StudentDashboardPage
 sealed class NavDirectionsStudentApp(val route: String) {
     object Dashboard : NavDirectionsStudentApp("st_dashboard")
     object Terms : NavDirectionsStudentApp("st_terms/")
-
+    object JoinLibrary : NavDirectionsStudentApp("st_join_library")
 }
 
 /**
@@ -21,5 +21,14 @@ sealed class NavDirectionsStudentApp(val route: String) {
 fun NavGraphBuilder.studentAppGraph(navController: NavController) {
     composable(NavDirectionsStudentApp.Dashboard.route) {
         StudentDashboardPage(hiltViewModel(it))
+    }
+
+    composable(NavDirectionsStudentApp.JoinLibrary.route) {
+        com.parikshapro.library.ui.student.pages.join.STJoinLibraryPage(
+            onBack = { navController.popBackStack() },
+            onNavigateToDashboard = {
+                navController.popBackStack(NavDirectionsStudentApp.Dashboard.route, false)
+            }
+        )
     }
 }

@@ -309,13 +309,38 @@ object RetrofitModule {
         val real = retrofit.create(STTenantsApiPoint::class.java)
         val mock = MockSTTenantsApiPoint()
         return object : STTenantsApiPoint {
-            override suspend fun getTenants(userId: Int, emailId: String): retrofit2.Response<List<com.parikshapro.library.types.branch.student.STTenantRM>> {
-                val isMock = if (BuildConfig.DEBUG_OVERALL) {
+            private suspend fun isMock(): Boolean {
+                return if (BuildConfig.DEBUG_OVERALL) {
                     preferenceStorage.isMockMode.first() ?: true
                 } else {
                     false
                 }
-                return if (isMock) mock.getTenants(userId, emailId) else real.getTenants(userId, emailId)
+            }
+
+            override suspend fun getTenants(
+                userId: Int,
+                emailId: String
+            ): retrofit2.Response<List<com.parikshapro.library.types.branch.student.STTenantRM>> {
+                return if (isMock()) mock.getTenants(userId, emailId) else real.getTenants(
+                    userId,
+                    emailId
+                )
+            }
+
+            override suspend fun getTenantById(tenantId: String): retrofit2.Response<com.parikshapro.library.types.branch.student.STTenantRM> {
+                return if (isMock()) mock.getTenantById(tenantId) else real.getTenantById(tenantId)
+            }
+
+            override suspend fun joinLibraryRequest(
+                userId: Int,
+                tenantId: String,
+                notificationType: String
+            ): retrofit2.Response<Boolean> {
+                return if (isMock()) mock.joinLibraryRequest(
+                    userId,
+                    tenantId,
+                    notificationType
+                ) else real.joinLibraryRequest(userId, tenantId, notificationType)
             }
         }
     }

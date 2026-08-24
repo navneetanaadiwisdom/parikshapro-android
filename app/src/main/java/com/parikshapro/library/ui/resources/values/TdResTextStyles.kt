@@ -157,10 +157,20 @@ object TdResTextStyles {
         fontWeight = FontWeight.Normal,
         fontSize = TdResDimens.sp14
     )
+    val p2SemiBold = TextStyle(
+        fontFamily = fontsAlbert,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = TdResDimens.sp14
+    )
 
     val p3 = TextStyle(
         fontFamily = fontsAlbert,
         fontWeight = FontWeight.Normal,
+        fontSize = TdResDimens.sp12
+    )
+    val p3SemiBold = TextStyle(
+        fontFamily = fontsAlbert,
+        fontWeight = FontWeight.SemiBold,
         fontSize = TdResDimens.sp12
     )
 

@@ -13,4 +13,20 @@ class MockSTTenantsApiPoint @Inject constructor() : STTenantsApiPoint {
     override suspend fun getTenants(userId: Int, emailId: String): Response<List<STTenantRM>> {
         return Response.success(STDummyDataTenant.TENANTS)
     }
+
+    override suspend fun getTenantById(tenantId: String): Response<STTenantRM> {
+        return if (tenantId == "lib123") {
+            Response.success(STDummyDataTenant.SEARCH_RESULT)
+        } else {
+            Response.error(404, okhttp3.ResponseBody.create(null, "Not Found"))
+        }
+    }
+
+    override suspend fun joinLibraryRequest(
+        userId: Int,
+        tenantId: String,
+        notificationType: String
+    ): Response<Boolean> {
+        return Response.success(true)
+    }
 }

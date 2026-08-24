@@ -139,4 +139,19 @@ object STDummyDataTenant {
     )
 
     val TENANTS = listOf(BASIC, ALLOCATED, PENDING_JOIN, PENDING_SEAT, PENDING_LOCKER, FULL)
+
+    val SEARCH_RESULT = STTenantRM(
+        tenantId = "lib123",
+        organizationName = "Common Library",
+        emailId = "support@parikshapro.com",
+        contact = "+91-8581,816,866",
+        whatsAppContact = "+91-8581,816,866",
+        address = "Shop No.3, Ali Sermik Nagar, Kurla,",
+        city = "Mumbai",
+        state = "Maharashtra",
+        zipcode = "400070",
+        country = "India",
+        logoPath = "https://example.com/logo.png", // Placeholder
+        isActive = true
+    )
 }
