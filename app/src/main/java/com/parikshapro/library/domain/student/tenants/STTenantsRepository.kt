@@ -51,6 +51,28 @@ class STTenantsRepository @Inject constructor(
         }
     }
 
+    suspend fun getTenantDetails(
+        userId: Int,
+        emailId: String,
+        tenantId: String
+    ): DomainResult<STTenantRM> {
+        val apiResult = tenantsApi.getTenantDetails(userId, emailId, tenantId)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+
+            is ApiResult.Message -> {
+                DomainResult.Failure(Throwable(apiResult.message))
+            }
+        }
+    }
+
     suspend fun joinLibraryRequest(
         userId: Int,
         tenantId: String

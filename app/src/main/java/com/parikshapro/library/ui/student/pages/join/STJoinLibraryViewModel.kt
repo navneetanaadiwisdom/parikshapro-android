@@ -15,6 +15,7 @@ import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -26,6 +27,8 @@ data class STJoinLibraryUiState(
     val libraryResult: STTenantRM? = null,
     val isLoading: Boolean = false,
     val isJoinRequestSuccess: Boolean = false,
+    val isAlreadyJoined: Boolean = false,
+    val isAlreadyRequested: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -39,24 +42,73 @@ class STJoinLibraryViewModel @Inject constructor(
         private set
 
     fun onSearchQueryChange(query: String) {
-        uiState = uiState.copy(searchQuery = query, libraryResult = null)
+        uiState = uiState.copy(
+            searchQuery = query,
+            libraryResult = null,
+            isAlreadyJoined = false,
+            isAlreadyRequested = false
+        )
     }
 
     fun searchLibrary() {
         val query = uiState.searchQuery.trim()
         if (query.isEmpty()) return
 
+        Timber.d("searchLibrary query: $query")
+
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true, libraryResult = null)
-            val result = tenantsRepository.getTenantById(query)
-            uiState = when (result) {
+            uiState = uiState.copy(
+                isLoading = true,
+                libraryResult = null,
+                isAlreadyJoined = false,
+                isAlreadyRequested = false
+            )
+
+            val tenantResult = tenantsRepository.getTenantById(query)
+            Timber.d("tenantResult: $tenantResult")
+
+            if (tenantResult is DomainResult.Failure) {
+                Timber.e(tenantResult.throwable, "tenantResult Failure")
+                uiState = uiState.copy(
+                    isLoading = false,
+                    eventSnackbar = triggered(tenantResult.throwable?.message ?: "Library not found")
+                )
+                return@launch
+            }
+
+            val tenant = (tenantResult as DomainResult.Success).value
+            val tenantId = tenant.tenantId ?: query
+            val userId = preferenceStorage.studentUserId.first() ?: -1
+            val emailId = preferenceStorage.studentEmailId.first() ?: ""
+
+            Timber.d("Fetching details for userId: $userId, emailId: $emailId, tenantId: $tenantId")
+
+            val detailsResult = tenantsRepository.getTenantDetails(userId, emailId, tenantId)
+            Timber.d("detailsResult: $detailsResult")
+
+            uiState = when (detailsResult) {
                 is DomainResult.Success -> {
-                    uiState.copy(libraryResult = result.value, isLoading = false)
-                }
-                is DomainResult.Failure -> {
+                    val detailedTenant = detailsResult.value
+                    val isJoined = detailedTenant.seatAllocation != null || detailedTenant.lockerAllocation != null
+                    val isRequested = detailedTenant.pendingJoinRequest == true
+
+                    Timber.d("Success: detailedTenant: $detailedTenant, isRequested: $isRequested")
+
                     uiState.copy(
+                        libraryResult = detailedTenant,
                         isLoading = false,
-                        eventSnackbar = triggered(result.throwable?.message ?: "Library not found")
+                        isAlreadyJoined = isJoined,
+                        isAlreadyRequested = isRequested
+                    )
+                }
+
+                is DomainResult.Failure -> {
+                    Timber.w(detailsResult.throwable, "detailsResult Failure, falling back to basic info")
+                    // Fallback to basic tenant info if details fail, or show error
+                    uiState.copy(
+                        libraryResult = tenant,
+                        isLoading = false,
+                        // If details fail, we assume not joined/requested yet or just show the result card
                     )
                 }
             }
@@ -90,7 +142,20 @@ class STJoinLibraryViewModel @Inject constructor(
         uiState = uiState.copy(eventSnackbar = consumed())
     }
 
+    fun onDismissAlerts() {
+        uiState = uiState.copy(
+            isJoinRequestSuccess = false,
+            isAlreadyJoined = false,
+            isAlreadyRequested = false
+        )
+    }
+
     fun clearSearch() {
-        uiState = uiState.copy(searchQuery = "", libraryResult = null)
+        uiState = uiState.copy(
+            searchQuery = "",
+            libraryResult = null,
+            isAlreadyJoined = false,
+            isAlreadyRequested = false
+        )
     }
 }

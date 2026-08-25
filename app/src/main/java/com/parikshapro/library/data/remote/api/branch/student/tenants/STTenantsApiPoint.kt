@@ -27,6 +27,14 @@ interface STTenantsApiPoint {
     ): Response<STTenantRM>
 
     @AuthorizedStudent
+    @GET("v1/users/{userId}/tenants/{emailId}/{tenantId}")
+    suspend fun getTenantDetails(
+        @Path("userId") userId: Int,
+        @Path("emailId") emailId: String,
+        @Path("tenantId") tenantId: String
+    ): Response<STTenantRM>
+
+    @AuthorizedStudent
     @POST("v1/student/request")
     suspend fun joinLibraryRequest(
         @Query("userId") userId: Int,

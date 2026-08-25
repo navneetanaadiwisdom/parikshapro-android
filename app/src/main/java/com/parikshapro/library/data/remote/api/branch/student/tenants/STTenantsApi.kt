@@ -22,6 +22,11 @@ class STTenantsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getTenantById(tenantId) }
     }
 
+    suspend fun getTenantDetails(userId: Int, emailId: String, tenantId: String) =
+        withContext(Dispatchers.IO) {
+            return@withContext handleApi { apiPoint.getTenantDetails(userId, emailId, tenantId) }
+        }
+
     suspend fun joinLibraryRequest(
         userId: Int,
         tenantId: String

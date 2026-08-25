@@ -38,6 +38,18 @@ class STTenantsApiPointDispatcher(
         return if (isMock()) mock.getTenantById(tenantId) else real.getTenantById(tenantId)
     }
 
+    override suspend fun getTenantDetails(
+        userId: Int,
+        emailId: String,
+        tenantId: String
+    ): Response<STTenantRM> {
+        return if (isMock()) {
+            mock.getTenantDetails(userId, emailId, tenantId)
+        } else {
+            real.getTenantDetails(userId, emailId, tenantId)
+        }
+    }
+
     override suspend fun joinLibraryRequest(
         userId: Int,
         tenantId: String,

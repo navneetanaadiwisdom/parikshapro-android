@@ -138,8 +138,6 @@ object STDummyDataTenant {
         )
     )
 
-    val TENANTS = listOf(BASIC, ALLOCATED, PENDING_JOIN, PENDING_SEAT, PENDING_LOCKER, FULL)
-
     val SEARCH_RESULT = STTenantRM(
         tenantId = "lib123",
         organizationName = "Common Library",
@@ -154,4 +152,6 @@ object STDummyDataTenant {
         logoPath = "https://example.com/logo.png", // Placeholder
         isActive = true
     )
+
+    val TENANTS = listOf(BASIC, ALLOCATED, PENDING_JOIN, PENDING_SEAT, PENDING_LOCKER, FULL, SEARCH_RESULT)
 }

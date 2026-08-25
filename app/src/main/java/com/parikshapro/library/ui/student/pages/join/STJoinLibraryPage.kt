@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.student.pages.join
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -35,6 +36,7 @@ import com.parikshapro.library.ui.widgets.images.SquareImageWidget
 import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
 import com.parikshapro.library.ui.widgets.v2.buttons.SolidButtonV2Widget
 import com.parikshapro.library.ui.student.widgets.info.STInfoRowWidget
+import com.parikshapro.library.ui.student.pages.join.parts.STJoinLibraryAlerts
 import de.palm.composestateevents.NavigationEventEffect
 
 /**
@@ -49,20 +51,22 @@ fun STJoinLibraryPage(
 ) {
     val uiState = viewModel.uiState
 
-    if (uiState.isJoinRequestSuccess) {
-        STJoinLibrarySuccessScreen(
-            onGoToSpace = onNavigateToDashboard
-        )
-    } else {
-        STJoinLibraryScreen(
-            uiState = uiState,
-            onSearchQueryChange = viewModel::onSearchQueryChange,
-            onSearch = viewModel::searchLibrary,
-            onJoin = viewModel::joinLibrary,
-            onBack = onBack,
-            onClearSearch = viewModel::clearSearch
-        )
-    }
+    STJoinLibraryScreen(
+        uiState = uiState,
+        onSearchQueryChange = viewModel::onSearchQueryChange,
+        onSearch = viewModel::searchLibrary,
+        onJoin = viewModel::joinLibrary,
+        onBack = onBack,
+        onClearSearch = viewModel::clearSearch
+    )
+
+    STJoinLibraryAlerts(
+        isSuccess = uiState.isJoinRequestSuccess,
+        isAlreadyJoined = uiState.isAlreadyJoined,
+        isAlreadyRequested = uiState.isAlreadyRequested,
+        onGoToSpace = onNavigateToDashboard,
+        onDismiss = viewModel::onDismissAlerts
+    )
 
     // Simple snackbar trigger for error events
     NavigationEventEffect(
@@ -227,7 +231,9 @@ fun STJoinLibraryScreen(
             } else if (uiState.libraryResult != null) {
                 LibraryResultCard(
                     tenant = uiState.libraryResult,
-                    onJoin = onJoin
+                    onJoin = onJoin,
+                    isAlreadyJoined = uiState.isAlreadyJoined,
+                    isAlreadyRequested = uiState.isAlreadyRequested
                 )
             }
         }
@@ -237,8 +243,17 @@ fun STJoinLibraryScreen(
 @Composable
 fun LibraryResultCard(
     tenant: STTenantRM,
-    onJoin: () -> Unit
+    onJoin: () -> Unit,
+    isAlreadyJoined: Boolean = false,
+    isAlreadyRequested: Boolean = false
 ) {
+    val buttonEnabled = !isAlreadyJoined && !isAlreadyRequested
+    val buttonLabel = when {
+        isAlreadyJoined -> "Already Joined"
+        isAlreadyRequested -> "Request Pending"
+        else -> "Join Library"
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(TdResDimens.dp16),
@@ -315,17 +330,17 @@ fun LibraryResultCard(
             Spacer(modifier = Modifier.height(TdResDimens.dp24))
 
             SolidButtonV2Widget(
-                label = "Join Library",
+                label = buttonLabel,
                 onClick = onJoin,
                 modifier = Modifier.fillMaxWidth(),
                 colorPrimary = TdResColors.ParikshaProPurple,
-                enabled = true
+                enabled = buttonEnabled
             )
             
             Spacer(modifier = Modifier.height(TdResDimens.dp8))
             
             Text(
-                text = "The library owner will be notified after this",
+                text = if (buttonEnabled) "The library owner will be notified after this" else "You have already interacted with this library",
                 style = TdResTextStyles.p2,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
                 modifier = Modifier.fillMaxWidth(),
@@ -335,58 +350,6 @@ fun LibraryResultCard(
     }
 }
 
-
-@Composable
-fun STJoinLibrarySuccessScreen(
-    onGoToSpace: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(TdResDimens.dp24),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .background(TdResColors.ParikshaProYellow95, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_if_clock),
-                contentDescription = null,
-                tint = TdResColors.ParikshaProYellow30,
-                modifier = Modifier.size(TdResDimens.dp32)
-            )
-        }
-        
-        Spacer(modifier = Modifier.height(TdResDimens.dp16))
-        
-        Text(
-            text = "Request Submitted",
-            style = TdResTextStyles.p2,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-        )
-        
-        Spacer(modifier = Modifier.height(TdResDimens.dp24))
-        
-        Text(
-            text = "Approval from library is\npending.",
-            style = TdResTextStyles.h5SemiBold,
-            textAlign = TextAlign.Center,
-            lineHeight = MaterialTheme.typography.headlineSmall.lineHeight
-        )
-        
-        Spacer(modifier = Modifier.height(TdResDimens.dp32))
-        
-        SolidButtonV2Widget(
-            label = "Go to space",
-            onClick = onGoToSpace,
-            modifier = Modifier.width(160.dp),
-            colorPrimary = TdResColors.ParikshaProPurple,
-            enabled = true
-        )
-    }
-}
 
 @Preview(showBackground = true)
 @Composable
@@ -402,16 +365,6 @@ fun STJoinLibraryScreenPreview() {
             onJoin = {},
             onBack = {},
             onClearSearch = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun STJoinLibrarySuccessScreenPreview() {
-    ParikshaProLibraryTheme {
-        STJoinLibrarySuccessScreen(
-            onGoToSpace = {}
         )
     }
 }
