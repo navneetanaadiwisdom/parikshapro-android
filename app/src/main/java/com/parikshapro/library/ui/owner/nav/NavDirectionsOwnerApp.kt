@@ -113,7 +113,6 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
     composable(NavDirectionsOwnerApp.StudentJoiningRequests.route) {
         OWStudentJoiningRequestsPage(
             viewModel = hiltViewModel(it),
-            onBack = { navController.popBackStack() },
             onOpenStudent = { id ->
                 navController.navigate("${NavDirectionsOwnerApp.StudentDetails.route}$id")
             }

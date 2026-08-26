@@ -8,12 +8,16 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.students.OWJoinLibraryRepository
 import com.parikshapro.library.types.students.OWJoinLibraryRequestRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.di.AppModule
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import javax.inject.Named
 
 /**
  * Created by AI Agent on 26-08-2026
@@ -23,12 +27,14 @@ data class OWStudentJoiningRequestsUiState(
     val isLoading: Boolean = false,
     val requests: List<OWJoinLibraryRequestRM> = emptyList(),
     val successRequest: OWJoinLibraryRequestRM? = null,
+    val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
 @HiltViewModel
 class OWStudentJoiningRequestsViewModel @Inject constructor(
-    private val repository: OWJoinLibraryRepository
+    private val repository: OWJoinLibraryRepository,
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator
 ) : ViewModel() {
 
     var uiState by mutableStateOf(OWStudentJoiningRequestsUiState())
@@ -68,7 +74,8 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
                     uiState = uiState.copy(
                         isLoading = false,
                         requests = uiState.requests.filter { it.id != requestId },
-                        successRequest = result.value
+                        successRequest = result.value,
+                        isUpdated = true
                     )
                 }
                 is DomainResult.Failure -> {
@@ -90,7 +97,8 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
                     uiState = uiState.copy(
                         isLoading = false,
                         requests = uiState.requests.filter { it.id != requestId },
-                        eventSnackbar = triggered("Request rejected")
+                        eventSnackbar = triggered("Request rejected"),
+                        isUpdated = true
                     )
                 }
                 is DomainResult.Failure -> {
@@ -101,6 +109,17 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun navigateBack() {
+        val resultArgs = OWStudentJoiningRequestsResultArg(
+            resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled
+        )
+        appNavigator.tryNavigateBack(
+            result = resultArgs,
+            resultKey = OWStudentJoiningRequestsResultArg.RESULT_KEY
+        )
     }
 
     fun onDismissSuccess() {

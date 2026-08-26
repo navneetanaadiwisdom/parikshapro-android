@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +36,9 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.buttons.AlertNoButton
+import com.parikshapro.library.ui.widgets.buttons.AlertOkButton
+import com.parikshapro.library.ui.widgets.chips.SuggestionChipWidget
 import com.parikshapro.library.ui.widgets.v2.buttons.SolidButtonV2Widget
 import com.parikshapro.library.ui.widgets.v2.buttons.SolidMiniButtonV2Widget
 
@@ -45,6 +49,8 @@ import com.parikshapro.library.ui.widgets.v2.buttons.SolidMiniButtonV2Widget
 @Composable
 fun OWStudentJoiningRequestAlerts(
     successRequest: OWJoinLibraryRequestRM? = null,
+    rejectRequest: OWJoinLibraryRequestRM? = null,
+    onConfirmReject: () -> Unit = {},
     onOpenStudent: (Int) -> Unit = {},
     onDismiss: () -> Unit = {}
 ) {
@@ -53,6 +59,39 @@ fun OWStudentJoiningRequestAlerts(
             request = successRequest,
             onOpenStudent = onOpenStudent,
             onDismiss = onDismiss
+        )
+    }
+
+    if (rejectRequest != null) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            confirmButton = {
+                AlertOkButton(
+                    label = "Reject",
+                    onClick = onConfirmReject
+                )
+            },
+            dismissButton = {
+                AlertNoButton(
+                    label = "Cancel",
+                    onClick = onDismiss
+                )
+            },
+            title = { Text("Reject Joining Request") },
+            text = {
+                Column {
+                    SuggestionChipWidget(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        label = rejectRequest.student?.getFirstAndLastName() ?: "",
+                        primaryColor = MaterialTheme.colorScheme.primary,
+                        onClick = {}
+                    )
+                    Text(
+                        "Are you sure you want to reject this joining request?",
+                        style = TdResTextStyles.p1
+                    )
+                }
+            }
         )
     }
 }

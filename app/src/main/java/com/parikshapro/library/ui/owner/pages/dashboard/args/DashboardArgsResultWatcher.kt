@@ -17,6 +17,7 @@ import com.parikshapro.library.ui.pages.payments.pendings.StudentsPendingPayment
 import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
+import com.parikshapro.library.ui.owner.pages.students.joining_requests.OWStudentJoiningRequestsResultArg
 
 
 /**
@@ -61,6 +62,9 @@ fun DashboardArgsResultWatcher(
 
         val paymentUpdateLive =
             saved.getLiveData<PaymentEditResultArg>(PaymentEditResultArg.RESULT_KEY)
+
+        val studentJoiningRequestsLive =
+            saved.getLiveData<OWStudentJoiningRequestsResultArg>(OWStudentJoiningRequestsResultArg.RESULT_KEY)
 
         val shiftObserver = Observer<ShiftEditResultArg?> { result ->
             if (result != null) {
@@ -153,6 +157,15 @@ fun DashboardArgsResultWatcher(
             }
         }
 
+        val studentJoiningRequestsObserver = Observer<OWStudentJoiningRequestsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWStudentJoiningRequestsResultArg>(OWStudentJoiningRequestsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
 
 
         shiftLive.observeForever(shiftObserver)
@@ -165,6 +178,7 @@ fun DashboardArgsResultWatcher(
         lockerAllocationEditLive.observeForever(lockerAllocationEditObserver)
         paymentEditLive.observeForever(paymentEditObserver)
         paymentUpdateLive.observeForever(paymentUpdateObserver)
+        studentJoiningRequestsLive.observeForever(studentJoiningRequestsObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
@@ -177,6 +191,7 @@ fun DashboardArgsResultWatcher(
             lockerAllocationEditLive.removeObserver(lockerAllocationEditObserver)
             paymentEditLive.removeObserver(paymentEditObserver)
             paymentUpdateLive.removeObserver(paymentUpdateObserver)
+            studentJoiningRequestsLive.removeObserver(studentJoiningRequestsObserver)
 
         }
     }
