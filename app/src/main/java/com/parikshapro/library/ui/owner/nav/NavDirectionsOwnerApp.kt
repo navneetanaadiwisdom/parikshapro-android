@@ -14,6 +14,7 @@ import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocation
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditPage
 import com.parikshapro.library.ui.pages.configure.ConfigurePage
 import com.parikshapro.library.ui.owner.pages.dashboard.DashboardPage
+import com.parikshapro.library.ui.owner.pages.students.joining_requests.OWStudentJoiningRequestsPage
 import com.parikshapro.library.ui.pages.expenses.edit.ExpenseEditPage
 import com.parikshapro.library.ui.pages.expenses.list.ExpensesPage
 import com.parikshapro.library.ui.pages.helpbook.HelpbookPage
@@ -51,6 +52,7 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object Account : NavDirectionsOwnerApp("account_page")
     object Auth : NavDirectionsOwnerApp("auth")
     object Students : NavDirectionsOwnerApp("students")
+    object StudentJoiningRequests : NavDirectionsOwnerApp("student_joining_requests")
     object StudentDetails : NavDirectionsOwnerApp("student_details/")
     object StudentEdits : NavDirectionsOwnerApp("student_edit/")
     object Shifts : NavDirectionsOwnerApp(UiConstants.OwnerDashboardRoutes.SHIFTS)
@@ -108,6 +110,15 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
 
     // Students
     composable(NavDirectionsOwnerApp.Students.route) { StudentsListPage(hiltViewModel(it)) }
+    composable(NavDirectionsOwnerApp.StudentJoiningRequests.route) {
+        OWStudentJoiningRequestsPage(
+            viewModel = hiltViewModel(it),
+            onBack = { navController.popBackStack() },
+            onOpenStudent = { id ->
+                navController.navigate("${NavDirectionsOwnerApp.StudentDetails.route}$id")
+            }
+        )
+    }
     composable(
         "${NavDirectionsOwnerApp.StudentDetails.route}{id}",
         arguments = listOf(navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null })

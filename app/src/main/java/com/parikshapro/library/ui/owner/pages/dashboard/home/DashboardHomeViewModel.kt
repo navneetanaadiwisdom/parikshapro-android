@@ -10,6 +10,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
+import com.parikshapro.library.domain.parts.students.OWJoinLibraryRepository
 import com.parikshapro.library.types.dashboard.StudentPendingPaymentRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.shifts.ShiftRM
@@ -41,6 +42,8 @@ data class DashboardHomeUiState(
 
     val shifts: List<ShiftRM> = emptyList(),
     val activeShifts: List<ShiftRM> = emptyList(),
+    val joiningRequestsCount: Int = 0,
+    val joiningRequestAvatars: List<String?> = emptyList(),
     val isInProgress: Boolean = false,
     val pendingPaymentsLoaded: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -54,7 +57,8 @@ data class DashboardHomeUiState(
 class DashboardHomeViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
     val sharedOwnerRepository: SharedOwnerRepository,
-    val mPaymentsRepository: PaymentsRepository
+    val mPaymentsRepository: PaymentsRepository,
+    val mJoinLibraryRepository: OWJoinLibraryRepository
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
 ) : ViewModel() {
@@ -104,7 +108,8 @@ class DashboardHomeViewModel @Inject constructor(
 //            loadAllocations()
             val job1 = loadStudentsPendingPayments()
             val job2 = loadLockerPendingPayments()
-            joinAll(job1, job2)
+            val job3 = loadJoiningRequests()
+            joinAll(job1, job2, job3)
             uiState = uiState.copy(pendingPaymentsLoaded = true)
         }
     }
@@ -165,6 +170,16 @@ class DashboardHomeViewModel @Inject constructor(
     fun navigateToLockerPendingPayment(){
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsOwnerApp.StudentsLockerPendingPayments.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToJoiningRequests() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.StudentJoiningRequests.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -252,6 +267,20 @@ class DashboardHomeViewModel @Inject constructor(
             }
 
         }
+
+    fun loadJoiningRequests() = viewModelScope.launch {
+        when (val result = mJoinLibraryRepository.getPendingRequests()) {
+            is DomainResult.Success -> {
+                uiState = uiState.copy(
+                    joiningRequestsCount = result.value.size,
+                    joiningRequestAvatars = result.value.take(3).map { it.student?.photoPath }
+                )
+            }
+            is DomainResult.Failure -> {
+                // Silent failure or log
+            }
+        }
+    }
 
 
     /* *******************************************************************

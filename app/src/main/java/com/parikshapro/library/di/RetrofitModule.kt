@@ -23,6 +23,9 @@ import com.parikshapro.library.data.remote.api.parts.students.StudentsApiPoint
 import com.parikshapro.library.data.remote.api.parts.subscription_pay.SubscriptionPayApiPoint
 import com.parikshapro.library.data.remote.api.parts.subscriptions.SubscriptionsApiPoint
 import com.parikshapro.library.data.remote.api.parts.tenants.TenantsApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.join_library.MockOWJoinLibraryApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinLibraryApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinLibraryApiPointDispatcher
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.MockSTTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPointDispatcher
@@ -299,6 +302,19 @@ object RetrofitModule {
     @Provides
     fun provideApiPointTenants(@Named(RETROFIT_API) retrofit: Retrofit): TenantsApiPoint = retrofit.create(
         TenantsApiPoint::class.java)
+
+    @Singleton
+    @Provides
+    fun provideApiPointOWJoinLibrary(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): OWJoinLibraryApiPoint {
+        return OWJoinLibraryApiPointDispatcher(
+            real = retrofit.create(OWJoinLibraryApiPoint::class.java),
+            mock = MockOWJoinLibraryApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
 
     @Singleton
     @Provides

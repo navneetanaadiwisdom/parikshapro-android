@@ -1,0 +1,744 @@
+{
+	"info": {
+		"name": "ppl-prod-admin-join-library",
+		"description": "Library admin join-library examples using JoinLibrary (not StudentRequestNotification). Same student as ppl-prod: suji@gmail.com / userId 1459. Tenant: priya.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "https://bk.parikshapro.com/login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "username",
+							"value": "suji@gmail.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "suji@gmail.com",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/login",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example-suji",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "https://bk.parikshapro.com/login",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "suji@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "suji@gmail.com",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "plain",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 05:44:54 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "423"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "x-auth-token",
+							"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd"
+						},
+						{
+							"key": "Set-Cookie",
+							"value": "PARIKSHAPRO=M2EzODY4YTItMGY3Yy00ZjZmLTkyMTQtNjRmMDFlMzFhM2Nk; Domain=parikshapro.com; Path=/; HttpOnly; SameSite=Lax"
+						}
+					],
+					"cookie": [],
+					"body": "{\"password\":null,\"username\":\"suji@gmail.com\",\"authorities\":[{\"authority\":\"STUDENT\"}],\"accountNonExpired\":true,\"accountNonLocked\":true,\"credentialsNonExpired\":true,\"enabled\":true,\"id\":1459,\"userDetailId\":1225,\"firstName\":\"Sujata\",\"middleName\":null,\"lastName\":null,\"contact\":\"8587059090\",\"role\":\"STUDENT\",\"emailId\":\"suji@gmail.com\",\"gender\":\"FEMALE\",\"whatsAppContact\":\"8587059090\",\"maxConcurrentSessions\":1,\"isVerified\":true}"
+				}
+			]
+		},
+		{
+			"name": "join_library_request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "x-auth-token",
+						"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "priya",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"userId\": 1459,\n    \"tenantId\": \"priya\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/student/join-library-request",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"student",
+						"join-library-request"
+					]
+				},
+				"description": "Student creates a JoinLibrary row (userId 1459 / suji@gmail.com). pendingJoinRequest on tenant-student APIs is sourced from this entity."
+			},
+			"response": [
+				{
+					"name": "example-created",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "x-auth-token",
+								"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "priya",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/join-library-request",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"join-library-request"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"userId\": 1459,\n    \"tenantId\": \"priya\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 06:20:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"userId\": 1459,\n    \"tenantId\": \"priya\",\n    \"status\": \"PENDING\"\n}"
+				}
+			]
+		},
+		{
+			"name": "students_joining_request_list",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "priya",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/admin/join-library-request/pending",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"admin",
+						"join-library-request",
+						"pending"
+					]
+				},
+				"description": "Library admin pending join list from JoinLibrary for x-library-tenant. Same student as ppl-prod: userId 1459."
+			},
+			"response": [
+				{
+					"name": "example-priya",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "priya",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/join-library-request/pending",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"join-library-request",
+								"pending"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 06:20:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    {\n        \"id\": 1,\n        \"userId\": 1459,\n        \"tenantId\": \"priya\",\n        \"status\": \"PENDING\"\n    }\n]"
+				}
+			]
+		},
+		{
+			"name": "join_library_accept",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "priya",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/admin/join-library-request/approved?joinLibraryId=1&status=APPROVED",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"admin",
+						"join-library-request",
+						"approved"
+					],
+					"query": [
+						{
+							"key": "joinLibraryId",
+							"value": "1"
+						},
+						{
+							"key": "status",
+							"value": "APPROVED"
+						}
+					]
+				},
+				"description": "Library admin accept. joinLibraryId comes from JoinLibrary.id (list/create), not StudentRequestNotification.id."
+			},
+			"response": [
+				{
+					"name": "example-approved",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "priya",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/join-library-request/approved?joinLibraryId=1&status=APPROVED",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"join-library-request",
+								"approved"
+							],
+							"query": [
+								{
+									"key": "joinLibraryId",
+									"value": "1"
+								},
+								{
+									"key": "status",
+									"value": "APPROVED"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 06:20:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"userId\": 1459,\n    \"tenantId\": \"priya\",\n    \"status\": \"APPROVED\"\n}"
+				}
+			]
+		},
+		{
+			"name": "join_library_reject",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "priya",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/admin/join-library-request/rejected?joinLibraryId=1&status=REJECTED",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"admin",
+						"join-library-request",
+						"rejected"
+					],
+					"query": [
+						{
+							"key": "joinLibraryId",
+							"value": "1"
+						},
+						{
+							"key": "status",
+							"value": "REJECTED"
+						}
+					]
+				},
+				"description": "Library admin reject. Do not run both accept and reject on the same pending JoinLibrary id."
+			},
+			"response": [
+				{
+					"name": "example-rejected",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "3a3868a2-0f7c-4f6f-9214-64f01e31a3cd",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "priya",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/join-library-request/rejected?joinLibraryId=1&status=REJECTED",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"join-library-request",
+								"rejected"
+							],
+							"query": [
+								{
+									"key": "joinLibraryId",
+									"value": "1"
+								},
+								{
+									"key": "status",
+									"value": "REJECTED"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 06:20:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 1,\n    \"userId\": 1459,\n    \"tenantId\": \"priya\",\n    \"status\": \"REJECTED\"\n}"
+				}
+			]
+		}
+	]
+}

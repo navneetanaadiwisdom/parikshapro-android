@@ -45,6 +45,7 @@ import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.SeatsOverview
 import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.StudentJoiningOverviewWidgetWrapped
 import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.StudentsLockerPendingPaymentsWidget
 import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.StudentsPendingPaymentsWidget
+import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.pending.OWPendingRequestsWidget
 import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.pending.StudentsLockerPendingPaymentsWidgetV2
 import com.parikshapro.library.ui.owner.pages.dashboard.home.parts.pending.StudentsPendingPaymentsWidgetV2
 import com.parikshapro.library.ui.owner.pages.dashboard.seats.parts.SeatShiftsFilter
@@ -119,6 +120,9 @@ fun DashboardHomePage(
                 viewModel.navigateToLockerPendingPayment()
 
             },
+            onClickJoiningRequests = {
+                viewModel.navigateToJoiningRequests()
+            },
             onClickDetail = {
                 viewModel.navigateToDetail(it)
             },
@@ -165,6 +169,7 @@ fun DashboardHomeScreen(
     onClickLockerPayment: (Int) -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {},
     onClickLockerPendingPaymentAll: () -> Unit = {},
+    onClickJoiningRequests: () -> Unit = {},
 
     onClickDetail: (StudentRM) -> Unit = {},
     onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
@@ -190,6 +195,13 @@ fun DashboardHomeScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
             onClickAdd = onAddOffice
+        )
+
+        OWPendingRequestsWidget(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            joiningRequestsCount = uiState.joiningRequestsCount,
+            joiningRequestAvatars = uiState.joiningRequestAvatars,
+            onJoiningRequestsClick = onClickJoiningRequests
         )
 
 
@@ -298,6 +310,7 @@ fun DashboardHomeLazyScroll(
     onAddShift: () -> Unit = {},
     onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
     onClickPayment: (Int) -> Unit = {},
+    onClickJoiningRequests: () -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
 
@@ -326,6 +339,15 @@ fun DashboardHomeLazyScroll(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
                 onClickAdd = onAddOffice
+            )
+        }
+
+        item {
+            OWPendingRequestsWidget(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                joiningRequestsCount = uiState.joiningRequestsCount,
+                joiningRequestAvatars = uiState.joiningRequestAvatars,
+                onJoiningRequestsClick = onClickJoiningRequests
             )
         }
 
