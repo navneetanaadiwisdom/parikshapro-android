@@ -29,6 +29,15 @@ import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinL
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.MockSTTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.student.offices.STOfficesApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.offices.MockSTOfficesApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.offices.STOfficesApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.student.allocations.STSeatAllocationsApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.allocations.MockSTSeatAllocationsApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.allocations.STSeatAllocationsApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.student.allocations.STLockerAllocationsApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.allocations.MockSTLockerAllocationsApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.allocations.STLockerAllocationsApiPointDispatcher
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import com.parikshapro.library.data.remote.api.parts.users.UsersApiPoint
@@ -325,6 +334,45 @@ object RetrofitModule {
         return STTenantsApiPointDispatcher(
             real = retrofit.create(STTenantsApiPoint::class.java),
             mock = MockSTTenantsApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointSTOffices(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): STOfficesApiPoint {
+        return STOfficesApiPointDispatcher(
+            real = retrofit.create(STOfficesApiPoint::class.java),
+            mock = MockSTOfficesApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointSTSeatAllocations(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): STSeatAllocationsApiPoint {
+        return STSeatAllocationsApiPointDispatcher(
+            real = retrofit.create(STSeatAllocationsApiPoint::class.java),
+            mock = MockSTSeatAllocationsApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointSTLockerAllocations(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): STLockerAllocationsApiPoint {
+        return STLockerAllocationsApiPointDispatcher(
+            real = retrofit.create(STLockerAllocationsApiPoint::class.java),
+            mock = MockSTLockerAllocationsApiPoint(),
             preferenceStorage = preferenceStorage
         )
     }

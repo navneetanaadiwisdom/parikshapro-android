@@ -26,7 +26,7 @@ fun StudentSpaceItemV2(
     tenant: STTenantRM,
     modifier: Modifier = Modifier,
     onCancelJoin: () -> Unit = {},
-    onMoreSeat: () -> Unit = {},
+    onChangeSeat: () -> Unit = {},
     onCancelSeatPending: () -> Unit = {},
     onEditSeatPending: () -> Unit = {},
     onCancelSeatRemove: () -> Unit = {},
@@ -52,7 +52,7 @@ fun StudentSpaceItemV2(
                 STStudentSpaceSeatCard(
                     allocation = tenant.seatAllocation,
                     pendingRequest = tenant.pendingSeatRequest,
-                    onMoreClick = onMoreSeat,
+                    onChangeSeat = onChangeSeat,
                     onCancelPending = onCancelSeatPending,
                     onEditPending = onEditSeatPending,
                     onCancelRemove = onCancelSeatRemove

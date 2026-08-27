@@ -13,6 +13,7 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object Dashboard : NavDirectionsStudentApp("st_dashboard")
     object Terms : NavDirectionsStudentApp("st_terms/")
     object JoinLibrary : NavDirectionsStudentApp("st_join_library")
+    object SeatAllocationChange : NavDirectionsStudentApp("st_seat_allocation_change/{tenantId}")
 }
 
 /**
@@ -30,5 +31,14 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
                 navController.popBackStack(NavDirectionsStudentApp.Dashboard.route, false)
             }
         )
+    }
+
+    composable(
+        NavDirectionsStudentApp.SeatAllocationChange.route,
+        arguments = listOf(
+            androidx.navigation.navArgument("tenantId") { type = androidx.navigation.NavType.StringType }
+        )
+    ) {
+        com.parikshapro.library.ui.student.pages.allocations.seats.STSeatAllocationChangePage()
     }
 }

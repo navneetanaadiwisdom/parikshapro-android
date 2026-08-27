@@ -1,0 +1,186 @@
+package com.parikshapro.library.ui.student.sections.office.selector
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.branch.student.STDummyDataOffice
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.ui.resources.values.TdResColors
+import com.parikshapro.library.ui.resources.values.TdResDimens
+import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.launch
+
+/**
+ * Created by AI Agent on 27-08-2026
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun STOfficeSelectorModal(
+    tenantId: String?,
+    selectedOffice: OfficeRM? = null,
+    dismissTouchOutside: () -> Unit,
+    onDone: (OfficeRM?) -> Unit = {},
+    viewModel: STOfficeSelectorViewModel = hiltViewModel()
+) {
+    val scope = rememberCoroutineScope()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    LaunchedEffect(Unit) {
+        viewModel.init(tenantId, selectedOffice)
+    }
+
+    EventEffect(
+        event = viewModel.uiState.eventCompleted,
+        onConsumed = viewModel::onConsumedEventCompleted
+    ) {
+        scope.launch {
+            sheetState.hide()
+            onDone(it)
+        }
+    }
+
+    ModalBottomSheet(
+        sheetState = sheetState,
+        onDismissRequest = dismissTouchOutside,
+        shape = RoundedCornerShape(topStart = TdResDimens.dp20, topEnd = TdResDimens.dp20),
+        dragHandle = null,
+    ) {
+        STOfficeSelectorScreen(
+            uiState = viewModel.uiState,
+            onSelected = viewModel::onSelected,
+            onClickSubmit = dismissTouchOutside
+        )
+    }
+}
+
+@Composable
+fun STOfficeSelectorScreen(
+    uiState: STOfficeSelectorUiState,
+    onSelected: (OfficeRM?) -> Unit = {},
+    onClickSubmit: () -> Unit = {},
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight(0.85f)
+            .padding(TdResDimens.dp16),
+        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Select Office",
+                style = TdResTextStyles.h5,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            TextButton(onClick = onClickSubmit) {
+                Text(
+                    "Done",
+                    color = TdResColors.blendColors(
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                        MaterialTheme.colorScheme.primary
+                    ),
+                    style = TdResTextStyles.button
+                )
+            }
+        }
+
+        if (uiState.selectedOffice != null) {
+            TextButton(
+                onClick = { onSelected(null) },
+                modifier = Modifier
+                    .height(TdResDimens.dp24)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.02f))
+                    .padding(horizontal = 0.dp, vertical = 0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.primary
+                ),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_if_broom),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text("Clear", style = TdResTextStyles.buttonSmall)
+            }
+        }
+
+        if (uiState.isLoading) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                items(uiState.offices) { office ->
+                    STOfficeSelectorItemWidget(
+                        entity = office,
+                        isSelected = office.id == uiState.selectedOffice?.id,
+                        onSelected = onSelected
+                    )
+                }
+                
+                if (uiState.offices.isEmpty()) {
+                    item {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.01f),
+                                    shape = RoundedCornerShape(TdResDimens.dp20)
+                                )
+                                .padding(20.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No offices available",
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun STOfficeSelectorScreenPreview() {
+    ParikshaProLibraryTheme(darkTheme = true) {
+        STOfficeSelectorScreen(
+            uiState = STOfficeSelectorUiState(
+                offices = listOf(STDummyDataOffice.OFFICE_96),
+                selectedOffice = STDummyDataOffice.OFFICE_96
+            )
+        )
+    }
+}

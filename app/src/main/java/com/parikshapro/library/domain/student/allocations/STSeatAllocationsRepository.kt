@@ -1,0 +1,54 @@
+package com.parikshapro.library.domain.student.allocations
+
+import com.parikshapro.library.data.remote.api.branch.student.allocations.STSeatAllocationsApi
+import com.parikshapro.library.data.remote.base.ApiResult
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.branch.student.STSeatRequestRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Created by AI Agent on 27-08-2026
+ */
+@Singleton
+class STSeatAllocationsRepository @Inject constructor(
+    private val seatAllocationsApi: STSeatAllocationsApi
+) {
+
+    suspend fun getSeatAllocationsByTenantId(tenantId: String): DomainResult<List<SeatAllocationRM>> {
+        val apiResult = seatAllocationsApi.getSeatAllocationsByTenantId(tenantId)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun changeRequest(body: Map<String, Any?>): DomainResult<STSeatRequestRM> {
+        val apiResult = seatAllocationsApi.changeRequest(body)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun removeRequest(body: Map<String, Any?>): DomainResult<STSeatRequestRM> {
+        val apiResult = seatAllocationsApi.removeRequest(body)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+}

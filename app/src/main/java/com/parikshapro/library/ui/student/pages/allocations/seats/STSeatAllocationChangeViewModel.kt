@@ -1,0 +1,248 @@
+package com.parikshapro.library.ui.student.pages.allocations.seats
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.student.allocations.STSeatAllocationsRepository
+import com.parikshapro.library.domain.student.offices.STOfficesRepository
+import com.parikshapro.library.domain.student.tenants.STTenantsRepository
+import com.parikshapro.library.types.branch.student.STTenantRM
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormState
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.utils.getNonBlankOrNullString
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
+
+/**
+ * Created by AI Agent on 27-08-2026
+ */
+
+data class STSeatAllocationChangeUiState(
+    val isLoading: Boolean = false,
+    val tenantId: String? = null,
+    val tenant: STTenantRM? = null,
+    val offices: List<OfficeRM> = emptyList(),
+    val currentOffice: OfficeRM? = null,
+    val currentShifts: List<ShiftRM> = emptyList(),
+    val allAllocations: List<SeatAllocationRM> = emptyList(),
+    val isUpdated: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed()
+)
+
+@HiltViewModel
+class STSeatAllocationChangeViewModel @Inject constructor(
+    private val tenantsRepository: STTenantsRepository,
+    private val officesRepository: STOfficesRepository,
+    private val allocationsRepository: STSeatAllocationsRepository,
+    private val preferenceStorage: PreferenceStorage,
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
+
+    var uiState by mutableStateOf(
+        STSeatAllocationChangeUiState(
+            tenantId = savedStateHandle.getNonBlankOrNullString("tenantId")
+        )
+    )
+        private set
+
+    var formState = mutableStateOf(STSeatAllocationFormState())
+
+    init {
+        loadInitialData()
+        observeFormChanges()
+    }
+
+    private fun loadInitialData() {
+        viewModelScope.launch {
+            uiState = uiState.copy(isLoading = true)
+            val userId = preferenceStorage.studentUserId.first() ?: -1
+            val emailId = preferenceStorage.studentEmailId.first() ?: ""
+            val tenantId = uiState.tenantId ?: ""
+
+            Timber.d("loadInitialData: userId=$userId, emailId=$emailId, tenantId=$tenantId")
+
+            if (tenantId.isEmpty()) {
+                Timber.w("loadInitialData: tenantId is empty")
+                uiState = uiState.copy(isLoading = false, eventSnackbar = triggered("Tenant ID missing"))
+                return@launch
+            }
+
+            val tenantResult = tenantsRepository.getTenantDetails(userId, emailId, tenantId)
+            if (tenantResult is DomainResult.Success) {
+                val tenant = tenantResult.value
+                Timber.d("loadInitialData: tenant details loaded successfully")
+                uiState = uiState.copy(tenant = tenant)
+                formState.value = formState.value.bind(tenant)
+                
+                // Load all offices for selection
+                loadOffices(tenantId)
+                
+                // Load current office details if student has allocation
+                tenant.seatAllocation?.office?.id?.let { officeId ->
+                    Timber.d("loadInitialData: student has active allocation in office $officeId")
+                    loadCurrentOfficeDetails(officeId)
+                    loadAllAllocations(officeId)
+                }
+            } else if (tenantResult is DomainResult.Failure) {
+                Timber.e(tenantResult.throwable, "loadInitialData: failed to load tenant details")
+                uiState = uiState.copy(eventSnackbar = triggered("Failed to load details"))
+            }
+            uiState = uiState.copy(isLoading = false)
+        }
+    }
+
+    private suspend fun loadOffices(tenantId: String) {
+        Timber.d("loadOffices for tenant: $tenantId")
+        val result = officesRepository.getOfficesByTenantId(tenantId)
+        if (result is DomainResult.Success) {
+            Timber.d("loadOffices: ${result.value.data.size} offices found")
+            uiState = uiState.copy(offices = result.value.data)
+        } else if (result is DomainResult.Failure) {
+            Timber.e(result.throwable, "loadOffices: failed")
+        }
+    }
+
+    private suspend fun loadCurrentOfficeDetails(officeId: Int) {
+        Timber.d("loadCurrentOfficeDetails: officeId=$officeId")
+        val office = uiState.offices.find { it.id == officeId }
+        if (office != null) {
+            Timber.d("loadCurrentOfficeDetails: found office '${office.name}'")
+            uiState = uiState.copy(
+                currentOffice = office,
+                currentShifts = office.shifts ?: emptyList()
+            )
+        } else {
+            Timber.w("loadCurrentOfficeDetails: office $officeId not found in loaded offices")
+        }
+    }
+
+    private suspend fun loadAllAllocations(officeId: Int) {
+        val tenantId = uiState.tenantId ?: ""
+        if (tenantId.isEmpty()) return
+        Timber.d("loadAllAllocations: fetching all allocations for tenant $tenantId, office $officeId")
+        val result = allocationsRepository.getSeatAllocationsByTenantId(tenantId)
+        if (result is DomainResult.Success) {
+            val filtered = result.value.filter { it.officeId == officeId }
+            Timber.d("loadAllAllocations: ${filtered.size} allocations found for office $officeId")
+            uiState = uiState.copy(allAllocations = filtered)
+        } else if (result is DomainResult.Failure) {
+            Timber.e(result.throwable, "loadAllAllocations: failed")
+        }
+    }
+
+    private fun observeFormChanges() {
+        viewModelScope.launch {
+            snapshotFlow { formState.value }
+                .map { state ->
+                    val isValid = state.isValid()
+                    val isModified = state.isModified(uiState.tenant)
+                    state.copy(isEnabled = isValid && isModified)
+                }
+                .distinctUntilChanged()
+                .collect { newState ->
+                    formState.value = newState
+                }
+        }
+    }
+
+    fun onOfficeChanged(office: OfficeRM?) {
+        formState.value = formState.value.bindOffice(office)
+        office?.id?.let { officeId ->
+            viewModelScope.launch {
+                loadCurrentOfficeDetails(officeId)
+                loadAllAllocations(officeId)
+            }
+        }
+    }
+
+    fun resetSeatSelections() {
+        if (formState.value.initialOfficeId != null &&
+            formState.value.officeId != formState.value.initialOfficeId
+        ) {
+            formState.value = formState.value.resetSeatSelections()
+            Timber.d("resetSeatSelections: reloading initial office details")
+            formState.value.officeId?.let { officeId ->
+                viewModelScope.launch {
+                    loadCurrentOfficeDetails(officeId)
+                    loadAllAllocations(officeId)
+                }
+            }
+        } else {
+            Timber.d("resetSeatSelections: simple form reset")
+            formState.value = formState.value.resetSeatSelections()
+        }
+    }
+
+    fun submitChange() {
+        viewModelScope.launch {
+            uiState = uiState.copy(isLoading = true)
+            val payload = formState.value.toChangePayload()
+            Timber.d("submitChange: sending payload $payload")
+            val result = allocationsRepository.changeRequest(payload)
+            handleRequestResult(result, "submitChange")
+        }
+    }
+
+    fun submitRemove() {
+        viewModelScope.launch {
+            uiState = uiState.copy(isLoading = true)
+            val payload = formState.value.toRemovePayload()
+            Timber.d("submitRemove: sending payload $payload")
+            val result = allocationsRepository.removeRequest(payload)
+            handleRequestResult(result, "submitRemove")
+        }
+    }
+
+    private fun handleRequestResult(result: DomainResult<*>, tag: String) {
+        uiState = uiState.copy(isLoading = false)
+        when (result) {
+            is DomainResult.Success -> {
+                Timber.d("$tag: success")
+                uiState = uiState.copy(isUpdated = true, eventSnackbar = triggered("Request sent successfully"))
+            }
+            is DomainResult.Failure -> {
+                Timber.e(result.throwable, "$tag: failed")
+                uiState = uiState.copy(eventSnackbar = triggered(result.throwable?.message ?: "Request failed"))
+            }
+        }
+    }
+
+    fun onConsumedSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(
+            result = getResultArgs(),
+            resultKey = STSeatAllocationChangeResultArg.RESULT_KEY
+        )
+    }
+
+    private fun getResultArgs(): STSeatAllocationChangeResultArg {
+        return STSeatAllocationChangeResultArg(
+            resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled
+        )
+    }
+}

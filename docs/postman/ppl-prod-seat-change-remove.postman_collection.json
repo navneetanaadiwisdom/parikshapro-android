@@ -1,0 +1,1084 @@
+{
+	"info": {
+		"name": "ppl-prod-seat-change-remove",
+		"description": "Student seat CHANGE/REMOVE and library-admin list/accept/reject. Same student as ppl-prod: suji@gmail.com, studentId 2619, tenant demolib (active seat 23). Admin list is a single API returning both CHANGE and REMOVE. Example response bodies are SeatRequestDto-shaped (not live prod captures).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "https://bk.parikshapro.com/login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "username",
+							"value": "suji@gmail.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "suji@gmail.com",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/login",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": [
+				{
+					"name": "example-suji",
+					"originalRequest": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "https://bk.parikshapro.com/login",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "suji@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "suji@gmail.com",
+									"type": "text"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "plain",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 05:44:54 GMT"
+						},
+						{
+							"key": "Content-Length",
+							"value": "423"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						},
+						{
+							"key": "x-auth-token",
+							"value": "b97a9e90-488c-4591-ae58-bac748e1298b"
+						},
+						{
+							"key": "Set-Cookie",
+							"value": "PARIKSHAPRO=Yjk3YTllOTAtNDg4Yy00NTkxLWFlNTgtYmFjNzQ4ZTEyOThi; Domain=parikshapro.com; Path=/; HttpOnly; SameSite=Lax"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"password\": null,\n    \"username\": \"suji@gmail.com\",\n    \"authorities\": [\n        {\n            \"authority\": \"STUDENT\"\n        }\n    ],\n    \"accountNonExpired\": true,\n    \"accountNonLocked\": true,\n    \"credentialsNonExpired\": true,\n    \"enabled\": true,\n    \"id\": 1459,\n    \"userDetailId\": 1225,\n    \"firstName\": \"Sujata\",\n    \"middleName\": null,\n    \"lastName\": null,\n    \"contact\": \"8587059090\",\n    \"role\": \"STUDENT\",\n    \"emailId\": \"suji@gmail.com\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"maxConcurrentSessions\": 1,\n    \"isVerified\": true\n}"
+				}
+			]
+		},
+		{
+			"name": "student_seat_change_request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "demolib",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestedSeatNumber\": 24,\n    \"requestedShiftId\": \"389\",\n    \"requestedOfficeId\": 96,\n    \"validFrom\": \"2026-09-01\",\n    \"validTo\": \"2026-09-30\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/student/seat-request/change",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"student",
+						"seat-request",
+						"change"
+					]
+				},
+				"description": "Student CHANGE request. Requires an active seat allocation. Copies current seat/shift/office from allocation."
+			},
+			"response": [
+				{
+					"name": "example-change",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/seat-request/change",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"seat-request",
+								"change"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestedSeatNumber\": 24,\n    \"requestedShiftId\": \"389\",\n    \"requestedOfficeId\": 96,\n    \"validFrom\": \"2026-09-01\",\n    \"validTo\": \"2026-09-30\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 2,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestType\": \"CHANGE\",\n    \"status\": \"PENDING\",\n    \"currentSeatNumber\": 23,\n    \"currentShiftId\": \"319,389,665\",\n    \"currentOfficeId\": 96,\n    \"seatAllocationId\": 2074,\n    \"requestedSeatNumber\": 24,\n    \"requestedShiftId\": \"389\",\n    \"requestedOfficeId\": 96,\n    \"validFrom\": \"2026-09-01\",\n    \"validTo\": \"2026-09-30\",\n    \"createdDate\": \"2026-08-26T15:30:00.000+0000\",\n    \"updatedDate\": \"2026-08-26T15:30:00.000+0000\"\n}"
+				}
+			]
+		},
+		{
+			"name": "student_seat_remove_request",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "demolib",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/student/seat-request/remove",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"student",
+						"seat-request",
+						"remove"
+					]
+				},
+				"description": "Student REMOVE request. Body is only tenantId + studentId. Current allocation is stored on the request."
+			},
+			"response": [
+				{
+					"name": "example-remove",
+					"originalRequest": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/student/seat-request/remove",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"student",
+								"seat-request",
+								"remove"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 3,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestType\": \"REMOVE\",\n    \"status\": \"PENDING\",\n    \"currentSeatNumber\": 23,\n    \"currentShiftId\": \"319,389,665\",\n    \"currentOfficeId\": 96,\n    \"seatAllocationId\": 2074,\n    \"requestedSeatNumber\": null,\n    \"requestedShiftId\": null,\n    \"requestedOfficeId\": null,\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"createdDate\": \"2026-08-26T15:31:00.000+0000\",\n    \"updatedDate\": \"2026-08-26T15:31:00.000+0000\"\n}"
+				}
+			]
+		},
+		{
+			"name": "admin_seat_change_remove_list",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "demolib",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/admin/seat-request/pending?requestTypes=CHANGE&requestTypes=REMOVE",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"admin",
+						"seat-request",
+						"pending"
+					],
+					"query": [
+						{
+							"key": "requestTypes",
+							"value": "CHANGE"
+						},
+						{
+							"key": "requestTypes",
+							"value": "REMOVE"
+						}
+					]
+				},
+				"description": "Single admin page list. requestTypes=CHANGE and REMOVE so both appear together. Omit query params to include BOOKING as well."
+			},
+			"response": [
+				{
+					"name": "example-change-and-remove",
+					"originalRequest": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/seat-request/pending?requestTypes=CHANGE&requestTypes=REMOVE",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"seat-request",
+								"pending"
+							],
+							"query": [
+								{
+									"key": "requestTypes",
+									"value": "CHANGE"
+								},
+								{
+									"key": "requestTypes",
+									"value": "REMOVE"
+								}
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "[\n    {\n        \"id\": 2,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 2619,\n        \"requestType\": \"CHANGE\",\n        \"status\": \"PENDING\",\n        \"currentSeatNumber\": 23,\n        \"currentShiftId\": \"319,389,665\",\n        \"currentOfficeId\": 96,\n        \"seatAllocationId\": 2074,\n        \"requestedSeatNumber\": 24,\n        \"requestedShiftId\": \"389\",\n        \"requestedOfficeId\": 96,\n        \"validFrom\": \"2026-09-01\",\n        \"validTo\": \"2026-09-30\",\n        \"createdDate\": \"2026-08-26T15:30:00.000+0000\",\n        \"updatedDate\": \"2026-08-26T15:30:00.000+0000\"\n    },\n    {\n        \"id\": 3,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 2619,\n        \"requestType\": \"REMOVE\",\n        \"status\": \"PENDING\",\n        \"currentSeatNumber\": 23,\n        \"currentShiftId\": \"319,389,665\",\n        \"currentOfficeId\": 96,\n        \"seatAllocationId\": 2074,\n        \"requestedSeatNumber\": null,\n        \"requestedShiftId\": null,\n        \"requestedOfficeId\": null,\n        \"validFrom\": null,\n        \"validTo\": null,\n        \"createdDate\": \"2026-08-26T15:31:00.000+0000\",\n        \"updatedDate\": \"2026-08-26T15:31:00.000+0000\"\n    }\n]"
+				}
+			]
+		},
+		{
+			"name": "admin_seat_accept",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "demolib",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/admin/seat-request/approve/2",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"admin",
+						"seat-request",
+						"approve",
+						"2"
+					]
+				},
+				"description": "Approve by SeatRequest.id. Same endpoint for CHANGE and REMOVE; requestType on the record decides allocation update vs delete."
+			},
+			"response": [
+				{
+					"name": "example-approve-change",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/seat-request/approve/2",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"seat-request",
+								"approve",
+								"2"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 2,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestType\": \"CHANGE\",\n    \"status\": \"APPROVED\",\n    \"currentSeatNumber\": 23,\n    \"currentShiftId\": \"319,389,665\",\n    \"currentOfficeId\": 96,\n    \"seatAllocationId\": 2074,\n    \"requestedSeatNumber\": 24,\n    \"requestedShiftId\": \"389\",\n    \"requestedOfficeId\": 96,\n    \"validFrom\": \"2026-09-01\",\n    \"validTo\": \"2026-09-30\",\n    \"createdDate\": \"2026-08-26T15:30:00.000+0000\",\n    \"updatedDate\": \"2026-08-26T15:40:00.000+0000\"\n}"
+				},
+				{
+					"name": "example-approve-remove",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/seat-request/approve/3",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"seat-request",
+								"approve",
+								"3"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 3,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestType\": \"REMOVE\",\n    \"status\": \"APPROVED\",\n    \"currentSeatNumber\": 23,\n    \"currentShiftId\": \"319,389,665\",\n    \"currentOfficeId\": 96,\n    \"seatAllocationId\": 2074,\n    \"requestedSeatNumber\": null,\n    \"requestedShiftId\": null,\n    \"requestedOfficeId\": null,\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"createdDate\": \"2026-08-26T15:31:00.000+0000\",\n    \"updatedDate\": \"2026-08-26T15:40:00.000+0000\"\n}"
+				}
+			]
+		},
+		{
+			"name": "admin_seat_reject",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "x-auth-token",
+						"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+						"type": "text"
+					},
+					{
+						"key": "x-library-tenant",
+						"value": "demolib",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://bk.parikshapro.com/v1/admin/seat-request/reject/2",
+					"protocol": "https",
+					"host": [
+						"bk",
+						"parikshapro",
+						"com"
+					],
+					"path": [
+						"v1",
+						"admin",
+						"seat-request",
+						"reject",
+						"2"
+					]
+				},
+				"description": "Reject by SeatRequest.id. Same endpoint for CHANGE and REMOVE. Do not approve and reject the same pending id."
+			},
+			"response": [
+				{
+					"name": "example-reject-change",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/seat-request/reject/2",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"seat-request",
+								"reject",
+								"2"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 2,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestType\": \"CHANGE\",\n    \"status\": \"REJECTED\",\n    \"currentSeatNumber\": 23,\n    \"currentShiftId\": \"319,389,665\",\n    \"currentOfficeId\": 96,\n    \"seatAllocationId\": 2074,\n    \"requestedSeatNumber\": 24,\n    \"requestedShiftId\": \"389\",\n    \"requestedOfficeId\": 96,\n    \"validFrom\": \"2026-09-01\",\n    \"validTo\": \"2026-09-30\",\n    \"createdDate\": \"2026-08-26T15:30:00.000+0000\",\n    \"updatedDate\": \"2026-08-26T15:40:00.000+0000\"\n}"
+				},
+				{
+					"name": "example-reject-remove",
+					"originalRequest": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "x-auth-token",
+								"value": "b97a9e90-488c-4591-ae58-bac748e1298b",
+								"type": "text"
+							},
+							{
+								"key": "x-library-tenant",
+								"value": "demolib",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://bk.parikshapro.com/v1/admin/seat-request/reject/3",
+							"protocol": "https",
+							"host": [
+								"bk",
+								"parikshapro",
+								"com"
+							],
+							"path": [
+								"v1",
+								"admin",
+								"seat-request",
+								"reject",
+								"3"
+							]
+						}
+					},
+					"status": "OK",
+					"code": 200,
+					"_postman_previewlanguage": "json",
+					"header": [
+						{
+							"key": "Date",
+							"value": "Wed, 26 Aug 2026 15:30:00 GMT"
+						},
+						{
+							"key": "Content-Type",
+							"value": "application/json"
+						},
+						{
+							"key": "Access-Control-Allow-Origin",
+							"value": "*"
+						},
+						{
+							"key": "Access-Control-Max-Age",
+							"value": "3600"
+						},
+						{
+							"key": "Access-Control-Allow-Credentials",
+							"value": "true"
+						},
+						{
+							"key": "Access-Control-Allow-Headers",
+							"value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+						},
+						{
+							"key": "Access-Control-Allow-Methods",
+							"value": "GET,POST,PUT,DELETE"
+						},
+						{
+							"key": "Access-Control-Expose-Headers",
+							"value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+						},
+						{
+							"key": "X-Content-Type-Options",
+							"value": "nosniff"
+						},
+						{
+							"key": "X-XSS-Protection",
+							"value": "1; mode=block"
+						},
+						{
+							"key": "Cache-Control",
+							"value": "no-cache, no-store, max-age=0, must-revalidate"
+						},
+						{
+							"key": "Pragma",
+							"value": "no-cache"
+						},
+						{
+							"key": "Expires",
+							"value": "0"
+						},
+						{
+							"key": "X-Frame-Options",
+							"value": "DENY"
+						}
+					],
+					"cookie": [],
+					"body": "{\n    \"id\": 3,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 2619,\n    \"requestType\": \"REMOVE\",\n    \"status\": \"REJECTED\",\n    \"currentSeatNumber\": 23,\n    \"currentShiftId\": \"319,389,665\",\n    \"currentOfficeId\": 96,\n    \"seatAllocationId\": 2074,\n    \"requestedSeatNumber\": null,\n    \"requestedShiftId\": null,\n    \"requestedOfficeId\": null,\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"createdDate\": \"2026-08-26T15:31:00.000+0000\",\n    \"updatedDate\": \"2026-08-26T15:40:00.000+0000\"\n}"
+				}
+			]
+		}
+	]
+}

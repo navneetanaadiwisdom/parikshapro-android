@@ -57,6 +57,9 @@ fun StudentSpacesPage(
         uiState = viewModel.uiState,
         onAddSpace = {
             navController.navigate(NavDirectionsStudentApp.JoinLibrary.route)
+        },
+        onChangeSeat = { tenantId ->
+            navController.navigate(NavDirectionsStudentApp.SeatAllocationChange.route.replace("{tenantId}", tenantId))
         }
     )
 }
@@ -65,7 +68,8 @@ fun StudentSpacesPage(
 @Composable
 fun StudentSpacesScreen(
     uiState: StudentSpacesUiState,
-    onAddSpace: () -> Unit = {}
+    onAddSpace: () -> Unit = {},
+    onChangeSeat: (String) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
@@ -130,7 +134,11 @@ fun StudentSpacesScreen(
                 StudentSpaceItemV2(
                     tenant = tenant,
                     onCancelJoin = { /* TODO */ },
-                    onMoreSeat = { /* TODO */ },
+                    onChangeSeat = {
+                        tenant.tenantId?.let { id ->
+                            onChangeSeat(id)
+                        }
+                    },
                     onCancelSeatPending = { /* TODO */ },
                     onEditSeatPending = { /* TODO */ },
                     onMoreLocker = { /* TODO */ },

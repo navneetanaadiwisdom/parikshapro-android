@@ -1,0 +1,244 @@
+{
+  "info": {
+    "_postman_id": "a7c3e1d4-9f2b-4c8a-b6d1-student-tenant-lookups",
+    "name": "ParikshaPro - Student Tenant Lookups",
+    "description": "Student-side APIs that list offices, allocated seats, and allocated lockers by tenantId.\n\nThese are **new** endpoints and do not replace:\n- `GET /library/office`\n- `GET /library/seat/allocation`\n- `GET /library/locker/allocation`\n\nAuth: `POST /login` (form-urlencoded). Session id is returned in header `x-auth-token` and saved to `authToken`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "x-auth-token", "type": "string" },
+      { "key": "value", "value": "{{authToken}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "authToken", "value": "" },
+    { "key": "tenantId", "value": "YOUR_TENANT_ID" },
+    { "key": "username", "value": "YOUR_USERNAME" },
+    { "key": "password", "value": "YOUR_PASSWORD" }
+  ],
+  "item": [
+    {
+      "name": "00 - Auth",
+      "item": [
+        {
+          "name": "Login (save x-auth-token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeded (2xx)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+                  "});",
+                  "const token = pm.response.headers.get('x-auth-token');",
+                  "pm.test('x-auth-token header is present', function () {",
+                  "    pm.expect(token, 'x-auth-token response header').to.be.ok;",
+                  "});",
+                  "if (token) {",
+                  "    pm.environment.set('authToken', token);",
+                  "    pm.collectionVariables.set('authToken', token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" },
+              { "key": "x-library-tenant", "value": "{{tenantId}}" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{username}}", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Spring Security form login. Session id is returned in `x-auth-token` and saved for later requests."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Student Lookups by tenantId",
+      "description": "Student-side equivalents of admin getAllOffice / getAllSeatAllocation / getAllLockerAllocation, scoped by path tenantId.",
+      "item": [
+        {
+          "name": "Get Offices by tenantId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Body has data array and totalCount', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('data');",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "    pm.expect(json).to.have.property('totalCount');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-library-tenant", "value": "{{tenantId}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/student/offices/{{tenantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "student", "offices", "{{tenantId}}"],
+              "query": [
+                { "key": "page", "value": "0", "disabled": true },
+                { "key": "size", "value": "20", "disabled": true }
+              ]
+            },
+            "description": "Student-side equivalent of `GET /library/office` (getAllOffice).\n\nReturns offices for the given tenant with shifts and fees.\nOptional query: `page`, `size`."
+          },
+          "response": [
+            {
+              "name": "Offices example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-auth-token", "value": "{{authToken}}" },
+                  { "key": "x-library-tenant", "value": "{{tenantId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/student/offices/{{tenantId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["v1", "student", "offices", "{{tenantId}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Main Branch\",\n      \"address\": \"MG Road\",\n      \"city\": \"Bengaluru\",\n      \"state\": \"Karnataka\",\n      \"zipcode\": \"560001\",\n      \"country\": \"India\",\n      \"officeManager\": \"Manager Name\",\n      \"totalSeat\": 100,\n      \"totalLocker\": 50,\n      \"shiftIds\": [1],\n      \"shifts\": [\n        {\n          \"id\": 1,\n          \"shiftName\": \"Morning\",\n          \"startTime\": \"06:00:00\",\n          \"endTime\": \"14:00:00\",\n          \"amountPerMonth\": 1500,\n          \"isActive\": true\n        }\n      ],\n      \"registrationFee\": 500,\n      \"lockerFee\": 200,\n      \"isActive\": true\n    }\n  ],\n  \"totalCount\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Allocated Seats by tenantId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Body is an array of seat allocations', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-library-tenant", "value": "{{tenantId}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/student/seat-allocations/{{tenantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "student", "seat-allocations", "{{tenantId}}"]
+            },
+            "description": "Student-side equivalent of `GET /library/seat/allocation` (getAllSeatAllocation).\n\nReturns active allocated seats for the given tenant."
+          },
+          "response": [
+            {
+              "name": "Allocated seats example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-auth-token", "value": "{{authToken}}" },
+                  { "key": "x-library-tenant", "value": "{{tenantId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/student/seat-allocations/{{tenantId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["v1", "student", "seat-allocations", "{{tenantId}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"seatAllocationId\": 10,\n    \"studentId\": 101,\n    \"officeId\": 1,\n    \"shiftId\": \"1\",\n    \"seatNumber\": 12,\n    \"validFrom\": \"2026-01-01T00:00:00.000+0000\",\n    \"validTo\": \"2026-12-31T00:00:00.000+0000\",\n    \"isActive\": true,\n    \"autoDeallocation\": false\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Allocated Lockers by tenantId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Body is an array of locker allocations', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-library-tenant", "value": "{{tenantId}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/student/locker-allocations/{{tenantId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "student", "locker-allocations", "{{tenantId}}"]
+            },
+            "description": "Student-side equivalent of `GET /library/locker/allocation` (getAllLockerAllocation).\n\nReturns active allocated lockers for the given tenant."
+          },
+          "response": [
+            {
+              "name": "Allocated lockers example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-auth-token", "value": "{{authToken}}" },
+                  { "key": "x-library-tenant", "value": "{{tenantId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/student/locker-allocations/{{tenantId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["v1", "student", "locker-allocations", "{{tenantId}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"lockerAllocationId\": 20,\n    \"studentId\": 101,\n    \"officeId\": 1,\n    \"lockerNumber\": 5,\n    \"validFrom\": \"2026-01-01T00:00:00.000+0000\",\n    \"validTo\": \"2026-12-31T00:00:00.000+0000\",\n    \"isActive\": true\n  }\n]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
