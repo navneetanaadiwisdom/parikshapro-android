@@ -93,7 +93,7 @@ class STSeatAllocationChangeViewModel @Inject constructor(
                 val tenant = tenantResult.value
                 Timber.d("loadInitialData: tenant details loaded successfully")
                 uiState = uiState.copy(tenant = tenant)
-                formState.value = formState.value.bind(tenant)
+                formState.value = formState.value.bind(tenant, userId)
                 
                 // Load all offices for selection
                 loadOffices(tenantId)

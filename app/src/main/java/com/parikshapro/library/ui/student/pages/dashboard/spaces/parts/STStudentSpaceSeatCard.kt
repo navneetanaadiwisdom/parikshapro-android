@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.student.pages.dashboard.spaces.parts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,9 +57,69 @@ fun STStudentSpaceSeatCard(
     onCancelPending: () -> Unit = {},
     onEditPending: () -> Unit = {},
     onCancelRemove: () -> Unit = {},
-    onChangeSeat: () -> Unit = {}
+    onChangeSeat: () -> Unit = {},
+    onAddSeat: () -> Unit = {}
 ) {
     var expandedMenu by remember { mutableStateOf(false) }
+
+    if (allocation == null && pendingRequest == null) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(TdResDimens.dp20)
+                )
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                    shape = RoundedCornerShape(TdResDimens.dp20)
+                )
+                .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp12),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_if_book_saved),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.size(TdResDimens.dp20)
+                )
+                Spacer(modifier = Modifier.width(TdResDimens.dp8))
+                Text(
+                    text = "No Seat Assigned",
+                    style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(TdResDimens.dp12))
+                    .background(TdResColors.ParikshaProPurple.copy(alpha = 0.15f))
+                    .clickable { onAddSeat() }
+                    .padding(horizontal = TdResDimens.dp12, vertical = TdResDimens.dp6),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Add New",
+                        style = TdResTextStyles.buttonSmall,
+                        color = TdResColors.ParikshaProPurple
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_if_add),
+                        contentDescription = null,
+                        tint = TdResColors.ParikshaProPurple,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
+            }
+        }
+        return
+    }
 
     Column(
         modifier = modifier
@@ -93,13 +156,37 @@ fun STStudentSpaceSeatCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
             }
-            
+
             Box {
-                IconButton(onClick = { expandedMenu = true }, modifier = Modifier.size(TdResDimens.dp24)) {
+                IconButton(
+                    onClick = { expandedMenu = true },
+
+                    modifier = Modifier
+                        .size(TdResDimens.dp28).clip(
+                            RoundedCornerShape(
+                                8.dp
+                            )
+                        )
+                        .background(
+                            shape = RoundedCornerShape(TdResDimens.dp8),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+                        )
+                        .border(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(TdResDimens.dp8),
+                            width = 1.dp
+                        ).padding(0.dp),
+
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.Transparent,
+
+                    )
+                ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_if_more_circle),
+                        painter = painterResource(id = R.drawable.ic_if_more),
                         contentDescription = "More",
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                        modifier = Modifier.size(TdResDimens.dp18)
                     )
                 }
 
@@ -124,7 +211,7 @@ fun STStudentSpaceSeatCard(
                 }
             }
         }
-        
+
         // Body (Current Allocation)
         allocation?.let { current ->
             Column(
@@ -137,9 +224,9 @@ fun STStudentSpaceSeatCard(
                     style = TdResTextStyles.h6Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp8))
-                
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Seat Number Badge
                     Box(
@@ -154,7 +241,7 @@ fun STStudentSpaceSeatCard(
                             color = Color.White
                         )
                     }
-                    
+
                     // Other seat circles
                     repeat(2) {
                         Spacer(modifier = Modifier.width(TdResDimens.dp4))
@@ -168,9 +255,9 @@ fun STStudentSpaceSeatCard(
                         )
                     }
                 }
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp12))
-                
+
                 // Shift Labels
                 Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
                     current.office?.shifts?.forEach { shift ->
@@ -192,11 +279,11 @@ fun STStudentSpaceSeatCard(
                 }
             }
         }
-        
+
         // Pending Request Section (BOOKING or CHANGE)
         if (pendingRequest != null && (pendingRequest.requestType == "BOOKING" || pendingRequest.requestType == "CHANGE")) {
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-            
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -222,16 +309,16 @@ fun STStudentSpaceSeatCard(
                         style = TdResTextStyles.p2,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
-                    
+
                     MiniButtonWidget(
                         label = "Cancel",
                         color = TdResColors.ParikshaProPurple,
                         onClick = onCancelPending
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp12))
-                
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -254,9 +341,9 @@ fun STStudentSpaceSeatCard(
                             style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        
+
                         Spacer(modifier = Modifier.height(TdResDimens.dp4))
-                        
+
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
@@ -271,10 +358,12 @@ fun STStudentSpaceSeatCard(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            
+
                             Spacer(modifier = Modifier.width(TdResDimens.dp8))
-                            
-                            val shiftNames = pendingRequest.office?.shifts?.mapNotNull { it.shiftName } ?: emptyList()
+
+                            val shiftNames =
+                                pendingRequest.office?.shifts?.mapNotNull { it.shiftName }
+                                    ?: emptyList()
                             Text(
                                 text = shiftNames.joinToString(", "),
                                 style = TdResTextStyles.caption,
@@ -282,8 +371,11 @@ fun STStudentSpaceSeatCard(
                             )
                         }
                     }
-                    
-                    IconButton(onClick = onEditPending, modifier = Modifier.size(TdResDimens.dp24)) {
+
+                    IconButton(
+                        onClick = onEditPending,
+                        modifier = Modifier.size(TdResDimens.dp24)
+                    ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_if_edit_2),
                             contentDescription = null,
@@ -293,11 +385,11 @@ fun STStudentSpaceSeatCard(
                 }
             }
         }
-        
+
         // Pending Remove Section (REMOVE)
         if (pendingRequest?.requestType == "REMOVE") {
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-            
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -318,9 +410,9 @@ fun STStudentSpaceSeatCard(
                     style = TdResTextStyles.p2,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp12))
-                
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -337,7 +429,10 @@ fun STStudentSpaceSeatCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_if_trash_outlined),
                             contentDescription = null,
@@ -351,7 +446,7 @@ fun STStudentSpaceSeatCard(
                             color = TdResColors.StateErrorRed
                         )
                     }
-                    
+
                     MiniButtonWidget(
                         label = "Cancel",
                         color = TdResColors.StateErrorRed,
@@ -365,10 +460,22 @@ fun STStudentSpaceSeatCard(
 
 @Preview(showBackground = true)
 @Composable
-fun STStudentSpaceSeatCardPreview() {
+fun STStudentSpaceSeatCardEmptyPreview() {
     ParikshaProLibraryTheme {
         STStudentSpaceSeatCard(
             allocation = null,
+            pendingRequest = null,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun STStudentSpaceSeatCardAllocatedPreview() {
+    ParikshaProLibraryTheme {
+        STStudentSpaceSeatCard(
+            allocation = com.parikshapro.library.data.dummy.branch.student.STDummyDataAllocation.ST_SEAT_2074,
             pendingRequest = null,
             modifier = Modifier.padding(16.dp)
         )

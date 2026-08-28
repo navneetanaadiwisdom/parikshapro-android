@@ -33,7 +33,8 @@ data class STSeatAllocationFormState(
                 tenantId != null &&
                 officeId != null &&
                 selectedShiftIds.isNotEmpty() &&
-                seatNumber != null
+                seatNumber != null &&
+                validFrom != null
     }
 
     fun isModified(currentTenant: STTenantRM?): Boolean {
@@ -47,7 +48,7 @@ data class STSeatAllocationFormState(
         } ?: true
     }
 
-    fun bind(tenant: STTenantRM): STSeatAllocationFormState {
+    fun bind(tenant: STTenantRM, studentId: Int? = null): STSeatAllocationFormState {
         val seat = tenant.seatAllocation
         val shiftIds = tenant.seatAllocation?.office?.shifts?.mapNotNull { it.id } ?: emptyList()
         val seatNumber = seat?.seatNumber
@@ -55,11 +56,11 @@ data class STSeatAllocationFormState(
         Timber.d("bind: tenantId=${tenant.tenantId}, officeId=${seat?.office?.id}, seatNumber=$seatNumber, shifts=$shiftIds")
         
         return copy(
-            studentId = tenant.seatAllocation?.studentId,
+            studentId = studentId ?: tenant.seatAllocation?.studentId,
             tenantId = tenant.tenantId,
             officeId = seat?.office?.id,
             seatNumber = seatNumber,
-            validFrom = seat?.validFrom.fromIsoToDateOrNull(),
+            validFrom = seat?.validFrom.fromIsoToDateOrNull() ?: Date(),
             validTo = seat?.validTo.fromIsoToDateOrNull(),
             initialOfficeId = seat?.office?.id,
             initialSeatNumber = seatNumber,

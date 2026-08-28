@@ -34,6 +34,8 @@ fun StudentSpaceItemV2(
     onCancelLockerPending: () -> Unit = {},
     onEditLockerPending: () -> Unit = {},
     onCancelLockerRemove: () -> Unit = {},
+    onAddSeat: () -> Unit = {},
+    onAddLocker: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -47,30 +49,39 @@ fun StudentSpaceItemV2(
         if (tenant.pendingJoinRequest == true) {
             STStudentSpacePendingJoinCard(onCancel = onCancelJoin)
         } else {
-            // Show Seat Card if either allocation or pending request exists
-            if ((tenant.seatAllocation != null) || (tenant.pendingSeatRequest != null)) {
-                STStudentSpaceSeatCard(
-                    allocation = tenant.seatAllocation,
-                    pendingRequest = tenant.pendingSeatRequest,
-                    onChangeSeat = onChangeSeat,
-                    onCancelPending = onCancelSeatPending,
-                    onEditPending = onEditSeatPending,
-                    onCancelRemove = onCancelSeatRemove
-                )
-            }
+            // Show Seat Card
+            STStudentSpaceSeatCard(
+                allocation = tenant.seatAllocation,
+                pendingRequest = tenant.pendingSeatRequest,
+                onChangeSeat = onChangeSeat,
+                onCancelPending = onCancelSeatPending,
+                onEditPending = onEditSeatPending,
+                onCancelRemove = onCancelSeatRemove,
+                onAddSeat = onAddSeat
+            )
             
-            // Show Locker Card if either allocation or pending request exists
-            if ((tenant.lockerAllocation != null) || (tenant.pendingLockerRequest != null)) {
-                STStudentSpaceLockerCard(
-                    allocation = tenant.lockerAllocation,
-                    pendingRequest = tenant.pendingLockerRequest,
-                    onMoreClick = onMoreLocker,
-                    onCancelPending = onCancelLockerPending,
-                    onEditPending = onEditLockerPending,
-                    onCancelRemove = onCancelLockerRemove
-                )
-            }
+            // Show Locker Card
+            STStudentSpaceLockerCard(
+                allocation = tenant.lockerAllocation,
+                pendingRequest = tenant.pendingLockerRequest,
+                onMoreClick = onMoreLocker,
+                onCancelPending = onCancelLockerPending,
+                onEditPending = onEditLockerPending,
+                onCancelRemove = onCancelLockerRemove,
+                onAddLocker = onAddLocker
+            )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpaceItemV2EmptyPreview() {
+    ParikshaProLibraryTheme {
+        StudentSpaceItemV2(
+            tenant = STDummyDataTenant.BASIC,
+            modifier = Modifier.padding(16.dp)
+        )
     }
 }
 
