@@ -40,7 +40,7 @@ import com.parikshapro.library.ui.pages.shifts.list.parts.ShiftItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
 import com.parikshapro.library.ui.sections.pager.PageLoader
-import com.parikshapro.library.ui.shared.office.OfficeSelector
+import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect

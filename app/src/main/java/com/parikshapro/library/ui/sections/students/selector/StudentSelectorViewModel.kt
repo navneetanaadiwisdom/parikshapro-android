@@ -10,6 +10,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
+import com.parikshapro.library.domain.owner.students.OWMockStudentsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentRM
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,13 +39,15 @@ data class StudentSelectorUiState(
     val eventSnackbar: StateEventWithContent<String> = consumed(),
     val eventCompleted: StateEventWithContent<Boolean> = consumed(),
     val unallocated: List<StudentRM> = emptyList(),
-    val forLocker: Boolean = false
+    val forLocker: Boolean = false,
+    val isMock: Boolean = false
 )
 
 @HiltViewModel
 class StudentSelectorViewModel @Inject constructor(
     val sharedOwnerRepository: SharedOwnerRepository,
     val studentRepository: StudentsRepository,
+    val owMockStudentsRepository: OWMockStudentsRepository,
 
     @ApplicationContext var context: Context,
 ) : ViewModel() {
@@ -80,52 +83,34 @@ class StudentSelectorViewModel @Inject constructor(
 //        loadGamer()
     }
 
-    fun loadStates(student: StudentRM?, onlyUnallocated: Boolean, forLocker: Boolean) {
+    fun loadStates(student: StudentRM?, onlyUnallocated: Boolean, forLocker: Boolean, isMock: Boolean = false) {
         uiState = uiState.copy(
             selectedStudent = student,
             onlyUnallocated = onlyUnallocated,
-            forLocker = forLocker
+            forLocker = forLocker,
+            isMock = isMock
         )
         viewModelScope.launch {
-            // loadOffice()
             if (uiState.onlyUnallocated) {
-                if(uiState.forLocker){
+                if (uiState.forLocker) {
                     loadLockerUnallocated()
-                }else {
+                } else {
                     loadUnallocated()
                 }
-
             } else {
                 loadPager()
             }
-
         }
     }
-
-    private fun updateOffices(students: List<StudentRM>) {
-       /* uiState = uiState.copy(
-            students = students
-        )*/
-    }
-
-    fun onSelected(student: StudentRM?) {
-        viewModelScope.launch {
-//            sharedRepository.setStudentSelected(office)
-            uiState = uiState.copy(selectedStudent = student,)
-        }
-
-    }
-
-
-    /* ********************************************************************
-     *                              Domain
-     */
 
     private fun loadPager() {
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
-//            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            var result = studentRepository.searchAllPager()
+            val result = if (uiState.isMock) {
+                owMockStudentsRepository.searchAllPager()
+            } else {
+                studentRepository.searchAllPager()
+            }
             result.cachedIn(viewModelScope).collect {
                 _pagingDataState.value = it
             }
@@ -133,7 +118,12 @@ class StudentSelectorViewModel @Inject constructor(
     }
 
     private suspend fun loadUnallocated() {
-        var studentsResult = studentRepository.getUnallocated()
+        val studentsResult = if (uiState.isMock) {
+            owMockStudentsRepository.getUnallocated()
+        } else {
+            studentRepository.getUnallocated()
+        }
+        
         if (studentsResult is DomainResult.Success) {
             uiState = uiState.copy(
                 unallocated = studentsResult.value,
@@ -142,7 +132,12 @@ class StudentSelectorViewModel @Inject constructor(
     }
 
     private suspend fun loadLockerUnallocated() {
-        var studentsResult = studentRepository.getLockerUnallocated()
+        val studentsResult = if (uiState.isMock) {
+            owMockStudentsRepository.getLockerUnallocated()
+        } else {
+            studentRepository.getLockerUnallocated()
+        }
+
         if (studentsResult is DomainResult.Success) {
             uiState = uiState.copy(
                 unallocated = studentsResult.value,
@@ -151,16 +146,21 @@ class StudentSelectorViewModel @Inject constructor(
     }
 
 
+    fun onSelected(student: StudentRM?) {
+        viewModelScope.launch {
+            uiState = uiState.copy(selectedStudent = student)
+        }
+    }
+
     /*  *********************************************************
      *
      */
 
     fun onConsumedEventSnackbar() {
-        uiState = uiState.copy()
+        uiState = uiState.copy(eventSnackbar = consumed())
     }
 
     fun triggerEventSnackbar(message: String) {
-        uiState = uiState.copy(eventSnackbar = triggered(message),)
+        uiState = uiState.copy(eventSnackbar = triggered(message))
     }
-
 }

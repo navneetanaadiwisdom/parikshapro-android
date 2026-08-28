@@ -23,7 +23,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
 /**
- * Created by AI Agent on 27-08-2026
+ * Created by Niraj Agent on 27-08-2026
  */
 @Composable
 fun STOfficeSelectorItemWidget(

@@ -9,7 +9,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
- * Created by AI Agent on 23-08-2026
+ * Created by Niraj Agent on 23-08-2026
  */
 interface STTenantsApiPoint {
 

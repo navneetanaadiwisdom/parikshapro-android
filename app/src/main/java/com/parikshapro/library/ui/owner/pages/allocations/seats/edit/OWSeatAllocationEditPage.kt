@@ -1,0 +1,155 @@
+package com.parikshapro.library.ui.owner.pages.allocations.seats.edit
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationArgsResultWatcher
+import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormState
+import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormWidget
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import de.palm.composestateevents.EventEffect
+import timber.log.Timber
+
+/**
+ * Created by Niraj Agent on 28-08-2026
+ */
+@Composable
+fun OWSeatAllocationEditPage(
+    entry: NavBackStackEntry,
+    viewModel: OWSeatAllocationEditViewModel = hiltViewModel()
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadStates()
+    }
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedEventSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
+
+    SeatAllocationArgsResultWatcher(entry) {
+        viewModel.loadStates(true)
+    }
+
+    Box {
+        OWSeatAllocationEditScreen(
+            uiState = viewModel.uiState,
+            snackbarHostState = snackbarHostState,
+            formState = viewModel.formState,
+            navigateBack = { viewModel.navigateBack() },
+            onSubmit = { viewModel.bFormSubmit() },
+            onDelete = { viewModel.bFormDelete() },
+            onAddShift = { viewModel.navigateToAddShift() },
+            onOfficeChanged = { viewModel.updateOffice(it) },
+            resetSeatSelections = { viewModel.resetSeatSelections() }
+        )
+
+        if (viewModel.uiState.isInProgress) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .clickable { }
+                    .background(color = Color.Black.copy(alpha = 0.5f)),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator(modifier = Modifier.width(64.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OWSeatAllocationEditScreen(
+    uiState: OWSeatAllocationEditUiState,
+    snackbarHostState: SnackbarHostState,
+    formState: MutableState<OWSeatAllocationFormState>,
+    navigateBack: () -> Unit = {},
+    onSubmit: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    onAddShift: () -> Unit = {},
+    onOfficeChanged: (OfficeRM?) -> Unit = {},
+    resetSeatSelections: () -> Unit = {},
+) {
+    val lazyListState = rememberLazyListState()
+    Scaffold(
+        modifier = Modifier.fillMaxSize().imePadding(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Seat Allocation") },
+                navigationIcon = {
+                    IconButton(onClick = navigateBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
+                    }
+                }
+            )
+        },
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().consumeWindowInsets(paddingValues),
+            contentPadding = paddingValues,
+            state = lazyListState
+        ) {
+            item {
+                Spacer(Modifier.height(8.dp))
+            }
+            item {
+                OWSeatAllocationFormWidget(
+                    formState = formState,
+                    shifts = uiState.shifts,
+                    allocations = uiState.allocations,
+                    isMock = uiState.isMock,
+                    onSubmit = onSubmit,
+                    onCancel = navigateBack,
+                    onDelete = onDelete,
+                    onOfficeChanged = onOfficeChanged,
+                    onAddShift = onAddShift,
+                    resetSeatSelections = resetSeatSelections
+                )
+            }
+            item {
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Preview()
+@Composable
+fun OWSeatAllocationEditScreenPreview() {
+    val formState = remember {
+        mutableStateOf(OWSeatAllocationFormState())
+    }
+    val snackbarHostState = remember { SnackbarHostState() }
+    ParikshaProLibraryTheme(darkTheme = true) {
+        OWSeatAllocationEditScreen(
+            uiState = OWSeatAllocationEditUiState(),
+            snackbarHostState = snackbarHostState,
+            formState = formState
+        )
+    }
+}

@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 
 /**
- * Created by AI Agent on 24-08-2026
+ * Created by Niraj Agent on 24-08-2026
  */
 @Composable
 fun STInfoRowWidget(

@@ -33,7 +33,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
 /**
- * Created by AI Agent on 27-08-2026
+ * Created by Niraj Agent on 27-08-2026
  */
 
 @Composable

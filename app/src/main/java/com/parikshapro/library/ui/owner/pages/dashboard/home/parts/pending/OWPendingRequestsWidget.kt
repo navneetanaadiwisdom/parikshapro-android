@@ -36,7 +36,7 @@ import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
 /**
- * Created by AI Agent on 26-08-2026
+ * Created by Niraj Agent on 26-08-2026
  */
 
 @Composable

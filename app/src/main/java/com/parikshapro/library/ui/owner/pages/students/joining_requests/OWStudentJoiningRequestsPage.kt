@@ -29,7 +29,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import de.palm.composestateevents.EventEffect
 
 /**
- * Created by AI Agent on 26-08-2026
+ * Created by Niraj Agent on 26-08-2026
  */
 
 @OptIn(ExperimentalMaterial3Api::class)

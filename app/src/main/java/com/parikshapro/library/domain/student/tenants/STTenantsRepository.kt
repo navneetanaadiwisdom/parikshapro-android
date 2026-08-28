@@ -8,7 +8,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Created by AI Agent on 23-08-2026
+ * Created by Niraj Agent on 23-08-2026
  */
 @Singleton
 class STTenantsRepository @Inject constructor(

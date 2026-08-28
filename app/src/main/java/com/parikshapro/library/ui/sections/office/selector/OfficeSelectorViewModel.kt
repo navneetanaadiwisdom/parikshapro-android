@@ -8,8 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
+import com.parikshapro.library.domain.owner.shared.OWMockSharedOwnerRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -18,6 +22,7 @@ import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -33,6 +38,7 @@ data class OfficeSelectorUiState(
 
     val isEnabled: Boolean = true,
     val isGlobal: Boolean = true,
+    val isMock: Boolean = false,
     val selectedOffice: OfficeRM? = null,
     val offices: List<OfficeRM> = listOf<OfficeRM>(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -42,7 +48,10 @@ data class OfficeSelectorUiState(
 @HiltViewModel
 class OfficeSelectorViewModel @Inject constructor(
     val sharedOwnerRepository: SharedOwnerRepository,
+    val mockSharedOwnerRepository: OWMockSharedOwnerRepository,
     val officeRepository: OfficesRepository,
+    val owOfficesRepository: OWOfficesRepository,
+    val preferenceStorage: PreferenceStorage,
 
     @ApplicationContext var context: Context,
 ) : ViewModel() {
@@ -60,8 +69,8 @@ class OfficeSelectorViewModel @Inject constructor(
     private var globalListenJob: Job? = null
 
 
-    fun init(isGlobal: Boolean, selectedOffice: OfficeRM? = null) {
-        uiState = uiState.copy(isGlobal = isGlobal)
+    fun init(isGlobal: Boolean, isMock: Boolean = false, selectedOffice: OfficeRM? = null) {
+        uiState = uiState.copy(isGlobal = isGlobal, isMock = isMock)
 
         if (isGlobal) {
             listenGlobal()
@@ -92,7 +101,10 @@ class OfficeSelectorViewModel @Inject constructor(
         globalListenJob?.cancel()
         globalListenJob = null
         globalListenJob = viewModelScope.launch {
-            sharedOwnerRepository.selectedOfficeFlow.collect { result ->
+            val isMock = preferenceStorage.isMockMode.first() ?: true
+            val flow = if (isMock) mockSharedOwnerRepository.selectedOfficeFlow else sharedOwnerRepository.selectedOfficeFlow
+            
+            flow.collect { result ->
                 uiState = uiState.copy(
                     selectedOffice = result
                 )
@@ -111,7 +123,12 @@ class OfficeSelectorViewModel @Inject constructor(
     fun onSelected(office: OfficeRM?) {
         viewModelScope.launch {
             if (uiState.isGlobal && office != null) {
-                sharedOwnerRepository.setOfficeSelected(office)
+                val isMock = preferenceStorage.isMockMode.first() ?: true
+                if (isMock) {
+                    mockSharedOwnerRepository.setOfficeSelected(office)
+                } else {
+                    sharedOwnerRepository.setOfficeSelected(office)
+                }
             }
             uiState = uiState.copy(
                 selectedOffice = office,
@@ -131,10 +148,18 @@ class OfficeSelectorViewModel @Inject constructor(
     private fun loadPager() {
         recentJob?.cancel()
         recentJob = viewModelScope.launch {
-//            Timber.d("SearchFriendsViewModel ${uiState.search}")
-            var result = officeRepository.findAllPager()
-            result.cachedIn(viewModelScope).collect {
-                _pagingDataState.value = it
+            if (uiState.isMock) {
+                val result = owOfficesRepository.getOffices()
+                if (result is DomainResult.Success) {
+                    _pagingDataState.value = PagingData.from(result.value)
+                } else if (result is DomainResult.Failure) {
+                    triggerEventSnackbar(result.throwable?.message ?: "Failed to load mock offices")
+                }
+            } else {
+                val result = officeRepository.findAllPager()
+                result.cachedIn(viewModelScope).collect {
+                    _pagingDataState.value = it
+                }
             }
         }
     }

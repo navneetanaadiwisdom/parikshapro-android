@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 fun OfficeSelectorModal(
 
     isGlobal: Boolean = true,
+    isMock: Boolean = false,
     selectedOffice: OfficeRM? = null,
     isCancelable: Boolean = true,
     dismissTouchOutside: () -> Unit,
@@ -78,7 +79,7 @@ fun OfficeSelectorModal(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(Unit) {
-        viewModel.init(isGlobal, selectedOffice)
+        viewModel.init(isGlobal, isMock, selectedOffice)
     }
 
 //    onConsumedEventCompleted

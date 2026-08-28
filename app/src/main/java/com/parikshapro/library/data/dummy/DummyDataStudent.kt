@@ -171,4 +171,6 @@ object DummyDataStudent {
         submissionSuccess = false
     )
 
+    val STUDENTS = listOf(STUDENT, STUDENT_LOCKER_ALLOCATION, STUDENT_NO_ALLOCATION)
+
 }

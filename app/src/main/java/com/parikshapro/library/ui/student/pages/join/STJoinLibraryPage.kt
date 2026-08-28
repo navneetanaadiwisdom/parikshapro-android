@@ -40,7 +40,7 @@ import com.parikshapro.library.ui.student.pages.join.parts.STJoinLibraryAlerts
 import de.palm.composestateevents.NavigationEventEffect
 
 /**
- * Created by AI Agent on 24-08-2026
+ * Created by Niraj Agent on 24-08-2026
  */
 
 @Composable

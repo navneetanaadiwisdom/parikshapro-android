@@ -21,7 +21,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.images.SquareImageWidget
 
 /**
- * Created by AI Agent on 23-08-2026
+ * Created by Niraj Agent on 23-08-2026
  */
 
 @Composable

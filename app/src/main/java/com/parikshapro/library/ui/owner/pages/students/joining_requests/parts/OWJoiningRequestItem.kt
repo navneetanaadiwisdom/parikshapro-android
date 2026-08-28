@@ -38,7 +38,7 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.v2.buttons.SolidMiniButtonV2Widget
 
 /**
- * Created by AI Agent on 26-08-2026
+ * Created by Niraj Agent on 26-08-2026
  */
 @Composable
 fun OWJoiningRequestItem(

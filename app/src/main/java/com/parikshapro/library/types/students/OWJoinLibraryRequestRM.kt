@@ -5,7 +5,7 @@ import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 
 /**
- * Created by AI Agent on 26-08-2026
+ * Created by Niraj Agent on 26-08-2026
  *
  * Represents a student's request to join a library from the admin perspective.
  */

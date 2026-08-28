@@ -7,7 +7,7 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 
 /**
- * Created by AI Agent on 27-08-2026
+ * Created by Niraj Agent on 27-08-2026
  */
 interface STLockerAllocationsApiPoint {
 

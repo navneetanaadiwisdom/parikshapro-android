@@ -1,0 +1,311 @@
+package com.parikshapro.library.ui.owner.pages.allocations.seats.edit
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityReqDto
+import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityResDto
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
+import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
+import com.parikshapro.library.domain.owner.shared.OWMockSharedOwnerRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormState
+import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
+import com.parikshapro.library.utils.getNonBlankOrNullString
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
+
+/**
+ * Created by Niraj Agent on 28-08-2026
+ */
+data class OWSeatAllocationEditUiState(
+    val seatAllocationId: Int? = null,
+    val seatAllocation: SeatAllocationRM? = null,
+    val office: OfficeRM? = null,
+    val shifts: List<ShiftRM> = emptyList(),
+    val allocations: List<SeatAllocationRM> = emptyList(),
+    val isInProgress: Boolean = false,
+    val isUpdated: Boolean = false,
+    val isDeleted: Boolean = false,
+    val isMock: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed()
+)
+
+@HiltViewModel
+class OWSeatAllocationEditViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    @ApplicationContext var context: Context,
+    savedStateHandle: SavedStateHandle,
+    val allocationsRepository: SeatAllocationsRepository,
+    val officesRepository: OfficesRepository,
+    val owOfficesRepository: OWOfficesRepository,
+    val sharedOwnerRepository: SharedOwnerRepository,
+    val mockSharedOwnerRepository: OWMockSharedOwnerRepository,
+    val preferenceStorage: PreferenceStorage
+) : ViewModel() {
+
+    var uiState by mutableStateOf(
+        OWSeatAllocationEditUiState(
+            seatAllocationId = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
+        )
+    )
+        private set
+
+    var formState = mutableStateOf(OWSeatAllocationFormState())
+
+    init {
+        val selectedShiftIds = savedStateHandle.getNonBlankOrNullString("shiftIds")
+            ?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList()
+        val seatNumber = savedStateHandle.getNonBlankOrNullString("seatNumber")?.toIntOrNull()
+        val studentId = savedStateHandle.getNonBlankOrNullString("studentId")?.toIntOrNull()
+        val officeId = savedStateHandle.getNonBlankOrNullString("officeId")?.toIntOrNull()
+
+        if (seatNumber != null && selectedShiftIds.isNotEmpty()) {
+            formState.value = formState.value.setInitialArgs(selectedShiftIds, seatNumber)
+        }
+        if (studentId != null) {
+            formState.value = formState.value.setInitialStudentIdArg(studentId)
+        }
+        if (officeId != null) {
+            formState.value = formState.value.setInitialOfficeIdArg(officeId)
+        }
+
+        viewModelScope.launch {
+            val isMock = preferenceStorage.isMockMode.first() ?: true
+            uiState = uiState.copy(isMock = isMock)
+            loadStates()
+        }
+        observeFormChanges()
+    }
+
+    fun loadStates(isUpdated: Boolean = false) {
+        if (isUpdated) uiState = uiState.copy(isUpdated = true)
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            loadSeatAllocation()
+            loadOfficeAndDetails()
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+    private fun loadOfficeAndDetails() {
+        viewModelScope.launch {
+            val officeId = formState.value.officeId ?: return@launch
+            loadOffice(officeId)
+            loadAllocations()
+        }
+    }
+
+    fun resetSeatSelections() {
+        if (formState.value.initialOfficeId != null && formState.value.officeId != formState.value.initialOfficeId) {
+            formState.value = formState.value.resetSeatSelections()
+            loadOfficeAndDetails()
+        } else {
+            formState.value = formState.value.resetSeatSelections()
+        }
+    }
+
+    private fun observeFormChanges() {
+        viewModelScope.launch {
+            snapshotFlow { formState.value }
+                .map { state -> formValidate(state, uiState.seatAllocation) }
+                .distinctUntilChanged()
+                .collect { newState -> formState.value = newState }
+        }
+    }
+
+    private fun formValidate(state: OWSeatAllocationFormState, seat: SeatAllocationRM?): OWSeatAllocationFormState {
+        val isValid = state.isValid()
+        val isModified = state.isModified(seat)
+        return state.copy(
+            isEnabled = isValid && isModified,
+            isDeleteEnabled = state.isForDelete()
+        )
+    }
+
+    fun updateOffice(office: OfficeRM?) {
+        if (office?.id == uiState.office?.id) return
+        setOffice(office)
+        if (office != null) {
+            viewModelScope.launch { loadAllocations() }
+        } else {
+            uiState = uiState.copy(seatAllocation = null)
+        }
+    }
+
+    private fun setOffice(office: OfficeRM?) {
+        uiState = uiState.copy(
+            shifts = office?.shifts ?: emptyList(),
+            office = office,
+        )
+        formState.value = formState.value.bindOffice(office)
+        if (office?.shifts.isNullOrEmpty()) triggerEventSnackbar("No Shift available!")
+    }
+
+    fun bFormSubmit() {
+        viewModelScope.launch {
+            val dto = formState.value.toDto() ?: return@launch
+            uiState = uiState.copy(isInProgress = true)
+            
+            if (uiState.isMock) {
+                // Handle mock submit
+                uiState = uiState.copy(isInProgress = false, isUpdated = true)
+                navigateBack()
+                return@launch
+            }
+
+            var result: SeatAllocationRM? = null
+            if (uiState.seatAllocationId != null) {
+                val availabilityDto = SeatAvailabilityReqDto(
+                    uiState.seatAllocationId!!, officeId = dto.officeId,
+                    seatNumber = dto.seatNumber,
+                    shiftIds = formState.value.selectedShiftIds
+                )
+                if (checkAvailability(availabilityDto) == null) {
+                    uiState = uiState.copy(isInProgress = false)
+                    return@launch
+                }
+                result = updateSeatAllocation(uiState.seatAllocationId!!, dto)
+            } else {
+                result = createSeatAllocation(dto)
+            }
+
+            uiState = uiState.copy(
+                isInProgress = false,
+                seatAllocation = result ?: uiState.seatAllocation,
+                isUpdated = result != null
+            )
+            if (result != null) navigateBack()
+        }
+    }
+
+    fun bFormDelete() {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            if (uiState.isMock) {
+                uiState = uiState.copy(isInProgress = false, isUpdated = true, isDeleted = true)
+                navigateBack()
+                return@launch
+            }
+            val result = if (uiState.seatAllocationId != null) deleteSeatAllocation(uiState.seatAllocationId!!) else null
+            uiState = uiState.copy(isInProgress = false, isUpdated = result == true, isDeleted = result == true)
+            if (result == true) navigateBack()
+        }
+    }
+
+    fun navigateToAddShift() {
+        appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.ShiftEdit.route}?officeId=${uiState.office?.id}")
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack(result = getResultArgs(), resultKey = SeatAllocationEditResultArg.RESULT_KEY)
+    }
+
+    private fun getResultArgs(): SeatAllocationEditResultArg {
+        return if (uiState.isDeleted) {
+            SeatAllocationEditResultArg(resultArg = UiConstants.NavigationResultArgs.resultSuccess, data = null, deleted = true)
+        } else if (uiState.isUpdated) {
+            SeatAllocationEditResultArg(resultArg = UiConstants.NavigationResultArgs.resultSuccess, data = uiState.seatAllocation)
+        } else {
+            SeatAllocationEditResultArg(resultArg = UiConstants.NavigationResultArgs.resultCanceled, data = uiState.seatAllocation)
+        }
+    }
+
+    private suspend fun loadOffice(officeId: Int?) {
+        if (officeId == null) return
+        val result = if (uiState.isMock) owOfficesRepository.getOffices() else officesRepository.byId(officeId)
+        if (result is DomainResult.Success) {
+            val office = if (uiState.isMock) (result.value as List<*>).filterIsInstance<OfficeRM>().find { it.id == officeId } else result.value as OfficeRM
+            setOffice(office)
+        } else if (result is DomainResult.Failure) {
+            triggerEventSnackbar(result.throwable?.message ?: "Failed to load office")
+        }
+    }
+
+    private suspend fun loadSeatAllocation() {
+        if (uiState.seatAllocationId == null) return
+        val result = allocationsRepository.byId(uiState.seatAllocationId!!)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(seatAllocation = result.value)
+            formState.value = formState.value.bind(result.value)
+        } else if (result is DomainResult.Failure) {
+            triggerEventSnackbar(result.throwable?.message ?: "Failed to load allocation")
+        }
+    }
+
+    private suspend fun loadAllocations() {
+        val officeId = uiState.office?.id ?: return
+        if (uiState.isMock) {
+            // Provide some dummy allocations for the mock office
+            uiState = uiState.copy(allocations = emptyList()) 
+            return
+        }
+        val result = allocationsRepository.getAllocations(officeId)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(allocations = result.value)
+        } else if (result is DomainResult.Failure) {
+            triggerEventSnackbar(result.throwable?.message ?: "Failed to load allocations")
+        }
+    }
+
+    private suspend fun createSeatAllocation(dto: SeatAllocationEditDto): SeatAllocationRM? {
+        val result = allocationsRepository.create(dto)
+        return if (result is DomainResult.Success) result.value else {
+            if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Create failed")
+            null
+        }
+    }
+
+    private suspend fun updateSeatAllocation(id: Int, dto: SeatAllocationEditDto): SeatAllocationRM? {
+        val result = allocationsRepository.update(id, dto)
+        return if (result is DomainResult.Success) result.value else {
+            if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Update failed")
+            null
+        }
+    }
+
+    private suspend fun deleteSeatAllocation(id: Int): Boolean? {
+        val result = allocationsRepository.delete(id)
+        return if (result is DomainResult.Success) result.value else {
+            if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Delete failed")
+            null
+        }
+    }
+
+    private suspend fun checkAvailability(dto: SeatAvailabilityReqDto): SeatAvailabilityResDto? {
+        val result = allocationsRepository.checkAvailability(dto)
+        return if (result is DomainResult.Success) result.value else {
+            if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Availability check failed")
+            null
+        }
+    }
+
+    fun onConsumedEventSnackbar() { uiState = uiState.copy(eventSnackbar = consumed()) }
+    fun triggerEventSnackbar(message: String) { uiState = uiState.copy(eventSnackbar = triggered(message)) }
+}

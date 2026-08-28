@@ -44,7 +44,7 @@ import com.parikshapro.library.ui.owner.pages.dashboard.args.DashboardArgsResult
 import com.parikshapro.library.ui.owner.pages.dashboard.seats.parts.SeatShiftsFilter
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
-import com.parikshapro.library.ui.shared.office.OfficeSelector
+import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.AddButtonWidget
 import de.palm.composestateevents.EventEffect

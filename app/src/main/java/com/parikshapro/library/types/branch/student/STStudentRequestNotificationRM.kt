@@ -5,7 +5,7 @@ import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 
 /**
- * Created by AI Agent on 24-08-2026
+ * Created by Niraj Agent on 24-08-2026
  */
 @Parcelize
 @JsonClass(generateAdapter = true)

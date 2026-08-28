@@ -5,7 +5,7 @@ import com.parikshapro.library.types.branch.student.STPendingSeatRequestRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 
 /**
- * Created by AI Agent on 23-08-2026
+ * Created by Niraj Agent on 23-08-2026
  */
 object STDummyDataTenant {
 

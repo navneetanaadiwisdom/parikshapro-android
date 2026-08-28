@@ -66,6 +66,7 @@ fun StudentSelectorModal(
     student: StudentRM? = null,
     onlyUnallocated: Boolean =  false,
     forLocker: Boolean = false,
+    isMock: Boolean = false,
 
     onDone: (student: StudentRM?) -> Unit = {},
     viewModel: StudentSelectorViewModel = hiltViewModel()
@@ -74,8 +75,8 @@ fun StudentSelectorModal(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    LaunchedEffect(student, onlyUnallocated, forLocker) {
-        viewModel.loadStates(student, onlyUnallocated, forLocker)
+    LaunchedEffect(student, onlyUnallocated, forLocker, isMock) {
+        viewModel.loadStates(student, onlyUnallocated, forLocker, isMock)
     }
     ModalBottomSheet(
         sheetState = sheetState,

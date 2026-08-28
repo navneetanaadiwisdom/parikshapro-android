@@ -26,6 +26,9 @@ import com.parikshapro.library.data.remote.api.parts.tenants.TenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.join_library.MockOWJoinLibraryApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinLibraryApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinLibraryApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.owner.offices.MockOWOfficesApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.offices.OWOfficesApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.offices.OWOfficesApiPointDispatcher
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.MockSTTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPointDispatcher
@@ -321,6 +324,19 @@ object RetrofitModule {
         return OWJoinLibraryApiPointDispatcher(
             real = retrofit.create(OWJoinLibraryApiPoint::class.java),
             mock = MockOWJoinLibraryApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointOWOffices(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): OWOfficesApiPoint {
+        return OWOfficesApiPointDispatcher(
+            real = retrofit.create(OWOfficesApiPoint::class.java),
+            mock = MockOWOfficesApiPoint(),
             preferenceStorage = preferenceStorage
         )
     }

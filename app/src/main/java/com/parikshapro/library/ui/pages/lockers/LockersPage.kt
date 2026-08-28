@@ -54,7 +54,7 @@ import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocation
 import com.parikshapro.library.ui.owner.pages.dashboard.args.DashboardArgsResultWatcher
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.lockers.selector.LockersSelectorWidget
-import com.parikshapro.library.ui.shared.office.OfficeSelector
+import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber

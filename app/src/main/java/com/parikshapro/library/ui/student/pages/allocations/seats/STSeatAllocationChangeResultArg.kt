@@ -5,7 +5,7 @@ import com.parikshapro.library.types.branch.student.STSeatRequestRM
 import kotlinx.parcelize.Parcelize
 
 /**
- * Created by AI Agent on 27-08-2026
+ * Created by Niraj Agent on 27-08-2026
  */
 @Parcelize
 data class STSeatAllocationChangeResultArg(
