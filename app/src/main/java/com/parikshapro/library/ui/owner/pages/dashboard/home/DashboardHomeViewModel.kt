@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
 import com.parikshapro.library.domain.parts.payments.PaymentsRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.OWJoinLibraryRepository
@@ -44,6 +45,10 @@ data class DashboardHomeUiState(
     val activeShifts: List<ShiftRM> = emptyList(),
     val joiningRequestsCount: Int = 0,
     val joiningRequestAvatars: List<String?> = emptyList(),
+    val seatRequestsCount: Int = 0,
+    val seatRequestAvatars: List<String?> = emptyList(),
+    val lockerRequestsCount: Int = 0,
+    val lockerRequestAvatars: List<String?> = emptyList(),
     val isInProgress: Boolean = false,
     val pendingPaymentsLoaded: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -58,7 +63,8 @@ class DashboardHomeViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
     val sharedOwnerRepository: SharedOwnerRepository,
     val mPaymentsRepository: PaymentsRepository,
-    val mJoinLibraryRepository: OWJoinLibraryRepository
+    val mJoinLibraryRepository: OWJoinLibraryRepository,
+    val mSeatRequestRepository: OWSeatRequestRepository
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
 ) : ViewModel() {
@@ -109,7 +115,8 @@ class DashboardHomeViewModel @Inject constructor(
             val job1 = loadStudentsPendingPayments()
             val job2 = loadLockerPendingPayments()
             val job3 = loadJoiningRequests()
-            joinAll(job1, job2, job3)
+            val job4 = loadSeatRequests()
+            joinAll(job1, job2, job3, job4)
             uiState = uiState.copy(pendingPaymentsLoaded = true)
         }
     }
@@ -180,6 +187,16 @@ class DashboardHomeViewModel @Inject constructor(
     fun navigateToJoiningRequests() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsOwnerApp.StudentJoiningRequests.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToSeatRequests() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.OWSeatRequests.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -274,6 +291,20 @@ class DashboardHomeViewModel @Inject constructor(
                 uiState = uiState.copy(
                     joiningRequestsCount = result.value.size,
                     joiningRequestAvatars = result.value.take(3).map { it.student?.photoPath }
+                )
+            }
+            is DomainResult.Failure -> {
+                // Silent failure or log
+            }
+        }
+    }
+
+    fun loadSeatRequests() = viewModelScope.launch {
+        when (val result = mSeatRequestRepository.getPendingRequests(listOf("BOOKING", "CHANGE", "REMOVE"))) {
+            is DomainResult.Success -> {
+                uiState = uiState.copy(
+                    seatRequestsCount = result.value.size,
+                    seatRequestAvatars = result.value.take(3).map { it.student?.photoPath }
                 )
             }
             is DomainResult.Failure -> {

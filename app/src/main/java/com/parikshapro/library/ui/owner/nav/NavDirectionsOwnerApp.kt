@@ -53,6 +53,7 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object Auth : NavDirectionsOwnerApp("auth")
     object Students : NavDirectionsOwnerApp("students")
     object StudentJoiningRequests : NavDirectionsOwnerApp("student_joining_requests")
+    object OWSeatRequests : NavDirectionsOwnerApp("ow_seat_requests")
     object StudentDetails : NavDirectionsOwnerApp("student_details/")
     object StudentEdits : NavDirectionsOwnerApp("student_edit/")
     object Shifts : NavDirectionsOwnerApp(UiConstants.OwnerDashboardRoutes.SHIFTS)
@@ -116,6 +117,11 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
             onOpenStudent = { id ->
                 navController.navigate("${NavDirectionsOwnerApp.StudentDetails.route}$id")
             }
+        )
+    }
+    composable(NavDirectionsOwnerApp.OWSeatRequests.route) {
+        com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRequestsPage(
+            viewModel = hiltViewModel(it)
         )
     }
     composable(

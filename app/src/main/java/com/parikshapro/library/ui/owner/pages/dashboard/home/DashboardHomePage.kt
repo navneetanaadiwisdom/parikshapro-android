@@ -120,6 +120,9 @@ fun DashboardHomePage(
             onClickJoiningRequests = {
                 viewModel.navigateToJoiningRequests()
             },
+            onClickSeatRequests = {
+                viewModel.navigateToSeatRequests()
+            },
             onClickDetail = {
                 viewModel.navigateToDetail(it)
             },
@@ -167,6 +170,7 @@ fun DashboardHomeScreen(
     onClickStudentPendingPaymentAll: () -> Unit = {},
     onClickLockerPendingPaymentAll: () -> Unit = {},
     onClickJoiningRequests: () -> Unit = {},
+    onClickSeatRequests: () -> Unit = {},
 
     onClickDetail: (StudentRM) -> Unit = {},
     onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
@@ -198,7 +202,10 @@ fun DashboardHomeScreen(
             modifier = Modifier.padding(horizontal = 20.dp),
             joiningRequestsCount = uiState.joiningRequestsCount,
             joiningRequestAvatars = uiState.joiningRequestAvatars,
-            onJoiningRequestsClick = onClickJoiningRequests
+            onJoiningRequestsClick = onClickJoiningRequests,
+            seatRequestsCount = uiState.seatRequestsCount,
+            seatRequestAvatars = uiState.seatRequestAvatars,
+            onSeatRequestsClick = onClickSeatRequests
         )
 
 
@@ -308,6 +315,7 @@ fun DashboardHomeLazyScroll(
     onActiveShiftsChanged: (List<ShiftRM>) -> Unit = { },
     onClickPayment: (Int) -> Unit = {},
     onClickJoiningRequests: () -> Unit = {},
+    onClickSeatRequests: () -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {}
 ) {
 
@@ -344,7 +352,10 @@ fun DashboardHomeLazyScroll(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 joiningRequestsCount = uiState.joiningRequestsCount,
                 joiningRequestAvatars = uiState.joiningRequestAvatars,
-                onJoiningRequestsClick = onClickJoiningRequests
+                onJoiningRequestsClick = onClickJoiningRequests,
+                seatRequestsCount = uiState.seatRequestsCount,
+                seatRequestAvatars = uiState.seatRequestAvatars,
+                onSeatRequestsClick = onClickSeatRequests
             )
         }
 

@@ -44,7 +44,13 @@ fun OWPendingRequestsWidget(
     modifier: Modifier = Modifier,
     joiningRequestsCount: Int = 0,
     joiningRequestAvatars: List<String?> = emptyList(),
-    onJoiningRequestsClick: () -> Unit = {}
+    onJoiningRequestsClick: () -> Unit = {},
+    seatRequestsCount: Int = 0,
+    seatRequestAvatars: List<String?> = emptyList(),
+    onSeatRequestsClick: () -> Unit = {},
+    lockerRequestsCount: Int = 0,
+    lockerRequestAvatars: List<String?> = emptyList(),
+    onLockerRequestsClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -83,36 +89,44 @@ fun OWPendingRequestsWidget(
                 .clip(RoundedCornerShape(TdResDimens.dp20))
                 .background(MaterialTheme.colorScheme.surface)
         ) {
-            PendingRequestItem(
-                label = "$joiningRequestsCount Student Joining Requests",
-                avatars = joiningRequestAvatars,
-                onClick = onJoiningRequestsClick
-            )
+            if (joiningRequestsCount > 0) {
+                PendingRequestItem(
+                    label = "$joiningRequestsCount Student Joining Requests",
+                    avatars = joiningRequestAvatars,
+                    onClick = onJoiningRequestsClick
+                )
 
-            // Placeholder for Seat Update Requests as per design
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = TdResDimens.dp16),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-            )
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                )
+            }
+
+            if (seatRequestsCount > 0) {
+                PendingRequestItem(
+                    label = "$seatRequestsCount Seat Update Requests",
+                    avatars = seatRequestAvatars,
+                    onClick = onSeatRequestsClick
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                )
+            }
+
+            if (lockerRequestsCount > 0) {
+                PendingRequestItem(
+                    label = "$lockerRequestsCount Locker Updates request",
+                    avatars = lockerRequestAvatars,
+                    onClick = onLockerRequestsClick
+                )
+            }
             
-            PendingRequestItem(
-                label = "1 Seat Update Requests",
-                avatars = joiningRequestAvatars.take(1),
-                onClick = {}
-            )
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = TdResDimens.dp16),
-                thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-            )
-
-            PendingRequestItem(
-                label = "5 Locker Updates request",
-                avatars = joiningRequestAvatars,
-                onClick = {}
-            )
+            // If all are zero, maybe show a message or just keep it empty?
+            // Usually, these widgets only show if there's data.
         }
     }
 }
