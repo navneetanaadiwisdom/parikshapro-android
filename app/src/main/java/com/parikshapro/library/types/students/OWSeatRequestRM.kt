@@ -36,4 +36,20 @@ data class OWSeatRequestRM(
     val createdDate: String? = null,
     val updatedDate: String? = null,
     val student: StudentRM? = null // For UI enrichment
-) : Parcelable
+) : Parcelable {
+
+    fun getRequestedShiftIds(): List<Int> {
+        return requestedShiftId?.split(",")?.mapNotNull { id ->
+            id.toIntOrNull()
+        } ?: emptyList()
+    }
+
+    fun getCurrentShiftIds(): List<Int> {
+        return currentShiftId?.split(",")?.mapNotNull { id ->
+            id.toIntOrNull()
+        } ?: emptyList()
+    }
+
+
+}
+

@@ -60,7 +60,8 @@ fun SeatGridWidget(
     filter: SeatFilterOption = SeatFilterOption.ALL,
     isUnifiedView: Boolean = true, // new param
     seatSize: Dp = 56.dp,
-    seatSpacing: Dp = 8.dp
+    seatSpacing: Dp = 8.dp,
+    onShiftWithSeatAlert: (List<Pair<Int, Int>>) -> Unit = { }
 ) {
 //
     var selectedSeatRestriction = remember(selectedShiftWithSeats) {
@@ -75,22 +76,28 @@ fun SeatGridWidget(
             availableShifts.isEmpty() -> {
 
             }
+
             isUnifiedView || availableShifts.size <= 1 -> {
                 SingleShiftSeatGrid(
-    //            modifier = modifier,
+                    //            modifier = modifier,
                     shiftIds = availableShifts.map { it.id },
                     allocations = allocations,
                     totalSeatsCount = totalSeatsCount,
                     selectedSeat = selectedShiftWithSeats.map { it.second }.toSet().toList()
                         .firstOrNull(),
-    //                onSeatSelected = {
-    //                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
-    //                },
+                    //                onSeatSelected = {
+                    //                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
+                    //                },
                     seatRequests = seatRequests,
-                    onSeatToggled = if(onlyClick) null else { it, isSelected ->
+                    onSeatToggled = if (onlyClick) null else { it, isSelected ->
 
                         if (isSelected) {
-                            onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
+                            onSelectedShiftWithSeat(availableShifts.map { shift ->
+                                Pair(
+                                    shift.id,
+                                    it
+                                )
+                            })
                         } else {
                             onSelectedShiftWithSeat(emptyList())
                         }
@@ -102,9 +109,14 @@ fun SeatGridWidget(
                     filter = filter,
                     seatSize = seatSize,
                     seatSpacing = seatSpacing,
+
+                    onSeatAlert = {
+                        onShiftWithSeatAlert(availableShifts.map { shift -> Pair(shift.id, it) })
+                    }
                 )
 
             }
+
             else -> {
                 availableShifts.forEach { shift ->
 
@@ -154,6 +166,9 @@ fun SeatGridWidget(
                             filter = filter,
                             seatSize = seatSize,
                             seatSpacing = seatSpacing,
+                            onSeatAlert = {
+                                onShiftWithSeatAlert(listOf(Pair(shift.id, it) ))
+                            }
                         )
                     }
                 }
@@ -195,6 +210,7 @@ fun SingleShiftSeatGrid(
     seatRequests: List<OWSeatRequestRM> = emptyList(),
     onSeatClicked: (Int) -> Unit = {},
     onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null,
+    onSeatAlert : (Int) -> Unit = {}
 
     ) {
 //    val totalSeats = office.totalSeat ?: 0
@@ -225,22 +241,17 @@ fun SingleShiftSeatGrid(
     }
 
     val alertSeats = remember(seatRequests, shiftIds) {
-          (
+        (
                 seatRequests
                     .filter {
-                        it.requestedShiftId
-                            ?.split(",")
-                            ?.mapNotNull(String::toIntOrNull)
-                            ?.any { shiftId -> shiftId in shiftIds } == true
+                        it.getRequestedShiftIds().any { shiftId -> shiftId in shiftIds }
                     }
                     .mapNotNull { it.requestedSeatNumber } +
 
                         seatRequests
                             .filter {
-                                it.currentShiftId
-                                    ?.split(",")
-                                    ?.mapNotNull(String::toIntOrNull)
-                                    ?.any { shiftId -> shiftId in shiftIds } == true
+                                it.getCurrentShiftIds()
+                                    .any { shiftId -> shiftId in shiftIds }
                             }
                             .mapNotNull { it.currentSeatNumber }
                 ).toSet()
@@ -258,9 +269,10 @@ fun SingleShiftSeatGrid(
         seatSpacing,
 //        onSeatSelected,
 //        alertSeats = alert
-        alertSeats =alertSeats,
+        alertSeats = alertSeats,
         onSeatClicked,
-        onSeatToggled = onSeatToggled
+        onSeatToggled = onSeatToggled,
+        onSeatAlert = onSeatAlert
 
     )
 
@@ -275,9 +287,10 @@ fun NonLazySeatGrid(
     restrictForSelectedSeat: Int? = null,
     seatSize: Dp,
     seatSpacing: Dp,
-    alertSeats:  Set<Int> = emptySet(),
+    alertSeats: Set<Int> = emptySet(),
     onSeatClicked: (Int) -> Unit = {},
     onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null,
+    onSeatAlert: (Int) -> Unit = {}
 ) {
     var containerWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -323,14 +336,14 @@ fun NonLazySeatGrid(
                     SeatBoxWidget(
                         seatNumber = seatNumber,
                         seatState = state,
-                        enabled = state != SeatVisualState.ALLOCATED || onSeatToggled==null,
+                        enabled = state != SeatVisualState.ALLOCATED || onSeatToggled == null,
                         seatSize = actualSeatSize,
                         hasAlert = alertSeats.contains(seatNumber),
 
                         onClick = {
 
                             Timber.d("SeatBoxWidget onClick: ${seatNumber}")
-                            if(onSeatToggled!=null) {
+                            if (onSeatToggled != null) {
                                 Timber.d("SeatBoxWidget onClick 1: ")
 
                                 if (state != SeatVisualState.ALLOCATED && state != SeatVisualState.DiSABLED) {
@@ -339,10 +352,15 @@ fun NonLazySeatGrid(
                                         selectedSeat != seatNumber
                                     )
                                 }
-                            }else {
+                            } else {
                                 Timber.d("SeatBoxWidget onClick 2: ")
                                 onSeatClicked.invoke(seatNumber)
                             }
+                        }
+
+                        ,
+                        onAlert = {
+                            onSeatAlert.invoke(seatNumber)
                         }
                     )
                 }
@@ -447,17 +465,16 @@ fun SeatGridWidgetPreview() {
 
             SeatGridWidget(
                 totalSeatsCount = 20,
-                availableShifts = DummyDataShift.SHIFTS.subList(0, 1),
+                availableShifts = DummyDataShift.SHIFTS,
                 allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
                 seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_OLD
-                )
+            )
 ////
 
         }
     }
 }
-
 
 
 @Preview(
@@ -491,13 +508,13 @@ fun SeatGridWidgetPreview2() {
                 seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_OLD
 
             )
-//            SeatGridWidget(
-//                totalSeatsCount = 20,
-//                availableShifts = DummyDataShift.SHIFTS,
-//                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
-//                selectedShiftWithSeats = listOf(Pair(204, 2), Pair(205, 2)),
-//                isUnifiedView = false
-//            )
+            SeatGridWidget(
+                totalSeatsCount = 20,
+                availableShifts = DummyDataShift.SHIFTS,
+                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
+                selectedShiftWithSeats = listOf(Pair(204, 2), Pair(205, 2)),
+                isUnifiedView = false
+            )
 
         }
     }

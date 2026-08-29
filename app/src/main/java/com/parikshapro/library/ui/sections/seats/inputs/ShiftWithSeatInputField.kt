@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
@@ -47,6 +48,8 @@ fun ShiftWithSeatInputField(
     totalSeatsCount: Int = 0,
     onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
     resetSeatSelections: () -> Unit = {},
+    seatRequests: List<OWSeatRequestRM> = emptyList(),
+    onShiftWithSeatAlert: (List<Pair<Int, Int>>) -> Unit = { }
 ) {
 
 

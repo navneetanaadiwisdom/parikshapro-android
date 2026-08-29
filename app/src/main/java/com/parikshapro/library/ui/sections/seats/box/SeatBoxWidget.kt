@@ -46,6 +46,7 @@ fun SeatBoxWidget(
     onClick: (() -> Unit)? = null,
     seatSize: Dp = 48.dp,
     hasAlert: Boolean = false,
+    onAlert: (() -> Unit) = {},
 ) {
     val backgroundColor = when (seatState) {
         SeatVisualState.AVAILABLE -> TdResColors.ParikshaProGreen40 // Green
@@ -70,6 +71,7 @@ fun SeatBoxWidget(
             .then(
                 if (onClick == null) Modifier else Modifier
                     .clickable(enabled = enabled, onClick = onClick)
+                    .clickable(enabled = !enabled && hasAlert, onClick = onAlert)
             ),
         contentAlignment = Alignment.Center
     ) {

@@ -18,6 +18,7 @@ import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.seats.filters.SeatFilterOption
 import com.parikshapro.library.ui.sections.seats.filters.SeatFilterToggleWidget
@@ -33,6 +34,7 @@ fun SeatsSelectorWidget(
     modifier: Modifier = Modifier,
     totalSeatsCount: Int,
     allocations: List<SeatAllocationRM> = emptyList(),
+    seatRequests: List<OWSeatRequestRM> = emptyList(),
     showFilter: Boolean =  true,
 
     leadingHeader: @Composable (() -> Unit)? = null,
@@ -45,12 +47,15 @@ fun SeatsSelectorWidget(
     onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { },
 
     onlyClick: Boolean = false,
+    onShiftWithSeatAlert: (List<Pair<Int, Int>>) -> Unit = { }
 
 //    onSeatSelected: (Int) -> Unit = {},
 ) {
     var selectedFilter by remember { mutableStateOf(SeatFilterOption.ALL) }
 
     var isUnifiedView by remember { mutableStateOf(false) }
+
+
 
 
     Column(modifier = modifier) {
@@ -80,6 +85,7 @@ fun SeatsSelectorWidget(
             onlyClick = onlyClick,
             filter = selectedFilter,
             isUnifiedView = isUnifiedView,
+            onShiftWithSeatAlert = onShiftWithSeatAlert
         )
     }
 }
