@@ -8,6 +8,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAvailabilityReqDto
@@ -15,6 +16,7 @@ import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAv
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
+import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.owner.shared.OWMockSharedOwnerRepository
@@ -22,6 +24,7 @@ import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.OWSeatRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -54,6 +57,7 @@ data class OWSeatAllocationEditUiState(
     val isUpdated: Boolean = false,
     val isDeleted: Boolean = false,
     val isMock: Boolean = false,
+    val seatRequests: List<OWSeatRequestRM> = emptyList(),
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -67,6 +71,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     val owOfficesRepository: OWOfficesRepository,
     val sharedOwnerRepository: SharedOwnerRepository,
     val mockSharedOwnerRepository: OWMockSharedOwnerRepository,
+    val seatRequestRepository: OWSeatRequestRepository,
     val preferenceStorage: PreferenceStorage
 ) : ViewModel() {
 
@@ -119,6 +124,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
             val officeId = formState.value.officeId ?: return@launch
             loadOffice(officeId)
             loadAllocations()
+            loadSeatRequests()
         }
     }
 
@@ -223,6 +229,10 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.ShiftEdit.route}?officeId=${uiState.office?.id}")
     }
 
+    fun navigateToSeatRequests(conflicts: List<OWSeatRequestRM>? = null) {
+        // Now handled in the UI Layer via SavedStateHandle
+    }
+
     fun navigateBack() {
         appNavigator.tryNavigateBack(result = getResultArgs(), resultKey = SeatAllocationEditResultArg.RESULT_KEY)
     }
@@ -271,6 +281,17 @@ class OWSeatAllocationEditViewModel @Inject constructor(
             uiState = uiState.copy(allocations = result.value)
         } else if (result is DomainResult.Failure) {
             triggerEventSnackbar(result.throwable?.message ?: "Failed to load allocations")
+        }
+    }
+
+    private suspend fun loadSeatRequests() {
+        val result = seatRequestRepository.getPendingRequests(listOf(
+            DataConstants.SeatRequest.TYPE_BOOKING,
+            DataConstants.SeatRequest.TYPE_CHANGE,
+            DataConstants.SeatRequest.TYPE_REMOVE
+        ))
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(seatRequests = result.value)
         }
     }
 

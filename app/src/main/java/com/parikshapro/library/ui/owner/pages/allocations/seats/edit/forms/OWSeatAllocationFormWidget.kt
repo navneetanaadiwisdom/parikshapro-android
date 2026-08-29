@@ -17,6 +17,7 @@ import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.owner.sections.office.inputs.OWOfficeInputField
@@ -39,6 +40,8 @@ fun OWSeatAllocationFormWidget(
     allocations: List<SeatAllocationRM> = emptyList(),
     resetSeatSelections: () -> Unit = {},
     isMock: Boolean = false,
+    seatRequests: List<OWSeatRequestRM> = emptyList(),
+    onViewRequests: (List<OWSeatRequestRM>) -> Unit = {},
     onOfficeChanged: (OfficeRM?) -> Unit = { },
     onAddShift: () -> Unit = {},
     onCancel: () -> Unit = {},
@@ -98,6 +101,8 @@ fun OWSeatAllocationFormWidget(
                 shifts = shifts,
                 allocations = allocations.filter { it.studentId != formState.value.studentId },
                 initialValue = formState.value.initialShiftToSeat,
+                seatRequests = seatRequests,
+                onViewRequests = onViewRequests,
                 onValueChange = {
                     formState.value = formState.value.setSelections(it)
                 },

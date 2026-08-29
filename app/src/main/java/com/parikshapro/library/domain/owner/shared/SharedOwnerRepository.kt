@@ -45,6 +45,7 @@ class SharedOwnerRepository @Inject constructor(
     private val _clientSubscriptionFlow = MutableSharedFlow<ClientSubscriptionRM?>(replay = 1)
     val clientSubscriptionFlow: SharedFlow<ClientSubscriptionRM?> = _clientSubscriptionFlow
 
+
     //    private val _selectedOfficeIdFlow = MutableSharedFlow<Int?>(replay = 1)
 //    val selectedOfficeIdFlow: SharedFlow<Int?> = _selectedOfficeIdFlow
     init {

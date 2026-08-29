@@ -17,10 +17,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.students.OWSeatRequestRM
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormState
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormWidget
+import com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRequestsViewModel
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
@@ -62,6 +66,14 @@ fun OWSeatAllocationEditPage(
             onSubmit = { viewModel.bFormSubmit() },
             onDelete = { viewModel.bFormDelete() },
             onAddShift = { viewModel.navigateToAddShift() },
+            onViewRequests = { conflicts ->
+                val navController = LocalNavigationState.rootNavigation.getNavController
+                navController.navigate(NavDirectionsOwnerApp.OWSeatRequests.route)
+                navController.currentBackStackEntry?.savedStateHandle?.set(
+                    OWSeatRequestsViewModel.KEY_SPECIAL_REQUESTS,
+                    conflicts
+                )
+            },
             onOfficeChanged = { viewModel.updateOffice(it) },
             resetSeatSelections = { viewModel.resetSeatSelections() }
         )
@@ -91,6 +103,7 @@ fun OWSeatAllocationEditScreen(
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {},
     onAddShift: () -> Unit = {},
+    onViewRequests: (List<OWSeatRequestRM>) -> Unit = {},
     onOfficeChanged: (OfficeRM?) -> Unit = {},
     resetSeatSelections: () -> Unit = {},
 ) {
@@ -122,10 +135,12 @@ fun OWSeatAllocationEditScreen(
                     formState = formState,
                     shifts = uiState.shifts,
                     allocations = uiState.allocations,
+                    seatRequests = uiState.seatRequests,
                     isMock = uiState.isMock,
                     onSubmit = onSubmit,
                     onCancel = navigateBack,
                     onDelete = onDelete,
+                    onViewRequests = onViewRequests,
                     onOfficeChanged = onOfficeChanged,
                     onAddShift = onAddShift,
                     resetSeatSelections = resetSeatSelections

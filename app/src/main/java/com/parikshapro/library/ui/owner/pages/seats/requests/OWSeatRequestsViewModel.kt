@@ -2,7 +2,10 @@ package com.parikshapro.library.ui.owner.pages.seats.requests
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
@@ -16,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Named
@@ -34,8 +38,13 @@ data class OWSeatRequestsUiState(
 @HiltViewModel
 class OWSeatRequestsViewModel @Inject constructor(
     private val repository: OWSeatRequestRepository,
+    private val savedStateHandle: SavedStateHandle,
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator
 ) : ViewModel() {
+
+    companion object {
+        const val KEY_SPECIAL_REQUESTS = "special_requests"
+    }
 
     var uiState by mutableStateOf(OWSeatRequestsUiState())
         private set
@@ -45,8 +54,16 @@ class OWSeatRequestsViewModel @Inject constructor(
     }
 
     fun fetchRequests() {
+        val specialCaseRequests = savedStateHandle.get<List<OWSeatRequestRM>>(KEY_SPECIAL_REQUESTS)
+        if (specialCaseRequests != null) {
+            uiState = uiState.copy(
+                requests = specialCaseRequests,
+                isLoading = false
+            )
+            return
+        }
+
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true)
             val requestTypes = listOf(
                 DataConstants.SeatRequest.TYPE_BOOKING,
                 DataConstants.SeatRequest.TYPE_CHANGE,
