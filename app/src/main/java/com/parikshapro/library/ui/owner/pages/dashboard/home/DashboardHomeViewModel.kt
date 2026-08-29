@@ -300,7 +300,12 @@ class DashboardHomeViewModel @Inject constructor(
     }
 
     fun loadSeatRequests() = viewModelScope.launch {
-        when (val result = mSeatRequestRepository.getPendingRequests(listOf("BOOKING", "CHANGE", "REMOVE"))) {
+        val requestTypes = listOf(
+            DataConstants.SeatRequest.TYPE_BOOKING,
+            DataConstants.SeatRequest.TYPE_CHANGE,
+            DataConstants.SeatRequest.TYPE_REMOVE
+        )
+        when (val result = mSeatRequestRepository.getPendingRequests(requestTypes)) {
             is DomainResult.Success -> {
                 uiState = uiState.copy(
                     seatRequestsCount = result.value.size,

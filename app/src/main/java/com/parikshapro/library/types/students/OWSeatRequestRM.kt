@@ -1,6 +1,7 @@
 package com.parikshapro.library.types.students
 
 import android.os.Parcelable
+import com.parikshapro.library.data.DataConstants
 import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 
@@ -15,8 +16,14 @@ data class OWSeatRequestRM(
     val id: Int? = null,
     val tenantId: String? = null,
     val studentId: Int? = null,
-    val requestType: String? = null, // ['BOOKING', 'CHANGE', 'REMOVE', 'CANCEL']
-    val status: String? = null, // ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED']
+    /**
+     * @see DataConstants.SeatRequest for types: [DataConstants.SeatRequest.TYPE_BOOKING], [DataConstants.SeatRequest.TYPE_CHANGE], etc.
+     */
+    val requestType: String? = null,
+    /**
+     * @see DataConstants.SeatRequest for statuses: [DataConstants.SeatRequest.STATUS_PENDING], [DataConstants.SeatRequest.STATUS_APPROVED], etc.
+     */
+    val status: String? = null,
     val currentSeatNumber: Int? = null,
     val currentShiftId: String? = null,
     val currentOfficeId: Int? = null,

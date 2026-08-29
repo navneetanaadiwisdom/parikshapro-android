@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
 import com.parikshapro.library.types.students.OWSeatRequestRM
@@ -46,7 +47,12 @@ class OWSeatRequestsViewModel @Inject constructor(
     fun fetchRequests() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
-            when (val result = repository.getPendingRequests(listOf("BOOKING", "CHANGE", "REMOVE"))) {
+            val requestTypes = listOf(
+                DataConstants.SeatRequest.TYPE_BOOKING,
+                DataConstants.SeatRequest.TYPE_CHANGE,
+                DataConstants.SeatRequest.TYPE_REMOVE
+            )
+            when (val result = repository.getPendingRequests(requestTypes)) {
                 is DomainResult.Success -> {
                     uiState = uiState.copy(
                         isLoading = false,

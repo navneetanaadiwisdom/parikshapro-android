@@ -25,9 +25,12 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataOffice
+import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataSeatAllocation
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftById
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.students.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
@@ -51,6 +54,7 @@ fun SeatGridWidget(
     availableShifts: List<ShiftRM> = emptyList(),
 //    selectedSeat: Int? = null,
     onlyClick: Boolean = false,
+    seatRequests: List<OWSeatRequestRM> = emptyList(),
     selectedShiftWithSeats: List<Pair<Int, Int>> = emptyList(),
     onSelectedShiftWithSeat: (List<Pair<Int, Int>>) -> Unit = { },
     filter: SeatFilterOption = SeatFilterOption.ALL,
@@ -82,6 +86,7 @@ fun SeatGridWidget(
     //                onSeatSelected = {
     //                    onSelectedShiftWithSeat(availableShifts.map { shift -> Pair(shift.id, it) })
     //                },
+                    seatRequests = seatRequests,
                     onSeatToggled = if(onlyClick) null else { it, isSelected ->
 
                         if (isSelected) {
@@ -125,6 +130,7 @@ fun SeatGridWidget(
                             //                                .filter { it1 -> it1.second == it } + (shift.id to it))
                             //
                             //                    },
+                            seatRequests = seatRequests,
                             onSeatToggled = if (onlyClick) null else { it, isSelected ->
 
                                 if (isSelected) {
@@ -183,12 +189,14 @@ fun SingleShiftSeatGrid(
     totalSeatsCount: Int,
     selectedSeat: Int?,
     restrictForSelectedSeat: Int? = null,
+    filter: SeatFilterOption = SeatFilterOption.ALL,
+    seatSize: Dp = 56.dp,
+    seatSpacing: Dp = 8.dp,
+    seatRequests: List<OWSeatRequestRM> = emptyList(),
     onSeatClicked: (Int) -> Unit = {},
     onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null,
-    filter: SeatFilterOption,
-    seatSize: Dp,
-    seatSpacing: Dp,
-) {
+
+    ) {
 //    val totalSeats = office.totalSeat ?: 0
 
     val allocatedSeats = remember(allocations, shiftIds) {
@@ -215,6 +223,32 @@ fun SingleShiftSeatGrid(
             SeatFilterOption.ALLOCATED -> allocatedSeats.toList().sorted()
         }
     }
+
+    val alertSeats = remember(seatRequests, shiftIds) {
+          (
+                seatRequests
+                    .filter {
+                        it.requestedShiftId
+                            ?.split(",")
+                            ?.mapNotNull(String::toIntOrNull)
+                            ?.any { shiftId -> shiftId in shiftIds } == true
+                    }
+                    .mapNotNull { it.requestedSeatNumber } +
+
+                        seatRequests
+                            .filter {
+                                it.currentShiftId
+                                    ?.split(",")
+                                    ?.mapNotNull(String::toIntOrNull)
+                                    ?.any { shiftId -> shiftId in shiftIds } == true
+                            }
+                            .mapNotNull { it.currentSeatNumber }
+                ).toSet()
+
+//            .mapNotNull  { it.requestedSeatNumber!=null || it.currentSeatNumber!=null }
+//            .toSet()
+    }
+
     NonLazySeatGrid(
         seats,
         allocatedSeats,
@@ -223,6 +257,8 @@ fun SingleShiftSeatGrid(
         seatSize,
         seatSpacing,
 //        onSeatSelected,
+//        alertSeats = alert
+        alertSeats =alertSeats,
         onSeatClicked,
         onSeatToggled = onSeatToggled
 
@@ -239,8 +275,9 @@ fun NonLazySeatGrid(
     restrictForSelectedSeat: Int? = null,
     seatSize: Dp,
     seatSpacing: Dp,
+    alertSeats:  Set<Int> = emptySet(),
     onSeatClicked: (Int) -> Unit = {},
-    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null
+    onSeatToggled: ((seat: Int, isSelected: Boolean) -> Unit)? = null,
 ) {
     var containerWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -288,6 +325,8 @@ fun NonLazySeatGrid(
                         seatState = state,
                         enabled = state != SeatVisualState.ALLOCATED || onSeatToggled==null,
                         seatSize = actualSeatSize,
+                        hasAlert = alertSeats.contains(seatNumber),
+
                         onClick = {
 
                             Timber.d("SeatBoxWidget onClick: ${seatNumber}")
@@ -386,7 +425,7 @@ fun SingleShiftSeatGridOld(
 
 
 @Preview(
-    heightDp = 1800
+    heightDp = 300
 )
 @Composable
 fun SeatGridWidgetPreview() {
@@ -402,34 +441,63 @@ fun SeatGridWidgetPreview() {
     ) {
 
         Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp32)) {
-            SeatGridWidget(
-                totalSeatsCount = 20
-            )
+//            SeatGridWidget(
+//                totalSeatsCount = 20
+//            )
 
             SeatGridWidget(
                 totalSeatsCount = 20,
                 availableShifts = DummyDataShift.SHIFTS.subList(0, 1),
                 allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
-
+                seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_OLD
                 )
+////
 
+        }
+    }
+}
+
+
+
+@Preview(
+    heightDp = 1000
+)
+@Composable
+fun SeatGridWidgetPreview2() {
+
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val student = DummyDataStudent.STUDENT
+    ParikshaProLibraryTheme(
+        darkTheme = true,
+
+        dynamicColor = false,
+    ) {
+
+        Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp32)) {
+//            SeatGridWidget(
+//                totalSeatsCount = 20
+//            )
+
+////
             SeatGridWidget(
                 totalSeatsCount = 20,
                 availableShifts = DummyDataShift.SHIFTS,
                 allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
-                isUnifiedView = false
+                isUnifiedView = false,
+                seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_OLD
 
             )
-            SeatGridWidget(
-                totalSeatsCount = 20,
-                availableShifts = DummyDataShift.SHIFTS,
-                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
-                selectedShiftWithSeats = listOf(Pair(204, 2), Pair(205, 2)),
-                isUnifiedView = false
-
-            )
+//            SeatGridWidget(
+//                totalSeatsCount = 20,
+//                availableShifts = DummyDataShift.SHIFTS,
+//                allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
+//                selectedShiftWithSeats = listOf(Pair(204, 2), Pair(205, 2)),
+//                isUnifiedView = false
+//            )
 
         }
     }
