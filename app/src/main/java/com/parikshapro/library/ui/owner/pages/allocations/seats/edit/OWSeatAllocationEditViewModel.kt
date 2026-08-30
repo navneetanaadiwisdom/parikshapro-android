@@ -70,7 +70,6 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     val officesRepository: OfficesRepository,
     val owOfficesRepository: OWOfficesRepository,
     val sharedOwnerRepository: SharedOwnerRepository,
-    val mockSharedOwnerRepository: OWMockSharedOwnerRepository,
     val seatRequestRepository: OWSeatRequestRepository,
     val preferenceStorage: PreferenceStorage
 ) : ViewModel() {
@@ -229,9 +228,6 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.ShiftEdit.route}?officeId=${uiState.office?.id}")
     }
 
-    fun navigateToSeatRequests(conflicts: List<OWSeatRequestRM>? = null) {
-        // Now handled in the UI Layer via SavedStateHandle
-    }
 
     fun navigateBack() {
         appNavigator.tryNavigateBack(result = getResultArgs(), resultKey = SeatAllocationEditResultArg.RESULT_KEY)
