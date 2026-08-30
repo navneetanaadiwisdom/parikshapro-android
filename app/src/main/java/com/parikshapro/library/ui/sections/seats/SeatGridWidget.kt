@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataOffice
 import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataSeatAllocation
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftById
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -468,7 +467,7 @@ fun SeatGridWidgetPreview() {
                 availableShifts = DummyDataShift.SHIFTS,
                 allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
-                seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_OLD
+                seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_FOR_PREVIEW
             )
 ////
 
@@ -505,7 +504,7 @@ fun SeatGridWidgetPreview2() {
                 allocations = listOf(DummyDataSeatAllocation.ALLOCATION),
                 selectedShiftWithSeats = listOf(Pair(204, 2)),
                 isUnifiedView = false,
-                seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_OLD
+                seatRequests = OWDummyDataSeatAllocation.SEAT_REQUESTS_FOR_PREVIEW
 
             )
             SeatGridWidget(

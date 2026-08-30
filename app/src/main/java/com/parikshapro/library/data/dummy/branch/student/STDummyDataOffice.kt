@@ -63,7 +63,7 @@ object STDummyDataOffice {
 
     val OFFICE_96 = OfficeRM(
         id = 96,
-        name = "Demo Library",
+        name = "Dummy Office 96",
         address = "Street 1, City Centre",
         city = "Patna",
         state = "Bihar",
@@ -102,7 +102,7 @@ object STDummyDataOffice {
 
     val ST_OFFICE_96 = STAllocatedOfficeRM(
         id = 96,
-        name = "Demo Library",
+        name = "Dummy Office 96",
         address = "Street 1, City Centre",
         shifts = listOf(ST_SHIFT_MORNING, ST_SHIFT_EVENING, ST_SHIFT_NIGHT)
     )

@@ -25,7 +25,7 @@ object STDummyDataTenant {
 
     val ALLOCATED = STTenantRM(
         tenantId = "demolib",
-        organizationName = "Demo Library",
+        organizationName = "Dummy Demo Library",
         emailId = "demo.library@example.com",
         contact = "5555555555",
         whatsAppContact = "5555555555",

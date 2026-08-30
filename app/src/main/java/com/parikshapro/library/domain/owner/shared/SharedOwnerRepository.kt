@@ -79,6 +79,7 @@ class SharedOwnerRepository @Inject constructor(
     }
 
     suspend fun setOfficeSelected(office: OfficeRM?) {
+        Timber.d("setOfficeSelected: $office")
         mPreferenceStorage.ownerSetDefaultOfficeId(office?.id)
 //        _selectedOfficeIdFlow.emit(office?.id)
         _selectedOfficeFlow.emit(office)

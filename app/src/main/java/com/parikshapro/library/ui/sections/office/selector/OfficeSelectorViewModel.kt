@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
 import com.parikshapro.library.domain.owner.shared.OWMockSharedOwnerRepository
@@ -51,7 +50,6 @@ class OfficeSelectorViewModel @Inject constructor(
     val mockSharedOwnerRepository: OWMockSharedOwnerRepository,
     val officeRepository: OfficesRepository,
     val owOfficesRepository: OWOfficesRepository,
-    val preferenceStorage: PreferenceStorage,
 
     @ApplicationContext var context: Context,
 ) : ViewModel() {
@@ -101,7 +99,7 @@ class OfficeSelectorViewModel @Inject constructor(
         globalListenJob?.cancel()
         globalListenJob = null
         globalListenJob = viewModelScope.launch {
-            val isMock = preferenceStorage.isMockMode.first() ?: true
+            val isMock = uiState.isMock
             val flow = if (isMock) mockSharedOwnerRepository.selectedOfficeFlow else sharedOwnerRepository.selectedOfficeFlow
             
             flow.collect { result ->
@@ -123,7 +121,7 @@ class OfficeSelectorViewModel @Inject constructor(
     fun onSelected(office: OfficeRM?) {
         viewModelScope.launch {
             if (uiState.isGlobal && office != null) {
-                val isMock = preferenceStorage.isMockMode.first() ?: true
+                val isMock = uiState.isMock ?: true
                 if (isMock) {
                     mockSharedOwnerRepository.setOfficeSelected(office)
                 } else {

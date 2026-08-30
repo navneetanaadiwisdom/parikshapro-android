@@ -15,6 +15,7 @@ import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
 import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.OWSeatRequestRM
@@ -36,21 +37,19 @@ import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
 fun OWSeatAllocationFormWidget(
     modifier: Modifier = Modifier,
     formState: MutableState<OWSeatAllocationFormState>,
+    office: OfficeRM? = null,
+    student: StudentRM? = null,
     shifts: List<ShiftRM> = emptyList(),
     allocations: List<SeatAllocationRM> = emptyList(),
     resetSeatSelections: () -> Unit = {},
     isMock: Boolean = false,
     seatRequests: List<OWSeatRequestRM> = emptyList(),
     onViewRequests: (List<OWSeatRequestRM>) -> Unit = {},
-    onOfficeChanged: (OfficeRM?) -> Unit = { },
     onAddShift: () -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {}
 ) {
-    val student by rememberStudentById(formState.value.studentId)
-    val office by rememberOfficeById(formState.value.officeId, allowNullable = true)
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -71,7 +70,9 @@ fun OWSeatAllocationFormWidget(
             modifier = Modifier.fillMaxWidth(),
             value = office,
             isMock = isMock,
-            onValueChange = { onOfficeChanged(it) },
+            onValueChange = {
+                formState.value = formState.value.bindOffice(it)
+            },
             restrictSelectorIfInitial = formState.value.initialAllocationId != null
         )
 
@@ -189,7 +190,12 @@ fun OWSeatAllocationFormWidgetPreview() {
     }
     ParikshaProLibraryTheme(darkTheme = true) {
         Box(modifier = Modifier.fillMaxWidth().background(color = MaterialTheme.colorScheme.surface)) {
-            OWSeatAllocationFormWidget(formState = state, shifts = DummyDataShift.SHIFTS)
+            OWSeatAllocationFormWidget(
+                formState = state,
+                shifts = DummyDataShift.SHIFTS,
+                office = null,
+                student = null
+            )
         }
     }
 }

@@ -32,8 +32,10 @@ import kotlin.collections.plus
 fun ShiftsInputField(
     shifts: List<ShiftRM> = emptyList(),
     allocations: List<SeatAllocationRM> = emptyList(),
+
     initialValue: List<Pair<Int, Int>> = emptyList(),
     onAddShift: () -> Unit = {},
+
     value: List<Pair<Int, Int>> = emptyList(),
     onValueChange: (List<Pair<Int, Int>>) -> Unit = { },
 ) {
@@ -61,10 +63,13 @@ fun ShiftsInputField(
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 shifts.forEach { shift ->
+
                     val selected = value.any({ it.first == shift.id })
-                    val disabled = allocations.any({
-                        it.getShiftIds()
-                            .contains(shift.id) && value.any { it1 -> it.seatNumber == it1.second }
+
+
+                    val disabled = allocations.any({allocation ->
+                        allocation.getShiftIds()
+                            .contains(shift.id) && value.any { it1 -> allocation.seatNumber == it1.second }
                     })
 //                val selected = formState.value.selectedShiftIds.contains(shift.id)
                     InputChipSelectableWidget(

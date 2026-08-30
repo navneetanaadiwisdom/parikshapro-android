@@ -1,10 +1,6 @@
 package com.parikshapro.library.data
 
-import androidx.compose.material3.MaterialTheme
 import com.parikshapro.library.BuildConfig
-import com.parikshapro.library.data.DataConstants.Payment.TYPE_LOCKER_FEE
-import com.parikshapro.library.data.DataConstants.Payment.TYPE_MONTHLY_FEE
-import com.parikshapro.library.data.DataConstants.Payment.TYPE_REGISTRATION_FEE
 
 
 /**
@@ -166,7 +162,7 @@ object DataConstants {
     }
 
 
-    object SeatRequest {
+    object SeatAllocationRequest {
         const val TYPE_BOOKING = "BOOKING"
         const val TYPE_CHANGE = "CHANGE"
         const val TYPE_REMOVE = "REMOVE"

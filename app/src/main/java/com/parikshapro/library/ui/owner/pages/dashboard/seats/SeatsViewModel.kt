@@ -67,6 +67,7 @@ class SeatsViewModel @Inject constructor(
         Timber.d("init: ..........")
         viewModelScope.launch {
             sharedOwnerRepository.selectedOfficeFlow.collect { result ->
+                Timber.d("sharedOwnerRepository.selectedOfficeFlow collect: $result")
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
                     activeShifts = result?.shifts ?: emptyList(),

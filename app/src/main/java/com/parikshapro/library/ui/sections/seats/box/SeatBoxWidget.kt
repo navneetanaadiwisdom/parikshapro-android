@@ -33,6 +33,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import timber.log.Timber
 
 
 /**
@@ -69,9 +70,13 @@ fun SeatBoxWidget(
             .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(12.dp))
             .background(backgroundColor, RoundedCornerShape(12.dp))
             .then(
-                if (onClick == null) Modifier else Modifier
-                    .clickable(enabled = enabled, onClick = onClick)
-                    .clickable(enabled = !enabled && hasAlert, onClick = onAlert)
+                if (onClick != null && enabled) Modifier.clickable(enabled = enabled) {
+                    Timber.d("SeatBoxWidget onClick: seatNumber=$seatNumber")
+                    onClick.invoke()
+                } else Modifier.clickable(enabled = !enabled && hasAlert) {
+                        Timber.d("SeatBoxWidget onAlert: seatNumber=$seatNumber")
+                        onAlert.invoke()
+                    }
             ),
         contentAlignment = Alignment.Center
     ) {

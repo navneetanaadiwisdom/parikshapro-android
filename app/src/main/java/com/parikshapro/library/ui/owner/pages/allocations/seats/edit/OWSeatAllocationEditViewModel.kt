@@ -19,9 +19,10 @@ import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
 import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
-import com.parikshapro.library.domain.owner.shared.OWMockSharedOwnerRepository
+import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.OWSeatRequestRM
@@ -40,7 +41,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -50,6 +50,7 @@ import javax.inject.Named
 data class OWSeatAllocationEditUiState(
     val seatAllocationId: Int? = null,
     val seatAllocation: SeatAllocationRM? = null,
+    val student: StudentRM? = null,
     val office: OfficeRM? = null,
     val shifts: List<ShiftRM> = emptyList(),
     val allocations: List<SeatAllocationRM> = emptyList(),
@@ -71,6 +72,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     val owOfficesRepository: OWOfficesRepository,
     val sharedOwnerRepository: SharedOwnerRepository,
     val seatRequestRepository: OWSeatRequestRepository,
+    val studentsRepository: StudentsRepository,
     val preferenceStorage: PreferenceStorage
 ) : ViewModel() {
 
@@ -95,6 +97,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         }
         if (studentId != null) {
             formState.value = formState.value.setInitialStudentIdArg(studentId)
+            viewModelScope.launch { loadStudent(studentId) }
         }
         if (officeId != null) {
             formState.value = formState.value.setInitialOfficeIdArg(officeId)
@@ -113,6 +116,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
             loadSeatAllocation()
+            loadStudent(formState.value.studentId)
             loadOfficeAndDetails()
             uiState = uiState.copy(isInProgress = false)
         }
@@ -138,6 +142,24 @@ class OWSeatAllocationEditViewModel @Inject constructor(
 
     private fun observeFormChanges() {
         viewModelScope.launch {
+            snapshotFlow { formState.value.studentId }
+                .distinctUntilChanged()
+                .collect { id ->
+                    if (id != uiState.student?.id) {
+                        loadStudent(id)
+                    }
+                }
+        }
+        viewModelScope.launch {
+            snapshotFlow { formState.value.officeId }
+                .distinctUntilChanged()
+                .collect { id ->
+                    if (id != uiState.office?.id) {
+                        loadOfficeAndDetails()
+                    }
+                }
+        }
+        viewModelScope.launch {
             snapshotFlow { formState.value }
                 .map { state -> formValidate(state, uiState.seatAllocation) }
                 .distinctUntilChanged()
@@ -154,23 +176,13 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         )
     }
 
-    fun updateOffice(office: OfficeRM?) {
-        if (office?.id == uiState.office?.id) return
-        setOffice(office)
-        if (office != null) {
-            viewModelScope.launch { loadAllocations() }
-        } else {
-            uiState = uiState.copy(seatAllocation = null)
-        }
-    }
-
     private fun setOffice(office: OfficeRM?) {
         uiState = uiState.copy(
             shifts = office?.shifts ?: emptyList(),
             office = office,
         )
         formState.value = formState.value.bindOffice(office)
-        if (office?.shifts.isNullOrEmpty()) triggerEventSnackbar("No Shift available!")
+        if (office?.shifts.isNullOrEmpty() && office != null) triggerEventSnackbar("No Shift available!")
     }
 
     fun bFormSubmit() {
@@ -244,7 +256,10 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     }
 
     private suspend fun loadOffice(officeId: Int?) {
-        if (officeId == null) return
+        if (officeId == null) {
+            setOffice(null)
+            return
+        }
         val result = if (uiState.isMock) owOfficesRepository.getOffices() else officesRepository.byId(officeId)
         if (result is DomainResult.Success) {
             val office = if (uiState.isMock) (result.value as List<*>).filterIsInstance<OfficeRM>().find { it.id == officeId } else result.value as OfficeRM
@@ -260,8 +275,17 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         if (result is DomainResult.Success) {
             uiState = uiState.copy(seatAllocation = result.value)
             formState.value = formState.value.bind(result.value)
+            loadStudent(result.value.studentId)
         } else if (result is DomainResult.Failure) {
             triggerEventSnackbar(result.throwable?.message ?: "Failed to load allocation")
+        }
+    }
+
+    private suspend fun loadStudent(studentId: Int?) {
+        if (studentId == null) return
+        val result = studentsRepository.byId(studentId, isLocalFirst = true)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(student = result.value)
         }
     }
 
@@ -282,9 +306,9 @@ class OWSeatAllocationEditViewModel @Inject constructor(
 
     private suspend fun loadSeatRequests() {
         val result = seatRequestRepository.getPendingRequests(listOf(
-            DataConstants.SeatRequest.TYPE_BOOKING,
-            DataConstants.SeatRequest.TYPE_CHANGE,
-            DataConstants.SeatRequest.TYPE_REMOVE
+            DataConstants.SeatAllocationRequest.TYPE_BOOKING,
+            DataConstants.SeatAllocationRequest.TYPE_CHANGE,
+            DataConstants.SeatAllocationRequest.TYPE_REMOVE
         ))
         if (result is DomainResult.Success) {
             uiState = uiState.copy(seatRequests = result.value)

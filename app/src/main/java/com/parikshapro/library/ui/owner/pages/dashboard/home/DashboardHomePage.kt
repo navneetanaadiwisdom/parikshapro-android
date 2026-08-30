@@ -123,6 +123,9 @@ fun DashboardHomePage(
             onClickSeatRequests = {
                 viewModel.navigateToSeatRequests()
             },
+            onNavigateToOWSeatAllocationEdit = {
+                viewModel.navigateToOWSeatAllocationEdit()
+            },
             onClickDetail = {
                 viewModel.navigateToDetail(it)
             },
@@ -171,6 +174,7 @@ fun DashboardHomeScreen(
     onClickLockerPendingPaymentAll: () -> Unit = {},
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
+    onNavigateToOWSeatAllocationEdit: () -> Unit = {},
 
     onClickDetail: (StudentRM) -> Unit = {},
     onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
@@ -208,6 +212,16 @@ fun DashboardHomeScreen(
             onSeatRequestsClick = onClickSeatRequests
         )
 
+
+        if (uiState.isMock) {
+            AddButtonWidget(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                label = "OW Seat Allocation Edit (Mock)",
+                onClick = onNavigateToOWSeatAllocationEdit
+            )
+        }
 
         if (uiState.office != null && uiState.office.shifts.isNullOrEmpty()) {
             AddButtonWidget(
@@ -316,7 +330,8 @@ fun DashboardHomeLazyScroll(
     onClickPayment: (Int) -> Unit = {},
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
-    onClickStudentPendingPaymentAll: () -> Unit = {}
+    onClickStudentPendingPaymentAll: () -> Unit = {},
+    onNavigateToOWSeatAllocationEdit: () -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()
@@ -357,6 +372,18 @@ fun DashboardHomeLazyScroll(
                 seatRequestAvatars = uiState.seatRequestAvatars,
                 onSeatRequestsClick = onClickSeatRequests
             )
+        }
+
+        if (uiState.isMock) {
+            item {
+                AddButtonWidget(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    label = "OW Seat Allocation Edit (Mock)",
+                    onClick = onNavigateToOWSeatAllocationEdit
+                )
+            }
         }
 
         /*if (selectedOffice != null && selectedOffice?.shifts.isNullOrEmpty()) {

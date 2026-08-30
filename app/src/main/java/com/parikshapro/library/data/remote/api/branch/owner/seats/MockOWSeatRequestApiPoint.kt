@@ -25,7 +25,7 @@ class MockOWSeatRequestApiPoint @Inject constructor() : OWSeatRequestApiPoint {
     override suspend fun approveRequest(id: Int): Response<OWSeatRequestRM> {
         val request = mockRequests.find { it.id == id }
         return if (request != null) {
-            val updated = request.copy(status = DataConstants.SeatRequest.STATUS_APPROVED, updatedDate = "2026-08-28T13:00:00.000+0000")
+            val updated = request.copy(status = DataConstants.SeatAllocationRequest.STATUS_APPROVED, updatedDate = "2026-08-28T13:00:00.000+0000")
             mockRequests.remove(request)
             Response.success(updated)
         } else {
@@ -36,7 +36,7 @@ class MockOWSeatRequestApiPoint @Inject constructor() : OWSeatRequestApiPoint {
     override suspend fun rejectRequest(id: Int): Response<OWSeatRequestRM> {
         val request = mockRequests.find { it.id == id }
         return if (request != null) {
-            val updated = request.copy(status = DataConstants.SeatRequest.STATUS_REJECTED, updatedDate = "2026-08-28T13:00:00.000+0000")
+            val updated = request.copy(status = DataConstants.SeatAllocationRequest.STATUS_REJECTED, updatedDate = "2026-08-28T13:00:00.000+0000")
             mockRequests.remove(request)
             Response.success(updated)
         } else {

@@ -15,7 +15,7 @@ object OWDummyDataSeatAllocation {
             id = 1,
             userId = 1459,
             tenantId = "priya",
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             student = DummyDataStudent.STUDENT.copy(
                 firstName = "Sonu",
                 lastName = "Nigam",
@@ -27,7 +27,7 @@ object OWDummyDataSeatAllocation {
             id = 2,
             userId = 1460,
             tenantId = "priya",
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             student = DummyDataStudent.STUDENT.copy(
                 firstName = "Jitendra",
                 lastName = "",
@@ -39,7 +39,7 @@ object OWDummyDataSeatAllocation {
             id = 3,
             userId = 1461,
             tenantId = "priya",
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             student = DummyDataStudent.STUDENT.copy(
                 firstName = "Rama",
                 lastName = "Gopi",
@@ -51,7 +51,7 @@ object OWDummyDataSeatAllocation {
             id = 4,
             userId = 1462,
             tenantId = "priya",
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             student = DummyDataStudent.STUDENT.copy(
                 firstName = "Ramesh",
                 lastName = "",
@@ -66,8 +66,8 @@ object OWDummyDataSeatAllocation {
             id = 1,
             tenantId = "priya",
             studentId = 962,
-            requestType = DataConstants.SeatRequest.TYPE_BOOKING,
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            requestType = DataConstants.SeatAllocationRequest.TYPE_BOOKING,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             requestedSeatNumber = 50,
             requestedShiftId = "665",
             requestedOfficeId = 96,
@@ -83,8 +83,8 @@ object OWDummyDataSeatAllocation {
             id = 2,
             tenantId = "priya",
             studentId = 962,
-            requestType = DataConstants.SeatRequest.TYPE_CHANGE,
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            requestType = DataConstants.SeatAllocationRequest.TYPE_CHANGE,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             currentSeatNumber = 4,
             currentShiftId = "204",
             currentOfficeId = 92,
@@ -103,8 +103,8 @@ object OWDummyDataSeatAllocation {
             id = 3,
             tenantId = "priya",
             studentId = 962,
-            requestType = DataConstants.SeatRequest.TYPE_REMOVE,
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            requestType = DataConstants.SeatAllocationRequest.TYPE_REMOVE,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             currentSeatNumber = 23,
             currentShiftId = "319",
             currentOfficeId = 96,
@@ -118,13 +118,13 @@ object OWDummyDataSeatAllocation {
         )
     )
 
-    val SEAT_REQUESTS_OLD = listOf(
+    val SEAT_REQUESTS_FOR_PREVIEW = listOf(
         OWSeatRequestRM(
             id = 1,
             tenantId = "priya",
             studentId = 962,
-            requestType = DataConstants.SeatRequest.TYPE_BOOKING,
-            status = DataConstants.SeatRequest.STATUS_PENDING,
+            requestType = DataConstants.SeatAllocationRequest.TYPE_BOOKING,
+            status = DataConstants.SeatAllocationRequest.STATUS_PENDING,
             requestedSeatNumber = 5,
 
             requestedShiftId = "204",

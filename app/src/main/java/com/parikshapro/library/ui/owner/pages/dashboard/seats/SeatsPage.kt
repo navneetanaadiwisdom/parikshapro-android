@@ -240,6 +240,7 @@ fun SeatsScreen(
 
 //        if (selectedOffice?.shifts != null && !selectedOffice?.shifts.isNullOrEmpty()) {
         if(uiState.office!=null  && uiState.office.shifts.isNullOrEmpty()){
+            Timber.d("SeatsScreen: Add Shift visible. officeId=${uiState.office.id}, shifts=${uiState.office.shifts}")
             item {
                 AddButtonWidget(
                     modifier = Modifier
@@ -253,6 +254,7 @@ fun SeatsScreen(
             }
         }
         if(!uiState.office?.shifts.isNullOrEmpty()) {
+            Timber.d("SeatsScreen: Add Shift invisible. officeId=${uiState.office.id}, shifts=${uiState.office.shifts}")
             item {
                 SeatShiftsFilter(
                     modifier = Modifier

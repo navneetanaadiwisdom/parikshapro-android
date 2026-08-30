@@ -33,7 +33,7 @@ fun OfficeSelector(
 
     var showOfficeSelectorModal by remember { mutableStateOf(false) }
 
-    val selectedOffice by rememberOWActiveOffice()
+    val selectedOffice by rememberOWActiveOffice(isMock = isMock)
 
 
    /* val repo = remember {

@@ -37,6 +37,7 @@ import com.parikshapro.library.ui.pages.students.details.StudentDetailsPage
 import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
 import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
+import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.OWSeatAllocationEditPage
 
 
 /**
@@ -65,6 +66,7 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object PaymentCreateForStudent : NavDirectionsOwnerApp("payments_create_by_student/")
     object PaymentEdit : NavDirectionsOwnerApp("payment_edit/")
     object SeatAllocationEdit : NavDirectionsOwnerApp("seat_allocation_edit/")
+    object OWSeatAllocationEdit : NavDirectionsOwnerApp("ow_seat_allocation_edit/")
     object PaymentHistory : NavDirectionsOwnerApp("payment_history/")
     object StudentsPendingPayments : NavDirectionsOwnerApp("students_pending_payments/")
     object StudentsLockerPendingPayments : NavDirectionsOwnerApp("students_locker_pending_payments/")
@@ -186,6 +188,19 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
     ) {
         val id = it.arguments?.getString("id")?.takeIf { it.isNotBlank() }
         SeatAllocationEditPage(it, hiltViewModel(it), id)
+    }
+
+    composable(
+        "${NavDirectionsOwnerApp.OWSeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}&studentId={studentId}&officeId={officeId}",
+        arguments = listOf(
+            navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("shiftIds") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("seatNumber") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("studentId") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("officeId") { type = NavType.StringType; nullable = true; defaultValue = null }
+        )
+    ) {
+        OWSeatAllocationEditPage(it, hiltViewModel(it))
     }
 
     composable(

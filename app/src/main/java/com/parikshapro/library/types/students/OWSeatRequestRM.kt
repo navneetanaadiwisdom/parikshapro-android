@@ -17,11 +17,11 @@ data class OWSeatRequestRM(
     val tenantId: String? = null,
     val studentId: Int? = null,
     /**
-     * @see DataConstants.SeatRequest for types: [DataConstants.SeatRequest.TYPE_BOOKING], [DataConstants.SeatRequest.TYPE_CHANGE], etc.
+     * @see DataConstants.SeatAllocationRequest for types: [DataConstants.SeatAllocationRequest.TYPE_BOOKING], [DataConstants.SeatAllocationRequest.TYPE_CHANGE], etc.
      */
     val requestType: String? = null,
     /**
-     * @see DataConstants.SeatRequest for statuses: [DataConstants.SeatRequest.STATUS_PENDING], [DataConstants.SeatRequest.STATUS_APPROVED], etc.
+     * @see DataConstants.SeatAllocationRequest for statuses: [DataConstants.SeatAllocationRequest.STATUS_PENDING], [DataConstants.SeatAllocationRequest.STATUS_APPROVED], etc.
      */
     val status: String? = null,
     val currentSeatNumber: Int? = null,

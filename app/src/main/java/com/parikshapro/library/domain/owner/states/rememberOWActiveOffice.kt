@@ -12,7 +12,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataOffice
 import com.parikshapro.library.di.entries.OWSharedRepositoryEntryPoint
-import com.parikshapro.library.di.entries.PreferenceStorageEntryPoint
 import com.parikshapro.library.di.entries.SharedRepositoryEntryPoint
 import com.parikshapro.library.types.offices.OfficeRM
 import dagger.hilt.android.EntryPointAccessors
@@ -22,7 +21,7 @@ import kotlinx.coroutines.flow.collect
  * Created by Niraj Agent on 28-08-2026
  */
 @Composable
-fun rememberOWActiveOffice(): MutableState<OfficeRM?> {
+fun rememberOWActiveOffice(isMock: Boolean? = null): MutableState<OfficeRM?> {
 
     val isInPreview = LocalInspectionMode.current
     if (isInPreview) return remember { mutableStateOf(OWDummyDataOffice.OFFICE) }
@@ -31,13 +30,15 @@ fun rememberOWActiveOffice(): MutableState<OfficeRM?> {
     
     val entryPoint = remember {
         object {
-            val pref = EntryPointAccessors.fromApplication(context, PreferenceStorageEntryPoint::class.java)
+//            val pref = EntryPointAccessors.fromApplication(context, PreferenceStorageEntryPoint::class.java)
             val real = EntryPointAccessors.fromApplication(context, SharedRepositoryEntryPoint::class.java)
             val mock = EntryPointAccessors.fromApplication(context, OWSharedRepositoryEntryPoint::class.java)
         }
     }
 
-    val isMock by entryPoint.pref.preferenceStorage().isMockMode.collectAsState(initial = true)
+//    val isMockFromStorage by entryPoint.pref.preferenceStorage().isMockMode.collectAsState(initial = true)
+//
+//    val activeIsMock = isMock ?: isMockFromStorage
     val selectedOfficeState = remember { mutableStateOf<OfficeRM?>(null) }
 
     LaunchedEffect(isMock) {

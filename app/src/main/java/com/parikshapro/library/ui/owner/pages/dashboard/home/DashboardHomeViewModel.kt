@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
@@ -51,6 +52,7 @@ data class DashboardHomeUiState(
     val lockerRequestAvatars: List<String?> = emptyList(),
     val isInProgress: Boolean = false,
     val pendingPaymentsLoaded: Boolean = false,
+    val isMock: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 
 
@@ -64,7 +66,8 @@ class DashboardHomeViewModel @Inject constructor(
     val sharedOwnerRepository: SharedOwnerRepository,
     val mPaymentsRepository: PaymentsRepository,
     val mJoinLibraryRepository: OWJoinLibraryRepository,
-    val mSeatRequestRepository: OWSeatRequestRepository
+    val mSeatRequestRepository: OWSeatRequestRepository,
+    val preferenceStorage: PreferenceStorage
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
 ) : ViewModel() {
@@ -80,7 +83,14 @@ class DashboardHomeViewModel @Inject constructor(
         Timber.d("init DashboardHomeViewModel  : : $uiState")
 
         viewModelScope.launch {
+            preferenceStorage.isMockMode.collect { result ->
+                uiState = uiState.copy(isMock = result ?: false)
+            }
+        }
+
+        viewModelScope.launch {
             sharedOwnerRepository.selectedOfficeFlow.collect { result ->
+                Timber.d("sharedOwnerRepository.selectedOfficeFlow collect: $result")
                 uiState = uiState.copy(
                     shifts = result?.shifts ?: emptyList(),
                     activeShifts = result?.shifts ?: emptyList(),
@@ -204,6 +214,16 @@ class DashboardHomeViewModel @Inject constructor(
         )
     }
 
+    fun navigateToOWSeatAllocationEdit() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.OWSeatAllocationEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",
@@ -301,9 +321,9 @@ class DashboardHomeViewModel @Inject constructor(
 
     fun loadSeatRequests() = viewModelScope.launch {
         val requestTypes = listOf(
-            DataConstants.SeatRequest.TYPE_BOOKING,
-            DataConstants.SeatRequest.TYPE_CHANGE,
-            DataConstants.SeatRequest.TYPE_REMOVE
+            DataConstants.SeatAllocationRequest.TYPE_BOOKING,
+            DataConstants.SeatAllocationRequest.TYPE_CHANGE,
+            DataConstants.SeatAllocationRequest.TYPE_REMOVE
         )
         when (val result = mSeatRequestRepository.getPendingRequests(requestTypes)) {
             is DomainResult.Success -> {

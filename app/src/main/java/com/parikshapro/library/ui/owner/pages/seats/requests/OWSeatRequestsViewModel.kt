@@ -2,8 +2,6 @@ package com.parikshapro.library.ui.owner.pages.seats.requests
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -19,7 +17,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Named
@@ -65,9 +62,9 @@ class OWSeatRequestsViewModel @Inject constructor(
 
         viewModelScope.launch {
             val requestTypes = listOf(
-                DataConstants.SeatRequest.TYPE_BOOKING,
-                DataConstants.SeatRequest.TYPE_CHANGE,
-                DataConstants.SeatRequest.TYPE_REMOVE
+                DataConstants.SeatAllocationRequest.TYPE_BOOKING,
+                DataConstants.SeatAllocationRequest.TYPE_CHANGE,
+                DataConstants.SeatAllocationRequest.TYPE_REMOVE
             )
             when (val result = repository.getPendingRequests(requestTypes)) {
                 is DomainResult.Success -> {
