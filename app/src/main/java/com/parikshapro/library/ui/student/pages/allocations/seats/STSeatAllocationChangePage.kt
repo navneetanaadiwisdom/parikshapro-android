@@ -90,12 +90,14 @@ fun STSeatAllocationChangeScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onSubmitRemove) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_if_trash_outlined),
-                            contentDescription = "Remove Seat",
-                            tint = MaterialTheme.colorScheme.error
-                        )
+                    if (uiState.tenant?.seatAllocation != null) {
+                        IconButton(onClick = onSubmitRemove) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_if_trash_outlined),
+                                contentDescription = "Remove Seat",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
             )

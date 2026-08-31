@@ -1,5 +1,7 @@
 package com.parikshapro.library.ui.student.pages.allocations.seats.forms
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.types.branch.student.STTenantRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
@@ -83,27 +85,35 @@ data class STSeatAllocationFormState(
         )
     }
 
-    fun toChangePayload(): Map<String, Any?> {
-        val payload = mapOf(
-            "tenantId" to tenantId,
-            "studentId" to studentId,
-            "requestedOfficeId" to officeId,
-            "requestedSeatNumber" to seatNumber,
-            "requestedShiftId" to selectedShiftIds.joinToString(","),
-            "validFrom" to validFrom?.toIsoStringOrNull()?.substringBefore("T"),
-            "validTo" to validTo?.toIsoStringOrNull()?.substringBefore("T")
+    fun toBookDto(): STSeatRequestDto {
+        return STSeatRequestDto(
+            tenantId = tenantId,
+            studentId = studentId,
+            requestedOfficeId = officeId,
+            requestedSeatNumber = seatNumber,
+            requestedShiftId = selectedShiftIds.joinToString(","),
+            validFrom = validFrom?.toIsoStringOrNull()?.substringBefore("T"),
+            validTo = validTo?.toIsoStringOrNull()?.substringBefore("T")
         )
-        Timber.d("toChangePayload: $payload")
-        return payload
     }
 
-    fun toRemovePayload(): Map<String, Any?> {
-        val payload = mapOf(
-            "tenantId" to tenantId,
-            "studentId" to studentId
+    fun toChangeDto(): STSeatRequestDto {
+        return STSeatRequestDto(
+            tenantId = tenantId,
+            studentId = studentId,
+            requestedOfficeId = officeId,
+            requestedSeatNumber = seatNumber,
+            requestedShiftId = selectedShiftIds.joinToString(","),
+            validFrom = validFrom?.toIsoStringOrNull()?.substringBefore("T"),
+            validTo = validTo?.toIsoStringOrNull()?.substringBefore("T")
         )
-        Timber.d("toRemovePayload: $payload")
-        return payload
+    }
+
+    fun toRemoveDto(): STSeatRemoveDto {
+        return STSeatRemoveDto(
+            tenantId = tenantId,
+            studentId = studentId
+        )
     }
 
     fun setSelections(selectedShiftToSeats: List<Pair<Int, Int>>): STSeatAllocationFormState {

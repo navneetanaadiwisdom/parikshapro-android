@@ -1,6 +1,8 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataAllocation
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.types.branch.student.STSeatRequestRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import retrofit2.Response
@@ -16,28 +18,45 @@ class MockSTSeatAllocationsApiPoint @Inject constructor() : STSeatAllocationsApi
         return Response.success(listOfNotNull(allocation))
     }
 
-    override suspend fun changeRequest(body: Map<String, Any?>): Response<STSeatRequestRM> {
+    override suspend fun bookRequest(body: STSeatRequestDto): Response<STSeatRequestRM> {
+        val request = STSeatRequestRM(
+            id = 99,
+            tenantId = body.tenantId,
+            studentId = body.studentId,
+            requestType = "BOOKING",
+            status = "PENDING",
+            requestedSeatNumber = body.requestedSeatNumber,
+            requestedShiftId = body.requestedShiftId,
+            requestedOfficeId = body.requestedOfficeId,
+            validFrom = body.validFrom,
+            validTo = body.validTo,
+            createdDate = "2026-08-31T12:00:00.000+0000"
+        )
+        return Response.success(request)
+    }
+
+    override suspend fun changeRequest(body: STSeatRequestDto): Response<STSeatRequestRM> {
         val request = STSeatRequestRM(
             id = 100,
-            tenantId = body["tenantId"] as? String,
-            studentId = body["studentId"] as? Int,
+            tenantId = body.tenantId,
+            studentId = body.studentId,
             requestType = "CHANGE",
             status = "PENDING",
-            requestedSeatNumber = body["requestedSeatNumber"] as? Int,
-            requestedShiftId = body["requestedShiftId"] as? String,
-            requestedOfficeId = body["requestedOfficeId"] as? Int,
-            validFrom = body["validFrom"] as? String,
-            validTo = body["validTo"] as? String,
+            requestedSeatNumber = body.requestedSeatNumber,
+            requestedShiftId = body.requestedShiftId,
+            requestedOfficeId = body.requestedOfficeId,
+            validFrom = body.validFrom,
+            validTo = body.validTo,
             createdDate = "2026-08-27T16:30:00.000+0000"
         )
         return Response.success(request)
     }
 
-    override suspend fun removeRequest(body: Map<String, Any?>): Response<STSeatRequestRM> {
+    override suspend fun removeRequest(body: STSeatRemoveDto): Response<STSeatRequestRM> {
         val request = STSeatRequestRM(
             id = 101,
-            tenantId = body["tenantId"] as? String,
-            studentId = body["studentId"] as? Int,
+            tenantId = body.tenantId,
+            studentId = body.studentId,
             requestType = "REMOVE",
             status = "PENDING",
             createdDate = "2026-08-27T16:30:00.000+0000"

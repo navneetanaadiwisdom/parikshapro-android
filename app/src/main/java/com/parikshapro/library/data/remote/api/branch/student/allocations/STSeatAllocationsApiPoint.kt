@@ -1,5 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
 import com.parikshapro.library.types.branch.student.STSeatRequestRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -21,15 +23,21 @@ interface STSeatAllocationsApiPoint {
     ): Response<List<SeatAllocationRM>>
 
     @AuthorizedStudent
+    @POST("v1/student/seat-request/book")
+    suspend fun bookRequest(
+        @Body body: STSeatRequestDto
+    ): Response<STSeatRequestRM>
+
+    @AuthorizedStudent
     @POST("v1/student/seat-request/change")
     suspend fun changeRequest(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>
+        @Body body: STSeatRequestDto
     ): Response<STSeatRequestRM>
 
     @AuthorizedStudent
     @POST("v1/student/seat-request/remove")
     suspend fun removeRequest(
-        @Body body: Map<String, @JvmSuppressWildcards Any?>
+        @Body body: STSeatRemoveDto
     ): Response<STSeatRequestRM>
 
 }

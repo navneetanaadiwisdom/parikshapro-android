@@ -197,19 +197,28 @@ class STSeatAllocationChangeViewModel @Inject constructor(
     fun submitChange() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
-            val payload = formState.value.toChangePayload()
-            Timber.d("submitChange: sending payload $payload")
-            val result = allocationsRepository.changeRequest(payload)
-            handleRequestResult(result, "submitChange")
+            
+            val isBooking = uiState.tenant?.seatAllocation == null
+            val result = if (isBooking) {
+                val dto = formState.value.toBookDto()
+                Timber.d("submitChange (Booking): sending dto $dto")
+                allocationsRepository.bookRequest(dto)
+            } else {
+                val dto = formState.value.toChangeDto()
+                Timber.d("submitChange (Change): sending dto $dto")
+                allocationsRepository.changeRequest(dto)
+            }
+            
+            handleRequestResult(result, if (isBooking) "submitBook" else "submitChange")
         }
     }
 
     fun submitRemove() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
-            val payload = formState.value.toRemovePayload()
-            Timber.d("submitRemove: sending payload $payload")
-            val result = allocationsRepository.removeRequest(payload)
+            val dto = formState.value.toRemoveDto()
+            Timber.d("submitRemove: sending dto $dto")
+            val result = allocationsRepository.removeRequest(dto)
             handleRequestResult(result, "submitRemove")
         }
     }

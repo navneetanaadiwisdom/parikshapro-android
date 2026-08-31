@@ -1,5 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.data.remote.base.handleApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,11 +18,15 @@ class STSeatAllocationsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getSeatAllocationsByTenantId(tenantId) }
     }
 
-    suspend fun changeRequest(body: Map<String, Any?>) = withContext(Dispatchers.IO) {
+    suspend fun bookRequest(body: STSeatRequestDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.bookRequest(body) }
+    }
+
+    suspend fun changeRequest(body: STSeatRequestDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.changeRequest(body) }
     }
 
-    suspend fun removeRequest(body: Map<String, Any?>) = withContext(Dispatchers.IO) {
+    suspend fun removeRequest(body: STSeatRemoveDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.removeRequest(body) }
     }
 

@@ -1,6 +1,8 @@
 package com.parikshapro.library.domain.student.allocations
 
 import com.parikshapro.library.data.remote.api.branch.student.allocations.STSeatAllocationsApi
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.branch.student.STSeatRequestRM
@@ -28,7 +30,19 @@ class STSeatAllocationsRepository @Inject constructor(
         }
     }
 
-    suspend fun changeRequest(body: Map<String, Any?>): DomainResult<STSeatRequestRM> {
+    suspend fun bookRequest(body: STSeatRequestDto): DomainResult<STSeatRequestRM> {
+        val apiResult = seatAllocationsApi.bookRequest(body)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun changeRequest(body: STSeatRequestDto): DomainResult<STSeatRequestRM> {
         val apiResult = seatAllocationsApi.changeRequest(body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
@@ -40,7 +54,7 @@ class STSeatAllocationsRepository @Inject constructor(
         }
     }
 
-    suspend fun removeRequest(body: Map<String, Any?>): DomainResult<STSeatRequestRM> {
+    suspend fun removeRequest(body: STSeatRemoveDto): DomainResult<STSeatRequestRM> {
         val apiResult = seatAllocationsApi.removeRequest(body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
