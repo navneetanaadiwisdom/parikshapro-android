@@ -3,7 +3,6 @@ package com.parikshapro.library.ui.owner.pages.seats.requests
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
@@ -17,7 +16,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import com.parikshapro.library.ui.nav.LocalNavigationState
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -35,7 +36,6 @@ data class OWSeatRequestsUiState(
 @HiltViewModel
 class OWSeatRequestsViewModel @Inject constructor(
     private val repository: OWSeatRequestRepository,
-    private val savedStateHandle: SavedStateHandle,
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator
 ) : ViewModel() {
 
@@ -47,19 +47,40 @@ class OWSeatRequestsViewModel @Inject constructor(
         private set
 
     init {
-        fetchRequests()
+        observeSpecialRequests()
     }
 
-    fun fetchRequests() {
-        val specialCaseRequests = savedStateHandle.get<List<OWSeatRequestRM>>(KEY_SPECIAL_REQUESTS)
-        if (specialCaseRequests != null) {
-            uiState = uiState.copy(
-                requests = specialCaseRequests,
-                isLoading = false
-            )
-            return
-        }
+    private fun observeSpecialRequests() {
+        // Observe KEY_SPECIAL_REQUESTS reactively from previousBackStackEntry
+        viewModelScope.launch {
+            val navController = LocalNavigationState.rootNavigation.getNavController
+            val previousHandle = navController.previousBackStackEntry?.savedStateHandle
 
+            Timber.d("OWSeatRequestsViewModel observeSpecialRequests: previousHandle=$previousHandle")
+
+            if (previousHandle != null) {
+                Timber.d("OWSeatRequestsViewModel observeSpecialRequests: previousHandle keys=${previousHandle.keys()}")
+                previousHandle.getStateFlow<List<OWSeatRequestRM>?>(KEY_SPECIAL_REQUESTS, null)
+                    .collect { specialCaseRequests ->
+                        Timber.d("fetchRequests: Observed specialCaseRequests in previous handle, count=${specialCaseRequests?.size}")
+                        if (specialCaseRequests != null) {
+                            uiState = uiState.copy(
+                                requests = specialCaseRequests,
+                                isLoading = false
+                            )
+                        } else if (uiState.requests.isEmpty()) {
+                            fetchRemoteRequests()
+                        }
+                    }
+            } else {
+                Timber.d("OWSeatRequestsViewModel observeSpecialRequests: No previous handle found, falling back to remote")
+                fetchRemoteRequests()
+            }
+        }
+    }
+
+    private fun fetchRemoteRequests() {
+        uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
             val requestTypes = listOf(
                 DataConstants.SeatAllocationRequest.TYPE_BOOKING,
@@ -68,20 +89,24 @@ class OWSeatRequestsViewModel @Inject constructor(
             )
             when (val result = repository.getPendingRequests(requestTypes)) {
                 is DomainResult.Success -> {
+                    Timber.d("fetchRequests Success: received ${result.value.size} requests from remote")
                     uiState = uiState.copy(
                         isLoading = false,
                         requests = result.value
                     )
                 }
                 is DomainResult.Failure -> {
+                    val error = result.throwable?.message ?: "Failed to fetch requests"
+                    Timber.e("fetchRequests Failure: $error")
                     uiState = uiState.copy(
                         isLoading = false,
-                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to fetch requests")
+                        eventSnackbar = triggered(error)
                     )
                 }
             }
         }
     }
+
 
     fun approveRequest(request: OWSeatRequestRM) {
         val requestId = request.id ?: return

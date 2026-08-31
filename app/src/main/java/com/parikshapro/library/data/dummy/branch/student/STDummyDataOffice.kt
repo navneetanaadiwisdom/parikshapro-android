@@ -11,54 +11,72 @@ import com.parikshapro.library.types.shifts.ShiftRM
 object STDummyDataOffice {
 
     val SHIFT_MORNING = ShiftRM(
-        id = 665,
+        id = 204,
         shiftName = "Morning",
-        startTime = "06:00",
-        endTime = "01:00",
-        amountPerMonth = 600.0,
+        startTime = "06:53",
+        endTime = "10:53",
+        amountPerMonth = 400.0,
         isActive = true
     )
 
     val SHIFT_EVENING = ShiftRM(
-        id = 319,
+        id = 205,
         shiftName = "Evening",
-        startTime = "13:00",
-        endTime = "18:00",
-        amountPerMonth = 600.0,
+        startTime = "23:25",
+        endTime = "17:25",
+        amountPerMonth = 400.0,
         isActive = true
     )
 
     val SHIFT_NIGHT = ShiftRM(
-        id = 389,
+        id = 336,
         shiftName = "Night",
-        startTime = "18:00",
-        endTime = "22:00",
-        amountPerMonth = 450.0,
+        startTime = "15:51",
+        endTime = "20:52",
+        amountPerMonth = 400.0,
         isActive = true
     )
 
     val ST_SHIFT_MORNING = STAllocatedShiftRM(
-        id = 665,
+        id = 204,
         shiftName = "Morning",
-        startTime = "06:00",
-        endTime = "01:00",
-        amountPerMonth = 600.0
+        startTime = "06:53",
+        endTime = "10:53",
+        amountPerMonth = 400.0
     )
 
     val ST_SHIFT_EVENING = STAllocatedShiftRM(
-        id = 319,
+        id = 205,
         shiftName = "Evening",
-        startTime = "13:00",
-        endTime = "18:00",
-        amountPerMonth = 600.0
+        startTime = "23:25",
+        endTime = "17:25",
+        amountPerMonth = 400.0
     )
 
     val ST_SHIFT_NIGHT = STAllocatedShiftRM(
-        id = 389,
+        id = 336,
         shiftName = "Night",
-        startTime = "18:00",
-        endTime = "22:00",
-        amountPerMonth = 450.0
+        startTime = "15:51",
+        endTime = "20:52",
+        amountPerMonth = 400.0
+    )
+
+    val OFFICE_92 = OfficeRM(
+        id = 92,
+        name = "Paheli Library",
+        address = "Street 1, City Centre",
+        city = "Patna",
+        state = "Bihar",
+        country = "India",
+        zipcode = "800001",
+        officeManager = "Manager Name",
+        totalSeat = 100,
+        totalLocker = 50,
+        shiftIds = listOf(204, 205, 336),
+        shifts = listOf(SHIFT_MORNING, SHIFT_EVENING, SHIFT_NIGHT),
+        registrationFee = 500.0,
+        lockerFee = 200.0,
+        isActive = true
     )
 
     val OFFICE_96 = OfficeRM(
@@ -73,7 +91,11 @@ object STDummyDataOffice {
         totalSeat = 100,
         totalLocker = 50,
         shiftIds = listOf(665, 319, 389),
-        shifts = listOf(SHIFT_MORNING, SHIFT_EVENING, SHIFT_NIGHT),
+        shifts = listOf(
+            ShiftRM(665, "Morning", "06:00", "01:00", 600.0, true),
+            ShiftRM(319, "Evening", "13:00", "18:00", 600.0, true),
+            ShiftRM(389, "Night", "18:00", "22:00", 450.0, true)
+        ),
         registrationFee = 500.0,
         lockerFee = 200.0,
         isActive = true
@@ -100,11 +122,22 @@ object STDummyDataOffice {
         isActive = true
     )
 
+    val ST_OFFICE_92 = STAllocatedOfficeRM(
+        id = 92,
+        name = "Paheli Library",
+        address = "Street 1, City Centre",
+        shifts = listOf(ST_SHIFT_MORNING, ST_SHIFT_EVENING, ST_SHIFT_NIGHT)
+    )
+
     val ST_OFFICE_96 = STAllocatedOfficeRM(
         id = 96,
         name = "Dummy Office 96",
         address = "Street 1, City Centre",
-        shifts = listOf(ST_SHIFT_MORNING, ST_SHIFT_EVENING, ST_SHIFT_NIGHT)
+        shifts = listOf(
+            STAllocatedShiftRM(665, "Morning", "06:00", "01:00", 600.0),
+            STAllocatedShiftRM(319, "Evening", "13:00", "18:00", 600.0),
+            STAllocatedShiftRM(389, "Night", "18:00", "22:00", 450.0)
+        )
     )
 
     val ST_OFFICE_275 = STAllocatedOfficeRM(

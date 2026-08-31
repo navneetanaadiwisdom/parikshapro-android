@@ -16,9 +16,9 @@ import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAv
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
+import com.parikshapro.library.domain.owner.seats.OWSeatAllocationsRepository
 import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
-import com.parikshapro.library.domain.parts.seats.SeatAllocationsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -67,7 +68,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     savedStateHandle: SavedStateHandle,
-    val allocationsRepository: SeatAllocationsRepository,
+    val owAllocationsRepository: OWSeatAllocationsRepository,
     val officesRepository: OfficesRepository,
     val owOfficesRepository: OWOfficesRepository,
     val sharedOwnerRepository: SharedOwnerRepository,
@@ -190,13 +191,6 @@ class OWSeatAllocationEditViewModel @Inject constructor(
             val dto = formState.value.toDto() ?: return@launch
             uiState = uiState.copy(isInProgress = true)
             
-            if (uiState.isMock) {
-                // Handle mock submit
-                uiState = uiState.copy(isInProgress = false, isUpdated = true)
-                navigateBack()
-                return@launch
-            }
-
             var result: SeatAllocationRM? = null
             if (uiState.seatAllocationId != null) {
                 val availabilityDto = SeatAvailabilityReqDto(
@@ -225,11 +219,6 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     fun bFormDelete() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
-            if (uiState.isMock) {
-                uiState = uiState.copy(isInProgress = false, isUpdated = true, isDeleted = true)
-                navigateBack()
-                return@launch
-            }
             val result = if (uiState.seatAllocationId != null) deleteSeatAllocation(uiState.seatAllocationId!!) else null
             uiState = uiState.copy(isInProgress = false, isUpdated = result == true, isDeleted = result == true)
             if (result == true) navigateBack()
@@ -271,7 +260,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
 
     private suspend fun loadSeatAllocation() {
         if (uiState.seatAllocationId == null) return
-        val result = allocationsRepository.byId(uiState.seatAllocationId!!)
+        val result = owAllocationsRepository.byId(uiState.seatAllocationId!!)
         if (result is DomainResult.Success) {
             uiState = uiState.copy(seatAllocation = result.value)
             formState.value = formState.value.bind(result.value)
@@ -291,12 +280,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
 
     private suspend fun loadAllocations() {
         val officeId = uiState.office?.id ?: return
-        if (uiState.isMock) {
-            // Provide some dummy allocations for the mock office
-            uiState = uiState.copy(allocations = emptyList()) 
-            return
-        }
-        val result = allocationsRepository.getAllocations(officeId)
+        val result = owAllocationsRepository.getAllocations(officeId)
         if (result is DomainResult.Success) {
             uiState = uiState.copy(allocations = result.value)
         } else if (result is DomainResult.Failure) {
@@ -311,12 +295,13 @@ class OWSeatAllocationEditViewModel @Inject constructor(
             DataConstants.SeatAllocationRequest.TYPE_REMOVE
         ))
         if (result is DomainResult.Success) {
+            Timber.d("OWSeatAllocationEditViewModel loadSeatRequests: ${result}")
             uiState = uiState.copy(seatRequests = result.value)
         }
     }
 
     private suspend fun createSeatAllocation(dto: SeatAllocationEditDto): SeatAllocationRM? {
-        val result = allocationsRepository.create(dto)
+        val result = owAllocationsRepository.create(dto)
         return if (result is DomainResult.Success) result.value else {
             if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Create failed")
             null
@@ -324,7 +309,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     }
 
     private suspend fun updateSeatAllocation(id: Int, dto: SeatAllocationEditDto): SeatAllocationRM? {
-        val result = allocationsRepository.update(id, dto)
+        val result = owAllocationsRepository.update(id, dto)
         return if (result is DomainResult.Success) result.value else {
             if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Update failed")
             null
@@ -332,7 +317,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     }
 
     private suspend fun deleteSeatAllocation(id: Int): Boolean? {
-        val result = allocationsRepository.delete(id)
+        val result = owAllocationsRepository.delete(id)
         return if (result is DomainResult.Success) result.value else {
             if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Delete failed")
             null
@@ -340,7 +325,7 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     }
 
     private suspend fun checkAvailability(dto: SeatAvailabilityReqDto): SeatAvailabilityResDto? {
-        val result = allocationsRepository.checkAvailability(dto)
+        val result = owAllocationsRepository.checkAvailability(dto)
         return if (result is DomainResult.Success) result.value else {
             if (result is DomainResult.Failure) triggerEventSnackbar(result.throwable?.message ?: "Availability check failed")
             null

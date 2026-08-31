@@ -68,12 +68,17 @@ fun OWSeatAllocationEditPage(
             onDelete = { viewModel.bFormDelete() },
             onAddShift = { viewModel.navigateToAddShift() },
             onViewRequests = { conflicts ->
+                Timber.d("#seatRequests OWSeatAllocationEditPage onViewRequests count: ${conflicts.size}")
                 val navController = LocalNavigationState.rootNavigation.getNavController
-                navController.navigate(NavDirectionsOwnerApp.OWSeatRequests.route)
+                
+                // Set data on the CURRENT handle (which will be the PREVIOUS for the next screen)
                 navController.currentBackStackEntry?.savedStateHandle?.set(
                     OWSeatRequestsViewModel.KEY_SPECIAL_REQUESTS,
                     conflicts
                 )
+                
+                navController.navigate(NavDirectionsOwnerApp.OWSeatRequests.route)
+                Timber.d("onViewRequests: navigation triggered")
             },
             resetSeatSelections = { viewModel.resetSeatSelections() }
         )
@@ -136,7 +141,7 @@ fun OWSeatAllocationEditScreen(
                     student = uiState.student,
                     shifts = uiState.shifts,
                     allocations = uiState.allocations,
-                    seatRequests = uiState.seatRequests,
+                    seatRequests = uiState.seatRequests.filter { it.requestedOfficeId == uiState.office?.id || it.currentOfficeId == uiState.office?.id },
                     isMock = uiState.isMock,
                     onSubmit = onSubmit,
                     onCancel = navigateBack,

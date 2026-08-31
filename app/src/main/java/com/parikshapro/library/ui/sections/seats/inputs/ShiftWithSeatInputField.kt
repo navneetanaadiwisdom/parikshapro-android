@@ -94,6 +94,7 @@ fun ShiftWithSeatInputField(
                 onSelectedShiftWithSeat = onSelectedShiftWithSeatIntercept,
                 availableShifts = shifts,
                 allocations = allocations,
+                seatRequests = seatRequests,
                 showFilter = false,
                 leadingHeader = {
                     Row(

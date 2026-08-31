@@ -7,9 +7,10 @@ import com.parikshapro.library.data.dummy.branch.student.STDummyDataOffice
  */
 object OWDummyDataOffice {
 
-    val OFFICE = STDummyDataOffice.OFFICE_96
+    val OFFICE = STDummyDataOffice.OFFICE_92
 
     val OFFICES = listOf(
+        STDummyDataOffice.OFFICE_92,
         STDummyDataOffice.OFFICE_96,
         STDummyDataOffice.OFFICE_275,
         STDummyDataOffice.OFFICE_275.copy(

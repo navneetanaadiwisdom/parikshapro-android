@@ -35,8 +35,7 @@ class ShiftWithSeatAlertController {
 
         if (selectedSeat != null && seatRequests.isNotEmpty()) {
             val conflicts = seatRequests.filter { req ->
-                req.requestedSeatNumber == selectedSeat &&
-                        req.requestedShiftId?.split(",")?.mapNotNull { it.toIntOrNull() }?.any { it in selectedShifts } == true
+                req.requestedSeatNumber == selectedSeat && req.getRequestedShiftIds().any { it in selectedShifts }
             }
 
             if (conflicts.isNotEmpty()) {

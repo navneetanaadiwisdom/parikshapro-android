@@ -78,6 +78,7 @@ fun SeatsSelectorWidget(
                 .padding( 12.dp),
             totalSeatsCount = totalSeatsCount,
             allocations = allocations,
+            seatRequests = seatRequests,
             availableShifts = availableShifts,
             selectedShiftWithSeats = selectedShiftWithSeats,
             onSelectedShiftWithSeat = onSelectedShiftWithSeat,
