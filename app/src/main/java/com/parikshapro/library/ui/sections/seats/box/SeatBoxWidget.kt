@@ -189,7 +189,7 @@ fun SeatBoxWidgetPreview() {
 
 @Preview()
 @Composable
-fun SeatBoxDisabledWidgetPreview() {
+fun SeatBoxAlertWidgetPreview() {
 
 
     val snackbarHostState = remember { SnackbarHostState() }

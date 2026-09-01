@@ -174,6 +174,18 @@ object DataConstants {
         const val STATUS_CANCELLED = "CANCELLED"
     }
 
+    object LockerAllocationRequest {
+        const val TYPE_BOOKING = "BOOKING"
+        const val TYPE_CHANGE = "CHANGE"
+        const val TYPE_REMOVE = "REMOVE"
+        const val TYPE_CANCEL = "CANCEL"
+
+        const val STATUS_PENDING = "PENDING"
+        const val STATUS_APPROVED = "APPROVED"
+        const val STATUS_REJECTED = "REJECTED"
+        const val STATUS_CANCELLED = "CANCELLED"
+    }
+
     object Common {
 
         val MONTHS_LABELS = listOf(
