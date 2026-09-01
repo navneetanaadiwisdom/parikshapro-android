@@ -37,7 +37,7 @@ import javax.inject.Named
  * Created by Niraj Agent on 27-08-2026
  */
 
-data class STSeatAllocationChangeUiState(
+data class STSeatAllocationEditUiState(
     val isLoading: Boolean = false,
     val tenantId: String? = null,
     val tenant: STTenantRM? = null,
@@ -50,7 +50,7 @@ data class STSeatAllocationChangeUiState(
 )
 
 @HiltViewModel
-class STSeatAllocationChangeViewModel @Inject constructor(
+class STSeatAllocationEditViewModel @Inject constructor(
     private val tenantsRepository: STTenantsRepository,
     private val officesRepository: STOfficesRepository,
     private val allocationsRepository: STSeatAllocationsRepository,
@@ -60,7 +60,7 @@ class STSeatAllocationChangeViewModel @Inject constructor(
 ) : ViewModel() {
 
     var uiState by mutableStateOf(
-        STSeatAllocationChangeUiState(
+        STSeatAllocationEditUiState(
             tenantId = savedStateHandle.getNonBlankOrNullString("tenantId")
         )
     )
@@ -244,12 +244,12 @@ class STSeatAllocationChangeViewModel @Inject constructor(
     fun navigateBack() {
         appNavigator.tryNavigateBack(
             result = getResultArgs(),
-            resultKey = STSeatAllocationChangeResultArg.RESULT_KEY
+            resultKey = STSeatAllocationEditResultArg.RESULT_KEY
         )
     }
 
-    private fun getResultArgs(): STSeatAllocationChangeResultArg {
-        return STSeatAllocationChangeResultArg(
+    private fun getResultArgs(): STSeatAllocationEditResultArg {
+        return STSeatAllocationEditResultArg(
             resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
             else UiConstants.NavigationResultArgs.resultCanceled
         )

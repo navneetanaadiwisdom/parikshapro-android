@@ -1,18 +1,13 @@
-package com.parikshapro.library.ui.student.pages.allocations.seats.parts
+package com.parikshapro.library.ui.student.pages.allocations.seats.forms
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -22,10 +17,8 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.student.sections.office.inputs.STOfficeInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
-import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormState
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
-import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
 import timber.log.Timber
 
 /**

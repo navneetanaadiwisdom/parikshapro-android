@@ -1,8 +1,6 @@
 package com.parikshapro.library.ui.student.pages.allocations.seats
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -16,19 +14,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
-import com.parikshapro.library.types.branch.student.STTenantRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormState
-import com.parikshapro.library.ui.student.pages.allocations.seats.parts.STSeatAllocationFormWidget
+import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
@@ -37,8 +33,8 @@ import de.palm.composestateevents.EventEffect
  */
 
 @Composable
-fun STSeatAllocationChangePage(
-    viewModel: STSeatAllocationChangeViewModel = hiltViewModel()
+fun STSeatAllocationEditPage(
+    viewModel: STSeatAllocationEditViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
@@ -69,7 +65,7 @@ fun STSeatAllocationChangePage(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun STSeatAllocationChangeScreen(
-    uiState: STSeatAllocationChangeUiState,
+    uiState: STSeatAllocationEditUiState,
     formState: MutableState<STSeatAllocationFormState>,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
@@ -182,7 +178,7 @@ fun STSeatAllocationChangeScreenPreview() {
     
     ParikshaProLibraryTheme(darkTheme = true) {
         STSeatAllocationChangeScreen(
-            uiState = STSeatAllocationChangeUiState(
+            uiState = STSeatAllocationEditUiState(
                 tenant = mockTenant,
                 currentShifts = mockTenant.seatAllocation?.office?.shifts?.map { 
                     com.parikshapro.library.types.shifts.ShiftRM(

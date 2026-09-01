@@ -8,7 +8,7 @@ import kotlinx.parcelize.Parcelize
  * Created by Niraj Agent on 27-08-2026
  */
 @Parcelize
-data class STSeatAllocationChangeResultArg(
+data class STSeatAllocationEditResultArg(
     val resultArg: Int,
     val data: STSeatRequestRM? = null
 ) : Parcelable {

@@ -39,6 +39,6 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
             androidx.navigation.navArgument("tenantId") { type = androidx.navigation.NavType.StringType }
         )
     ) {
-        com.parikshapro.library.ui.student.pages.allocations.seats.STSeatAllocationChangePage()
+        com.parikshapro.library.ui.student.pages.allocations.seats.STSeatAllocationEditPage()
     }
 }
