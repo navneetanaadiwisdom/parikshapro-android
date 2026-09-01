@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,6 +24,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,12 +54,14 @@ fun STStudentSpaceLockerCard(
     allocation: STStudentLockerAllocationRM?,
     pendingRequest: STPendingLockerRequestRM?,
     modifier: Modifier = Modifier,
-    onMoreClick: () -> Unit = {},
     onCancelPending: () -> Unit = {},
     onEditPending: () -> Unit = {},
     onCancelRemove: () -> Unit = {},
+    onChangeLocker: () -> Unit = {},
     onAddLocker: () -> Unit = {}
 ) {
+    var expandedMenu by remember { mutableStateOf(false) }
+
     if (allocation == null && pendingRequest == null) {
         Row(
             modifier = modifier
@@ -149,19 +157,55 @@ fun STStudentSpaceLockerCard(
                 )
             }
             
-            IconButton(
-                onClick = onMoreClick,
-                modifier = Modifier.size(TdResDimens.dp28),
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.Transparent
-                )
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_if_more),
-                    contentDescription = "More",
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                    modifier = Modifier.size(TdResDimens.dp18)
-                )
+            Box {
+                IconButton(
+                    onClick = { expandedMenu = true },
+                    modifier = Modifier
+                        .size(TdResDimens.dp28).clip(
+                            RoundedCornerShape(
+                                8.dp
+                            )
+                        )
+                        .background(
+                            shape = RoundedCornerShape(TdResDimens.dp8),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+                        )
+                        .border(
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(TdResDimens.dp8),
+                            width = 1.dp
+                        ).padding(0.dp),
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.Transparent,
+                    )
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_if_more),
+                        contentDescription = "More",
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                        modifier = Modifier.size(TdResDimens.dp18)
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = expandedMenu,
+                    onDismissRequest = { expandedMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Change Locker") },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_if_repeat),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        onClick = {
+                            expandedMenu = false
+                            onChangeLocker()
+                        }
+                    )
+                }
             }
         }
         

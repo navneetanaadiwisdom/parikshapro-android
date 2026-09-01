@@ -30,7 +30,7 @@ fun StudentSpaceItemV2(
     onCancelSeatPending: () -> Unit = {},
     onEditSeatPending: () -> Unit = {},
     onCancelSeatRemove: () -> Unit = {},
-    onMoreLocker: () -> Unit = {},
+    onChangeLocker: () -> Unit = {},
     onCancelLockerPending: () -> Unit = {},
     onEditLockerPending: () -> Unit = {},
     onCancelLockerRemove: () -> Unit = {},
@@ -39,7 +39,7 @@ fun StudentSpaceItemV2(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)
     ) {
         STStudentSpaceLibraryHeader(
             name = tenant.organizationName ?: "",
@@ -64,7 +64,7 @@ fun StudentSpaceItemV2(
             STStudentSpaceLockerCard(
                 allocation = tenant.lockerAllocation,
                 pendingRequest = tenant.pendingLockerRequest,
-                onMoreClick = onMoreLocker,
+                onChangeLocker = onChangeLocker,
                 onCancelPending = onCancelLockerPending,
                 onEditPending = onEditLockerPending,
                 onCancelRemove = onCancelLockerRemove,

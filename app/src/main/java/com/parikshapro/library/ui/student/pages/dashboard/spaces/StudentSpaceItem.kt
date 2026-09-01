@@ -35,7 +35,7 @@ fun StudentSpaceItem(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp8)
+        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)
     ) {
         StudentSpaceLibraryHeader(
             name = space.library.name,
