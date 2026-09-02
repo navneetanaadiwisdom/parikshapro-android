@@ -61,8 +61,9 @@ fun LockerBoxWidget(
     val borderColor =
         if (lockerState == LockerVisualState.SELECTED) MaterialTheme.colorScheme.primary
         else if (hasAlert) when (lockerState) {
-            LockerVisualState.ALLOCATED -> Color.Red
-            LockerVisualState.DiSABLED -> Color.Black.copy(0.5f)
+            LockerVisualState.ALLOCATED -> TdResColors.StateSand
+            LockerVisualState.AVAILABLE -> TdResColors.ParikshaProYellow
+            LockerVisualState.DiSABLED -> TdResColors.ParikshaProYellow.copy(0.3f)
             else -> Color.Transparent
         } else Color.Transparent
 
@@ -125,10 +126,10 @@ fun LockerBoxWidget(
                     .align(Alignment.TopStart)
                     .background(
                         color = when (lockerState) {
-                            LockerVisualState.ALLOCATED -> Color.Red
+                            LockerVisualState.ALLOCATED -> TdResColors.StateSand
                             LockerVisualState.SELECTED -> MaterialTheme.colorScheme.primary
-                            LockerVisualState.AVAILABLE -> Color.Black.copy(0.5f)
-                            LockerVisualState.DiSABLED -> Color.Black.copy(0.5f)
+                            LockerVisualState.AVAILABLE -> TdResColors.ParikshaProYellow
+                            LockerVisualState.DiSABLED -> TdResColors.ParikshaProYellow.copy(0.3f)
                             else -> Color.White
                         },
                         shape = RoundedCornerShape(topStart = 12.dp, bottomEnd = 8.dp)
@@ -143,7 +144,9 @@ fun LockerBoxWidget(
                     painter = painterResource(id = R.drawable.ic_if_alert_danger),
                     contentDescription = null,
                     tint = when (lockerState) {
-                        LockerVisualState.DiSABLED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        LockerVisualState.DiSABLED -> TdResColors.ParikshaProGreen10
+                        LockerVisualState.ALLOCATED -> Color.Black
+                        LockerVisualState.AVAILABLE -> TdResColors.ParikshaProGreen20
                         else -> Color.White
                     },
                     modifier = Modifier.size(14.dp)

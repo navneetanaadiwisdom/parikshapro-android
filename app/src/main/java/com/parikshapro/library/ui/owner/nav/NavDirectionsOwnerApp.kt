@@ -38,6 +38,7 @@ import com.parikshapro.library.ui.pages.students.edit.StudentEditPage
 import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.OWSeatAllocationEditPage
+import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.OWLockerAllocationEditPage
 
 
 /**
@@ -71,6 +72,7 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object StudentsPendingPayments : NavDirectionsOwnerApp("students_pending_payments/")
     object StudentsLockerPendingPayments : NavDirectionsOwnerApp("students_locker_pending_payments/")
     object LockerAllocationEdit : NavDirectionsOwnerApp("locker_allocation_edit/")
+    object OWLockerAllocationEdit : NavDirectionsOwnerApp("ow_locker_allocation_edit/")
     object Lockers : NavDirectionsOwnerApp(UiConstants.OwnerDashboardRoutes.LOCKERS)
     object Expenses : NavDirectionsOwnerApp(UiConstants.OwnerDashboardRoutes.EXPENSES)
     object ExpenseEdit : NavDirectionsOwnerApp("expense_edit/")
@@ -229,6 +231,18 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
     ) {
         val id = it.arguments?.getString("id")?.takeIf { it.isNotBlank() }
         LockerAllocationEditPage(hiltViewModel(it), id)
+    }
+
+    composable(
+        "${NavDirectionsOwnerApp.OWLockerAllocationEdit.route}{id}?lockerNumber={lockerNumber}&studentId={studentId}&officeId={officeId}",
+        arguments = listOf(
+            navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("lockerNumber") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("studentId") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("officeId") { type = NavType.StringType; nullable = true; defaultValue = null }
+        )
+    ) {
+        OWLockerAllocationEditPage(hiltViewModel(it))
     }
 
     // Others

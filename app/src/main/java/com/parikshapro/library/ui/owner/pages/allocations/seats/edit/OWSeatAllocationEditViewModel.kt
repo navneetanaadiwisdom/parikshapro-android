@@ -71,7 +71,6 @@ class OWSeatAllocationEditViewModel @Inject constructor(
     val owAllocationsRepository: OWSeatAllocationsRepository,
     val officesRepository: OfficesRepository,
     val owOfficesRepository: OWOfficesRepository,
-    val sharedOwnerRepository: SharedOwnerRepository,
     val seatRequestRepository: OWSeatRequestRepository,
     val studentsRepository: StudentsRepository,
     val preferenceStorage: PreferenceStorage

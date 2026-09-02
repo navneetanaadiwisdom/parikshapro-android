@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.sections.seats.inputs
+package com.parikshapro.library.ui.owner.sections.seats.inputs
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -16,7 +16,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
  * Created by Niraj Agent on 29-08-2026
  */
 @Composable
-fun SeatRequestConflictAlert(
+fun OWSeatRequestConflictAlert(
     conflictCount: Int,
     onView: () -> Unit,
     onIgnore: () -> Unit,

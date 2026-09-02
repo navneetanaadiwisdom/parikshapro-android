@@ -3,7 +3,6 @@ package com.parikshapro.library.ui.sections.lockers.inputs
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -27,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.ui.owner.sections.lockers.inputs.OWLockerRequestConflictAlert
+import com.parikshapro.library.ui.owner.sections.lockers.inputs.rememberLockerAlertController
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.lockers.box.LockerBoxWidget
 import com.parikshapro.library.ui.sections.lockers.box.LockerVisualState
@@ -42,43 +43,59 @@ import com.parikshapro.library.ui.widgets.buttons.CloseButtonWidget
 fun LockersInputField(
     modifier: Modifier = Modifier,
     allocations: List<LockerAllocationRM> = emptyList(),
+    lockerRequests: List<OWLockerRequestRM> = emptyList(),
     value: Int? = null,
     initialValue: Int? = null,
     totalLockersCount: Int = 0,
     onValueChange: (Int?) -> Unit = { },
     resetLockerSelections: () -> Unit = {},
+    onViewRequests: (List<OWLockerRequestRM>) -> Unit = {}
 ) {
-
-
     // Derived initial state (expanded if both lists are empty)
     val shouldStartExpanded = remember(initialValue, value) {
         initialValue == null && value == null
     }
 
-
     var expandedState by remember(shouldStartExpanded) { mutableStateOf(false) }
-//    LaunchedEffect(initialValue, value) {
-//        if (initialValue.isEmpty() && value.isEmpty()) {
-//            expandedState = true
-//        }
-//    }
 
+    val alertController = rememberLockerAlertController()
+
+    if (alertController.showConflictAlert) {
+        OWLockerRequestConflictAlert(
+            conflictCount = alertController.conflictCount,
+            onView = {
+                alertController.onView(onViewRequests)
+            },
+            onIgnore = {
+                alertController.onIgnore()
+            },
+            onDismiss = { alertController.dismiss() }
+        )
+    }
+
+    val onSelectedLockerIntercept: (Int?) -> Unit = { selected ->
+        alertController.checkConflicts(
+            selected = selected,
+            lockerRequests = lockerRequests,
+            onNoConflict = onValueChange,
+            onIgnore = onValueChange
+        )
+    }
 
     OutlinedCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable { expandedState = !expandedState },
-        RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp)
     ) {
-
         if (expandedState && totalLockersCount > 0) {
-
             LockersSelectorWidget(
                 modifier = Modifier.fillMaxWidth(),
                 totalLockersCount = totalLockersCount,
                 selectedLocker = value,
-                onSelectedLocker = onValueChange,
+                onSelectedLocker = onSelectedLockerIntercept,
                 allocations = allocations,
+                lockerRequests = lockerRequests,
                 showFilter = false,
                 leadingHeader = {
                     Row(
@@ -88,15 +105,12 @@ fun LockersInputField(
                         CloseButtonWidget(
                             onClick = {
                                 expandedState = !expandedState
-
                             }
                         )
                         Text("Select Locker")
                     }
                 }
-
             )
-
         } else {
             Row(
                 modifier = Modifier

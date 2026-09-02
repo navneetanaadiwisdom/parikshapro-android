@@ -17,6 +17,7 @@ import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.students.OWLockerRequestRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.lockers.LockerGridWidget
@@ -30,22 +31,16 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
  */
 @Composable
 fun LockersSelectorWidget(
-
     modifier: Modifier = Modifier,
     totalLockersCount: Int,
     allocations: List<LockerAllocationRM> = emptyList(),
-    showFilter: Boolean =  true,
-
+    lockerRequests: List<OWLockerRequestRM> = emptyList(),
+    showFilter: Boolean = true,
     leadingHeader: @Composable (() -> Unit)? = null,
-//    selectedFilter: LockerFilterOption = LockerFilterOption.ALL,
-//    onFilterChanged: (LockerFilterOption) -> Unit ={},
-
     selectedLocker: Int? = null,
     onSelectedLocker: (Int?) -> Unit = { },
-
     onlyClick: Boolean = false,
-
-//    onLockerSelected: (Int) -> Unit = {},
+    onLockerAlert: (Int) -> Unit = {}
 ) {
     var selectedFilter by remember { mutableStateOf(LockerFilterOption.ALL) }
 
@@ -66,12 +61,14 @@ fun LockersSelectorWidget(
         LockerGridWidget(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding( 12.dp),
+                .padding(12.dp),
             totalLockersCount = totalLockersCount,
             allocations = allocations,
+            lockerRequests = lockerRequests,
             selectedLocker = selectedLocker,
             onSelectedLocker = onSelectedLocker,
 
+            onLockerAlert = onLockerAlert,
             onlyClick = onlyClick,
             filter = selectedFilter,
         )

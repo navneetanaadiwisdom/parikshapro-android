@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.sections.seats.inputs
+package com.parikshapro.library.ui.owner.sections.seats.inputs
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,7 +11,7 @@ import com.parikshapro.library.types.students.OWSeatRequestRM
 /**
  * Created by Niraj Agent on 29-08-2026
  */
-class ShiftWithSeatAlertController {
+class OWShiftWithSeatAlertController {
     var showConflictAlert by mutableStateOf(false)
         private set
     
@@ -77,6 +77,6 @@ class ShiftWithSeatAlertController {
 }
 
 @Composable
-fun rememberShiftWithSeatAlertController(): ShiftWithSeatAlertController {
-    return remember { ShiftWithSeatAlertController() }
+fun rememberShiftWithSeatAlertController(): OWShiftWithSeatAlertController {
+    return remember { OWShiftWithSeatAlertController() }
 }

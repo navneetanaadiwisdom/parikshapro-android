@@ -32,6 +32,7 @@ import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.lockers.box.LockerVisualState
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import timber.log.Timber
 
@@ -50,6 +51,7 @@ fun SeatBoxWidget(
     onAlert: (() -> Unit) = {},
 ) {
     val backgroundColor = when (seatState) {
+
         SeatVisualState.AVAILABLE -> TdResColors.ParikshaProGreen40 // Green
         SeatVisualState.ALLOCATED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)// Grey
         SeatVisualState.SELECTED -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
@@ -59,8 +61,11 @@ fun SeatBoxWidget(
     val borderColor =
         if (seatState == SeatVisualState.SELECTED) MaterialTheme.colorScheme.primary
         else if (hasAlert) when (seatState) {
-            SeatVisualState.ALLOCATED -> Color.Red
-            SeatVisualState.DiSABLED -> Color.Black.copy(0.5f)
+            SeatVisualState.ALLOCATED -> TdResColors.StateSand
+            SeatVisualState.AVAILABLE -> TdResColors.ParikshaProYellow
+            SeatVisualState.DiSABLED -> TdResColors.ParikshaProYellow.copy(0.3f)
+//            SeatVisualState.ALLOCATED -> Color.Red
+//            SeatVisualState.DiSABLED -> Color.Black.copy(0.5f)
             else -> Color.Transparent
         } else Color.Transparent
 
@@ -115,10 +120,15 @@ fun SeatBoxWidget(
                 .align(Alignment.TopStart)
                 .background(
                     color = when (seatState) {
-                        SeatVisualState.ALLOCATED -> Color.Red
+                        SeatVisualState.ALLOCATED -> TdResColors.StateSand
                         SeatVisualState.SELECTED -> MaterialTheme.colorScheme.primary
-                        SeatVisualState.AVAILABLE -> Color.Black.copy(0.5f)
-                        SeatVisualState.DiSABLED -> Color.Black.copy(0.5f)
+                        SeatVisualState.AVAILABLE -> TdResColors.ParikshaProYellow
+                        SeatVisualState.DiSABLED -> TdResColors.ParikshaProYellow.copy(0.3f)
+
+//                        SeatVisualState.ALLOCATED -> Color.Red
+//                        SeatVisualState.SELECTED -> MaterialTheme.colorScheme.primary
+//                        SeatVisualState.AVAILABLE -> Color.Black.copy(0.5f)
+//                        SeatVisualState.DiSABLED -> Color.Black.copy(0.5f)
                         else -> Color.White
                     },
                     shape = RoundedCornerShape(topStart = 12.dp, bottomEnd = 8.dp)
@@ -133,7 +143,9 @@ fun SeatBoxWidget(
                 painter =painterResource(id = R.drawable.ic_if_alert_danger),
                 contentDescription = null,
                 tint = when (seatState) {
-                    SeatVisualState.DiSABLED -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                    SeatVisualState.DiSABLED -> TdResColors.ParikshaProGreen10
+                    SeatVisualState.ALLOCATED -> Color.Black
+                    SeatVisualState.AVAILABLE -> TdResColors.ParikshaProGreen20
                     else -> Color.White
                 },
                 modifier = Modifier.size(14.dp)

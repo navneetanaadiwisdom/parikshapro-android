@@ -126,6 +126,9 @@ fun DashboardHomePage(
             onNavigateToOWSeatAllocationEdit = {
                 viewModel.navigateToOWSeatAllocationEdit()
             },
+            onNavigateToOWLockerAllocationEdit = {
+                viewModel.navigateToOWLockerAllocationEdit()
+            },
             onClickDetail = {
                 viewModel.navigateToDetail(it)
             },
@@ -175,6 +178,7 @@ fun DashboardHomeScreen(
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
     onNavigateToOWSeatAllocationEdit: () -> Unit = {},
+    onNavigateToOWLockerAllocationEdit: () -> Unit = {},
 
     onClickDetail: (StudentRM) -> Unit = {},
     onclickShare: ((StudentPendingPaymentRM, StudentRM) -> Unit)? = null,
@@ -220,6 +224,13 @@ fun DashboardHomeScreen(
                     .padding(horizontal = 20.dp),
                 label = "OW Seat Allocation Edit (Mock)",
                 onClick = onNavigateToOWSeatAllocationEdit
+            )
+            AddButtonWidget(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                label = "OW Locker Allocation Edit (Mock)",
+                onClick = onNavigateToOWLockerAllocationEdit
             )
         }
 
@@ -331,7 +342,8 @@ fun DashboardHomeLazyScroll(
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {},
-    onNavigateToOWSeatAllocationEdit: () -> Unit = {}
+    onNavigateToOWSeatAllocationEdit: () -> Unit = {},
+    onNavigateToOWLockerAllocationEdit: () -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()
@@ -382,6 +394,15 @@ fun DashboardHomeLazyScroll(
                         .padding(horizontal = 20.dp),
                     label = "OW Seat Allocation Edit (Mock)",
                     onClick = onNavigateToOWSeatAllocationEdit
+                )
+            }
+            item {
+                AddButtonWidget(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    label = "OW Locker Allocation Edit (Mock)",
+                    onClick = onNavigateToOWLockerAllocationEdit
                 )
             }
         }

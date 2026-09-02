@@ -67,7 +67,6 @@ class LockerAllocationEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     val officesRepository: OfficesRepository,
     val allocationsRepository: LockerAllocationsRepository,
-    val sharedOwnerRepository: SharedOwnerRepository,
 
     ) : ViewModel() {
 

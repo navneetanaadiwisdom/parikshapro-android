@@ -27,6 +27,7 @@ import com.parikshapro.library.data.dummy.DummyDataShift
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftById
 import com.parikshapro.library.types.locker.LockerAllocationRM
+import com.parikshapro.library.types.students.OWLockerRequestRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -48,21 +49,21 @@ fun LockerGridWidget(
     modifier: Modifier = Modifier,
     totalLockersCount: Int,
     allocations: List<LockerAllocationRM> = emptyList(),
+    lockerRequests: List<OWLockerRequestRM> = emptyList(),
     onlyClick: Boolean = false,
     selectedLocker: Int? = null,
+    alertLockers: Set<Int> = emptySet(),
     onSelectedLocker: (Int?) -> Unit = { },
     filter: LockerFilterOption = LockerFilterOption.ALL,
     lockerSize: Dp = 56.dp,
-    lockerSpacing: Dp = 8.dp
+    lockerSpacing: Dp = 8.dp,
+    onLockerAlert: (Int) -> Unit = {}
 ) {
-
-
     Column(modifier) {
-
         SingleLockerGrid(
-            //            modifier = modifier,
             selectedLocker = selectedLocker,
             allocations = allocations,
+            lockerRequests = lockerRequests,
             totalLockersCount = totalLockersCount,
             //                onLockerSelected = {
             //                    onSelectedShiftWithLocker(availableShifts.map { shift -> Pair(shift.id, it) })
@@ -82,6 +83,8 @@ fun LockerGridWidget(
             filter = filter,
             lockerSize = lockerSize,
             lockerSpacing = lockerSpacing,
+            alertLockers = alertLockers,
+            onLockerAlert = onLockerAlert
         )
 
 
@@ -92,22 +95,38 @@ fun LockerGridWidget(
 @Composable
 fun SingleLockerGrid(
     allocations: List<LockerAllocationRM>,
+    lockerRequests: List<OWLockerRequestRM> = emptyList(),
     totalLockersCount: Int,
     selectedLocker: Int?,
     restrictForSelectedLocker: Int? = null,
+    filter: LockerFilterOption,
+    lockerSize: Dp = 56.dp,
+    lockerSpacing: Dp = 8.dp,
+    alertLockers: Set<Int> = emptySet(),
     onLockerClicked: (Int) -> Unit = {},
     onLockerToggled: ((locker: Int, isSelected: Boolean) -> Unit)? = null,
-    filter: LockerFilterOption,
-    lockerSize: Dp,
-    lockerSpacing: Dp,
+    onLockerAlert: (Int) -> Unit = {}
 ) {
-
     val allocatedLockers = remember(allocations) {
         allocations
             .map { it.lockerNumber }
             .toSet()
     }
 
+
+
+
+    val alertLockers = remember(lockerRequests) {
+        (
+                lockerRequests
+
+                    .mapNotNull { it.requestedLockerNumber } +
+
+                        lockerRequests
+
+                            .mapNotNull { it.currentLockerNumber }
+                ).toSet()
+    }
 
     val lockers = remember(filter, allocatedLockers, totalLockersCount, restrictForSelectedLocker) {
         when (filter) {
@@ -124,15 +143,16 @@ fun SingleLockerGrid(
     NonLazyLockerGrid(
         lockers,
         allocatedLockers,
+        alertLockers,
         selectedLocker,
         restrictForSelectedLocker,
         lockerSize,
         lockerSpacing,
-        onLockerClicked,
-        onLockerToggled = onLockerToggled
-
+        alertLockers,
+        onLockerClicked = onLockerClicked,
+        onLockerToggled = onLockerToggled,
+        onLockerAlert = onLockerAlert
     )
-
 }
 
 
@@ -140,12 +160,16 @@ fun SingleLockerGrid(
 fun NonLazyLockerGrid(
     lockers: List<Int>,
     allocatedLockers: Set<Int>,
+    requestedLockers: Set<Int>,
     selectedLocker: Int?,
     restrictForSelectedLocker: Int? = null,
-    lockerSize: Dp,
-    lockerSpacing: Dp,
+
+    lockerSize: Dp = 56.dp,
+    lockerSpacing: Dp = 8.dp,
+    alertLockers: Set<Int> = emptySet(),
     onLockerClicked: (Int) -> Unit = {},
-    onLockerToggled: ((locker: Int, isSelected: Boolean) -> Unit)? = null
+    onLockerToggled: ((locker: Int, isSelected: Boolean) -> Unit)? = null,
+    onLockerAlert: (Int) -> Unit = {}
 ) {
     var containerWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -193,6 +217,7 @@ fun NonLazyLockerGrid(
                         lockerState = state,
                         enabled = state != LockerVisualState.ALLOCATED || onLockerToggled == null,
                         lockerSize = actualLockerSize,
+                        hasAlert = alertLockers.contains(lockerNumber),
                         onClick = {
 
                             Timber.d("LockerBoxWidget onClick: ${lockerNumber}")
@@ -209,6 +234,9 @@ fun NonLazyLockerGrid(
                                 Timber.d("LockerBoxWidget onClick 2: ")
                                 onLockerClicked.invoke(lockerNumber)
                             }
+                        },
+                        onAlert = {
+                            onLockerAlert.invoke(lockerNumber)
                         }
                     )
                 }
@@ -253,14 +281,14 @@ fun LockerGridWidgetPreview() {
                 selectedLocker = 2,
 
 
-            )
+                )
             LockerGridWidget(
                 totalLockersCount = 20,
 
                 allocations = DummyDataLockerAllocation.ALLOCATIONS,
                 selectedLocker = 6,
 
-            )
+                )
 
         }
     }

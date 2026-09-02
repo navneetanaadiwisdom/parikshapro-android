@@ -224,6 +224,16 @@ class DashboardHomeViewModel @Inject constructor(
         )
     }
 
+    fun navigateToOWLockerAllocationEdit() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.OWLockerAllocationEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     fun navigateToDetail(entity: StudentRM) {
         appNavigator.tryNavigateToOtherApp(
             "${NavDirectionsOwnerApp.StudentDetails.route}${entity.id}",

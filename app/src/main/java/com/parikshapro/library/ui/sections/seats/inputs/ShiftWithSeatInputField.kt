@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.ui.owner.sections.seats.inputs.OWSeatRequestConflictAlert
+import com.parikshapro.library.ui.owner.sections.seats.inputs.rememberShiftWithSeatAlertController
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.seats.SeatsSelectorWidget
 import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget
@@ -59,7 +61,7 @@ fun ShiftWithSeatInputField(
     val alertController = rememberShiftWithSeatAlertController()
 
     if (alertController.showConflictAlert) {
-        SeatRequestConflictAlert(
+        OWSeatRequestConflictAlert(
             conflictCount = alertController.conflictCount,
             onView = {
                 alertController.onView(onViewRequests)

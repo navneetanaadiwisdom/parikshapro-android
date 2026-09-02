@@ -19,6 +19,15 @@ object OWDummyDataLockerAllocation {
             validFrom = "2026-08-01T00:00:00.000+0000",
             validTo = "2026-08-31T23:59:59.000+0000",
             isActive = true
+        ),
+        LockerAllocationRM(
+            lockerAllocationId = 3,
+            studentId = 1460,
+            officeId = 92,
+            lockerNumber = 3,
+            validFrom = "2026-08-01T00:00:00.000+0000",
+            validTo = "2026-08-31T23:59:59.000+0000",
+            isActive = true
         )
     )
 
