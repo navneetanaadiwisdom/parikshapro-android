@@ -14,6 +14,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpaceLibraryHeader
 import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpaceLockerCard
 import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpacePendingJoinCard
+import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpacePendingPaymentCard
 import com.parikshapro.library.ui.student.pages.dashboard.spaces.parts.STStudentSpaceSeatCard
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
@@ -36,6 +37,7 @@ fun StudentSpaceItemV2(
     onCancelLockerRemove: () -> Unit = {},
     onAddSeat: () -> Unit = {},
     onAddLocker: () -> Unit = {},
+    onPayNow: () -> Unit = {}
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -48,6 +50,11 @@ fun StudentSpaceItemV2(
         
         if (tenant.pendingJoinRequest == true) {
             STStudentSpacePendingJoinCard(onCancel = onCancelJoin)
+        } else if (tenant.isPendingPayment) {
+            STStudentSpacePendingPaymentCard(
+                amount = tenant.amountDue,
+                onPayNow = onPayNow
+            )
         } else {
             // Show Seat Card
             STStudentSpaceSeatCard(

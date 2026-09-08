@@ -28,8 +28,13 @@ data class STTenantRM(
     val lockerAllocation: STStudentLockerAllocationRM? = null,
     val pendingJoinRequest: Boolean? = null,
     val pendingSeatRequest: STPendingSeatRequestRM? = null,
-    val pendingLockerRequest: STPendingLockerRequestRM? = null
-) : Parcelable
+    val pendingLockerRequest: STPendingLockerRequestRM? = null,
+    val amountDue: Double? = null,
+    val pendingPayment: Boolean? = null
+) : Parcelable {
+    val isPendingPayment: Boolean
+        get() = pendingPayment == true || (amountDue ?: 0.0) > 0.0
+}
 
 @Parcelize
 @JsonClass(generateAdapter = true)

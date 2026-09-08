@@ -69,6 +69,9 @@ fun StudentSpacesPage(
         },
         onAddLocker = { tenantId ->
             navController.navigate(NavDirectionsStudentApp.LockerAllocationEdit.route.replace("{tenantId}", tenantId))
+        },
+        onPayNow = {
+            navController.navigate(NavDirectionsStudentApp.PendingSeatPayment.route)
         }
     )
 }
@@ -81,7 +84,8 @@ fun StudentSpacesScreen(
     onChangeSeat: (String) -> Unit = {},
     onAddSeat: (String) -> Unit = {},
     onChangeLocker: (String) -> Unit = {},
-    onAddLocker: (String) -> Unit = {}
+    onAddLocker: (String) -> Unit = {},
+    onPayNow: () -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
@@ -173,7 +177,8 @@ fun StudentSpacesScreen(
                         tenant.tenantId?.let { id ->
                             onChangeLocker(id)
                         }
-                    }
+                    },
+                    onPayNow = onPayNow
                 )
             }
         }

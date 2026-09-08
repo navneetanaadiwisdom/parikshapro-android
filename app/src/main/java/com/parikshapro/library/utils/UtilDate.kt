@@ -87,6 +87,11 @@ object UtilDate {
         return sdf.format(date)
     }
 
+    fun formatQueryDate(date: Date): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        return sdf.format(date)
+    }
+
 
     fun time(date: Date): String {
 

@@ -1,0 +1,3273 @@
+{
+  "info": {
+    "name": "ppl-prod-student-payment",
+    "description": "Production examples for student seat/locker payment requests and admin approve/reject. Host: https://bk.parikshapro.com. Includes payment screenshot upload (type=paymentScreenshot) and screenshotPath on payment DTOs. Built from Student Payment + Student Pending Payment collections.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "student_login",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "default",
+                "disabled": true
+              },
+              {
+                "key": "x-auth-token",
+                "value": "55eb6d6e-06ad-4510-89c3-30b832d6b98a",
+                "type": "default",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "vikram",
+                  "type": "default"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Student form login. Copy x-auth-token from the response header."
+          },
+          "response": []
+        },
+        {
+          "name": "admin_login",
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {}
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "default"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "rajiv",
+                  "type": "default"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "default"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Library admin form login. Send x-library-tenant and copy x-auth-token."
+          },
+          "response": []
+        }
+      ],
+      "description": "Form login against production. Response header x-auth-token is required on later calls."
+    },
+    {
+      "name": "Upload",
+      "item": [
+        {
+          "name": "upload_payment_screenshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "type",
+                  "value": "paymentScreenshot",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/uploadImage",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "uploadImage"
+              ]
+            },
+            "description": "Upload a payment screenshot. Use type=paymentScreenshot, then send the returned path as screenshotPath on seat/locker payment requests."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "type",
+                      "value": "paymentScreenshot",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "https://bk.parikshapro.com/uploadImage",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "uploadImage"
+                  ]
+                },
+                "description": "Upload a payment screenshot. Use type=paymentScreenshot, then send the returned path as screenshotPath on seat/locker payment requests."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"path\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Shared screenshot upload used by both seat and locker payment requests."
+    },
+    {
+      "name": "Seat",
+      "item": [
+        {
+          "name": "student_pending_seat_payment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "26044160-5bb1-44dd-87c0-e9f2a76ed18c",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/pending/payment/seat?emailId=ank@gmail.com&dueDate=2026-09-02",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "pending",
+                "payment",
+                "seat"
+              ],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "ank@gmail.com"
+                },
+                {
+                  "key": "dueDate",
+                  "value": "2026-09-02"
+                }
+              ]
+            },
+            "description": "Student pending seat fee for an email and due date."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "26044160-5bb1-44dd-87c0-e9f2a76ed18c",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/pending/payment/seat?emailId=ank@gmail.com&dueDate=2026-09-02",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "pending",
+                    "payment",
+                    "seat"
+                  ],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "ank@gmail.com"
+                    },
+                    {
+                      "key": "dueDate",
+                      "value": "2026-09-02"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 02 Sep 2026 15:29:40 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n    {\n        \"officeName\": \"Office 2\",\n        \"officeId\": 2,\n        \"shiftIds\": \"3,4\",\n        \"shiftName\": \"Morning, Afternoon\",\n        \"payableAmount\": 500,\n        \"seatNumber\": 8,\n        \"validFrom\": \"2026-08-01T00:00:00.000+0000\",\n        \"validTo\": \"2026-08-30T00:00:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 64,\n            \"transactionId\": \"pp_cash_23fad7e8-5e01-4c77-91fd-acfda1e2ff39\",\n            \"transactionAmount\": 700,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-08-28T00:00:00.000+0000\",\n            \"studentId\": 20,\n            \"officeId\": 2,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-08-30T00:00:00.000+0000\",\n            \"validFrom\": \"2026-08-01T00:00:00.000+0000\",\n            \"updatedDate\": \"2026-08-28T09:27:57.121+0000\",\n            \"createdDate\": \"2026-08-28T09:27:57.121+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 8,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\"\n    },\n    {\n        \"officeName\": \"Demo Office\",\n        \"officeId\": 1,\n        \"shiftIds\": \"2\",\n        \"shiftName\": \"Evening\",\n        \"payableAmount\": 300,\n        \"seatNumber\": 22,\n        \"validFrom\": \"2026-06-30T18:30:00.000+0000\",\n        \"validTo\": \"2026-07-29T18:30:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 81,\n            \"transactionId\": \"pp_cash_43686463-6607-4797-90b9-1a20b6bad4aa\",\n            \"transactionAmount\": 200,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-08-31T18:30:00.000+0000\",\n            \"studentId\": 82,\n            \"officeId\": 1,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-10-29T18:30:00.000+0000\",\n            \"validFrom\": \"2026-09-30T18:30:00.000+0000\",\n            \"updatedDate\": \"2026-09-01T15:37:20.573+0000\",\n            \"createdDate\": \"2026-09-01T15:37:20.573+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 8,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\"\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "student_seat_payment_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/seat/payment-request/75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "seat",
+                "payment-request",
+                "75"
+              ]
+            },
+            "description": "Create a seat payment request. screenshotPath comes from POST /uploadImage type=paymentScreenshot."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text",
+                    "disabled": true
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat/payment-request/75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat",
+                    "payment-request",
+                    "75"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 05 Sep 2026 13:51:53 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "student_seat_payment_unread_notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/unread?userId=75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "notification",
+                "unread"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                }
+              ]
+            },
+            "description": "Unread seat payment notifications for the student."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/unread?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "notification",
+                    "unread"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 05 Sep 2026 14:56:05 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 24,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"updatedDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 23,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"updatedDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 22,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"updatedDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "student_seat_payment_read_notification",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/read/28",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "notification",
+                "read",
+                "28"
+              ]
+            },
+            "description": "Mark a seat payment notification as read by the student."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/read/28",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "notification",
+                    "read",
+                    "28"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 05 Sep 2026 15:01:37 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"Your request is pending approval.\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"studentRead\": true,\n    \"adminRead\": false\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Student seat pending payment, payment request with screenshot, and notifications."
+    },
+    {
+      "name": "Locker",
+      "item": [
+        {
+          "name": "student_pending_locker_payment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "26044160-5bb1-44dd-87c0-e9f2a76ed18c",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/pending/payment/locker?emailId=ank@gmail.com&dueDate=2026-09-02",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "pending",
+                "payment",
+                "locker"
+              ],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "ank@gmail.com"
+                },
+                {
+                  "key": "dueDate",
+                  "value": "2026-09-02"
+                }
+              ]
+            },
+            "description": "Student pending locker fee for an email and due date."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "26044160-5bb1-44dd-87c0-e9f2a76ed18c",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/pending/payment/locker?emailId=ank@gmail.com&dueDate=2026-09-02",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "pending",
+                    "payment",
+                    "locker"
+                  ],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "ank@gmail.com"
+                    },
+                    {
+                      "key": "dueDate",
+                      "value": "2026-09-02"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Wed, 02 Sep 2026 15:22:36 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n    {\n        \"officeName\": \"Office 2\",\n        \"officeId\": 2,\n        \"payableAmount\": 50,\n        \"lockerNumber\": 8,\n        \"validFrom\": \"2026-04-19T18:30:00.000+0000\",\n        \"validTo\": \"2026-05-30T18:30:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 62,\n            \"transactionId\": \"pp_cash_8a97f652-0ce8-4b7d-827b-b604a35e3433\",\n            \"transactionAmount\": 100,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-04-30T18:30:00.000+0000\",\n            \"studentId\": 20,\n            \"officeId\": 2,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-05-30T18:30:00.000+0000\",\n            \"validFrom\": \"2026-04-19T18:30:00.000+0000\",\n            \"updatedDate\": \"2026-05-01T07:36:01.574+0000\",\n            \"createdDate\": \"2026-05-01T07:36:01.574+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 4,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"LOCKER_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\"\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "student_locker_payment_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"officeId\": 1,\n    \"lockerNumber\": 19,\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker/payment-request/75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker",
+                "payment-request",
+                "75"
+              ]
+            },
+            "description": "Create a locker payment request. screenshotPath comes from POST /uploadImage type=paymentScreenshot."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"officeId\": 1,\n    \"lockerNumber\": 19,\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker/payment-request/75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker",
+                    "payment-request",
+                    "75"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 05 Sep 2026 13:47:38 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "student_locker_payment_unread",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/unread?userId=75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker-payment-request",
+                "notification",
+                "unread"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                }
+              ]
+            },
+            "description": "Unread locker payment notifications for the student."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/unread?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker-payment-request",
+                    "notification",
+                    "unread"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 05 Sep 2026 13:59:18 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n        \"updatedDate\": \"2026-09-05T13:47:38.734+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 26,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Request\",\n        \"message\": \"Your request was approved.\",\n        \"createdDate\": \"2026-09-05T12:29:29.752+0000\",\n        \"updatedDate\": \"2026-09-05T12:36:44.216+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "student_locker_read_notification",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/read/27",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker-payment-request",
+                "notification",
+                "read",
+                "27"
+              ]
+            },
+            "description": "Mark a locker payment notification as read by the student."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/read/27",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker-payment-request",
+                    "notification",
+                    "read",
+                    "27"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "1; mode=block"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, no-store, max-age=0, must-revalidate"
+                },
+                {
+                  "key": "Pragma",
+                  "value": "no-cache"
+                },
+                {
+                  "key": "Expires",
+                  "value": "0"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "DENY"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Sat, 05 Sep 2026 14:04:49 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 27,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"LOCKER_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"Your request is pending approval.\",\n    \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"updatedDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"studentRead\": true,\n    \"adminRead\": false\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Student locker pending payment, payment request with screenshot, and notifications."
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Seat",
+          "item": [
+            {
+              "name": "admin_seat_payment_notification_unread",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/unread",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "notification",
+                    "unread"
+                  ]
+                },
+                "description": "Unread seat payment notifications for library admin."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/unread",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "payment-request",
+                        "notification",
+                        "unread"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:06:10 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T15:01:37.820+0000\",\n        \"studentRead\": true,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 24,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"updatedDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 23,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"updatedDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 22,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"updatedDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_seat_payment_notification_read",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/read/28",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "notification",
+                    "read",
+                    "28"
+                  ]
+                },
+                "description": "Mark a seat payment notification as read by admin."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/read/28",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "payment-request",
+                        "notification",
+                        "read",
+                        "28"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:09:41 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"A student submitted a request.\",\n    \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"updatedDate\": \"2026-09-05T14:04:49.130+0000\",\n    \"studentRead\": true,\n    \"adminRead\": true\n}"
+                }
+              ]
+            },
+            {
+              "name": "admin_seat_all_payment_request",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat",
+                    "payment-request"
+                  ]
+                },
+                "description": "All seat payment requests."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "seat",
+                        "payment-request"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:27:57 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 4,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"seatAllocationId\": 29,\n        \"seatNumber\": 22,\n        \"officeId\": 1,\n        \"shiftId\": \"2\",\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 300,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"APPROVED\",\n        \"paymentType\": \"MONTHLY_FEE\",\n        \"notificationId\": 25,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    },\n    {\n        \"id\": 5,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"seatAllocationId\": 29,\n        \"seatNumber\": 22,\n        \"officeId\": 1,\n        \"shiftId\": \"2\",\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 300,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"PENDING\",\n        \"paymentType\": \"MONTHLY_FEE\",\n        \"notificationId\": 28,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_seat_payment_request_all_pending",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/pending",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat",
+                    "payment-request",
+                    "pending"
+                  ]
+                },
+                "description": "Pending seat payment requests."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/pending",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "seat",
+                        "payment-request",
+                        "pending"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:30:23 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 5,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"seatAllocationId\": 29,\n        \"seatNumber\": 22,\n        \"officeId\": 1,\n        \"shiftId\": \"2\",\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 300,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"PENDING\",\n        \"paymentType\": \"MONTHLY_FEE\",\n        \"notificationId\": 28,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_seat_payment_request_approved",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id\": 5,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/approved/5",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat",
+                    "payment-request",
+                    "approved",
+                    "5"
+                  ]
+                },
+                "description": "Approve a pending seat payment request. screenshotPath is copied onto library_payment if omitted."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"id\": 5,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/approved/5",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "seat",
+                        "payment-request",
+                        "approved",
+                        "5"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:36:58 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"APPROVED\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "admin_seat_payment_request_rejected",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id\": 5,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/rejected/5",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat",
+                    "payment-request",
+                    "rejected",
+                    "5"
+                  ]
+                },
+                "description": "Reject a pending seat payment request."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"id\": 5,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/rejected/5",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "seat",
+                        "payment-request",
+                        "rejected",
+                        "5"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:34:31 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"REJECTED\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+                }
+              ]
+            }
+          ],
+          "description": "Admin seat payment notifications, list, approve, and reject."
+        },
+        {
+          "name": "Locker",
+          "item": [
+            {
+              "name": "admin_locker-payment_notification_unread",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/unread",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker-payment-request",
+                    "notification",
+                    "unread"
+                  ]
+                },
+                "description": "Unread locker payment notifications for library admin."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/unread",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker-payment-request",
+                        "notification",
+                        "unread"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:06:10 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T15:01:37.820+0000\",\n        \"studentRead\": true,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 24,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"updatedDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 23,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"updatedDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 22,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"updatedDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_locker_payment_notification_read",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/read/27",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker-payment-request",
+                    "notification",
+                    "read",
+                    "27"
+                  ]
+                },
+                "description": "Mark a locker payment notification as read by admin."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/read/27",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker-payment-request",
+                        "notification",
+                        "read",
+                        "27"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:09:41 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 27,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"LOCKER_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"A student submitted a request.\",\n    \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"updatedDate\": \"2026-09-05T14:04:49.130+0000\",\n    \"studentRead\": true,\n    \"adminRead\": true\n}"
+                }
+              ]
+            },
+            {
+              "name": "admin_locker_all_payment_request",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker",
+                    "payment-request"
+                  ]
+                },
+                "description": "All locker payment requests."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker",
+                        "payment-request"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:12:38 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 1,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"lockerAllocationId\": 17,\n        \"lockerNumber\": 19,\n        \"officeId\": 1,\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 100,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"APPROVED\",\n        \"paymentType\": \"LOCKER_FEE\",\n        \"notificationId\": 26,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    },\n    {\n        \"id\": 2,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"lockerAllocationId\": 17,\n        \"lockerNumber\": 19,\n        \"officeId\": 1,\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 100,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"PENDING\",\n        \"paymentType\": \"LOCKER_FEE\",\n        \"notificationId\": 27,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_locker_all_payment_pending_request",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/pending",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker",
+                    "payment-request",
+                    "pending"
+                  ]
+                },
+                "description": "Pending locker payment requests."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/pending",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker",
+                        "payment-request",
+                        "pending"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:14:36 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 2,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"lockerAllocationId\": 17,\n        \"lockerNumber\": 19,\n        \"officeId\": 1,\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 100,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"PENDING\",\n        \"paymentType\": \"LOCKER_FEE\",\n        \"notificationId\": 27,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_locker_payment_request_approved",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"id\": 2,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"officeId\": 1,\n    \"lockerNumber\": 19,\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/approved/2",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker",
+                    "payment-request",
+                    "approved",
+                    "2"
+                  ]
+                },
+                "description": "Approve a pending locker payment request. screenshotPath is copied onto library_payment if omitted."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n    \"id\": 2,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"officeId\": 1,\n    \"lockerNumber\": 19,\n    \"validTo\": \"2026-04-04\",\n    \"validFrom\": \"2026-05-05\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/approved/2",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker",
+                        "payment-request",
+                        "approved",
+                        "2"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:22:35 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"APPROVED\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+                }
+              ]
+            },
+            {
+              "name": "admin_locker_payment_request_rejected",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/rejected/2",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker",
+                    "payment-request",
+                    "rejected",
+                    "2"
+                  ]
+                },
+                "description": "Reject a pending locker payment request."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-library-tenant",
+                        "value": "demolib",
+                        "type": "text"
+                      },
+                      {
+                        "key": "x-auth-token",
+                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/rejected/2",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker",
+                        "payment-request",
+                        "rejected",
+                        "2"
+                      ]
+                    }
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Access-Control-Allow-Origin",
+                      "value": "*"
+                    },
+                    {
+                      "key": "Access-Control-Max-Age",
+                      "value": "3600"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Credentials",
+                      "value": "true"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Headers",
+                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                    },
+                    {
+                      "key": "Access-Control-Allow-Methods",
+                      "value": "GET,POST,PUT,DELETE"
+                    },
+                    {
+                      "key": "Access-Control-Expose-Headers",
+                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                    },
+                    {
+                      "key": "X-Content-Type-Options",
+                      "value": "nosniff"
+                    },
+                    {
+                      "key": "X-XSS-Protection",
+                      "value": "1; mode=block"
+                    },
+                    {
+                      "key": "Cache-Control",
+                      "value": "no-cache, no-store, max-age=0, must-revalidate"
+                    },
+                    {
+                      "key": "Pragma",
+                      "value": "no-cache"
+                    },
+                    {
+                      "key": "Expires",
+                      "value": "0"
+                    },
+                    {
+                      "key": "X-Frame-Options",
+                      "value": "DENY"
+                    },
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    },
+                    {
+                      "key": "Transfer-Encoding",
+                      "value": "chunked"
+                    },
+                    {
+                      "key": "Date",
+                      "value": "Sat, 05 Sep 2026 15:18:14 GMT"
+                    },
+                    {
+                      "key": "Keep-Alive",
+                      "value": "timeout=60"
+                    },
+                    {
+                      "key": "Connection",
+                      "value": "keep-alive"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"REJECTED\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+                }
+              ]
+            }
+          ],
+          "description": "Admin locker payment notifications, list, approve, and reject."
+        }
+      ],
+      "description": "Library admin APIs, split by seat and locker."
+    }
+  ]
+}

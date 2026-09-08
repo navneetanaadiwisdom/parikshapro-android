@@ -112,5 +112,12 @@ object STDummyDataTenant {
         isActive = true
     )
 
-    val TENANTS = listOf(BASIC, ALLOCATED, PENDING_JOIN, PENDING_SEAT, PENDING_LOCKER, FULL, SEARCH_RESULT)
+    val PENDING_PAYMENT = SEARCH_RESULT.copy(
+        tenantId = "common_lib",
+        organizationName = "Common Library",
+        amountDue = 1000.0,
+        pendingPayment = true
+    )
+
+    val TENANTS = listOf(BASIC, ALLOCATED, PENDING_JOIN, PENDING_PAYMENT, PENDING_SEAT, PENDING_LOCKER, FULL)
 }
