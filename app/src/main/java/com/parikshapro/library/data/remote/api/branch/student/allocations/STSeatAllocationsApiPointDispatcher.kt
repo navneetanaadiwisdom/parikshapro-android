@@ -41,4 +41,5 @@ class STSeatAllocationsApiPointDispatcher(
     override suspend fun removeRequest(body: STSeatRemoveDto): Response<STSeatRequestRM> {
         return if (isMock()) mock.removeRequest(body) else real.removeRequest(body)
     }
+
 }

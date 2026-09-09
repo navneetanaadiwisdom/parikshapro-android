@@ -2,7 +2,9 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
-import com.parikshapro.library.types.branch.student.STStudentPendingSeatPaymentRM
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
+import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
 
@@ -26,7 +28,36 @@ class STStudentPaymentsApiPointDispatcher(
     override suspend fun getPendingSeatPayments(
         emailId: String,
         dueDate: String
-    ): Response<List<STStudentPendingSeatPaymentRM>> {
+    ): Response<List<STStudentPendingPaymentRM>> {
         return if (isMock()) mock.getPendingSeatPayments(emailId, dueDate) else real.getPendingSeatPayments(emailId, dueDate)
+    }
+
+    override suspend fun getPendingLockerPayments(
+        emailId: String,
+        dueDate: String
+    ): Response<List<STStudentPendingPaymentRM>> {
+        return if (isMock()) mock.getPendingLockerPayments(emailId, dueDate) else real.getPendingLockerPayments(emailId, dueDate)
+    }
+
+    override suspend fun getSeatPaymentSetting(seatAllocationId: Int): Response<STOfficePaymentSettingRM> {
+        return if (isMock()) mock.getSeatPaymentSetting(seatAllocationId) else real.getSeatPaymentSetting(seatAllocationId)
+    }
+
+    override suspend fun getLockerPaymentSetting(lockerAllocationId: Int): Response<STOfficePaymentSettingRM> {
+        return if (isMock()) mock.getLockerPaymentSetting(lockerAllocationId) else real.getLockerPaymentSetting(lockerAllocationId)
+    }
+
+    override suspend fun requestSeatPayment(
+        studentId: Int,
+        body: STPaymentRequest
+    ): Response<STStudentPendingPaymentRM> {
+        return if (isMock()) mock.requestSeatPayment(studentId, body) else real.requestSeatPayment(studentId, body)
+    }
+
+    override suspend fun requestLockerPayment(
+        studentId: Int,
+        body: STPaymentRequest
+    ): Response<STStudentPendingPaymentRM> {
+        return if (isMock()) mock.requestLockerPayment(studentId, body) else real.requestLockerPayment(studentId, body)
     }
 }

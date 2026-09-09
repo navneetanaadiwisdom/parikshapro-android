@@ -41,4 +41,5 @@ class STLockerAllocationsApiPointDispatcher(
     override suspend fun removeRequest(body: STLockerRemoveDto): Response<STLockerRequestRM> {
         return if (isMock()) mock.removeRequest(body) else real.removeRequest(body)
     }
+
 }

@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
-import com.parikshapro.library.types.branch.student.STStudentPendingSeatPaymentRM
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +24,8 @@ import javax.inject.Named
  */
 data class StudentHomeUiState(
     val isInProgress: Boolean = false,
-    val pendingSeatPayments: List<STStudentPendingSeatPaymentRM> = emptyList(),
+    val pendingSeatPayments: List<STStudentPendingPaymentRM> = emptyList(),
+    val pendingLockerPayments: List<STStudentPendingPaymentRM> = emptyList(),
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -44,20 +45,20 @@ class StudentHomeViewModel @Inject constructor(
     fun loadData() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
-            val result = paymentsRepository.getPendingSeatPayments()
-            uiState = when (result) {
-                is DomainResult.Success -> {
-                    uiState.copy(
-                        isInProgress = false,
-                        pendingSeatPayments = result.value
-                    )
-                }
-                is DomainResult.Failure -> {
-                    uiState.copy(
-                        isInProgress = false,
-                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to load payments")
-                    )
-                }
+            val seatResult = paymentsRepository.getPendingSeatPayments()
+            val lockerResult = paymentsRepository.getPendingLockerPayments()
+            
+            uiState = uiState.copy(
+                isInProgress = false,
+                pendingSeatPayments = if (seatResult is DomainResult.Success) seatResult.value else emptyList(),
+                pendingLockerPayments = if (lockerResult is DomainResult.Success) lockerResult.value else emptyList()
+            )
+            
+            if (seatResult is DomainResult.Failure) {
+                 uiState = uiState.copy(eventSnackbar = triggered(seatResult.throwable?.message ?: "Failed to load seat payments"))
+            }
+            if (lockerResult is DomainResult.Failure) {
+                 uiState = uiState.copy(eventSnackbar = triggered(lockerResult.throwable?.message ?: "Failed to load locker payments"))
             }
         }
     }
@@ -68,6 +69,18 @@ class StudentHomeViewModel @Inject constructor(
 
     fun onSeeAllPendingSeatPayments() {
         appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.PendingSeatPayment.route)
+    }
+
+    fun onSeeAllPendingLockerPayments() {
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.PendingLockerPayment.route)
+    }
+
+    fun onPaymentClick(payment: STStudentPendingPaymentRM) {
+        val route = NavDirectionsStudentApp.PendingPaymentPayout.route
+            .replace("{tenantId}", payment.tenantId ?: "")
+            .replace("{seatId}", payment.seatAllocationId?.toString() ?: "")
+            .replace("{lockerId}", payment.lockerAllocationId?.toString() ?: "")
+        appNavigator.tryNavigateToInApp(route)
     }
 
     fun onConsumedEventSnackbar() {

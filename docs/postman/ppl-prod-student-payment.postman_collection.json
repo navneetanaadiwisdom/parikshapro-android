@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "ppl-prod-student-payment",
-    "description": "Production examples for student seat/locker payment requests and admin approve/reject. Host: https://bk.parikshapro.com. Includes payment screenshot upload (type=paymentScreenshot) and screenshotPath on payment DTOs. Built from Student Payment + Student Pending Payment collections.",
+    "description": "Production examples for student seat/locker payment requests and admin approve/reject. Host: https://bk.parikshapro.com. Includes payment screenshot upload (type=paymentScreenshot) and screenshotPath on payment DTOs. Built from Student Payment + Student Pending Payment collections. Pending items include seatAllocationId/lockerAllocationId and paymentType. Student APIs cover library UPI and office payment setting amount calculation.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -234,6 +234,226 @@
       "description": "Shared screenshot upload used by both seat and locker payment requests."
     },
     {
+      "name": "Library",
+      "item": [
+        {
+          "name": "student_library_upi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/library/upi/demolib",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "library",
+                "upi",
+                "demolib"
+              ]
+            },
+            "description": "Fetch library UPI/QR details for the student payment screen."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/library/upi/demolib",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "library",
+                    "upi",
+                    "demolib"
+                  ]
+                },
+                "description": "Fetch library UPI/QR details for the student payment screen."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"tenantId\": \"demolib\",\n    \"organizationName\": \"Demo Library\",\n    \"qrCodePath\": \"demolib/library/qrcode/images/75/07-Sep-2026/121_upi_qr.png\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "student_office_payment_setting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/office/payment/setting?officeId=1&paymentType=REGISTRATION_FEE",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "office",
+                "payment",
+                "setting"
+              ],
+              "query": [
+                {
+                  "key": "officeId",
+                  "value": "1"
+                },
+                {
+                  "key": "paymentType",
+                  "value": "REGISTRATION_FEE"
+                }
+              ]
+            },
+            "description": "Student-side office payment setting. paymentType is MONTHLY_FEE, LOCKER_FEE, or REGISTRATION_FEE."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/office/payment/setting?officeId=1&paymentType=REGISTRATION_FEE",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "office",
+                    "payment",
+                    "setting"
+                  ],
+                  "query": [
+                    {
+                      "key": "officeId",
+                      "value": "1"
+                    },
+                    {
+                      "key": "paymentType",
+                      "value": "REGISTRATION_FEE"
+                    }
+                  ]
+                },
+                "description": "Student-side office payment setting. paymentType is MONTHLY_FEE, LOCKER_FEE, or REGISTRATION_FEE."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 1,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"amount\": 200\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Library UPI details and office payment setting used to calculate payable amount."
+    },
+    {
       "name": "Seat",
       "item": [
         {
@@ -273,7 +493,7 @@
                 }
               ]
             },
-            "description": "Student pending seat fee for an email and due date."
+            "description": "Student pending seat fee for an email and due date. Each item includes seatAllocationId and paymentType=MONTHLY_FEE."
           },
           "response": [
             {
@@ -388,7 +608,118 @@
                 }
               ],
               "cookie": [],
-              "body": "[\n    {\n        \"officeName\": \"Office 2\",\n        \"officeId\": 2,\n        \"shiftIds\": \"3,4\",\n        \"shiftName\": \"Morning, Afternoon\",\n        \"payableAmount\": 500,\n        \"seatNumber\": 8,\n        \"validFrom\": \"2026-08-01T00:00:00.000+0000\",\n        \"validTo\": \"2026-08-30T00:00:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 64,\n            \"transactionId\": \"pp_cash_23fad7e8-5e01-4c77-91fd-acfda1e2ff39\",\n            \"transactionAmount\": 700,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-08-28T00:00:00.000+0000\",\n            \"studentId\": 20,\n            \"officeId\": 2,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-08-30T00:00:00.000+0000\",\n            \"validFrom\": \"2026-08-01T00:00:00.000+0000\",\n            \"updatedDate\": \"2026-08-28T09:27:57.121+0000\",\n            \"createdDate\": \"2026-08-28T09:27:57.121+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 8,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\"\n    },\n    {\n        \"officeName\": \"Demo Office\",\n        \"officeId\": 1,\n        \"shiftIds\": \"2\",\n        \"shiftName\": \"Evening\",\n        \"payableAmount\": 300,\n        \"seatNumber\": 22,\n        \"validFrom\": \"2026-06-30T18:30:00.000+0000\",\n        \"validTo\": \"2026-07-29T18:30:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 81,\n            \"transactionId\": \"pp_cash_43686463-6607-4797-90b9-1a20b6bad4aa\",\n            \"transactionAmount\": 200,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-08-31T18:30:00.000+0000\",\n            \"studentId\": 82,\n            \"officeId\": 1,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-10-29T18:30:00.000+0000\",\n            \"validFrom\": \"2026-09-30T18:30:00.000+0000\",\n            \"updatedDate\": \"2026-09-01T15:37:20.573+0000\",\n            \"createdDate\": \"2026-09-01T15:37:20.573+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 8,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\"\n    }\n]"
+              "body": "[\n    {\n        \"officeName\": \"Office 2\",\n        \"officeId\": 2,\n        \"shiftIds\": \"3,4\",\n        \"shiftName\": \"Morning, Afternoon\",\n        \"payableAmount\": 500,\n        \"seatNumber\": 8,\n        \"validFrom\": \"2026-08-01T00:00:00.000+0000\",\n        \"validTo\": \"2026-08-30T00:00:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 64,\n            \"transactionId\": \"pp_cash_23fad7e8-5e01-4c77-91fd-acfda1e2ff39\",\n            \"transactionAmount\": 700,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-08-28T00:00:00.000+0000\",\n            \"studentId\": 20,\n            \"officeId\": 2,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-08-30T00:00:00.000+0000\",\n            \"validFrom\": \"2026-08-01T00:00:00.000+0000\",\n            \"updatedDate\": \"2026-08-28T09:27:57.121+0000\",\n            \"createdDate\": \"2026-08-28T09:27:57.121+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 8,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\",\n        \"seatAllocationId\": 20,\n        \"paymentType\": \"MONTHLY_FEE\"\n    },\n    {\n        \"officeName\": \"Demo Office\",\n        \"officeId\": 1,\n        \"shiftIds\": \"2\",\n        \"shiftName\": \"Evening\",\n        \"payableAmount\": 300,\n        \"seatNumber\": 22,\n        \"validFrom\": \"2026-06-30T18:30:00.000+0000\",\n        \"validTo\": \"2026-07-29T18:30:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 81,\n            \"transactionId\": \"pp_cash_43686463-6607-4797-90b9-1a20b6bad4aa\",\n            \"transactionAmount\": 200,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-08-31T18:30:00.000+0000\",\n            \"studentId\": 82,\n            \"officeId\": 1,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-10-29T18:30:00.000+0000\",\n            \"validFrom\": \"2026-09-30T18:30:00.000+0000\",\n            \"updatedDate\": \"2026-09-01T15:37:20.573+0000\",\n            \"createdDate\": \"2026-09-01T15:37:20.573+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 8,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\",\n        \"seatAllocationId\": 29,\n        \"paymentType\": \"MONTHLY_FEE\"\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "student_seat_payment_setting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/office/payment/setting/seat?seatAllocationId=29",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "office",
+                "payment",
+                "setting",
+                "seat"
+              ],
+              "query": [
+                {
+                  "key": "seatAllocationId",
+                  "value": "29"
+                }
+              ]
+            },
+            "description": "Calculate seat payable amount from seatAllocationId. paymentType is MONTHLY_FEE."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/office/payment/setting/seat?seatAllocationId=29",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "office",
+                    "payment",
+                    "setting",
+                    "seat"
+                  ],
+                  "query": [
+                    {
+                      "key": "seatAllocationId",
+                      "value": "29"
+                    }
+                  ]
+                },
+                "description": "Calculate seat payable amount from seatAllocationId. paymentType is MONTHLY_FEE."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"seatAllocationId\": 29,\n    \"officeId\": 1,\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"amount\": 300\n}"
             }
           ]
         },
@@ -887,7 +1218,7 @@
                 }
               ]
             },
-            "description": "Student pending locker fee for an email and due date."
+            "description": "Student pending locker fee for an email and due date. Each item includes lockerAllocationId and paymentType=LOCKER_FEE."
           },
           "response": [
             {
@@ -1002,7 +1333,118 @@
                 }
               ],
               "cookie": [],
-              "body": "[\n    {\n        \"officeName\": \"Office 2\",\n        \"officeId\": 2,\n        \"payableAmount\": 50,\n        \"lockerNumber\": 8,\n        \"validFrom\": \"2026-04-19T18:30:00.000+0000\",\n        \"validTo\": \"2026-05-30T18:30:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 62,\n            \"transactionId\": \"pp_cash_8a97f652-0ce8-4b7d-827b-b604a35e3433\",\n            \"transactionAmount\": 100,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-04-30T18:30:00.000+0000\",\n            \"studentId\": 20,\n            \"officeId\": 2,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-05-30T18:30:00.000+0000\",\n            \"validFrom\": \"2026-04-19T18:30:00.000+0000\",\n            \"updatedDate\": \"2026-05-01T07:36:01.574+0000\",\n            \"createdDate\": \"2026-05-01T07:36:01.574+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 4,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"LOCKER_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\"\n    }\n]"
+              "body": "[\n    {\n        \"officeName\": \"Office 2\",\n        \"officeId\": 2,\n        \"payableAmount\": 50,\n        \"lockerNumber\": 8,\n        \"validFrom\": \"2026-04-19T18:30:00.000+0000\",\n        \"validTo\": \"2026-05-30T18:30:00.000+0000\",\n        \"lastPayment\": {\n            \"paymentId\": 62,\n            \"transactionId\": \"pp_cash_8a97f652-0ce8-4b7d-827b-b604a35e3433\",\n            \"transactionAmount\": 100,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2026-04-30T18:30:00.000+0000\",\n            \"studentId\": 20,\n            \"officeId\": 2,\n            \"shiftId\": null,\n            \"seatNumber\": null,\n            \"lockerNumber\": null,\n            \"validTo\": \"2026-05-30T18:30:00.000+0000\",\n            \"validFrom\": \"2026-04-19T18:30:00.000+0000\",\n            \"updatedDate\": \"2026-05-01T07:36:01.574+0000\",\n            \"createdDate\": \"2026-05-01T07:36:01.574+0000\",\n            \"isActive\": true,\n            \"year\": 2026,\n            \"month\": 4,\n            \"totalTransactionAmount\": null,\n            \"paymentType\": \"LOCKER_FEE\",\n            \"studentName\": null,\n            \"autoDeallocation\": null,\n            \"screenshotPath\": null\n        },\n        \"tenantId\": \"demolib\",\n        \"lockerAllocationId\": 8,\n        \"paymentType\": \"LOCKER_FEE\"\n    }\n]"
+            }
+          ]
+        },
+        {
+          "name": "student_locker_payment_setting",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/office/payment/setting/locker?lockerAllocationId=17",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "office",
+                "payment",
+                "setting",
+                "locker"
+              ],
+              "query": [
+                {
+                  "key": "lockerAllocationId",
+                  "value": "17"
+                }
+              ]
+            },
+            "description": "Calculate locker payable amount from lockerAllocationId. paymentType is LOCKER_FEE."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/office/payment/setting/locker?lockerAllocationId=17",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "office",
+                    "payment",
+                    "setting",
+                    "locker"
+                  ],
+                  "query": [
+                    {
+                      "key": "lockerAllocationId",
+                      "value": "17"
+                    }
+                  ]
+                },
+                "description": "Calculate locker payable amount from lockerAllocationId. paymentType is LOCKER_FEE."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Access-Control-Allow-Origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Access-Control-Max-Age",
+                  "value": "3600"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "Access-Control-Allow-Headers",
+                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
+                },
+                {
+                  "key": "Access-Control-Allow-Methods",
+                  "value": "GET,POST,PUT,DELETE"
+                },
+                {
+                  "key": "Access-Control-Expose-Headers",
+                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"lockerAllocationId\": 17,\n    \"officeId\": 1,\n    \"paymentType\": \"LOCKER_FEE\",\n    \"amount\": 100\n}"
             }
           ]
         },

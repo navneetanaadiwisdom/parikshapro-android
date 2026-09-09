@@ -4,6 +4,8 @@ import com.parikshapro.library.data.remote.api.branch.student.offices.STOfficesA
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.branch.student.STLibraryUpiRM
+import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,6 +23,30 @@ class STOfficesRepository @Inject constructor(
         size: Int? = null
     ): DomainResult<OfficeGetAllDto> {
         val apiResult = officesApi.getOfficesByTenantId(tenantId, page, size)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun getLibraryUpi(tenantId: String): DomainResult<STLibraryUpiRM> {
+        val apiResult = officesApi.getLibraryUpi(tenantId)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun getPaymentSetting(officeId: Int, paymentType: String): DomainResult<STOfficePaymentSettingRM> {
+        val apiResult = officesApi.getPaymentSetting(officeId, paymentType)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
             is ApiResult.Exception -> {

@@ -9,20 +9,22 @@ import java.util.Locale
 
 /**
  * Created by Niraj Agent on 08-09-2026
+ *
+ * // note: don't remove in use comments, in use mean these values are in api response
  */
 @Parcelize
 @JsonClass(generateAdapter = true)
-data class STStudentPendingSeatPaymentRM(
-    val officeName: String? = null,
-    val officeId: Int? = null,
-    val shiftIds: String? = null,
-    val shiftName: String? = null,
-    val payableAmount: Double? = null,
-    val seatNumber: Int? = null,
-    val validFrom: String? = null,
-    val validTo: String? = null,
-    val tenantId: String? = null,
-    val lastPayment: STLastPaymentRM? = null,
+data class STStudentPendingPaymentRM(
+    val officeName: String? = null, // in use
+    val officeId: Int? = null, // in use
+    val shiftIds: String? = null, // in use
+    val shiftName: String? = null, // in use
+    val payableAmount: Double? = null, // in use
+    val seatNumber: Int? = null, // in use
+    val validFrom: String? = null, // in use
+    val validTo: String? = null, // in use
+    val tenantId: String? = null, // in use
+    val lastPayment: STLastPaymentRM? = null, // in use
     val amountDue: Double? = null,
     val id: Int? = null,
     val studentName: String? = null,
@@ -53,7 +55,9 @@ data class STStudentPendingSeatPaymentRM(
     val createdDate: String? = null,
     val updatedDate: String? = null,
     val lockerNumber: Int? = null,
-    val qrCodePath: String? = null
+    val qrCodePath: String? = null,
+    val seatAllocationId: Int? = null, // in use
+    val lockerAllocationId: Int? = null // in use
 ) : Parcelable {
 
     companion object {

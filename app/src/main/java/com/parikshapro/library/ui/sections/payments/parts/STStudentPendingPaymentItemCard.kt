@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.sections.payments.parts
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,7 +25,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
-import com.parikshapro.library.types.branch.student.STStudentPendingSeatPaymentRM
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -34,11 +35,14 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
  */
 @Composable
 fun STStudentPendingPaymentItemCard(
-    payment: STStudentPendingSeatPaymentRM,
-    modifier: Modifier = Modifier
+    payment: STStudentPendingPaymentRM,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         shape = RoundedCornerShape(TdResDimens.dp24),
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(

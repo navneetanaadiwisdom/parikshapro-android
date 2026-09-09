@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -71,6 +72,8 @@ fun StudentHomePage(
         uiState = uiState,
         onJoinNewSpace = viewModel::onJoinNewSpace,
         onSeeAllPendingSeatPayments = viewModel::onSeeAllPendingSeatPayments,
+        onSeeAllPendingLockerPayments = viewModel::onSeeAllPendingLockerPayments,
+        onPaymentClick = viewModel::onPaymentClick,
         snackbarHostState = snackbarHostState
     )
 }
@@ -80,6 +83,8 @@ fun StudentHomeScreen(
     uiState: StudentHomeUiState,
     onJoinNewSpace: () -> Unit = {},
     onSeeAllPendingSeatPayments: () -> Unit = {},
+    onSeeAllPendingLockerPayments: () -> Unit = {},
+    onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val notificationIcon = R.drawable.ic_if_clock // placeholder
@@ -256,19 +261,32 @@ fun StudentHomeScreen(
                     }
                 }
             } else {
-                val payments = uiState.pendingSeatPayments.take(2)
-                items(payments) { payment ->
-                    STStudentPendingPaymentItemCard(payment = payment)
+                val seatPayments = uiState.pendingSeatPayments.take(2)
+                items(seatPayments) { payment ->
+                    STStudentPendingPaymentItemCard(
+                        payment = payment,
+                        onClick = { onPaymentClick(payment) }
+                    )
                 }
             }
 
-            // Pending Locker Payments placeholder
+            // Pending Locker Payments
             item {
                 STHomeSectionHeader(
                     title = "Pending Locker Payments",
                     icon = R.drawable.ic_if_lock,
-                    onSeeAll = { /* TODO */ }
+                    onSeeAll = onSeeAllPendingLockerPayments
                 )
+            }
+            
+            if (!uiState.isInProgress) {
+                val lockerPayments = uiState.pendingLockerPayments.take(2)
+                items(lockerPayments) { payment ->
+                    STStudentPendingPaymentItemCard(
+                        payment = payment,
+                        onClick = { onPaymentClick(payment) }
+                    )
+                }
             }
         }
     }
@@ -280,7 +298,8 @@ fun StudentHomeScreenPreview() {
     ParikshaProLibraryTheme {
         StudentHomeScreen(
             uiState = StudentHomeUiState(
-                pendingSeatPayments = STDummyDataPayment.PENDING_SEAT_PAYMENTS_LIST
+                pendingSeatPayments = STDummyDataPayment.PENDING_SEAT_PAYMENTS_LIST,
+                pendingLockerPayments = STDummyDataPayment.PENDING_LOCKER_PAYMENTS_LIST
             )
         )
     }

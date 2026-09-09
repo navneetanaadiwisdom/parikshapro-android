@@ -17,4 +17,12 @@ class STOfficesApi @Inject constructor(
             return@withContext handleApi { apiPoint.getOfficesByTenantId(tenantId, page, size) }
         }
 
+    suspend fun getLibraryUpi(tenantId: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getLibraryUpi(tenantId) }
+    }
+
+    suspend fun getPaymentSetting(officeId: Int, paymentType: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getPaymentSetting(officeId, paymentType) }
+    }
+
 }

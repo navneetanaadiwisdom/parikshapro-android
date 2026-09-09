@@ -3,6 +3,8 @@ package com.parikshapro.library.data.remote.api.branch.student.offices
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
+import com.parikshapro.library.types.branch.student.STLibraryUpiRM
+import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
 
@@ -29,5 +31,16 @@ class STOfficesApiPointDispatcher(
         size: Int?
     ): Response<OfficeGetAllDto> {
         return if (isMock()) mock.getOfficesByTenantId(tenantId, page, size) else real.getOfficesByTenantId(tenantId, page, size)
+    }
+
+    override suspend fun getLibraryUpi(tenantId: String): Response<STLibraryUpiRM> {
+        return if (isMock()) mock.getLibraryUpi(tenantId) else real.getLibraryUpi(tenantId)
+    }
+
+    override suspend fun getPaymentSetting(
+        officeId: Int,
+        paymentType: String
+    ): Response<STOfficePaymentSettingRM> {
+        return if (isMock()) mock.getPaymentSetting(officeId, paymentType) else real.getPaymentSetting(officeId, paymentType)
     }
 }

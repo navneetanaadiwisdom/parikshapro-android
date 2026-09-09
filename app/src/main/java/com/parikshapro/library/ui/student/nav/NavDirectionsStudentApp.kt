@@ -16,6 +16,8 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object SeatAllocationChange : NavDirectionsStudentApp("st_seat_allocation_change/{tenantId}")
     object LockerAllocationEdit : NavDirectionsStudentApp("st_locker_allocation_edit/{tenantId}")
     object PendingSeatPayment : NavDirectionsStudentApp("st_pending_seat_payment")
+    object PendingLockerPayment : NavDirectionsStudentApp("st_pending_locker_payment")
+    object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}")
 }
 
 /**
@@ -55,5 +57,28 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
 
     composable(NavDirectionsStudentApp.PendingSeatPayment.route) {
         com.parikshapro.library.ui.student.pages.payments.pendings.STPendingSeatPaymentPage()
+    }
+
+    composable(NavDirectionsStudentApp.PendingLockerPayment.route) {
+        com.parikshapro.library.ui.student.pages.payments.pendings.STPendingLockerPaymentPage()
+    }
+
+    composable(
+        NavDirectionsStudentApp.PendingPaymentPayout.route,
+        arguments = listOf(
+            androidx.navigation.navArgument("tenantId") { type = androidx.navigation.NavType.StringType },
+            androidx.navigation.navArgument("seatId") { 
+                type = androidx.navigation.NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            androidx.navigation.navArgument("lockerId") { 
+                type = androidx.navigation.NavType.StringType
+                nullable = true
+                defaultValue = null
+            }
+        )
+    ) {
+        com.parikshapro.library.ui.student.pages.payments.pendings.STPendingPaymentPayoutPage()
     }
 }

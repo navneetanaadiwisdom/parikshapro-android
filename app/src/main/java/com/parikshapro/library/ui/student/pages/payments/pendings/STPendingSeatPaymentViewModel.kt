@@ -8,8 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
-import com.parikshapro.library.types.branch.student.STStudentPendingSeatPaymentRM
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
@@ -23,7 +24,7 @@ import javax.inject.Named
  */
 data class STPendingSeatPaymentUiState(
     val isInProgress: Boolean = false,
-    val pendingPayments: List<STStudentPendingSeatPaymentRM> = emptyList(),
+    val pendingPayments: List<STStudentPendingPaymentRM> = emptyList(),
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -63,6 +64,14 @@ class STPendingSeatPaymentViewModel @Inject constructor(
 
     fun navigateBack() {
         appNavigator.tryNavigateBack<Unit>()
+    }
+
+    fun onPaymentClick(payment: STStudentPendingPaymentRM) {
+        val route = NavDirectionsStudentApp.PendingPaymentPayout.route
+            .replace("{tenantId}", payment.tenantId ?: "")
+            .replace("{seatId}", payment.seatAllocationId?.toString() ?: "")
+            .replace("{lockerId}", "")
+        appNavigator.tryNavigateToInApp(route)
     }
 
     fun onConsumedEventSnackbar() {

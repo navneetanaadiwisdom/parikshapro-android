@@ -61,6 +61,7 @@ fun STPendingSeatPaymentPage(
     STPendingSeatPaymentScreen(
         uiState = uiState,
         onClose = viewModel::navigateBack,
+        onPaymentClick = viewModel::onPaymentClick,
         snackbarHostState = snackbarHostState
     )
 }
@@ -69,6 +70,7 @@ fun STPendingSeatPaymentPage(
 fun STPendingSeatPaymentScreen(
     uiState: STPendingSeatPaymentUiState,
     onClose: () -> Unit = {},
+    onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
@@ -129,7 +131,10 @@ fun STPendingSeatPaymentScreen(
                     verticalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
                 ) {
                     items(uiState.pendingPayments) { payment ->
-                        STStudentPendingPaymentItemCard(payment = payment)
+                        STStudentPendingPaymentItemCard(
+                            payment = payment,
+                            onClick = { onPaymentClick(payment) }
+                        )
                     }
                 }
             }
