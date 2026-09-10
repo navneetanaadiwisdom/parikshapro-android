@@ -186,6 +186,26 @@ object DataConstants {
         const val STATUS_CANCELLED = "CANCELLED"
     }
 
+    object Notification {
+        const val TYPE_SEAT_PAYMENT_REQUEST = "SEAT_PAYMENT_REQUEST"
+        const val TYPE_SEAT_BOOKING_REQUEST = "SEAT_BOOKING_REQUEST"
+        const val TYPE_SEAT_CHANGE_REQUEST = "SEAT_CHANGE_REQUEST"
+        const val TYPE_SEAT_REMOVE_REQUEST = "SEAT_REMOVE_REQUEST"
+
+        const val TYPE_LOCKER_PAYMENT_REQUEST = "LOCKER_PAYMENT_REQUEST"
+        const val TYPE_LOCKER_BOOKING_REQUEST = "LOCKER_BOOKING_REQUEST"
+        const val TYPE_LOCKER_CHANGE_REQUEST = "LOCKER_CHANGE_REQUEST"
+        const val TYPE_LOCKER_REMOVE_REQUEST = "LOCKER_REMOVE_REQUEST"
+
+        const val TYPE_JOIN_LIBRARY_REQUEST = "JOIN_LIBRARY_REQUEST"
+        const val TYPE_PROFILE_REMINDER = "PROFILE_REMINDER"
+
+        const val STATUS_PENDING = "PENDING"
+        const val STATUS_APPROVED = "APPROVED"
+        const val STATUS_REJECTED = "REJECTED"
+        const val STATUS_CANCELLED = "CANCELLED"
+    }
+
     object Common {
 
         val MONTHS_LABELS = listOf(

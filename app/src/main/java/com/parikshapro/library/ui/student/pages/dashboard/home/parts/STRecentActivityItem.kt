@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,12 +24,26 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.types.branch.student.STNotificationRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 
 /**
  * Created by Niraj Agent on 08-09-2026
  */
+@Composable
+fun STRecentActivityItem(
+    notification: STNotificationRM,
+    modifier: Modifier = Modifier
+) {
+    STRecentActivityItem(
+        title = notification.title ?: "",
+        date = notification.dateDisplay,
+        icon = notification.iconRes,
+        modifier = modifier
+    )
+}
+
 @Composable
 fun STRecentActivityItem(
     title: String,
@@ -68,7 +81,9 @@ fun STRecentActivityItem(
             Text(
                 text = title,
                 style = TdResTextStyles.p1SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -94,8 +109,8 @@ fun STRecentActivityItem(
             painter = painterResource(id = R.drawable.student_main),
             contentDescription = null,
             modifier = Modifier
-                .size(TdResDimens.dp48)
-                .clip(RoundedCornerShape(TdResDimens.dp12)),
+                .size(TdResDimens.dp40)
+                .clip(RoundedCornerShape(TdResDimens.dp10)),
             contentScale = ContentScale.Crop
         )
     }

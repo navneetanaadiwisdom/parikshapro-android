@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "ppl-prod-student-payment",
-    "description": "Production examples for student seat/locker payment requests and admin approve/reject. Host: https://bk.parikshapro.com. Includes payment screenshot upload (type=paymentScreenshot) and screenshotPath on payment DTOs. Built from Student Payment + Student Pending Payment collections. Pending items include seatAllocationId/lockerAllocationId and paymentType. Student APIs cover library UPI and office payment setting amount calculation.",
+    "description": "Production examples for student seat/locker payment requests and admin approve/reject. Host: https://bk.parikshapro.com. Includes payment screenshot upload (type=paymentScreenshot) and screenshotPath on payment DTOs. Unified request notifications live under Notifications (/v1/student/notifications and /v1/admin/notifications).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -454,6 +454,796 @@
       "description": "Library UPI details and office payment setting used to calculate payable amount."
     },
     {
+      "name": "Notifications",
+      "description": "Unified student and admin request inbox. Replaces per-type unread/read notification APIs.",
+      "item": [
+        {
+          "name": "Student",
+          "item": [
+            {
+              "name": "student_notifications",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                },
+                "description": "All student request notifications (read and unread)."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=75",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications"
+                      ],
+                      "query": [
+                        {
+                          "key": "userId",
+                          "value": "75"
+                        }
+                      ]
+                    },
+                    "description": "All student request notifications (read and unread)."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"studentRead\": true,\n        \"isAdminRead\": true,\n        \"adminRead\": true\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "student_notifications_unread",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=75&unreadOnly=true",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "unreadOnly",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "Unread student request notifications only."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=75&unreadOnly=true",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications"
+                      ],
+                      "query": [
+                        {
+                          "key": "userId",
+                          "value": "75"
+                        },
+                        {
+                          "key": "unreadOnly",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    "description": "Unread student request notifications only."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"studentRead\": true,\n        \"isAdminRead\": true,\n        \"adminRead\": true\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "student_notifications_unread_count",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/notifications/unread-count?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "notifications",
+                    "unread-count"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                },
+                "description": "Unread count for the student inbox badge."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications/unread-count?userId=75",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications",
+                        "unread-count"
+                      ],
+                      "query": [
+                        {
+                          "key": "userId",
+                          "value": "75"
+                        }
+                      ]
+                    },
+                    "description": "Unread count for the student inbox badge."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"count\": 1\n}"
+                }
+              ]
+            },
+            {
+              "name": "student_notification_read",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/notifications/28/read",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "notifications",
+                    "28",
+                    "read"
+                  ]
+                },
+                "description": "Mark one student notification as read."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications/28/read",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications",
+                        "28",
+                        "read"
+                      ]
+                    },
+                    "description": "Mark one student notification as read."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 5,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n    \"link\": \"seat-payment-request/5\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"isStudentRead\": true,\n    \"studentRead\": true,\n    \"isAdminRead\": false,\n    \"adminRead\": false\n}"
+                }
+              ]
+            },
+            {
+              "name": "student_notifications_read_all",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/notifications/read-all?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "notifications",
+                    "read-all"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                },
+                "description": "Mark all student notifications as read."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications/read-all?userId=75",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications",
+                        "read-all"
+                      ],
+                      "query": [
+                        {
+                          "key": "userId",
+                          "value": "75"
+                        }
+                      ]
+                    },
+                    "description": "Mark all student notifications as read."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"count\": 1\n}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Admin",
+          "item": [
+            {
+              "name": "admin_notifications",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/notifications",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "notifications"
+                  ]
+                },
+                "description": "All library-tenant request notifications (read and unread)."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications"
+                      ]
+                    },
+                    "description": "All library-tenant request notifications (read and unread)."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_notifications_unread",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/notifications?unreadOnly=true",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "unreadOnly",
+                      "value": "true"
+                    }
+                  ]
+                },
+                "description": "Unread admin request notifications only."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications?unreadOnly=true",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications"
+                      ],
+                      "query": [
+                        {
+                          "key": "unreadOnly",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    "description": "Unread admin request notifications only."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_notifications_unread_count",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/notifications/unread-count",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "notifications",
+                    "unread-count"
+                  ]
+                },
+                "description": "Unread count for the admin inbox badge."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications/unread-count",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications",
+                        "unread-count"
+                      ]
+                    },
+                    "description": "Unread count for the admin inbox badge."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"count\": 1\n}"
+                }
+              ]
+            },
+            {
+              "name": "admin_notification_read",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/notifications/28/read",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "notifications",
+                    "28",
+                    "read"
+                  ]
+                },
+                "description": "Mark one admin notification as read."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications/28/read",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications",
+                        "28",
+                        "read"
+                      ]
+                    },
+                    "description": "Mark one admin notification as read."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 5,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n    \"link\": \"seat-payment-request/5\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"isStudentRead\": false,\n    \"studentRead\": false,\n    \"isAdminRead\": true,\n    \"adminRead\": true\n}"
+                }
+              ]
+            },
+            {
+              "name": "admin_notifications_read_all",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/notifications/read-all",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "notifications",
+                    "read-all"
+                  ]
+                },
+                "description": "Mark all admin notifications as read."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications/read-all",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications",
+                        "read-all"
+                      ]
+                    },
+                    "description": "Mark all admin notifications as read."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"count\": 1\n}"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Seat",
       "item": [
         {
@@ -888,295 +1678,9 @@
               "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
             }
           ]
-        },
-        {
-          "name": "student_seat_payment_unread_notifications",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "x-auth-token",
-                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/unread?userId=75",
-              "protocol": "https",
-              "host": [
-                "bk",
-                "parikshapro",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "student",
-                "payment-request",
-                "notification",
-                "unread"
-              ],
-              "query": [
-                {
-                  "key": "userId",
-                  "value": "75"
-                }
-              ]
-            },
-            "description": "Unread seat payment notifications for the student."
-          },
-          "response": [
-            {
-              "name": "example-1",
-              "originalRequest": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "x-auth-token",
-                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/unread?userId=75",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "student",
-                    "payment-request",
-                    "notification",
-                    "unread"
-                  ],
-                  "query": [
-                    {
-                      "key": "userId",
-                      "value": "75"
-                    }
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Access-Control-Allow-Origin",
-                  "value": "*"
-                },
-                {
-                  "key": "Access-Control-Max-Age",
-                  "value": "3600"
-                },
-                {
-                  "key": "Access-Control-Allow-Credentials",
-                  "value": "true"
-                },
-                {
-                  "key": "Access-Control-Allow-Headers",
-                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                },
-                {
-                  "key": "Access-Control-Allow-Methods",
-                  "value": "GET,POST,PUT,DELETE"
-                },
-                {
-                  "key": "Access-Control-Expose-Headers",
-                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                },
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "1; mode=block"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Transfer-Encoding",
-                  "value": "chunked"
-                },
-                {
-                  "key": "Date",
-                  "value": "Sat, 05 Sep 2026 14:56:05 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 24,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"updatedDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 23,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"updatedDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 22,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"updatedDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
-            }
-          ]
-        },
-        {
-          "name": "student_seat_payment_read_notification",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "x-auth-token",
-                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/read/28",
-              "protocol": "https",
-              "host": [
-                "bk",
-                "parikshapro",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "student",
-                "payment-request",
-                "notification",
-                "read",
-                "28"
-              ]
-            },
-            "description": "Mark a seat payment notification as read by the student."
-          },
-          "response": [
-            {
-              "name": "example-1",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "x-auth-token",
-                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/notification/read/28",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "student",
-                    "payment-request",
-                    "notification",
-                    "read",
-                    "28"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Access-Control-Allow-Origin",
-                  "value": "*"
-                },
-                {
-                  "key": "Access-Control-Max-Age",
-                  "value": "3600"
-                },
-                {
-                  "key": "Access-Control-Allow-Credentials",
-                  "value": "true"
-                },
-                {
-                  "key": "Access-Control-Allow-Headers",
-                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                },
-                {
-                  "key": "Access-Control-Allow-Methods",
-                  "value": "GET,POST,PUT,DELETE"
-                },
-                {
-                  "key": "Access-Control-Expose-Headers",
-                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                },
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "1; mode=block"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Transfer-Encoding",
-                  "value": "chunked"
-                },
-                {
-                  "key": "Date",
-                  "value": "Sat, 05 Sep 2026 15:01:37 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"Your request is pending approval.\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"studentRead\": true,\n    \"adminRead\": false\n}"
-            }
-          ]
         }
       ],
-      "description": "Student seat pending payment, payment request with screenshot, and notifications."
+      "description": "Student seat pending payment and payment request with screenshot."
     },
     {
       "name": "Locker",
@@ -1601,283 +2105,9 @@
               "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
             }
           ]
-        },
-        {
-          "name": "student_locker_payment_unread",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/unread?userId=75",
-              "protocol": "https",
-              "host": [
-                "bk",
-                "parikshapro",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "student",
-                "locker-payment-request",
-                "notification",
-                "unread"
-              ],
-              "query": [
-                {
-                  "key": "userId",
-                  "value": "75"
-                }
-              ]
-            },
-            "description": "Unread locker payment notifications for the student."
-          },
-          "response": [
-            {
-              "name": "example-1",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/unread?userId=75",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "student",
-                    "locker-payment-request",
-                    "notification",
-                    "unread"
-                  ],
-                  "query": [
-                    {
-                      "key": "userId",
-                      "value": "75"
-                    }
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Access-Control-Allow-Origin",
-                  "value": "*"
-                },
-                {
-                  "key": "Access-Control-Max-Age",
-                  "value": "3600"
-                },
-                {
-                  "key": "Access-Control-Allow-Credentials",
-                  "value": "true"
-                },
-                {
-                  "key": "Access-Control-Allow-Headers",
-                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                },
-                {
-                  "key": "Access-Control-Allow-Methods",
-                  "value": "GET,POST,PUT,DELETE"
-                },
-                {
-                  "key": "Access-Control-Expose-Headers",
-                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                },
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "1; mode=block"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Transfer-Encoding",
-                  "value": "chunked"
-                },
-                {
-                  "key": "Date",
-                  "value": "Sat, 05 Sep 2026 13:59:18 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "[\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"Your request is pending approval.\",\n        \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n        \"updatedDate\": \"2026-09-05T13:47:38.734+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 26,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Request\",\n        \"message\": \"Your request was approved.\",\n        \"createdDate\": \"2026-09-05T12:29:29.752+0000\",\n        \"updatedDate\": \"2026-09-05T12:36:44.216+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
-            }
-          ]
-        },
-        {
-          "name": "student_locker_read_notification",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "x-auth-token",
-                "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/read/27",
-              "protocol": "https",
-              "host": [
-                "bk",
-                "parikshapro",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "student",
-                "locker-payment-request",
-                "notification",
-                "read",
-                "27"
-              ]
-            },
-            "description": "Mark a locker payment notification as read by the student."
-          },
-          "response": [
-            {
-              "name": "example-1",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "x-auth-token",
-                    "value": "ca0ffa1e-a040-41b1-aae5-093e2f125593",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/student/locker-payment-request/notification/read/27",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "student",
-                    "locker-payment-request",
-                    "notification",
-                    "read",
-                    "27"
-                  ]
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Access-Control-Allow-Origin",
-                  "value": "*"
-                },
-                {
-                  "key": "Access-Control-Max-Age",
-                  "value": "3600"
-                },
-                {
-                  "key": "Access-Control-Allow-Credentials",
-                  "value": "true"
-                },
-                {
-                  "key": "Access-Control-Allow-Headers",
-                  "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                },
-                {
-                  "key": "Access-Control-Allow-Methods",
-                  "value": "GET,POST,PUT,DELETE"
-                },
-                {
-                  "key": "Access-Control-Expose-Headers",
-                  "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                },
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "1; mode=block"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Transfer-Encoding",
-                  "value": "chunked"
-                },
-                {
-                  "key": "Date",
-                  "value": "Sat, 05 Sep 2026 14:04:49 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n    \"id\": 27,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"LOCKER_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"Your request is pending approval.\",\n    \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"updatedDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"studentRead\": true,\n    \"adminRead\": false\n}"
-            }
-          ]
         }
       ],
-      "description": "Student locker pending payment, payment request with screenshot, and notifications."
+      "description": "Student locker pending payment and payment request with screenshot."
     },
     {
       "name": "Admin",
@@ -1885,300 +2115,6 @@
         {
           "name": "Seat",
           "item": [
-            {
-              "name": "admin_seat_payment_notification_unread",
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "x-library-tenant",
-                    "value": "demolib",
-                    "type": "text"
-                  },
-                  {
-                    "key": "x-auth-token",
-                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/unread",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "admin",
-                    "payment-request",
-                    "notification",
-                    "unread"
-                  ]
-                },
-                "description": "Unread seat payment notifications for library admin."
-              },
-              "response": [
-                {
-                  "name": "example-1",
-                  "originalRequest": {
-                    "method": "GET",
-                    "header": [
-                      {
-                        "key": "x-library-tenant",
-                        "value": "demolib",
-                        "type": "text"
-                      },
-                      {
-                        "key": "x-auth-token",
-                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                        "type": "text"
-                      }
-                    ],
-                    "url": {
-                      "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/unread",
-                      "protocol": "https",
-                      "host": [
-                        "bk",
-                        "parikshapro",
-                        "com"
-                      ],
-                      "path": [
-                        "v1",
-                        "admin",
-                        "payment-request",
-                        "notification",
-                        "unread"
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Access-Control-Allow-Origin",
-                      "value": "*"
-                    },
-                    {
-                      "key": "Access-Control-Max-Age",
-                      "value": "3600"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Credentials",
-                      "value": "true"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Headers",
-                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Methods",
-                      "value": "GET,POST,PUT,DELETE"
-                    },
-                    {
-                      "key": "Access-Control-Expose-Headers",
-                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                    },
-                    {
-                      "key": "X-Content-Type-Options",
-                      "value": "nosniff"
-                    },
-                    {
-                      "key": "X-XSS-Protection",
-                      "value": "1; mode=block"
-                    },
-                    {
-                      "key": "Cache-Control",
-                      "value": "no-cache, no-store, max-age=0, must-revalidate"
-                    },
-                    {
-                      "key": "Pragma",
-                      "value": "no-cache"
-                    },
-                    {
-                      "key": "Expires",
-                      "value": "0"
-                    },
-                    {
-                      "key": "X-Frame-Options",
-                      "value": "DENY"
-                    },
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    },
-                    {
-                      "key": "Transfer-Encoding",
-                      "value": "chunked"
-                    },
-                    {
-                      "key": "Date",
-                      "value": "Sat, 05 Sep 2026 15:06:10 GMT"
-                    },
-                    {
-                      "key": "Keep-Alive",
-                      "value": "timeout=60"
-                    },
-                    {
-                      "key": "Connection",
-                      "value": "keep-alive"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T15:01:37.820+0000\",\n        \"studentRead\": true,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 24,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"updatedDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 23,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"updatedDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 22,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"updatedDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
-                }
-              ]
-            },
-            {
-              "name": "admin_seat_payment_notification_read",
-              "request": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "x-auth-token",
-                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                    "type": "text"
-                  },
-                  {
-                    "key": "x-library-tenant",
-                    "value": "demolib",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/read/28",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "admin",
-                    "payment-request",
-                    "notification",
-                    "read",
-                    "28"
-                  ]
-                },
-                "description": "Mark a seat payment notification as read by admin."
-              },
-              "response": [
-                {
-                  "name": "example-1",
-                  "originalRequest": {
-                    "method": "PUT",
-                    "header": [
-                      {
-                        "key": "x-auth-token",
-                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                        "type": "text"
-                      },
-                      {
-                        "key": "x-library-tenant",
-                        "value": "demolib",
-                        "type": "text"
-                      }
-                    ],
-                    "url": {
-                      "raw": "https://bk.parikshapro.com/v1/admin/payment-request/notification/read/28",
-                      "protocol": "https",
-                      "host": [
-                        "bk",
-                        "parikshapro",
-                        "com"
-                      ],
-                      "path": [
-                        "v1",
-                        "admin",
-                        "payment-request",
-                        "notification",
-                        "read",
-                        "28"
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Access-Control-Allow-Origin",
-                      "value": "*"
-                    },
-                    {
-                      "key": "Access-Control-Max-Age",
-                      "value": "3600"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Credentials",
-                      "value": "true"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Headers",
-                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Methods",
-                      "value": "GET,POST,PUT,DELETE"
-                    },
-                    {
-                      "key": "Access-Control-Expose-Headers",
-                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                    },
-                    {
-                      "key": "X-Content-Type-Options",
-                      "value": "nosniff"
-                    },
-                    {
-                      "key": "X-XSS-Protection",
-                      "value": "1; mode=block"
-                    },
-                    {
-                      "key": "Cache-Control",
-                      "value": "no-cache, no-store, max-age=0, must-revalidate"
-                    },
-                    {
-                      "key": "Pragma",
-                      "value": "no-cache"
-                    },
-                    {
-                      "key": "Expires",
-                      "value": "0"
-                    },
-                    {
-                      "key": "X-Frame-Options",
-                      "value": "DENY"
-                    },
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    },
-                    {
-                      "key": "Transfer-Encoding",
-                      "value": "chunked"
-                    },
-                    {
-                      "key": "Date",
-                      "value": "Sat, 05 Sep 2026 15:09:41 GMT"
-                    },
-                    {
-                      "key": "Keep-Alive",
-                      "value": "timeout=60"
-                    },
-                    {
-                      "key": "Connection",
-                      "value": "keep-alive"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"A student submitted a request.\",\n    \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"updatedDate\": \"2026-09-05T14:04:49.130+0000\",\n    \"studentRead\": true,\n    \"adminRead\": true\n}"
-                }
-              ]
-            },
             {
               "name": "admin_seat_all_payment_request",
               "request": {
@@ -2802,305 +2738,11 @@
               ]
             }
           ],
-          "description": "Admin seat payment notifications, list, approve, and reject."
+          "description": "Student seat pending payment and payment request with screenshot."
         },
         {
           "name": "Locker",
           "item": [
-            {
-              "name": "admin_locker-payment_notification_unread",
-              "request": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "x-library-tenant",
-                    "value": "demolib",
-                    "type": "text"
-                  },
-                  {
-                    "key": "x-auth-token",
-                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/unread",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "admin",
-                    "locker-payment-request",
-                    "notification",
-                    "unread"
-                  ]
-                },
-                "description": "Unread locker payment notifications for library admin."
-              },
-              "response": [
-                {
-                  "name": "example-1",
-                  "originalRequest": {
-                    "method": "GET",
-                    "header": [
-                      {
-                        "key": "x-library-tenant",
-                        "value": "demolib",
-                        "type": "text"
-                      },
-                      {
-                        "key": "x-auth-token",
-                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                        "type": "text"
-                      }
-                    ],
-                    "url": {
-                      "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/unread",
-                      "protocol": "https",
-                      "host": [
-                        "bk",
-                        "parikshapro",
-                        "com"
-                      ],
-                      "path": [
-                        "v1",
-                        "admin",
-                        "locker-payment-request",
-                        "notification",
-                        "unread"
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Access-Control-Allow-Origin",
-                      "value": "*"
-                    },
-                    {
-                      "key": "Access-Control-Max-Age",
-                      "value": "3600"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Credentials",
-                      "value": "true"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Headers",
-                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Methods",
-                      "value": "GET,POST,PUT,DELETE"
-                    },
-                    {
-                      "key": "Access-Control-Expose-Headers",
-                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                    },
-                    {
-                      "key": "X-Content-Type-Options",
-                      "value": "nosniff"
-                    },
-                    {
-                      "key": "X-XSS-Protection",
-                      "value": "1; mode=block"
-                    },
-                    {
-                      "key": "Cache-Control",
-                      "value": "no-cache, no-store, max-age=0, must-revalidate"
-                    },
-                    {
-                      "key": "Pragma",
-                      "value": "no-cache"
-                    },
-                    {
-                      "key": "Expires",
-                      "value": "0"
-                    },
-                    {
-                      "key": "X-Frame-Options",
-                      "value": "DENY"
-                    },
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    },
-                    {
-                      "key": "Transfer-Encoding",
-                      "value": "chunked"
-                    },
-                    {
-                      "key": "Date",
-                      "value": "Sat, 05 Sep 2026 15:06:10 GMT"
-                    },
-                    {
-                      "key": "Keep-Alive",
-                      "value": "timeout=60"
-                    },
-                    {
-                      "key": "Connection",
-                      "value": "keep-alive"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T15:01:37.820+0000\",\n        \"studentRead\": true,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 24,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"updatedDate\": \"2026-09-04T17:37:15.316+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 23,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"updatedDate\": \"2026-09-04T17:36:54.447+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 22,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": null,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Request\",\n        \"message\": \"A student submitted a request.\",\n        \"createdDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"updatedDate\": \"2026-09-04T16:42:02.742+0000\",\n        \"studentRead\": false,\n        \"adminRead\": false\n    }\n]"
-                }
-              ]
-            },
-            {
-              "name": "admin_locker_payment_notification_read",
-              "request": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "x-auth-token",
-                    "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                    "type": "text"
-                  },
-                  {
-                    "key": "x-library-tenant",
-                    "value": "demolib",
-                    "type": "text"
-                  }
-                ],
-                "url": {
-                  "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/read/27",
-                  "protocol": "https",
-                  "host": [
-                    "bk",
-                    "parikshapro",
-                    "com"
-                  ],
-                  "path": [
-                    "v1",
-                    "admin",
-                    "locker-payment-request",
-                    "notification",
-                    "read",
-                    "27"
-                  ]
-                },
-                "description": "Mark a locker payment notification as read by admin."
-              },
-              "response": [
-                {
-                  "name": "example-1",
-                  "originalRequest": {
-                    "method": "PUT",
-                    "header": [
-                      {
-                        "key": "x-auth-token",
-                        "value": "5ee3f689-e1be-41c4-89d9-8d33ac632582",
-                        "type": "text"
-                      },
-                      {
-                        "key": "x-library-tenant",
-                        "value": "demolib",
-                        "type": "text"
-                      }
-                    ],
-                    "url": {
-                      "raw": "https://bk.parikshapro.com/v1/admin/locker-payment-request/notification/read/27",
-                      "protocol": "https",
-                      "host": [
-                        "bk",
-                        "parikshapro",
-                        "com"
-                      ],
-                      "path": [
-                        "v1",
-                        "admin",
-                        "locker-payment-request",
-                        "notification",
-                        "read",
-                        "27"
-                      ]
-                    }
-                  },
-                  "status": "OK",
-                  "code": 200,
-                  "_postman_previewlanguage": "json",
-                  "header": [
-                    {
-                      "key": "Access-Control-Allow-Origin",
-                      "value": "*"
-                    },
-                    {
-                      "key": "Access-Control-Max-Age",
-                      "value": "3600"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Credentials",
-                      "value": "true"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Headers",
-                      "value": "Authorization, x-csrf-token, x-auth-token, Content-Type, ErrorMsg, content-disposition, x-corel, Cookie, applicationName, x-library-tenant"
-                    },
-                    {
-                      "key": "Access-Control-Allow-Methods",
-                      "value": "GET,POST,PUT,DELETE"
-                    },
-                    {
-                      "key": "Access-Control-Expose-Headers",
-                      "value": "x-auth-token, x-csrf-token, ErrorMsg, content-disposition, x-corel, x-library-tenant"
-                    },
-                    {
-                      "key": "X-Content-Type-Options",
-                      "value": "nosniff"
-                    },
-                    {
-                      "key": "X-XSS-Protection",
-                      "value": "1; mode=block"
-                    },
-                    {
-                      "key": "Cache-Control",
-                      "value": "no-cache, no-store, max-age=0, must-revalidate"
-                    },
-                    {
-                      "key": "Pragma",
-                      "value": "no-cache"
-                    },
-                    {
-                      "key": "Expires",
-                      "value": "0"
-                    },
-                    {
-                      "key": "X-Frame-Options",
-                      "value": "DENY"
-                    },
-                    {
-                      "key": "Content-Type",
-                      "value": "application/json"
-                    },
-                    {
-                      "key": "Transfer-Encoding",
-                      "value": "chunked"
-                    },
-                    {
-                      "key": "Date",
-                      "value": "Sat, 05 Sep 2026 15:09:41 GMT"
-                    },
-                    {
-                      "key": "Keep-Alive",
-                      "value": "timeout=60"
-                    },
-                    {
-                      "key": "Connection",
-                      "value": "keep-alive"
-                    }
-                  ],
-                  "cookie": [],
-                  "body": "{\n    \"id\": 27,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": null,\n    \"type\": \"LOCKER_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Request\",\n    \"message\": \"A student submitted a request.\",\n    \"createdDate\": \"2026-09-05T13:47:38.734+0000\",\n    \"updatedDate\": \"2026-09-05T14:04:49.130+0000\",\n    \"studentRead\": true,\n    \"adminRead\": true\n}"
-                }
-              ]
-            },
             {
               "name": "admin_locker_all_payment_request",
               "request": {
@@ -3706,7 +3348,7 @@
               ]
             }
           ],
-          "description": "Admin locker payment notifications, list, approve, and reject."
+          "description": "Student locker pending payment and payment request with screenshot."
         }
       ],
       "description": "Library admin APIs, split by seat and locker."

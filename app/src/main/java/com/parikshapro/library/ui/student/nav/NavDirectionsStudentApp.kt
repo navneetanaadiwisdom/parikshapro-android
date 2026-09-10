@@ -18,6 +18,7 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object PendingSeatPayment : NavDirectionsStudentApp("st_pending_seat_payment")
     object PendingLockerPayment : NavDirectionsStudentApp("st_pending_locker_payment")
     object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}")
+    object Notifications : NavDirectionsStudentApp("st_notifications")
 }
 
 /**
@@ -80,5 +81,9 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
         )
     ) {
         com.parikshapro.library.ui.student.pages.payments.pendings.STPendingPaymentPayoutPage()
+    }
+
+    composable(NavDirectionsStudentApp.Notifications.route) {
+        com.parikshapro.library.ui.student.pages.notifications.STNotificationsPage()
     }
 }

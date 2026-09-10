@@ -5,30 +5,21 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -73,83 +64,93 @@ fun StudentHomePage(
         onJoinNewSpace = viewModel::onJoinNewSpace,
         onSeeAllPendingSeatPayments = viewModel::onSeeAllPendingSeatPayments,
         onSeeAllPendingLockerPayments = viewModel::onSeeAllPendingLockerPayments,
+        onSeeAllNotifications = viewModel::onSeeAllNotifications,
         onPaymentClick = viewModel::onPaymentClick,
         snackbarHostState = snackbarHostState
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentHomeScreen(
     uiState: StudentHomeUiState,
     onJoinNewSpace: () -> Unit = {},
     onSeeAllPendingSeatPayments: () -> Unit = {},
     onSeeAllPendingLockerPayments: () -> Unit = {},
+    onSeeAllNotifications: () -> Unit = {},
     onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
-    val notificationIcon = R.drawable.ic_if_clock // placeholder
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(
-                start = TdResDimens.dp24,
-                end = TdResDimens.dp24,
-                top = TdResDimens.dp16,
-                bottom = TdResDimens.dp24
-            ),
-            verticalArrangement = Arrangement.spacedBy(TdResDimens.dp24)
-        ) {
-            // Top Bar
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = {
                     Image(
                         painter = painterResource(id = R.drawable.pariksha_pro),
                         contentDescription = "Pariksha Pro",
                         modifier = Modifier.height(TdResDimens.dp32)
                     )
-                    
-                    Box {
-                        IconButton(
-                            onClick = { /* TODO */ },
+                },
+                actions = {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = TdResDimens.dp24)
+                            .clickable { onSeeAllNotifications() }
+                    ) {
+                        Box(
                             modifier = Modifier
                                 .size(TdResDimens.dp44)
                                 .background(
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
                                     shape = CircleShape
-                                )
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                painter = painterResource(id = notificationIcon),
+                                painter = painterResource(id = R.drawable.ic_if_info_circle),
                                 contentDescription = "Notifications",
                                 modifier = Modifier.size(TdResDimens.dp24),
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        // Red Dot
-                        Box(
-                            modifier = Modifier
-                                .size(TdResDimens.dp10)
-                                .align(Alignment.TopEnd)
-                                .background(color = TdResColors.ParikshaProPink, shape = CircleShape)
-                                .border(BorderStroke(1.dp, Color.White), CircleShape)
-                        )
+                        // Unread Badge
+                        if (uiState.unreadNotificationCount > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .size(TdResDimens.dp10)
+                                    .align(Alignment.TopEnd)
+                                    .background(color = TdResColors.ParikshaProPink, shape = CircleShape)
+                                    .border(BorderStroke(1.dp, Color.White), CircleShape)
+                            )
+                        }
                     }
-                }
-            }
-
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                windowInsets = WindowInsets(0)
+            )
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = TdResDimens.dp24,
+                end = TdResDimens.dp24,
+                top = paddingValues.calculateTopPadding(),
+                bottom = TdResDimens.dp24
+            ),
+            verticalArrangement = Arrangement.spacedBy(TdResDimens.dp24)
+        ) {
             // Join new space card
             item {
+                Spacer(modifier = Modifier.height(TdResDimens.dp8))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -183,7 +184,7 @@ fun StudentHomeScreen(
                                 color = Color.White.copy(alpha = 0.8f)
                             )
                         }
-                        
+
                         Box(
                             modifier = Modifier
                                 .size(TdResDimens.dp44)
@@ -205,38 +206,35 @@ fun StudentHomeScreen(
             }
 
             // Recent Activities
-            item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f),
-                            shape = RoundedCornerShape(TdResDimens.dp24)
+            if (uiState.recentActivities.isNotEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f),
+                                shape = RoundedCornerShape(TdResDimens.dp24)
+                            )
+                            .border(
+                                BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                                ),
+                                shape = RoundedCornerShape(TdResDimens.dp24)
+                            )
+                            .padding(TdResDimens.dp16)
+                    ) {
+                        STHomeSectionHeader(
+                            title = "Recent Activities",
+                            onSeeAll = onSeeAllNotifications
                         )
-                        .border(
-                            BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)),
-                            shape = RoundedCornerShape(TdResDimens.dp24)
-                        )
-                        .padding(TdResDimens.dp16)
-                ) {
-                    STHomeSectionHeader(
-                        title = "Recent Activities",
-                        onSeeAll = { /* TODO */ }
-                    )
-                    
-                    Spacer(modifier = Modifier.height(TdResDimens.dp12))
-                    
-                    STRecentActivityItem(
-                        title = "Congrats !!, You seat has been updated to 23 in Andh Library",
-                        date = "Friday, 14 October",
-                        icon = R.drawable.ic_if_book_saved
-                    )
-                    
-                    STRecentActivityItem(
-                        title = "Locker No. 12 is assigned in Andh Library",
-                        date = "Monday, 11 October",
-                        icon = R.drawable.ic_if_lock
-                    )
+
+                        Spacer(modifier = Modifier.height(TdResDimens.dp12))
+
+                        uiState.recentActivities.forEach { notification ->
+                            STRecentActivityItem(notification = notification)
+                        }
+                    }
                 }
             }
 
@@ -249,7 +247,7 @@ fun StudentHomeScreen(
                 )
             }
 
-            if (uiState.isInProgress) {
+            if (uiState.isInProgress && uiState.pendingSeatPayments.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -279,7 +277,7 @@ fun StudentHomeScreen(
                 )
             }
             
-            if (!uiState.isInProgress) {
+            if (!uiState.isInProgress || uiState.pendingLockerPayments.isNotEmpty()) {
                 val lockerPayments = uiState.pendingLockerPayments.take(2)
                 items(lockerPayments) { payment ->
                     STStudentPendingPaymentItemCard(
@@ -299,7 +297,8 @@ fun StudentHomeScreenPreview() {
         StudentHomeScreen(
             uiState = StudentHomeUiState(
                 pendingSeatPayments = STDummyDataPayment.PENDING_SEAT_PAYMENTS_LIST,
-                pendingLockerPayments = STDummyDataPayment.PENDING_LOCKER_PAYMENTS_LIST
+                pendingLockerPayments = STDummyDataPayment.PENDING_LOCKER_PAYMENTS_LIST,
+                recentActivities = com.parikshapro.library.data.dummy.branch.student.STDummyDataNotification.NOTIFICATIONS.take(2)
             )
         )
     }

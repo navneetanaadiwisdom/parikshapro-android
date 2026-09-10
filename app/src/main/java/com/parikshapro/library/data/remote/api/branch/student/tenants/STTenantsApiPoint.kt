@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.student.tenants
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
+import com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import retrofit2.Response
 import retrofit2.http.GET
@@ -40,6 +41,6 @@ interface STTenantsApiPoint {
         @Query("userId") userId: Int,
         @Query("tenantId") tenantId: String,
         @Query("notificationType") notificationType: String = "JOIN_LIBRARY_REQUEST"
-    ): Response<com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM>
+    ): Response<STStudentRequestNotificationRM>
 
 }

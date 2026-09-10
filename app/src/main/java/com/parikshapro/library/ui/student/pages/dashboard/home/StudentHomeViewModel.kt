@@ -5,9 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.student.notifications.STNotificationsRepository
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
+import com.parikshapro.library.types.branch.student.STNotificationRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
@@ -15,6 +18,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Named
@@ -26,13 +30,17 @@ data class StudentHomeUiState(
     val isInProgress: Boolean = false,
     val pendingSeatPayments: List<STStudentPendingPaymentRM> = emptyList(),
     val pendingLockerPayments: List<STStudentPendingPaymentRM> = emptyList(),
+    val recentActivities: List<STNotificationRM> = emptyList(),
+    val unreadNotificationCount: Int = 0,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
 @HiltViewModel
 class StudentHomeViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
-    private val paymentsRepository: STStudentPaymentsRepository
+    private val paymentsRepository: STStudentPaymentsRepository,
+    private val notificationsRepository: STNotificationsRepository,
+    private val preferenceStorage: PreferenceStorage
 ) : ViewModel() {
 
     var uiState by mutableStateOf(StudentHomeUiState())
@@ -45,13 +53,18 @@ class StudentHomeViewModel @Inject constructor(
     fun loadData() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
+            val userId = preferenceStorage.studentUserId.first() ?: 0
+            
             val seatResult = paymentsRepository.getPendingSeatPayments()
             val lockerResult = paymentsRepository.getPendingLockerPayments()
+            val notificationResult = notificationsRepository.getNotifications(userId, unreadOnly = true)
             
             uiState = uiState.copy(
                 isInProgress = false,
                 pendingSeatPayments = if (seatResult is DomainResult.Success) seatResult.value else emptyList(),
-                pendingLockerPayments = if (lockerResult is DomainResult.Success) lockerResult.value else emptyList()
+                pendingLockerPayments = if (lockerResult is DomainResult.Success) lockerResult.value else emptyList(),
+                recentActivities = if (notificationResult is DomainResult.Success) notificationResult.value.take(3) else emptyList(),
+                unreadNotificationCount = if (notificationResult is DomainResult.Success) notificationResult.value.size else 0
             )
             
             if (seatResult is DomainResult.Failure) {
@@ -73,6 +86,10 @@ class StudentHomeViewModel @Inject constructor(
 
     fun onSeeAllPendingLockerPayments() {
         appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.PendingLockerPayment.route)
+    }
+
+    fun onSeeAllNotifications() {
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.Notifications.route)
     }
 
     fun onPaymentClick(payment: STStudentPendingPaymentRM) {
