@@ -3,6 +3,8 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
+import com.parikshapro.library.types.branch.student.STPaymentListRM
+import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import retrofit2.Response
 import javax.inject.Inject
@@ -59,5 +61,27 @@ class MockSTStudentPaymentsApiPoint @Inject constructor() : STStudentPaymentsApi
         body: STPaymentRequest
     ): Response<STStudentPendingPaymentRM> {
         return Response.success(STDummyDataPayment.PENDING_LOCKER_PAYMENT_1)
+    }
+
+    override suspend fun getPayments(
+        studentId: Int,
+        text: String?
+    ): Response<STPaymentListRM> {
+        return Response.success(
+            STPaymentListRM(
+                data = STDummyDataPayment.ST_PAYMENTS_LIST,
+                totalCount = STDummyDataPayment.ST_PAYMENTS_LIST.size,
+                total = 10500.0
+            )
+        )
+    }
+
+    override suspend fun getPaymentById(
+        id: Int,
+        studentId: Int
+    ): Response<STPaymentRM> {
+        val payment = STDummyDataPayment.ST_PAYMENTS_LIST.find { it.paymentId == id }
+            ?: STDummyDataPayment.ST_PAYMENT_1.copy(paymentId = id)
+        return Response.success(payment)
     }
 }

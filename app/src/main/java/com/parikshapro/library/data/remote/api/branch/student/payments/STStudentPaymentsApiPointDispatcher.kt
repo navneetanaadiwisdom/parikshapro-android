@@ -4,6 +4,8 @@ import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
+import com.parikshapro.library.types.branch.student.STPaymentListRM
+import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
@@ -59,5 +61,19 @@ class STStudentPaymentsApiPointDispatcher(
         body: STPaymentRequest
     ): Response<STStudentPendingPaymentRM> {
         return if (isMock()) mock.requestLockerPayment(studentId, body) else real.requestLockerPayment(studentId, body)
+    }
+
+    override suspend fun getPayments(
+        studentId: Int,
+        text: String?
+    ): Response<STPaymentListRM> {
+        return if (isMock()) mock.getPayments(studentId, text) else real.getPayments(studentId, text)
+    }
+
+    override suspend fun getPaymentById(
+        id: Int,
+        studentId: Int
+    ): Response<STPaymentRM> {
+        return if (isMock()) mock.getPaymentById(id, studentId) else real.getPaymentById(id, studentId)
     }
 }

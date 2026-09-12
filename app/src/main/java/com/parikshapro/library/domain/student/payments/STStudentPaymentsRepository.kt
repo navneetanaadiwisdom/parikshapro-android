@@ -6,6 +6,8 @@ import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPay
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
+import com.parikshapro.library.types.branch.student.STPaymentListRM
+import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.utils.UtilDate
 import kotlinx.coroutines.flow.first
@@ -90,6 +92,30 @@ class STStudentPaymentsRepository @Inject constructor(
 
     suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequest): DomainResult<STStudentPendingPaymentRM> {
         val apiResult = paymentsApi.requestLockerPayment(studentId, body)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun getPayments(studentId: Int, text: String? = null): DomainResult<STPaymentListRM> {
+        val apiResult = paymentsApi.getPayments(studentId, text)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun getPaymentById(id: Int, studentId: Int): DomainResult<STPaymentRM> {
+        val apiResult = paymentsApi.getPaymentById(id, studentId)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
             is ApiResult.Exception -> {

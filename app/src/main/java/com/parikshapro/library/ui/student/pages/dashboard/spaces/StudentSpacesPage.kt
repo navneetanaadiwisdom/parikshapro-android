@@ -52,23 +52,43 @@ fun StudentSpacesPage(
     viewModel: StudentSpacesViewModel = hiltViewModel()
 ) {
     val navController = LocalNavigationState.rootNavigation.getNavController
-    
+
     StudentSpacesScreen(
         uiState = viewModel.uiState,
         onAddSpace = {
             navController.navigate(NavDirectionsStudentApp.JoinLibrary.route)
         },
         onChangeSeat = { tenantId ->
-            navController.navigate(NavDirectionsStudentApp.SeatAllocationChange.route.replace("{tenantId}", tenantId))
+            navController.navigate(
+                NavDirectionsStudentApp.SeatAllocationChange.route.replace(
+                    "{tenantId}",
+                    tenantId
+                )
+            )
         },
         onAddSeat = { tenantId ->
-            navController.navigate(NavDirectionsStudentApp.SeatAllocationChange.route.replace("{tenantId}", tenantId))
+            navController.navigate(
+                NavDirectionsStudentApp.SeatAllocationChange.route.replace(
+                    "{tenantId}",
+                    tenantId
+                )
+            )
         },
         onChangeLocker = { tenantId ->
-            navController.navigate(NavDirectionsStudentApp.LockerAllocationEdit.route.replace("{tenantId}", tenantId))
+            navController.navigate(
+                NavDirectionsStudentApp.LockerAllocationEdit.route.replace(
+                    "{tenantId}",
+                    tenantId
+                )
+            )
         },
         onAddLocker = { tenantId ->
-            navController.navigate(NavDirectionsStudentApp.LockerAllocationEdit.route.replace("{tenantId}", tenantId))
+            navController.navigate(
+                NavDirectionsStudentApp.LockerAllocationEdit.route.replace(
+                    "{tenantId}",
+                    tenantId
+                )
+            )
         },
         onPayNow = {
             navController.navigate(NavDirectionsStudentApp.PendingSeatPayment.route)
@@ -99,7 +119,7 @@ fun StudentSpacesScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
 
-                    val backgroundColor by animateColorAsState(
+            val backgroundColor by animateColorAsState(
                 targetValue = if (isScrolled) MaterialTheme.colorScheme.surface else Color.Transparent,
                 label = "topBarBackground"
             )
@@ -132,7 +152,7 @@ fun StudentSpacesScreen(
                 ),
                 windowInsets = WindowInsets(0),
 
-            )
+                )
         }
     ) { paddingValues ->
         LazyColumn(

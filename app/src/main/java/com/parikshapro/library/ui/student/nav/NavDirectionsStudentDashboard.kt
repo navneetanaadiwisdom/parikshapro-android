@@ -10,7 +10,7 @@ import com.parikshapro.library.ui.nav.MultiNavigationAppState
 import com.parikshapro.library.ui.student.pages.dashboard.home.StudentHomePage
 import com.parikshapro.library.ui.student.pages.dashboard.root.StudentDashboardRootPage
 import com.parikshapro.library.ui.student.pages.dashboard.spaces.StudentSpacesPage
-import com.parikshapro.library.ui.student.pages.dashboard.payments.StudentPaymentsPage
+import com.parikshapro.library.ui.student.pages.dashboard.payments.STPaymentsPage
 import com.parikshapro.library.ui.student.pages.dashboard.account.StudentAccountPage
 import timber.log.Timber
 
@@ -49,7 +49,7 @@ fun NavGraphBuilder.studentDashboardGraphInner(
         StudentSpacesPage()
     }
     composable(NavDirectionsStudentDashboard.Payments.route) {
-        StudentPaymentsPage(paddingValues)
+        STPaymentsPage(paddingValues = paddingValues)
     }
     composable(NavDirectionsStudentDashboard.Account.route) {
         StudentAccountPage()

@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.student.pages.dashboard.home
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -7,7 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -21,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,9 +39,7 @@ import com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.student.pages.dashboard.home.parts.STHomeSectionHeader
-import com.parikshapro.library.ui.student.pages.dashboard.home.parts.STRecentActivityItem
-import com.parikshapro.library.ui.sections.payments.parts.STStudentPendingPaymentItemCard
+import com.parikshapro.library.ui.student.pages.dashboard.home.parts.*
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
@@ -47,7 +48,7 @@ import de.palm.composestateevents.EventEffect
  */
 @Composable
 fun StudentHomePage(
-    viewModel: StudentHomeViewModel = hiltViewModel()
+    viewModel: StudentHomeViewModel = hiltViewModel(),
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
@@ -81,11 +82,25 @@ fun StudentHomeScreen(
     onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
+
+    val lazyListState = rememberLazyListState()
+    val isScrolled by remember {
+        derivedStateOf {
+            (lazyListState.firstVisibleItemIndex > 0) || (lazyListState.firstVisibleItemScrollOffset > 0)
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
+            val backgroundColor by animateColorAsState(
+                targetValue = if (isScrolled) MaterialTheme.colorScheme.surface else Color.Transparent,
+                label = "topBarBackground"
+            )
+
+
             TopAppBar(
                 title = {
                     Image(
@@ -129,7 +144,7 @@ fun StudentHomeScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
+                    containerColor = backgroundColor,
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
                     actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 ),
@@ -140,6 +155,7 @@ fun StudentHomeScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),
+            state = lazyListState,
             contentPadding = PaddingValues(
                 start = TdResDimens.dp24,
                 end = TdResDimens.dp24,
@@ -206,85 +222,31 @@ fun StudentHomeScreen(
             }
 
             // Recent Activities
-            if (uiState.recentActivities.isNotEmpty()) {
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f),
-                                shape = RoundedCornerShape(TdResDimens.dp24)
-                            )
-                            .border(
-                                BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
-                                ),
-                                shape = RoundedCornerShape(TdResDimens.dp24)
-                            )
-                            .padding(TdResDimens.dp16)
-                    ) {
-                        STHomeSectionHeader(
-                            title = "Recent Activities",
-                            onSeeAll = onSeeAllNotifications
-                        )
-
-                        Spacer(modifier = Modifier.height(TdResDimens.dp12))
-
-                        uiState.recentActivities.forEach { notification ->
-                            STRecentActivityItem(notification = notification)
-                        }
-                    }
-                }
+            item {
+                STHomeRecentActivitiesSection(
+                    recentActivities = uiState.recentActivities,
+                    onSeeAll = onSeeAllNotifications
+                )
             }
 
             // Pending Seat Payments
             item {
-                STHomeSectionHeader(
-                    title = "Pending Seat Payments",
-                    icon = R.drawable.ic_if_book_saved,
-                    onSeeAll = onSeeAllPendingSeatPayments
+                STHomePendingSeatPaymentsSection(
+                    isInProgress = uiState.isInProgress,
+                    pendingPayments = uiState.pendingSeatPayments,
+                    onSeeAll = onSeeAllPendingSeatPayments,
+                    onPaymentClick = onPaymentClick
                 )
-            }
-
-            if (uiState.isInProgress && uiState.pendingSeatPayments.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(100.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = TdResColors.ParikshaProPurple)
-                    }
-                }
-            } else {
-                val seatPayments = uiState.pendingSeatPayments.take(2)
-                items(seatPayments) { payment ->
-                    STStudentPendingPaymentItemCard(
-                        payment = payment,
-                        onClick = { onPaymentClick(payment) }
-                    )
-                }
             }
 
             // Pending Locker Payments
             item {
-                STHomeSectionHeader(
-                    title = "Pending Locker Payments",
-                    icon = R.drawable.ic_if_lock,
-                    onSeeAll = onSeeAllPendingLockerPayments
+                STHomePendingLockerPaymentsSection(
+                    isInProgress = uiState.isInProgress,
+                    pendingPayments = uiState.pendingLockerPayments,
+                    onSeeAll = onSeeAllPendingLockerPayments,
+                    onPaymentClick = onPaymentClick
                 )
-            }
-            
-            if (!uiState.isInProgress || uiState.pendingLockerPayments.isNotEmpty()) {
-                val lockerPayments = uiState.pendingLockerPayments.take(2)
-                items(lockerPayments) { payment ->
-                    STStudentPendingPaymentItemCard(
-                        payment = payment,
-                        onClick = { onPaymentClick(payment) }
-                    )
-                }
             }
         }
     }

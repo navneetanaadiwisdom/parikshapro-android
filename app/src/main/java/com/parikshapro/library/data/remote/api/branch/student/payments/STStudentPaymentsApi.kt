@@ -37,4 +37,12 @@ class STStudentPaymentsApi @Inject constructor(
         return@withContext handleApi { apiPoint.requestLockerPayment(studentId, body) }
     }
 
+    suspend fun getPayments(studentId: Int, text: String? = null) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getPayments(studentId, text) }
+    }
+
+    suspend fun getPaymentById(id: Int, studentId: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getPaymentById(id, studentId) }
+    }
+
 }

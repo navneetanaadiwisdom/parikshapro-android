@@ -454,6 +454,187 @@
       "description": "Library UPI details and office payment setting used to calculate payable amount."
     },
     {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "student_payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payments?studentId=82",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "82"
+                },
+                {
+                  "key": "text",
+                  "value": "CASH",
+                  "disabled": true,
+                  "description": "Optional. Search transaction id, payment mode, type, seat/locker number, library name, or amount."
+                }
+              ]
+            },
+            "description": "Student payment list for the Payments screen. Returns the same payment fields as admin plus libraryName, seatNumber, and lockerNumber. total / totalTransactionAmount is the sum of the filtered list. Optional text searches name, transaction id, mode, type, seat/locker number, library name, or amount."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payments?studentId=82",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payments"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "82"
+                    },
+                    {
+                      "key": "text",
+                      "value": "CASH",
+                      "disabled": true,
+                      "description": "Optional. Search transaction id, payment mode, type, seat/locker number, library name, or amount."
+                    }
+                  ]
+                },
+                "description": "Student payment list."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"paymentId\": 101,\n            \"transactionId\": \"txn_seat_101\",\n            \"transactionAmount\": 1000,\n            \"paymentMode\": \"CASH\",\n            \"paymentDate\": \"2025-11-08T00:00:00.000+0000\",\n            \"studentId\": 82,\n            \"officeId\": 1,\n            \"shiftId\": \"2\",\n            \"seatNumber\": 12,\n            \"lockerNumber\": null,\n            \"validFrom\": \"2025-11-08T00:00:00.000+0000\",\n            \"validTo\": \"2025-12-08T00:00:00.000+0000\",\n            \"updatedDate\": \"2025-11-08T10:00:00.000+0000\",\n            \"createdDate\": \"2025-11-08T10:00:00.000+0000\",\n            \"isActive\": true,\n            \"year\": 2025,\n            \"month\": 11,\n            \"totalTransactionAmount\": 10500,\n            \"paymentType\": \"MONTHLY_FEE\",\n            \"studentName\": \"Ank Student\",\n            \"libraryName\": \"Gyanar Library\",\n            \"autoDeallocation\": false,\n            \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/08-Nov-2025/seat.jpg\"\n        },\n        {\n            \"paymentId\": 104,\n            \"transactionId\": \"txn_locker_104\",\n            \"transactionAmount\": 500,\n            \"paymentMode\": \"UPI\",\n            \"paymentDate\": \"2025-10-07T00:00:00.000+0000\",\n            \"studentId\": 82,\n            \"officeId\": 1,\n            \"shiftId\": \"2\",\n            \"seatNumber\": null,\n            \"lockerNumber\": 4,\n            \"validFrom\": \"2025-10-07T00:00:00.000+0000\",\n            \"validTo\": \"2025-11-07T00:00:00.000+0000\",\n            \"updatedDate\": \"2025-10-07T10:00:00.000+0000\",\n            \"createdDate\": \"2025-10-07T10:00:00.000+0000\",\n            \"isActive\": true,\n            \"year\": 2025,\n            \"month\": 10,\n            \"totalTransactionAmount\": 10500,\n            \"paymentType\": \"LOCKER_FEE\",\n            \"studentName\": \"Ank Student\",\n            \"libraryName\": \"Gyanar Library\",\n            \"autoDeallocation\": false,\n            \"screenshotPath\": null\n        }\n    ],\n    \"totalCount\": 2,\n    \"field\": null,\n    \"total\": 10500.0\n}"
+            }
+          ]
+        },
+        {
+          "name": "student_payment_by_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payments/101?studentId=82",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payments",
+                "101"
+              ],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "82"
+                }
+              ]
+            },
+            "description": "Full student payment details. Use paymentId from GET /v1/student/payments?studentId=."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payments/101?studentId=82",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payments",
+                    "101"
+                  ],
+                  "query": [
+                    {
+                      "key": "studentId",
+                      "value": "82"
+                    }
+                  ]
+                },
+                "description": "Student payment detail."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"paymentId\": 101,\n    \"transactionId\": \"txn_seat_101\",\n    \"transactionAmount\": 1000,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2025-11-08T00:00:00.000+0000\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"seatNumber\": 12,\n    \"lockerNumber\": null,\n    \"validFrom\": \"2025-11-08T00:00:00.000+0000\",\n    \"validTo\": \"2025-12-08T00:00:00.000+0000\",\n    \"updatedDate\": \"2025-11-08T10:00:00.000+0000\",\n    \"createdDate\": \"2025-11-08T10:00:00.000+0000\",\n    \"isActive\": true,\n    \"year\": 2025,\n    \"month\": 11,\n    \"totalTransactionAmount\": null,\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"studentName\": \"Ank Student\",\n    \"libraryName\": \"Gyanar Library\",\n    \"autoDeallocation\": false,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/08-Nov-2025/seat.jpg\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Notifications",
       "description": "Unified student and admin request inbox. Replaces per-type unread/read notification APIs.",
       "item": [
@@ -488,12 +669,63 @@
                     {
                       "key": "userId",
                       "value": "75"
+                    },
+                    {
+                      "key": "types",
+                      "value": "SEAT_PAYMENT_REQUEST,LOCKER_PAYMENT_REQUEST,SEAT_BOOKING_REQUEST,SEAT_CHANGE_REQUEST,SEAT_REMOVE_REQUEST,LOCKER_BOOKING_REQUEST,LOCKER_CHANGE_REQUEST,LOCKER_REMOVE_REQUEST,JOIN_LIBRARY_REQUEST",
+                      "disabled": true,
+                      "description": "Optional. Repeat or comma-separate NotificationType values to filter. Leave off to return all types."
                     }
                   ]
                 },
-                "description": "All student request notifications (read and unread)."
+                "description": "All student request notifications (read and unread). Example shows every inbox type: join library, seat book/change/remove, locker book/change/remove, seat payment, locker payment."
               },
               "response": [
+                {
+                  "name": "all-notification-types",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=75",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications"
+                      ],
+                      "query": [
+                        {
+                          "key": "userId",
+                          "value": "75"
+                        }
+                      ]
+                    },
+                    "description": "All student request notifications (read and unread)."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 101,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 11,\n        \"type\": \"JOIN_LIBRARY_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Library join request\",\n        \"message\": \"Your library join request was approved.\",\n        \"link\": \"join-library-request/11\",\n        \"createdDate\": \"2026-08-01T10:00:00.000+0000\",\n        \"updatedDate\": \"2026-08-01T11:00:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 102,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 21,\n        \"type\": \"SEAT_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat booking request\",\n        \"message\": \"Your seat booking request for seat 5 is pending approval.\",\n        \"link\": \"seat-request/21\",\n        \"createdDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 103,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 22,\n        \"type\": \"SEAT_CHANGE_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Seat change request\",\n        \"message\": \"Your seat change request from seat 3 to seat 8 was approved.\",\n        \"link\": \"seat-request/22\",\n        \"createdDate\": \"2026-09-07T09:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-07T10:20:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 104,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 23,\n        \"type\": \"SEAT_REMOVE_REQUEST\",\n        \"requestStatus\": \"REJECTED\",\n        \"title\": \"Seat remove request\",\n        \"message\": \"Your seat remove request for seat 5 was rejected.\",\n        \"link\": \"seat-request/23\",\n        \"createdDate\": \"2026-09-06T12:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-06T13:00:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 105,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 31,\n        \"type\": \"LOCKER_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Locker booking request\",\n        \"message\": \"Your locker booking request for locker 12 is pending approval.\",\n        \"link\": \"locker-request/31\",\n        \"createdDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 106,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 32,\n        \"type\": \"LOCKER_CHANGE_REQUEST\",\n        \"requestStatus\": \"CANCELLED\",\n        \"title\": \"Locker change request\",\n        \"message\": \"Your locker change request from locker 4 to locker 9 was cancelled.\",\n        \"link\": \"locker-request/32\",\n        \"createdDate\": \"2026-09-05T14:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:40:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 107,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 33,\n        \"type\": \"LOCKER_REMOVE_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker remove request\",\n        \"message\": \"Your locker remove request for locker 7 was approved.\",\n        \"link\": \"locker-request/33\",\n        \"createdDate\": \"2026-09-04T16:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-04T16:30:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 108,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 109,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    }\n]"
+                },
                 {
                   "name": "example-1",
                   "originalRequest": {
@@ -537,7 +769,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"studentRead\": true,\n        \"isAdminRead\": true,\n        \"adminRead\": true\n    }\n]"
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    }\n]"
                 }
               ]
             },
@@ -573,12 +805,67 @@
                     {
                       "key": "unreadOnly",
                       "value": "true"
+                    },
+                    {
+                      "key": "types",
+                      "value": "SEAT_PAYMENT_REQUEST,LOCKER_PAYMENT_REQUEST,SEAT_BOOKING_REQUEST,SEAT_CHANGE_REQUEST,SEAT_REMOVE_REQUEST,LOCKER_BOOKING_REQUEST,LOCKER_CHANGE_REQUEST,LOCKER_REMOVE_REQUEST,JOIN_LIBRARY_REQUEST",
+                      "disabled": true,
+                      "description": "Optional. Repeat or comma-separate NotificationType values to filter. Leave off to return all types."
                     }
                   ]
                 },
-                "description": "Unread student request notifications only."
+                "description": "Unread student request notifications only. Example includes unread items across seat, locker, and payment types."
               },
               "response": [
+                {
+                  "name": "unread-all-types",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=75&unreadOnly=true",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "student",
+                        "notifications"
+                      ],
+                      "query": [
+                        {
+                          "key": "userId",
+                          "value": "75"
+                        },
+                        {
+                          "key": "unreadOnly",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    "description": "Unread student request notifications only."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 102,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 21,\n        \"type\": \"SEAT_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat booking request\",\n        \"message\": \"Your seat booking request for seat 5 is pending approval.\",\n        \"link\": \"seat-request/21\",\n        \"createdDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 103,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 22,\n        \"type\": \"SEAT_CHANGE_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Seat change request\",\n        \"message\": \"Your seat change request from seat 3 to seat 8 was approved.\",\n        \"link\": \"seat-request/22\",\n        \"createdDate\": \"2026-09-07T09:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-07T10:20:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 104,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 23,\n        \"type\": \"SEAT_REMOVE_REQUEST\",\n        \"requestStatus\": \"REJECTED\",\n        \"title\": \"Seat remove request\",\n        \"message\": \"Your seat remove request for seat 5 was rejected.\",\n        \"link\": \"seat-request/23\",\n        \"createdDate\": \"2026-09-06T12:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-06T13:00:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 105,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 31,\n        \"type\": \"LOCKER_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Locker booking request\",\n        \"message\": \"Your locker booking request for locker 12 is pending approval.\",\n        \"link\": \"locker-request/31\",\n        \"createdDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 108,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    }\n]"
+                },
                 {
                   "name": "example-1",
                   "originalRequest": {
@@ -626,7 +913,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    },\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"studentRead\": true,\n        \"isAdminRead\": true,\n        \"adminRead\": true\n    }\n]"
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 27,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"Your locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    }\n]"
                 }
               ]
             },
@@ -709,7 +996,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n    \"count\": 1\n}"
+                  "body": "{\n    \"count\": 5\n}"
                 }
               ]
             },
@@ -782,7 +1069,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 5,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n    \"link\": \"seat-payment-request/5\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"isStudentRead\": true,\n    \"studentRead\": true,\n    \"isAdminRead\": false,\n    \"adminRead\": false\n}"
+                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 5,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"Your seat payment of Rs 300 for seat 22 is pending approval.\",\n    \"link\": \"seat-payment-request/5\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"isStudentRead\": true,\n    \"isAdminRead\": false\n}"
                 }
               ]
             },
@@ -897,11 +1184,58 @@
                     "v1",
                     "admin",
                     "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "types",
+                      "value": "SEAT_PAYMENT_REQUEST,LOCKER_PAYMENT_REQUEST,SEAT_BOOKING_REQUEST,SEAT_CHANGE_REQUEST,SEAT_REMOVE_REQUEST,LOCKER_BOOKING_REQUEST,LOCKER_CHANGE_REQUEST,LOCKER_REMOVE_REQUEST,JOIN_LIBRARY_REQUEST",
+                      "disabled": true,
+                      "description": "Optional. Repeat or comma-separate NotificationType values to filter. Leave off to return all types."
+                    }
                   ]
                 },
-                "description": "All library-tenant request notifications (read and unread)."
+                "description": "All library-tenant request notifications (read and unread). Example shows every inbox type: join library, seat book/change/remove, locker book/change/remove, seat payment, locker payment."
               },
               "response": [
+                {
+                  "name": "all-notification-types",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications"
+                      ]
+                    },
+                    "description": "All library-tenant request notifications (read and unread)."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 101,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 11,\n        \"type\": \"JOIN_LIBRARY_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Library join request\",\n        \"message\": \"A library join request was approved.\",\n        \"link\": \"join-library-request/11\",\n        \"createdDate\": \"2026-08-01T10:00:00.000+0000\",\n        \"updatedDate\": \"2026-08-01T11:00:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 102,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 21,\n        \"type\": \"SEAT_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat booking request\",\n        \"message\": \"A student submitted a seat booking request for seat 5.\",\n        \"link\": \"seat-request/21\",\n        \"createdDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 103,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 22,\n        \"type\": \"SEAT_CHANGE_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Seat change request\",\n        \"message\": \"A seat change request from seat 3 to seat 8 was approved.\",\n        \"link\": \"seat-request/22\",\n        \"createdDate\": \"2026-09-07T09:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-07T10:20:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 104,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 23,\n        \"type\": \"SEAT_REMOVE_REQUEST\",\n        \"requestStatus\": \"REJECTED\",\n        \"title\": \"Seat remove request\",\n        \"message\": \"A seat remove request for seat 5 was rejected.\",\n        \"link\": \"seat-request/23\",\n        \"createdDate\": \"2026-09-06T12:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-06T13:00:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 105,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 31,\n        \"type\": \"LOCKER_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Locker booking request\",\n        \"message\": \"A student submitted a locker booking request for locker 12.\",\n        \"link\": \"locker-request/31\",\n        \"createdDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 106,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 32,\n        \"type\": \"LOCKER_CHANGE_REQUEST\",\n        \"requestStatus\": \"CANCELLED\",\n        \"title\": \"Locker change request\",\n        \"message\": \"A student cancelled their locker change request from locker 4 to locker 9.\",\n        \"link\": \"locker-request/32\",\n        \"createdDate\": \"2026-09-05T14:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:40:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 107,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 33,\n        \"type\": \"LOCKER_REMOVE_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker remove request\",\n        \"message\": \"A locker remove request for locker 7 was approved.\",\n        \"link\": \"locker-request/33\",\n        \"createdDate\": \"2026-09-04T16:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-04T16:30:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    },\n    {\n        \"id\": 108,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 109,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 2,\n        \"type\": \"LOCKER_PAYMENT_REQUEST\",\n        \"requestStatus\": \"APPROVED\",\n        \"title\": \"Locker payment request\",\n        \"message\": \"A locker payment of Rs 100 for locker 19 was approved.\",\n        \"link\": \"locker-payment-request/2\",\n        \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": true\n    }\n]"
+                },
                 {
                   "name": "example-1",
                   "originalRequest": {
@@ -939,7 +1273,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    }\n]"
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    }\n]"
                 }
               ]
             },
@@ -971,12 +1305,63 @@
                     {
                       "key": "unreadOnly",
                       "value": "true"
+                    },
+                    {
+                      "key": "types",
+                      "value": "SEAT_PAYMENT_REQUEST,LOCKER_PAYMENT_REQUEST,SEAT_BOOKING_REQUEST,SEAT_CHANGE_REQUEST,SEAT_REMOVE_REQUEST,LOCKER_BOOKING_REQUEST,LOCKER_CHANGE_REQUEST,LOCKER_REMOVE_REQUEST,JOIN_LIBRARY_REQUEST",
+                      "disabled": true,
+                      "description": "Optional. Repeat or comma-separate NotificationType values to filter. Leave off to return all types."
                     }
                   ]
                 },
-                "description": "Unread admin request notifications only."
+                "description": "Unread admin request notifications only. Example includes unread items across seat, locker, and payment types."
               },
               "response": [
+                {
+                  "name": "unread-all-types",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/notifications?unreadOnly=true",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "notifications"
+                      ],
+                      "query": [
+                        {
+                          "key": "unreadOnly",
+                          "value": "true"
+                        }
+                      ]
+                    },
+                    "description": "Unread admin request notifications only."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "[\n    {\n        \"id\": 102,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 21,\n        \"type\": \"SEAT_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat booking request\",\n        \"message\": \"A student submitted a seat booking request for seat 5.\",\n        \"link\": \"seat-request/21\",\n        \"createdDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T08:15:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 105,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 31,\n        \"type\": \"LOCKER_BOOKING_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Locker booking request\",\n        \"message\": \"A student submitted a locker booking request for locker 12.\",\n        \"link\": \"locker-request/31\",\n        \"createdDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"updatedDate\": \"2026-09-08T09:30:00.000+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 106,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 32,\n        \"type\": \"LOCKER_CHANGE_REQUEST\",\n        \"requestStatus\": \"CANCELLED\",\n        \"title\": \"Locker change request\",\n        \"message\": \"A student cancelled their locker change request from locker 4 to locker 9.\",\n        \"link\": \"locker-request/32\",\n        \"createdDate\": \"2026-09-05T14:00:00.000+0000\",\n        \"updatedDate\": \"2026-09-05T14:40:00.000+0000\",\n        \"isStudentRead\": true,\n        \"isAdminRead\": false\n    },\n    {\n        \"id\": 108,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    }\n]"
+                },
                 {
                   "name": "example-1",
                   "originalRequest": {
@@ -1020,7 +1405,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"studentRead\": false,\n        \"isAdminRead\": false,\n        \"adminRead\": false\n    }\n]"
+                  "body": "[\n    {\n        \"id\": 28,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"sourceRequestId\": 5,\n        \"type\": \"SEAT_PAYMENT_REQUEST\",\n        \"requestStatus\": \"PENDING\",\n        \"title\": \"Seat payment request\",\n        \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n        \"link\": \"seat-payment-request/5\",\n        \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n        \"isStudentRead\": false,\n        \"isAdminRead\": false\n    }\n]"
                 }
               ]
             },
@@ -1091,7 +1476,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n    \"count\": 1\n}"
+                  "body": "{\n    \"count\": 4\n}"
                 }
               ]
             },
@@ -1164,7 +1549,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 5,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n    \"link\": \"seat-payment-request/5\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"isStudentRead\": false,\n    \"studentRead\": false,\n    \"isAdminRead\": true,\n    \"adminRead\": true\n}"
+                  "body": "{\n    \"id\": 28,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 5,\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"A student submitted a seat payment of Rs 300 for seat 22.\",\n    \"link\": \"seat-payment-request/5\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"isStudentRead\": false,\n    \"isAdminRead\": true\n}"
                 }
               ]
             },
@@ -1678,6 +2063,79 @@
               "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
             }
           ]
+        },
+        {
+          "name": "student_seat_payment_request_by_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/seat/payment-request/5",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "seat",
+                "payment-request",
+                "5"
+              ]
+            },
+            "description": "Seat payment request detail by id. Use sourceRequestId from the unified notification inbox (link seat-payment-request/{id})."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat/payment-request/5",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat",
+                    "payment-request",
+                    "5"
+                  ]
+                },
+                "description": "Seat payment request detail by id. Use sourceRequestId from the unified notification inbox (link seat-payment-request/{id})."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+            }
+          ]
         }
       ],
       "description": "Student seat pending payment and payment request with screenshot."
@@ -2105,6 +2563,79 @@
               "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
             }
           ]
+        },
+        {
+          "name": "student_locker_payment_request_by_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker/payment-request/2",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker",
+                "payment-request",
+                "2"
+              ]
+            },
+            "description": "Locker payment request detail by id. Use sourceRequestId from the unified notification inbox (link locker-payment-request/{id})."
+          },
+          "response": [
+            {
+              "name": "example-1",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker/payment-request/2",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker",
+                    "payment-request",
+                    "2"
+                  ]
+                },
+                "description": "Locker payment request detail by id. Use sourceRequestId from the unified notification inbox (link locker-payment-request/{id})."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
+            }
+          ]
         }
       ],
       "description": "Student locker pending payment and payment request with screenshot."
@@ -2256,6 +2787,79 @@
                   ],
                   "cookie": [],
                   "body": "[\n    {\n        \"id\": 4,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"seatAllocationId\": 29,\n        \"seatNumber\": 22,\n        \"officeId\": 1,\n        \"shiftId\": \"2\",\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 300,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"APPROVED\",\n        \"paymentType\": \"MONTHLY_FEE\",\n        \"notificationId\": 25,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    },\n    {\n        \"id\": 5,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"seatAllocationId\": 29,\n        \"seatNumber\": 22,\n        \"officeId\": 1,\n        \"shiftId\": \"2\",\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 300,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"PENDING\",\n        \"paymentType\": \"MONTHLY_FEE\",\n        \"notificationId\": 28,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_seat_payment_request_by_id",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/5",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat",
+                    "payment-request",
+                    "5"
+                  ]
+                },
+                "description": "Admin seat payment request detail by id. Use sourceRequestId from the unified notification inbox."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/seat/payment-request/5",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "seat",
+                        "payment-request",
+                        "5"
+                      ]
+                    },
+                    "description": "Admin seat payment request detail by id. Use sourceRequestId from the unified notification inbox."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"officeId\": 1,\n    \"shiftId\": \"2\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
                 }
               ]
             },
@@ -2884,6 +3488,79 @@
                   ],
                   "cookie": [],
                   "body": "[\n    {\n        \"id\": 1,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"lockerAllocationId\": 17,\n        \"lockerNumber\": 19,\n        \"officeId\": 1,\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 100,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"APPROVED\",\n        \"paymentType\": \"LOCKER_FEE\",\n        \"notificationId\": 26,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    },\n    {\n        \"id\": 2,\n        \"userId\": 75,\n        \"tenantId\": \"demolib\",\n        \"studentId\": 82,\n        \"lockerAllocationId\": 17,\n        \"lockerNumber\": 19,\n        \"officeId\": 1,\n        \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n        \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n        \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n        \"transactionAmount\": 100,\n        \"paymentMode\": \"CASH\",\n        \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n        \"status\": \"PENDING\",\n        \"paymentType\": \"LOCKER_FEE\",\n        \"notificationId\": 27,\n        \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n    }\n]"
+                }
+              ]
+            },
+            {
+              "name": "admin_locker_payment_request_by_id",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/2",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker",
+                    "payment-request",
+                    "2"
+                  ]
+                },
+                "description": "Admin locker payment request detail by id. Use sourceRequestId from the unified notification inbox."
+              },
+              "response": [
+                {
+                  "name": "example-1",
+                  "originalRequest": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "x-auth-token",
+                        "value": "6758cd19-6428-4d03-a43e-0edde6b2bceb",
+                        "type": "text"
+                      }
+                    ],
+                    "url": {
+                      "raw": "https://bk.parikshapro.com/v1/admin/locker/payment-request/2",
+                      "protocol": "https",
+                      "host": [
+                        "bk",
+                        "parikshapro",
+                        "com"
+                      ],
+                      "path": [
+                        "v1",
+                        "admin",
+                        "locker",
+                        "payment-request",
+                        "2"
+                      ]
+                    },
+                    "description": "Admin locker payment request detail by id. Use sourceRequestId from the unified notification inbox."
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "_postman_previewlanguage": "json",
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "application/json"
+                    }
+                  ],
+                  "cookie": [],
+                  "body": "{\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19,\n    \"officeId\": 1,\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\"\n}"
                 }
               ]
             },

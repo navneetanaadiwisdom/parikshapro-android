@@ -3,6 +3,8 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
+import com.parikshapro.library.types.branch.student.STPaymentListRM
+import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import retrofit2.Response
 import retrofit2.http.Body
@@ -55,5 +57,19 @@ interface STStudentPaymentsApiPoint {
         @Path("studentId") studentId: Int,
         @Body body: STPaymentRequest
     ): Response<STStudentPendingPaymentRM>
+
+    @AuthorizedStudent
+    @GET("v1/student/payments")
+    suspend fun getPayments(
+        @Query("studentId") studentId: Int,
+        @Query("text") text: String? = null
+    ): Response<STPaymentListRM>
+
+    @AuthorizedStudent
+    @GET("v1/student/payments/{id}")
+    suspend fun getPaymentById(
+        @Path("id") id: Int,
+        @Query("studentId") studentId: Int
+    ): Response<STPaymentRM>
 
 }
