@@ -49,7 +49,7 @@ fun NavGraphBuilder.studentDashboardGraphInner(
         StudentSpacesPage()
     }
     composable(NavDirectionsStudentDashboard.Payments.route) {
-        STPaymentsPage(paddingValues = paddingValues)
+        STPaymentsPage()
     }
     composable(NavDirectionsStudentDashboard.Account.route) {
         StudentAccountPage()

@@ -1,32 +1,34 @@
 package com.parikshapro.library.ui.student.pages.dashboard.payments
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.parikshapro.library.R
 import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.payments.parts.STPaymentItemCard
+import com.parikshapro.library.ui.student.pages.dashboard.payments.parts.STPaymentFilterWidget
+import com.parikshapro.library.ui.student.pages.dashboard.payments.parts.STPaymentFilters
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.ui.widgets.search.SearchInputWidget
+import com.parikshapro.library.ui.utilities.scroll.rememberCollapsibleHeaderState
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -34,8 +36,7 @@ import de.palm.composestateevents.EventEffect
  */
 @Composable
 fun STPaymentsPage(
-    viewModel: STPaymentsViewModel = hiltViewModel(),
-    paddingValues: PaddingValues = PaddingValues()
+    viewModel: STPaymentsViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
@@ -49,97 +50,163 @@ fun STPaymentsPage(
 
     STPaymentsScreen(
         uiState = uiState,
-        paddingValues = paddingValues,
         onSearch = viewModel::onSearchQueryChanged,
-        onPaymentClick = viewModel::onPaymentClick
+        onFiltersChanged = viewModel::onFiltersChanged,
+        onPaymentClick = viewModel::onPaymentClick,
+        snackbarHostState = snackbarHostState
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun STPaymentsScreen(
-    uiState: STPaymentsUiState,
-    paddingValues: PaddingValues = PaddingValues(),
+    uiState: StudentPaymentsUiState,
     onSearch: (String) -> Unit = {},
-    onPaymentClick: (STPaymentRM) -> Unit = {}
+    onFiltersChanged: (STPaymentFilters) -> Unit = {},
+    onPaymentClick: (STPaymentRM) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = TdResDimens.dp24)
-            .statusBarsPadding()
-    ) {
-        Spacer(modifier = Modifier.height(TdResDimens.dp24))
-        Text(
-            text = "Payments",
-            style = TdResTextStyles.h4SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        Spacer(modifier = Modifier.height(TdResDimens.dp32))
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Total Amount",
-                style = TdResTextStyles.caption,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "₹",
-                    style = TdResTextStyles.h2SemiBold.copy(fontSize = 24.sp),
-                    modifier = Modifier.padding(top = 4.dp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = "${uiState.totalAmount.toInt()}",
-                    style = TdResTextStyles.h1SemiBold.copy(fontSize = 48.sp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+    val lazyListState = rememberLazyListState()
+    val isScrolled by remember {
+        derivedStateOf {
+            (lazyListState.firstVisibleItemIndex > 0) || (lazyListState.firstVisibleItemScrollOffset > 0)
         }
+    }
 
-        Spacer(modifier = Modifier.height(TdResDimens.dp32))
+    val density = LocalDensity.current
+    val estimatedItemHeightPx = with(density) { 100.dp.toPx() }
+    val snapThresholdPx = with(density) { 100.dp.toPx() }
 
-        // Search Bar
-        SearchInputWidget(
-            query = uiState.searchQuery,
-            onQueryChange = onSearch,
-            hint = "type name, transaction ..",
-            trailingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_if_filter_search),
-                    contentDescription = "Filter",
-                    modifier = Modifier.size(TdResDimens.dp24),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        )
+    val isCollapsed by rememberCollapsibleHeaderState(
+        lazyListState = lazyListState,
+        snapThresholdPx = snapThresholdPx,
+        estimatedItemHeightPx = estimatedItemHeightPx
+    )
 
-        Spacer(modifier = Modifier.height(TdResDimens.dp24))
+    val expandedAmountHeight = 80.dp
+    val collapsedAmountHeight = 0.dp
+    val searchBarAreaHeight = 72.dp
 
-        if (uiState.isInProgress && uiState.payments.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = TdResColors.ParikshaProPurple)
-            }
-        } else if (uiState.payments.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = "No payments found", style = TdResTextStyles.p1)
-            }
-        } else {
+    val amountHeight by animateDpAsState(
+        targetValue = if (isCollapsed) collapsedAmountHeight else expandedAmountHeight,
+        label = "amountCollapse"
+    )
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            val backgroundColor by animateColorAsState(
+                targetValue = if (isScrolled) MaterialTheme.colorScheme.surface else Color.Transparent,
+                label = "topBarBackground"
+            )
+
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Payments",
+                        style = TdResTextStyles.h3SemiBold
+                    )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = backgroundColor,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                windowInsets = WindowInsets(0)
+            )
+        }
+    ) { scaffoldPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(scaffoldPadding)
+        ) {
             LazyColumn(
+                state = lazyListState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = TdResDimens.dp24,
+                    end = TdResDimens.dp24,
+                    top = expandedAmountHeight + searchBarAreaHeight + 16.dp,
+                    bottom = 24.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
+            ) {
+                if (uiState.payments.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (uiState.isInProgress) {
+                                CircularProgressIndicator(color = TdResColors.ParikshaProPurple)
+                            } else {
+                                Text(text = "No payments found", style = TdResTextStyles.p1)
+                            }
+                        }
+                    }
+                } else {
+                    items(uiState.payments) { payment ->
+                        STPaymentItemCard(
+                            payment = payment,
+                            onClick = { onPaymentClick(payment) }
+                        )
+                    }
+                }
+            }
+
+            // Fixed/Collapsible Header Overlay
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(TdResDimens.dp16),
-                contentPadding = PaddingValues(bottom = 24.dp)
+                    .background(MaterialTheme.colorScheme.background)
             ) {
-                items(uiState.payments) { payment ->
-                    STPaymentItemCard(
-                        payment = payment,
-                        onClick = { onPaymentClick(payment) }
+                // Collapsible Amount
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(amountHeight)
+                        .padding(horizontal = TdResDimens.dp24),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (amountHeight > 20.dp) {
+                        Text(
+                            text = "Total Amount",
+                            style = TdResTextStyles.caption,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "₹",
+                                style = TdResTextStyles.h2SemiBold.copy(fontSize = 24.sp),
+                                modifier = Modifier.padding(top = 4.dp),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${uiState.totalAmount.toInt()}",
+                                style = TdResTextStyles.h1SemiBold.copy(fontSize = 48.sp),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+
+                // Fixed Search Bar Area
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(searchBarAreaHeight)
+                        .padding(horizontal = TdResDimens.dp24, vertical = 8.dp)
+                ) {
+                    STPaymentFilterWidget(
+                        modifier = Modifier.fillMaxWidth(),
+                        filters = uiState.filters,
+                        searchQuery = uiState.searchQuery,
+                        onSearch = onSearch,
+                        onFiltersChanged = onFiltersChanged
                     )
                 }
             }
@@ -152,7 +219,7 @@ fun STPaymentsScreen(
 fun STPaymentsPreview() {
     ParikshaProLibraryTheme {
         STPaymentsScreen(
-            uiState = STPaymentsUiState(
+            uiState = StudentPaymentsUiState(
                 totalAmount = 10500.0,
                 payments = emptyList<STPaymentRM>()
             )

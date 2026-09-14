@@ -12,6 +12,7 @@ import com.parikshapro.library.domain.student.payments.STStudentPaymentsReposito
 import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
+import com.parikshapro.library.ui.student.pages.dashboard.payments.parts.STPaymentFilters
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
@@ -24,11 +25,12 @@ import javax.inject.Named
 /**
  * Created by Niraj Agent on 12-09-2026
  */
-data class STPaymentsUiState(
+data class StudentPaymentsUiState(
     val isInProgress: Boolean = false,
     val payments: List<STPaymentRM> = emptyList(),
     val totalAmount: Double = 0.0,
     val searchQuery: String = "",
+    val filters: STPaymentFilters = STPaymentFilters(),
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 )
 
@@ -39,7 +41,7 @@ class STPaymentsViewModel @Inject constructor(
     private val preferenceStorage: PreferenceStorage
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(STPaymentsUiState())
+    var uiState by mutableStateOf(StudentPaymentsUiState())
         private set
 
     init {
@@ -50,6 +52,11 @@ class STPaymentsViewModel @Inject constructor(
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
             val studentId = preferenceStorage.studentUserId.first() ?: 0
+            
+            // Build filter text if needed or handle filters separately
+            // For now, combining query and potentially other filters into a single text search if API is limited
+            // Or if API supports library filter, we should use it. 
+            // Postman only shows 'text' query.
             
             val result = paymentsRepository.getPayments(studentId, query)
             uiState = when (result) {
@@ -73,6 +80,12 @@ class STPaymentsViewModel @Inject constructor(
     fun onSearchQueryChanged(query: String) {
         uiState = uiState.copy(searchQuery = query)
         loadPayments(query.ifBlank { null })
+    }
+
+    fun onFiltersChanged(filters: STPaymentFilters) {
+        uiState = uiState.copy(filters = filters)
+        // Combine filters with search query if needed
+        loadPayments(uiState.searchQuery.ifBlank { null })
     }
 
     fun onPaymentClick(payment: STPaymentRM) {
