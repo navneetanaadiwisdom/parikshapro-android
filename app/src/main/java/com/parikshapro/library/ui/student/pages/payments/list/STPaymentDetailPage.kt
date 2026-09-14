@@ -65,14 +65,12 @@ fun STPaymentDetailPage(
         onBack = viewModel::navigateBack,
         onClickDownload = { isSharing ->
             val payment = uiState.payment
-            if (payment == null || activity == null) return@STPaymentDetailScreen
+            val tenant = uiState.tenant
+            val office = uiState.office
+            
+            if (payment == null || tenant == null || activity == null) return@STPaymentDetailScreen
 
             val history = payment.toHistoryRM()
-            val tenant = TenantRM(
-                tenantId = payment.tenantId ?: "",
-                organizationName = payment.libraryName ?: "Library",
-                isActive = true
-            )
             val student = StudentRM(
                 id = payment.studentId,
                 firstName = payment.studentName ?: "Student",
@@ -115,7 +113,7 @@ fun STPaymentDetailPage(
                                 payment = history,
                                 tenant = tenant,
                                 student = student,
-                                office = null
+                                office = office
                             )
                         },
                         fileName = fileName,
@@ -233,19 +231,13 @@ fun STPaymentDetailScreen(
                     modifier = Modifier.align(Alignment.Center),
                     color = TdResColors.ParikshaProPurple
                 )
-            } else if (uiState.payment != null) {
+            } else if (uiState.payment != null && uiState.tenant != null) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                 ) {
                     val history = uiState.payment.toHistoryRM()
-                    
-                    val tenant = TenantRM(
-                        tenantId = uiState.payment.tenantId ?: "",
-                        organizationName = uiState.payment.libraryName ?: "Library",
-                        isActive = true
-                    )
                     
                     val student = StudentRM(
                         id = uiState.payment.studentId,
@@ -278,9 +270,9 @@ fun STPaymentDetailScreen(
 
                     PaymentReceiptSection(
                         payment = history,
-                        tenant = tenant,
+                        tenant = uiState.tenant,
                         student = student,
-                        office = null
+                        office = uiState.office
                     )
                 }
             }

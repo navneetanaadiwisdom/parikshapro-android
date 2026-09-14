@@ -157,7 +157,7 @@ fun PaymentReceiptSection(
                 if (payment.seatNumber != null) {
                     ReceiptRow(label = "Seat No", value = payment.seatNumber.toString() ?: "-")
                 }
-                if (payment.shiftId != null && office != null) {
+                if (payment.seatNumber != null && payment.shiftId != null && office != null) {
                     val shiftIds = payment.getShiftIds()
                     Timber.d("payment.shiftId : ${payment.shiftId} ${shiftIds} ${office.shifts}")
                     Timber.d("payment shift filter : ${office.shifts?.filter { shiftIds.contains(it.id) }?.map { it.getTimeRange() }}")

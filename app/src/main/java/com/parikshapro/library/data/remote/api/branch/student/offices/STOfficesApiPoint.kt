@@ -4,6 +4,7 @@ import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStu
 import com.parikshapro.library.data.remote.api.parts.offices.dto.OfficeGetAllDto
 import com.parikshapro.library.types.branch.student.STLibraryUpiRM
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
+import com.parikshapro.library.types.offices.OfficeRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -34,5 +35,12 @@ interface STOfficesApiPoint {
         @Query("officeId") officeId: Int,
         @Query("paymentType") paymentType: String
     ): Response<STOfficePaymentSettingRM>
+
+    @AuthorizedStudent
+    @GET("v1/student/offices/{tenantId}/{officeId}")
+    suspend fun getOfficeById(
+        @Path("tenantId") tenantId: String,
+        @Path("officeId") officeId: Int
+    ): Response<OfficeRM>
 
 }

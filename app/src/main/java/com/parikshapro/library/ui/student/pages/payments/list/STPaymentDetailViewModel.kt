@@ -13,7 +13,8 @@ import com.parikshapro.library.domain.student.offices.STOfficesRepository
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
 import com.parikshapro.library.domain.student.tenants.STTenantsRepository
 import com.parikshapro.library.types.branch.student.STPaymentRM
-import com.parikshapro.library.types.branch.student.STTenantRM
+import com.parikshapro.library.types.offices.OfficeRM
+import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -30,7 +31,8 @@ import javax.inject.Named
 data class STPaymentDetailUiState(
     val isLoading: Boolean = false,
     val payment: STPaymentRM? = null,
-    val tenant: STTenantRM? = null,
+    val office: OfficeRM? = null,
+    val tenant: TenantRM? = null,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
 )
 
@@ -38,6 +40,7 @@ data class STPaymentDetailUiState(
 class STPaymentDetailViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     private val paymentsRepository: STStudentPaymentsRepository,
+    private val officesRepository: STOfficesRepository,
     private val tenantsRepository: STTenantsRepository,
     private val preferenceStorage: PreferenceStorage,
     savedStateHandle: SavedStateHandle
@@ -49,27 +52,24 @@ class STPaymentDetailViewModel @Inject constructor(
     init {
         val paymentId = savedStateHandle.get<String>("paymentId")?.toIntOrNull()
         if (paymentId != null) {
-            loadPayment(paymentId)
+            loadStates(paymentId)
         }
     }
 
-    private fun loadPayment(paymentId: Int) {
+    fun loadStates(paymentId: Int) {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
             val studentId = preferenceStorage.studentUserId.first() ?: 0
-            val emailId = preferenceStorage.studentEmailId.first() ?: ""
 
             val result = paymentsRepository.getPaymentById(paymentId, studentId)
             if (result is DomainResult.Success) {
                 val payment = result.value
                 uiState = uiState.copy(payment = payment)
                 
-                // Fetch tenant details for library logo/info if tenantId is available
-                // In student payments RM, we might need tenantId. Looking at the RM, it's not directly there?
-                // Wait, STPaymentRM has libraryName. Let's see if it has tenantId.
-                // Looking at Postman, it might not have tenantId directly. 
-                // But typically we can get it or we might not need full tenant RM if we only show basic info.
-                // Actually PaymentReceiptSection needs tenant RM.
+                if (payment.tenantId != null) {
+                    loadOffice(payment.tenantId, payment.officeId)
+                    loadTenant(payment.tenantId)
+                }
             } else if (result is DomainResult.Failure) {
                 uiState = uiState.copy(
                     isLoading = false,
@@ -77,6 +77,30 @@ class STPaymentDetailViewModel @Inject constructor(
                 )
             }
             uiState = uiState.copy(isLoading = false)
+        }
+    }
+
+    private suspend fun loadOffice(tenantId: String, officeId: Int) {
+        val result = officesRepository.getOfficeById(tenantId, officeId)
+        if (result is DomainResult.Success) {
+            uiState = uiState.copy(office = result.value)
+        }
+    }
+
+    private suspend fun loadTenant(tenantId: String) {
+        val result = tenantsRepository.getTenantById(tenantId)
+        if (result is DomainResult.Success) {
+            val tenantRM = result.value
+            // Convert STTenantRM to TenantRM for the receipt section if types differ, 
+            // but here we might just need a basic TenantRM wrapper.
+            uiState = uiState.copy(
+                tenant = TenantRM(
+                    tenantId = tenantRM.tenantId ?: "",
+                    organizationName = tenantRM.organizationName,
+                    logoPath = tenantRM.logoPath,
+                    isActive = tenantRM.isActive ?: true
+                )
+            )
         }
     }
 

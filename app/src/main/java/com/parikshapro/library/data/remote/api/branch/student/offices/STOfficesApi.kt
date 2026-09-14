@@ -25,4 +25,8 @@ class STOfficesApi @Inject constructor(
         return@withContext handleApi { apiPoint.getPaymentSetting(officeId, paymentType) }
     }
 
+    suspend fun getOfficeById(tenantId: String, officeId: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getOfficeById(tenantId, officeId) }
+    }
+
 }

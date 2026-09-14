@@ -43,7 +43,7 @@ object STDummyDataPayment {
         paymentDate = "2025-10-07T00:00:00.000+0000",
         studentId = 82,
         officeId = 1,
-        shiftId = "2",
+        shiftId = null,
         seatNumber = null,
         lockerNumber = 4,
         validFrom = "2025-10-07T00:00:00.000+0000",
