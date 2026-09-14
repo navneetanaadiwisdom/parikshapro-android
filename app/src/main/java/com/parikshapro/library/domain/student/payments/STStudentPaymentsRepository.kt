@@ -1,8 +1,12 @@
 package com.parikshapro.library.domain.student.payments
 
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.branch.student.payments.STStudentPaymentsApi
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
+import com.parikshapro.library.data.remote.api.branch.student.payments.paging.STPaymentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
@@ -10,6 +14,7 @@ import com.parikshapro.library.types.branch.student.STPaymentListRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.utils.UtilDate
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.util.Date
 import javax.inject.Inject
@@ -124,5 +129,33 @@ class STStudentPaymentsRepository @Inject constructor(
             }
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
         }
+    }
+
+    fun getPaymentsPager(
+        studentId: Int,
+        text: String? = null,
+        tenantId: String? = null,
+        startDate: String? = null,
+        endDate: String? = null,
+        month: Int? = null,
+        year: String? = null,
+        onTotalAmountExtracted: ((Double) -> Unit)? = null
+    ): Flow<PagingData<STPaymentRM>> {
+        return Pager(
+            config = PagingConfig(pageSize = STPaymentsPagingSource.PAGE_SIZE),
+            pagingSourceFactory = {
+                STPaymentsPagingSource(
+                    paymentsApi = paymentsApi,
+                    studentId = studentId,
+                    text = text,
+                    tenantId = tenantId,
+                    startDate = startDate,
+                    endDate = endDate,
+                    month = month,
+                    year = year,
+                    onTotalAmountExtracted = onTotalAmountExtracted
+                )
+            }
+        ).flow
     }
 }

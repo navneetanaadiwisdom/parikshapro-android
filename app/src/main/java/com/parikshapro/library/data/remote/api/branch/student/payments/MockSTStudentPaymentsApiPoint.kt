@@ -65,7 +65,14 @@ class MockSTStudentPaymentsApiPoint @Inject constructor() : STStudentPaymentsApi
 
     override suspend fun getPayments(
         studentId: Int,
-        text: String?
+        text: String?,
+        page: Int?,
+        size: Int?,
+        tenantId: String?,
+        startDate: String?,
+        endDate: String?,
+        month: Int?,
+        year: String?
     ): Response<STPaymentListRM> {
         return Response.success(
             STPaymentListRM(

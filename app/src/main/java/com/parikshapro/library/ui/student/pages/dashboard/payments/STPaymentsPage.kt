@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -20,16 +19,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.parikshapro.library.types.branch.student.STPaymentRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.sections.pager.LoadingNextPageItem
+import com.parikshapro.library.ui.sections.pager.PageLoader
 import com.parikshapro.library.ui.sections.payments.parts.STPaymentItemCard
 import com.parikshapro.library.ui.student.pages.dashboard.payments.parts.STPaymentFilterWidget
 import com.parikshapro.library.ui.student.pages.dashboard.payments.parts.STPaymentFilters
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.utilities.scroll.rememberCollapsibleHeaderState
 import de.palm.composestateevents.EventEffect
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Created by Niraj Agent on 12-09-2026
@@ -50,6 +55,7 @@ fun STPaymentsPage(
 
     STPaymentsScreen(
         uiState = uiState,
+        pagingDataState = viewModel.pagingDataState,
         onSearch = viewModel::onSearchQueryChanged,
         onFiltersChanged = viewModel::onFiltersChanged,
         onPaymentClick = viewModel::onPaymentClick,
@@ -61,11 +67,13 @@ fun STPaymentsPage(
 @Composable
 fun STPaymentsScreen(
     uiState: StudentPaymentsUiState,
+    pagingDataState: MutableStateFlow<PagingData<STPaymentRM>> = remember { MutableStateFlow(PagingData.empty()) },
     onSearch: (String) -> Unit = {},
     onFiltersChanged: (STPaymentFilters) -> Unit = {},
     onPaymentClick: (STPaymentRM) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
+    val pagingItems = pagingDataState.collectAsLazyPagingItems()
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
         derivedStateOf {
@@ -134,25 +142,33 @@ fun STPaymentsScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
             ) {
-                if (uiState.payments.isEmpty()) {
-                    item {
-                        Box(
-                            modifier = Modifier.fillParentMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (uiState.isInProgress) {
-                                CircularProgressIndicator(color = TdResColors.ParikshaProPurple)
-                            } else {
-                                Text(text = "No payments found", style = TdResTextStyles.p1)
-                            }
-                        }
-                    }
-                } else {
-                    items(uiState.payments) { payment ->
+                items(pagingItems.itemCount) { index ->
+                    pagingItems[index]?.let { payment ->
                         STPaymentItemCard(
                             payment = payment,
                             onClick = { onPaymentClick(payment) }
                         )
+                    }
+                }
+
+                pagingItems.apply {
+                    when {
+                        loadState.refresh is LoadState.Loading -> {
+                            item { PageLoader(modifier = Modifier.fillParentMaxSize()) }
+                        }
+                        loadState.append is LoadState.Loading -> {
+                            item { LoadingNextPageItem(modifier = Modifier) }
+                        }
+                        loadState.refresh is LoadState.NotLoading && itemCount == 0 -> {
+                            item {
+                                Box(
+                                    modifier = Modifier.fillParentMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(text = "No payments found", style = TdResTextStyles.p1)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -220,8 +236,7 @@ fun STPaymentsPreview() {
     ParikshaProLibraryTheme {
         STPaymentsScreen(
             uiState = StudentPaymentsUiState(
-                totalAmount = 10500.0,
-                payments = emptyList<STPaymentRM>()
+                totalAmount = 10500.0
             )
         )
     }

@@ -65,9 +65,20 @@ class STStudentPaymentsApiPointDispatcher(
 
     override suspend fun getPayments(
         studentId: Int,
-        text: String?
+        text: String?,
+        page: Int?,
+        size: Int?,
+        tenantId: String?,
+        startDate: String?,
+        endDate: String?,
+        month: Int?,
+        year: String?
     ): Response<STPaymentListRM> {
-        return if (isMock()) mock.getPayments(studentId, text) else real.getPayments(studentId, text)
+        return if (isMock()) {
+            mock.getPayments(studentId, text, page, size, tenantId, startDate, endDate, month, year)
+        } else {
+            real.getPayments(studentId, text, page, size, tenantId, startDate, endDate, month, year)
+        }
     }
 
     override suspend fun getPaymentById(
