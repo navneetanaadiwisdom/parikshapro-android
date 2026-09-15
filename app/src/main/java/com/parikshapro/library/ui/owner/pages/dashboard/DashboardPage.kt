@@ -1,23 +1,32 @@
 package com.parikshapro.library.ui.owner.pages.dashboard
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -58,6 +67,8 @@ import com.parikshapro.library.ui.owner.nav.ownerDashboardGraph
 import com.parikshapro.library.ui.owner.pages.dashboard.scaffold.DashboardNavigationItem
 import com.parikshapro.library.ui.owner.pages.dashboard.scaffold.DashboardScaffold
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
+import com.parikshapro.library.ui.resources.values.TdResColors
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -128,6 +139,7 @@ fun DashboardPage(
             snackbarHostState, viewModel.uiState,
             onRouteSelected = { viewModel.onRouteSelected(it) },
             onClickInstruction = {viewModel.navigateToInstruction()},
+            onClickNotifications = { viewModel.navigateToNotifications() },
             onClickAccount = {viewModel.navigateToAccount()},
             onClickExport = { viewModel.exportStudentsExcel(context) }
         )
@@ -162,6 +174,7 @@ fun DashboardScreen(
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     onRouteSelected: (tab: DashboardNavigationItem) -> Unit = {},
     onClickInstruction: () -> Unit = {},
+    onClickNotifications: () -> Unit = {},
     onClickAccount:() -> Unit = {},
     onClickExport: () -> Unit = {}
     ) {
@@ -245,6 +258,39 @@ fun DashboardScreen(
                             style = TdResTextStyles.h4,)
                     },
                     actions = {
+                        Box(
+                            modifier = Modifier
+                                .padding(end = TdResDimens.dp8)
+                                .clickable { onClickNotifications() }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(TdResDimens.dp44)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_if_info_circle),
+                                    contentDescription = "Notifications",
+                                    modifier = Modifier.size(TdResDimens.dp24),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            // Unread Badge
+                            if (uiSate.unreadNotificationCount > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(TdResDimens.dp10)
+                                        .align(Alignment.TopEnd)
+                                        .background(color = TdResColors.ParikshaProPink, shape = CircleShape)
+                                        .border(BorderStroke(1.dp, Color.White), CircleShape)
+                                )
+                            }
+                        }
+
                         if (uiSate.activeTab == NavDirectionsOwnerDashboard.Students.route) {
                             IconButton(onClick = onClickExport) {
                                 Icon(

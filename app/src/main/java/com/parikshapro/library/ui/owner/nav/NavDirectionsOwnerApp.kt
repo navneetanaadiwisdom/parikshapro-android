@@ -80,6 +80,7 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object PaymentReceipt : NavDirectionsOwnerApp("payment_receipt/")
     object Terms : NavDirectionsOwnerApp("terms/")
     object SupportChat : NavDirectionsOwnerApp("support_chat")
+    object OWNotifications : NavDirectionsOwnerApp("ow_notifications")
 
 }
 
@@ -279,4 +280,9 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
 
     composable(NavDirectionsOwnerApp.Terms.route) { RefundsPage(navController) }
     composable(NavDirectionsOwnerApp.SupportChat.route) { SupportChatPage(navController) }
+    composable(NavDirectionsOwnerApp.OWNotifications.route) {
+        com.parikshapro.library.ui.owner.pages.notifications.OWNotificationsPage(
+            viewModel = hiltViewModel(it)
+        )
+    }
 }

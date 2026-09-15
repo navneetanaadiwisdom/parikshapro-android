@@ -35,6 +35,9 @@ import com.parikshapro.library.data.remote.api.branch.owner.lockers.OWLockerRequ
 import com.parikshapro.library.data.remote.api.branch.owner.seats.MockOWSeatRequestApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.seats.OWSeatRequestApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.seats.OWSeatRequestApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.owner.notifications.OWNotificationsApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.notifications.MockOWNotificationsApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.notifications.OWNotificationsApiPointDispatcher
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.MockSTTenantsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApiPointDispatcher
@@ -453,6 +456,19 @@ object RetrofitModule {
         return STNotificationsApiPointDispatcher(
             real = retrofit.create(STNotificationsApiPoint::class.java),
             mock = MockSTNotificationsApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointOWNotifications(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): OWNotificationsApiPoint {
+        return OWNotificationsApiPointDispatcher(
+            real = retrofit.create(OWNotificationsApiPoint::class.java),
+            mock = MockOWNotificationsApiPoint(),
             preferenceStorage = preferenceStorage
         )
     }

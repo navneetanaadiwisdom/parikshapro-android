@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
+import com.parikshapro.library.domain.owner.notifications.OWNotificationsRepository
 import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.students.StudentExportedRM
@@ -41,6 +42,7 @@ data class DashboardUiState(
 //    val isInitialHomeLoaded: Boolean = false,
     val currentRoute: String = NavDirectionsOwnerDashboard.Root.route,
     val activeTab: String? = null,
+    val unreadNotificationCount: Int = 0,
 
     val navigationTabs: List<DashboardNavigationItem> = UiConstants.OwnerDashboardTabs.TAB_ITEMS,
     val drawerOtherRoutes: List<DashboardNavigationItem> = UiConstants.OwnerDashboardDrawers.DRAWER_OTHERS,
@@ -53,10 +55,9 @@ class DashboardViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_OWNER_DASHBOARD) val appNavigator: AppNavigator,
     var mSharedOwnerRepository: SharedOwnerRepository,
     var mOfficesRepository: OfficesRepository,
-    var mStudentsRepository: StudentsRepository
-
-
-    ) : ViewModel() {
+    var mStudentsRepository: StudentsRepository,
+    private val notificationsRepository: OWNotificationsRepository
+) : ViewModel() {
     var uiState by mutableStateOf(DashboardUiState())
         private set
 
@@ -91,6 +92,16 @@ class DashboardViewModel @Inject constructor(
     fun navigateToInstruction() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsOwnerApp.Helpbook.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToNotifications() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.OWNotifications.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -234,7 +245,7 @@ class DashboardViewModel @Inject constructor(
     */
 
     private fun loadInitial() {
-
+        loadUnreadCount()
         viewModelScope.launch {
             var officeId = mSharedOwnerRepository.getOfficeId()
             if(officeId!=null){
@@ -253,6 +264,15 @@ class DashboardViewModel @Inject constructor(
 
 
 
+    }
+
+    private fun loadUnreadCount() {
+        viewModelScope.launch {
+            val result = notificationsRepository.getUnreadCount()
+            if (result is DomainResult.Success) {
+                uiState = uiState.copy(unreadNotificationCount = result.value)
+            }
+        }
     }
 
     /* *************************************************************************************

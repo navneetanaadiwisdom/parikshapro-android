@@ -1,0 +1,87 @@
+package com.parikshapro.library.ui.owner.pages.notifications
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.owner.notifications.OWNotificationsRepository
+import com.parikshapro.library.types.branch.owner.OWNotificationRM
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Named
+
+/**
+ * Created by Niraj Agent on 15-09-2026
+ */
+data class OWNotificationsUiState(
+    val isInProgress: Boolean = false,
+    val notifications: List<OWNotificationRM> = emptyList(),
+    val unreadCount: Int = 0
+)
+
+@HiltViewModel
+class OWNotificationsViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    private val notificationsRepository: OWNotificationsRepository
+) : ViewModel() {
+
+    var uiState by mutableStateOf(OWNotificationsUiState())
+        private set
+
+    init {
+        loadNotifications()
+    }
+
+    fun loadNotifications() {
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            
+            val result = notificationsRepository.getNotifications()
+            if (result is DomainResult.Success) {
+                uiState = uiState.copy(
+                    notifications = result.value,
+                    unreadCount = result.value.count { it.adminRead != true }
+                )
+            }
+            uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+    fun markAsRead(notification: OWNotificationRM) {
+        if (notification.adminRead == true || notification.id == null) return
+        
+        viewModelScope.launch {
+            val result = notificationsRepository.markAsRead(notification.id)
+            if (result is DomainResult.Success) {
+                // Update locally
+                uiState = uiState.copy(
+                    notifications = uiState.notifications.map {
+                        if (it.id == notification.id) it.copy(adminRead = true, isAdminRead = true) else it
+                    },
+                    unreadCount = (uiState.unreadCount - 1).coerceAtLeast(0)
+                )
+            }
+        }
+    }
+
+    fun markAllAsRead() {
+        viewModelScope.launch {
+            val result = notificationsRepository.markAllAsRead()
+            if (result is DomainResult.Success) {
+                uiState = uiState.copy(
+                    notifications = uiState.notifications.map { it.copy(adminRead = true, isAdminRead = true) },
+                    unreadCount = 0
+                )
+            }
+        }
+    }
+
+    fun navigateBack() {
+        appNavigator.tryNavigateBack<Unit>()
+    }
+}
