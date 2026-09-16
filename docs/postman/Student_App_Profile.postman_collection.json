@@ -1,0 +1,1851 @@
+{
+  "info": {
+    "_postman_id": "a7c4e91b-2f08-4d6a-9e33-student-app-profile",
+    "name": "Student App Profile",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "# Student app profile copy (per-owner) \u2014 prod\n\nHost: `https://bk.parikshapro.com`\n\nNo environment file. Values are hardcoded. After each login, paste response header `x-auth-token` into that actor's requests (replace `PASTE_*_X_AUTH_TOKEN`).\n\nStatic identities used in this collection (same student as `ppl-prod-admin-join-library`):\n\n| Actor | Login | x-library-tenant | Notes |\n| --- | --- | --- | --- |\n| Student | suji@gmail.com / suji@gmail.com | (omit) | userId **1459**, email **suji@gmail.com**, contact **8587059090** |\n| Owner 1 | rajiv / bholu@123 | **demolib** | Creates student before app profile exists |\n| Owner 2 | owner2 / owner2 | **library2** | Cannot copy Owner 1 data |\n| Owner 3 | priya / priya | **priya** | Copy option after student saves profile |\n\nRun folders **top to bottom**.\n\n## Timeline\n\n1. Owner 1 `GET /v1/student/profile/app-profile` \u2192 **404**, then `POST /students` (own data).\n2. Owner 2 same lookup \u2192 **404** (cannot copy Owner 1). Then `POST /students` with different fields.\n3. Student `PUT /v1/student/profile` creates shared `student_app_profile`.\n4. Owner 3 lookup \u2192 **200**; Add Student `POST /students` with copied body, or join accept copies into **priya** only.\n\nCopy source is only `student_app_profile`. Each owner keeps an independent `library_student`."
+  },
+  "item": [
+    {
+      "name": "0. Auth",
+      "description": "Form login. Copy `x-auth-token` from the response header into the PASTE_* token on requests in later folders.",
+      "item": [
+        {
+          "name": "Login Owner 1 (demolib)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "rajiv",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Library admin of demolib. Paste x-auth-token into Owner 1 requests as PASTE_OWNER1_X_AUTH_TOKEN."
+          },
+          "response": [
+            {
+              "name": "200 login \u2014 copy x-auth-token from response headers into this folder's requests",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/login",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "username",
+                      "value": "rajiv",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "bholu@123",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "x-auth-token",
+                  "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"username\": \"rajiv\",\n  \"id\": 11,\n  \"role\": \"LIBRARY_ADMIN\",\n  \"firstName\": \"Owner\",\n  \"contact\": null,\n  \"emailId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login Owner 2 (library2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "library2",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "owner2",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "owner2",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Second library. Paste token into Owner 2 requests. Must be a different tenant than Owner 1."
+          },
+          "response": [
+            {
+              "name": "200 login \u2014 copy x-auth-token from response headers into this folder's requests",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "library2",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/login",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "username",
+                      "value": "owner2",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "owner2",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "x-auth-token",
+                  "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"username\": \"owner2\",\n  \"id\": 11,\n  \"role\": \"LIBRARY_ADMIN\",\n  \"firstName\": \"Owner\",\n  \"contact\": null,\n  \"emailId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login Owner 3 (priya)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "priya",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "priya",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Owner who can copy after the student saves an app profile. Tenant priya (same as ppl-prod join-library)."
+          },
+          "response": [
+            {
+              "name": "200 login \u2014 copy x-auth-token from response headers into this folder's requests",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "priya",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/login",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "username",
+                      "value": "priya",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "priya",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "x-auth-token",
+                  "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"username\": \"priya\",\n  \"id\": 11,\n  \"role\": \"LIBRARY_ADMIN\",\n  \"firstName\": \"Owner\",\n  \"contact\": null,\n  \"emailId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login Student (suji@gmail.com)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "suji@gmail.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "suji@gmail.com",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Student app user userId 1459. Paste token into student requests as PASTE_STUDENT_X_AUTH_TOKEN."
+          },
+          "response": [
+            {
+              "name": "200 login \u2014 copy x-auth-token from response headers into this folder's requests",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/login",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "username",
+                      "value": "suji@gmail.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "suji@gmail.com",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "x-auth-token",
+                  "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"username\": \"suji@gmail.com\",\n  \"id\": 1459,\n  \"role\": \"STUDENT\",\n  \"firstName\": \"Sujata\",\n  \"contact\": \"8587059090\",\n  \"emailId\": \"suji@gmail.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get current user (student)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/users/info",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "users",
+                "info"
+              ]
+            },
+            "description": "Confirms student session. Expected id 1459 for suji@gmail.com."
+          },
+          "response": [
+            {
+              "name": "200 suji",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/users/info",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "users",
+                    "info"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1459,\n  \"userDetailId\": 1225,\n  \"username\": \"suji@gmail.com\",\n  \"firstName\": \"Sujata\",\n  \"role\": \"STUDENT\",\n  \"contact\": \"8587059090\",\n  \"emailId\": \"suji@gmail.com\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Owner 1 creates student (no copy)",
+      "description": "Student has not used the app. Lookup must 404. Owner 1 fills the form. Data is stored only under tenant demolib.",
+      "item": [
+        {
+          "name": "1.1 Lookup copyable app profile (expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER1_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?emailId=suji@gmail.com&contact=8587059090",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile",
+                "app-profile"
+              ],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "suji@gmail.com"
+                },
+                {
+                  "key": "contact",
+                  "value": "8587059090"
+                }
+              ]
+            },
+            "description": "Copy is allowed only when student_app_profile exists. Hide copy on Owner 1 Add Student."
+          },
+          "response": [
+            {
+              "name": "404 no student app profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER1_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?emailId=suji@gmail.com&contact=8587059090",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile",
+                    "app-profile"
+                  ],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "suji@gmail.com"
+                    },
+                    {
+                      "key": "contact",
+                      "value": "8587059090"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Student app profile not found.\",\n  \"errors\": [\n    \"Student app profile not found.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "1.2 Create student manually (Owner 1 data)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER1_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/students",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "description": "Owner 1 typed this. Owner 2 cannot copy these fields later.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"\",\n    \"lastName\": \"\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"address\": \"Owner 1 filled address\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"UPSC\",\n    \"guardianName\": \"Guardian One\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"Graduate\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Owner 1 library_student",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER1_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/students",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "students"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"\",\n    \"lastName\": \"\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"address\": \"Owner 1 filled address\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"UPSC\",\n    \"guardianName\": \"Guardian One\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"Graduate\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"firstName\": \"Sujata\",\n  \"middleName\": \"\",\n  \"lastName\": \"\",\n  \"emailId\": \"suji@gmail.com\",\n  \"contact\": \"8587059090\",\n  \"gender\": \"FEMALE\",\n  \"whatsAppContact\": \"8587059090\",\n  \"address\": \"Owner 1 filled address\",\n  \"city\": \"Patna\",\n  \"state\": \"Bihar\",\n  \"country\": \"India\",\n  \"zipcode\": \"800001\",\n  \"exam\": \"UPSC\",\n  \"guardianName\": \"Guardian One\",\n  \"relation\": \"Father\",\n  \"educationalQualification\": \"Graduate\",\n  \"bloodGroup\": \"B+\",\n  \"guardianEmergencyContact\": \"9876500001\",\n  \"id\": 201,\n  \"status\": \"NEW\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Owner 2 creates student (still no copy)",
+      "description": "Another library adds the same person (suji@gmail.com / 8587059090). Lookup still 404 because copy never uses another owner's library_student.",
+      "item": [
+        {
+          "name": "2.1 Lookup copyable app profile (still 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER2_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "library2",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?emailId=suji@gmail.com&contact=8587059090",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile",
+                "app-profile"
+              ],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "suji@gmail.com"
+                },
+                {
+                  "key": "contact",
+                  "value": "8587059090"
+                }
+              ]
+            },
+            "description": "Owner 1 already has a student row; that is not a copy source."
+          },
+          "response": [
+            {
+              "name": "404 still no student app profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER2_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "library2",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?emailId=suji@gmail.com&contact=8587059090",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile",
+                    "app-profile"
+                  ],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "suji@gmail.com"
+                    },
+                    {
+                      "key": "contact",
+                      "value": "8587059090"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Student app profile not found.\",\n  \"errors\": [\n    \"Student app profile not found.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "2.2 Create student manually (Owner 2 data)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER2_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "library2",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/students",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "description": "Different address/exam than Owner 1 \u2014 isolated per tenant.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"\",\n    \"lastName\": \"\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"address\": \"Owner 2 filled address\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"SSC\",\n    \"guardianName\": \"Guardian One\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"Graduate\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Student creates own app profile",
+      "description": "suji@gmail.com saves PUT /v1/student/profile. This is when copy becomes possible. Does not change Owner 1 or Owner 2 library_student rows.",
+      "item": [
+        {
+          "name": "3.1 Get own profile (404 before first save)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile"
+              ]
+            },
+            "description": "Student logged in but has not saved a profile yet."
+          },
+          "response": [
+            {
+              "name": "404 own profile missing",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Student app profile not found.\",\n  \"errors\": [\n    \"Student app profile not found.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "3.2 Save own app profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile"
+              ]
+            },
+            "description": "Creates student_app_profile for userId 1459. firstName is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"K\",\n    \"lastName\": \"Kumari\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"photoPath\": \"/uploads/sujata-photo.jpg\",\n    \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n    \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n    \"address\": \"Student own address, Boring Road\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"NEET\",\n    \"guardianName\": \"Guardian\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"12th Pass\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 profile created",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"K\",\n    \"lastName\": \"Kumari\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"photoPath\": \"/uploads/sujata-photo.jpg\",\n    \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n    \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n    \"address\": \"Student own address, Boring Road\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"NEET\",\n    \"guardianName\": \"Guardian\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"12th Pass\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500999\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"firstName\": \"Sujata\",\n  \"middleName\": \"K\",\n  \"lastName\": \"Kumari\",\n  \"emailId\": \"suji@gmail.com\",\n  \"contact\": \"8587059090\",\n  \"gender\": \"FEMALE\",\n  \"whatsAppContact\": \"8587059090\",\n  \"photoPath\": \"/uploads/sujata-photo.jpg\",\n  \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n  \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n  \"address\": \"Student own address, Boring Road\",\n  \"city\": \"Patna\",\n  \"state\": \"Bihar\",\n  \"country\": \"India\",\n  \"zipcode\": \"800001\",\n  \"exam\": \"NEET\",\n  \"guardianName\": \"Guardian\",\n  \"relation\": \"Father\",\n  \"educationalQualification\": \"12th Pass\",\n  \"bloodGroup\": \"B+\",\n  \"guardianEmergencyContact\": \"9876500999\",\n  \"id\": 1,\n  \"userId\": 1459\n}"
+            }
+          ]
+        },
+        {
+          "name": "3.3 Get own profile (200 after save)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile"
+              ]
+            },
+            "description": "Confirms self-created profile exists."
+          },
+          "response": [
+            {
+              "name": "200 own profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"firstName\": \"Sujata\",\n  \"middleName\": \"K\",\n  \"lastName\": \"Kumari\",\n  \"emailId\": \"suji@gmail.com\",\n  \"contact\": \"8587059090\",\n  \"gender\": \"FEMALE\",\n  \"whatsAppContact\": \"8587059090\",\n  \"photoPath\": \"/uploads/sujata-photo.jpg\",\n  \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n  \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n  \"address\": \"Student own address, Boring Road\",\n  \"city\": \"Patna\",\n  \"state\": \"Bihar\",\n  \"country\": \"India\",\n  \"zipcode\": \"800001\",\n  \"exam\": \"NEET\",\n  \"guardianName\": \"Guardian\",\n  \"relation\": \"Father\",\n  \"educationalQualification\": \"12th Pass\",\n  \"bloodGroup\": \"B+\",\n  \"guardianEmergencyContact\": \"9876500999\",\n  \"id\": 1,\n  \"userId\": 1459\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Owner 3 copies via Add Student",
+      "description": "Owner 3 (priya) adds the student from LMS. Lookup is 200 with student-filled NEET / Boring Road fields. POST /students copies into priya only.",
+      "item": [
+        {
+          "name": "4.1 Lookup copyable app profile (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?emailId=suji@gmail.com&contact=8587059090",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile",
+                "app-profile"
+              ],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "suji@gmail.com"
+                },
+                {
+                  "key": "contact",
+                  "value": "8587059090"
+                }
+              ]
+            },
+            "description": "id is null so owner does not POST the app-profile id as library student id."
+          },
+          "response": [
+            {
+              "name": "200 copyable profile",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "priya",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?emailId=suji@gmail.com&contact=8587059090",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile",
+                    "app-profile"
+                  ],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "suji@gmail.com"
+                    },
+                    {
+                      "key": "contact",
+                      "value": "8587059090"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"firstName\": \"Sujata\",\n  \"middleName\": \"K\",\n  \"lastName\": \"Kumari\",\n  \"emailId\": \"suji@gmail.com\",\n  \"contact\": \"8587059090\",\n  \"gender\": \"FEMALE\",\n  \"whatsAppContact\": \"8587059090\",\n  \"photoPath\": \"/uploads/sujata-photo.jpg\",\n  \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n  \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n  \"address\": \"Student own address, Boring Road\",\n  \"city\": \"Patna\",\n  \"state\": \"Bihar\",\n  \"country\": \"India\",\n  \"zipcode\": \"800001\",\n  \"exam\": \"NEET\",\n  \"guardianName\": \"Guardian\",\n  \"relation\": \"Father\",\n  \"educationalQualification\": \"12th Pass\",\n  \"bloodGroup\": \"B+\",\n  \"guardianEmergencyContact\": \"9876500999\",\n  \"id\": null,\n  \"status\": null,\n  \"officeId\": null,\n  \"seatAllocation\": null,\n  \"lockerAllocation\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "4.1b Lookup by contact only",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile?contact=8587059090",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile",
+                "app-profile"
+              ],
+              "query": [
+                {
+                  "key": "contact",
+                  "value": "8587059090"
+                }
+              ]
+            },
+            "description": "Same copy source. Useful when email on UserDetail is empty."
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 Create student from copied profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/students",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "description": "Prefill from 4.1 then save. Independent library_student for tenant priya.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"K\",\n    \"lastName\": \"Kumari\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"photoPath\": \"/uploads/sujata-photo.jpg\",\n    \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n    \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n    \"address\": \"Student own address, Boring Road\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"NEET\",\n    \"guardianName\": \"Guardian\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"12th Pass\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 Owner 3 copied library_student",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "priya",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/students",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "students"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"firstName\": \"Sujata\",\n    \"middleName\": \"K\",\n    \"lastName\": \"Kumari\",\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"gender\": \"FEMALE\",\n    \"whatsAppContact\": \"8587059090\",\n    \"photoPath\": \"/uploads/sujata-photo.jpg\",\n    \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n    \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n    \"address\": \"Student own address, Boring Road\",\n    \"city\": \"Patna\",\n    \"state\": \"Bihar\",\n    \"country\": \"India\",\n    \"zipcode\": \"800001\",\n    \"exam\": \"NEET\",\n    \"guardianName\": \"Guardian\",\n    \"relation\": \"Father\",\n    \"educationalQualification\": \"12th Pass\",\n    \"bloodGroup\": \"B+\",\n    \"guardianEmergencyContact\": \"9876500999\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"firstName\": \"Sujata\",\n  \"middleName\": \"K\",\n  \"lastName\": \"Kumari\",\n  \"emailId\": \"suji@gmail.com\",\n  \"contact\": \"8587059090\",\n  \"gender\": \"FEMALE\",\n  \"whatsAppContact\": \"8587059090\",\n  \"photoPath\": \"/uploads/sujata-photo.jpg\",\n  \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n  \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n  \"address\": \"Student own address, Boring Road\",\n  \"city\": \"Patna\",\n  \"state\": \"Bihar\",\n  \"country\": \"India\",\n  \"zipcode\": \"800001\",\n  \"exam\": \"NEET\",\n  \"guardianName\": \"Guardian\",\n  \"relation\": \"Father\",\n  \"educationalQualification\": \"12th Pass\",\n  \"bloodGroup\": \"B+\",\n  \"guardianEmergencyContact\": \"9876500999\",\n  \"id\": 301,\n  \"status\": \"NEW\",\n  \"officeId\": null,\n  \"seatAllocation\": null,\n  \"lockerAllocation\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Join request accept with copy",
+      "description": "Student 1459 requests to join priya. Pending shows canCopyProfile true. Approve copies app profile into priya. If student already exists in priya (folder 4), approve does not insert a duplicate. Use joinLibraryId 1 as a static example \u2014 replace with the id returned by 5.1.",
+      "item": [
+        {
+          "name": "5.1 Student sends join request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/join-library-request",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "join-library-request"
+              ]
+            },
+            "description": "userId 1459, tenantId priya (same as ppl-prod-admin-join-library).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": 1459,\n    \"tenantId\": \"priya\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 pending join",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/join-library-request",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "join-library-request"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"userId\": 1459,\n    \"tenantId\": \"priya\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 1459,\n  \"tenantId\": \"priya\",\n  \"status\": \"PENDING\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "5.2 Owner pending list (canCopyProfile true)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/pending",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "join-library-request",
+                "pending"
+              ]
+            },
+            "description": "Show copy when canCopyProfile is true. studentAppProfile is the app profile, not Owner 1/2 data."
+          },
+          "response": [
+            {
+              "name": "200 pending with copy option",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "priya",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/pending",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "join-library-request",
+                    "pending"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"userId\": 1459,\n    \"tenantId\": \"priya\",\n    \"status\": \"PENDING\",\n    \"firstName\": \"Sujata\",\n    \"lastName\": null,\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"canCopyProfile\": true,\n    \"studentAppProfile\": {\n      \"firstName\": \"Sujata\",\n      \"middleName\": \"K\",\n      \"lastName\": \"Kumari\",\n      \"emailId\": \"suji@gmail.com\",\n      \"contact\": \"8587059090\",\n      \"gender\": \"FEMALE\",\n      \"whatsAppContact\": \"8587059090\",\n      \"photoPath\": \"/uploads/sujata-photo.jpg\",\n      \"signaturePath\": \"/uploads/sujata-sign.jpg\",\n      \"govtIdPath\": \"/uploads/sujata-aadhaar.jpg\",\n      \"address\": \"Student own address, Boring Road\",\n      \"city\": \"Patna\",\n      \"state\": \"Bihar\",\n      \"country\": \"India\",\n      \"zipcode\": \"800001\",\n      \"exam\": \"NEET\",\n      \"guardianName\": \"Guardian\",\n      \"relation\": \"Father\",\n      \"educationalQualification\": \"12th Pass\",\n      \"bloodGroup\": \"B+\",\n      \"guardianEmergencyContact\": \"9876500999\",\n      \"id\": null,\n      \"status\": null,\n      \"officeId\": null,\n      \"seatAllocation\": null,\n      \"lockerAllocation\": null\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "5.3 Approve and copy profile (default)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/approved?joinLibraryId=1&status=APPROVED",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "join-library-request",
+                "approved"
+              ],
+              "query": [
+                {
+                  "key": "joinLibraryId",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "APPROVED"
+                }
+              ]
+            },
+            "description": "Omitting copyProfile is the same as copyProfile=true. Replace joinLibraryId=1 with the id from 5.1."
+          },
+          "response": [
+            {
+              "name": "200 approved",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "priya",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/approved?joinLibraryId=1&status=APPROVED",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "join-library-request",
+                    "approved"
+                  ],
+                  "query": [
+                    {
+                      "key": "joinLibraryId",
+                      "value": "1"
+                    },
+                    {
+                      "key": "status",
+                      "value": "APPROVED"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 1459,\n  \"tenantId\": \"priya\",\n  \"status\": \"APPROVED\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "5.4 Approve without copy (thin UserDetail)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/approved?joinLibraryId=1&status=APPROVED&copyProfile=false",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "join-library-request",
+                "approved"
+              ],
+              "query": [
+                {
+                  "key": "joinLibraryId",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "APPROVED"
+                },
+                {
+                  "key": "copyProfile",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": "copyProfile=false uses UserDetail even if app profile exists. Do not run on an already APPROVED id."
+          },
+          "response": []
+        },
+        {
+          "name": "5.5 Reject join (no student created)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/rejected?joinLibraryId=1&status=REJECTED",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "join-library-request",
+                "rejected"
+              ],
+              "query": [
+                {
+                  "key": "joinLibraryId",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "REJECTED"
+                }
+              ]
+            },
+            "description": "Reject only updates request status."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Contrast \u2014 join when student has no app profile",
+      "description": "If the student skipped folder 3, pending has canCopyProfile false. Approve still creates library_student from thin UserDetail.",
+      "item": [
+        {
+          "name": "6.1 Pending list without copy option",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER1_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/pending",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "join-library-request",
+                "pending"
+              ]
+            },
+            "description": "Owner 1 view if student joined before creating an app profile."
+          },
+          "response": [
+            {
+              "name": "200 pending cannot copy",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER1_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/join-library-request/pending",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "join-library-request",
+                    "pending"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 88,\n    \"userId\": 1459,\n    \"tenantId\": \"demolib\",\n    \"status\": \"PENDING\",\n    \"firstName\": \"Sujata\",\n    \"lastName\": null,\n    \"emailId\": \"suji@gmail.com\",\n    \"contact\": \"8587059090\",\n    \"canCopyProfile\": false,\n    \"studentAppProfile\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "6.2 Lookup without email or contact (406)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "priya",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "profile",
+                "app-profile"
+              ]
+            },
+            "description": "emailId or contact is required."
+          },
+          "response": [
+            {
+              "name": "406 missing query",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_OWNER3_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "priya",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/profile/app-profile",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "profile",
+                    "app-profile"
+                  ]
+                }
+              },
+              "status": "Not Acceptable",
+              "code": 406,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 406,\n  \"message\": \"emailId or contact is required.\",\n  \"errors\": [\n    \"emailId or contact is required.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

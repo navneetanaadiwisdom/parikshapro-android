@@ -14,6 +14,7 @@ import com.parikshapro.library.types.branch.student.STNotificationRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
@@ -90,6 +91,13 @@ class StudentHomeViewModel @Inject constructor(
 
     fun onSeeAllNotifications() {
         appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.Notifications.route)
+    }
+
+    fun onAccountClick() {
+        // Since we are in the dashboard, we want to select the Account tab
+        // However, StudentDashboardViewModel handles tab selection.
+        // We can navigate to the account route directly.
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentDashboard.Account.route)
     }
 
     fun onPaymentClick(payment: STStudentPendingPaymentRM) {

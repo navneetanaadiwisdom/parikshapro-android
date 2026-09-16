@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -49,9 +50,9 @@ import de.palm.composestateevents.EventEffect
 @Composable
 fun StudentHomePage(
     viewModel: StudentHomeViewModel = hiltViewModel(),
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val uiState = viewModel.uiState
-    val snackbarHostState = remember { SnackbarHostState() }
 
     EventEffect(
         event = uiState.eventSnackbar,
@@ -66,8 +67,8 @@ fun StudentHomePage(
         onSeeAllPendingSeatPayments = viewModel::onSeeAllPendingSeatPayments,
         onSeeAllPendingLockerPayments = viewModel::onSeeAllPendingLockerPayments,
         onSeeAllNotifications = viewModel::onSeeAllNotifications,
-        onPaymentClick = viewModel::onPaymentClick,
-        snackbarHostState = snackbarHostState
+        onAccountClick = viewModel::onAccountClick,
+        onPaymentClick = viewModel::onPaymentClick
     )
 }
 
@@ -79,8 +80,8 @@ fun StudentHomeScreen(
     onSeeAllPendingSeatPayments: () -> Unit = {},
     onSeeAllPendingLockerPayments: () -> Unit = {},
     onSeeAllNotifications: () -> Unit = {},
-    onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {},
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    onAccountClick: () -> Unit = {},
+    onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()
@@ -92,8 +93,7 @@ fun StudentHomeScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = Color.Transparent,
         topBar = {
             val backgroundColor by animateColorAsState(
                 targetValue = if (isScrolled) MaterialTheme.colorScheme.surface else Color.Transparent,
@@ -110,6 +110,29 @@ fun StudentHomeScreen(
                     )
                 },
                 actions = {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = TdResDimens.dp8)
+                            .clickable { onAccountClick() }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(TdResDimens.dp44)
+                                .background(
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_security_user_outlined),
+                                contentDescription = "Account",
+                                modifier = Modifier.size(24.dp),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+
                     Box(
                         modifier = Modifier
                             .padding(end = TdResDimens.dp24)
@@ -147,8 +170,7 @@ fun StudentHomeScreen(
                     containerColor = backgroundColor,
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
                     actionIconContentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                windowInsets = WindowInsets(0)
+                )
             )
         }
     ) { paddingValues ->

@@ -40,6 +40,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 fun StudentDashboardScaffold(
     currentTabRoute: String? = null,
     tabList: List<DashboardNavigationItem> = listOf(),
+    snackbarHost: @Composable () -> Unit = {},
     onTabSelected: (tab: DashboardNavigationItem) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -50,6 +51,7 @@ fun StudentDashboardScaffold(
     ) {
         Scaffold(
             containerColor = Color.Transparent,
+            snackbarHost = snackbarHost,
             bottomBar = {
                 Surface(
                     modifier = Modifier
@@ -119,7 +121,8 @@ fun StudentDashboardScaffold(
                     }
                 }
             },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentWindowInsets = WindowInsets(0)
         ) { innerPadding ->
             Box(
                 modifier = Modifier

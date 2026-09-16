@@ -150,7 +150,7 @@ fun StudentSpacesScreen(
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
                     actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 ),
-                windowInsets = WindowInsets(0),
+//                windowInsets = WindowInsets(0),
 
                 )
         }

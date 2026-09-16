@@ -59,6 +59,9 @@ import com.parikshapro.library.data.remote.api.parts.users.UsersApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.notifications.STNotificationsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.notifications.MockSTNotificationsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.notifications.STNotificationsApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.student.profile.MockSTProfileApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.profile.STProfileApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.profile.STProfileApiPointDispatcher
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -456,6 +459,19 @@ object RetrofitModule {
         return STNotificationsApiPointDispatcher(
             real = retrofit.create(STNotificationsApiPoint::class.java),
             mock = MockSTNotificationsApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointSTProfile(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): STProfileApiPoint {
+        return STProfileApiPointDispatcher(
+            real = retrofit.create(STProfileApiPoint::class.java),
+            mock = MockSTProfileApiPoint(),
             preferenceStorage = preferenceStorage
         )
     }

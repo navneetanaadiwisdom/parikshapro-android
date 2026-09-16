@@ -67,23 +67,19 @@ fun StudentDashboardScreen(
     StudentDashboardScaffold(
         currentTabRoute = uiState.activeTab,
         tabList = uiState.navigationTabs,
-        onTabSelected = onTabSelected
+        onTabSelected = onTabSelected,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) {
-        Box(
+        NavHost(
+            navController = LocalNavigationState.studentDashboardNavigation.getNavController,
+            startDestination = UiConstants.AppRoute.STUDENT_DASHBOARD,
             modifier = Modifier.fillMaxSize()
         ) {
-            NavHost(
-                navController = LocalNavigationState.studentDashboardNavigation.getNavController,
-                startDestination = UiConstants.AppRoute.STUDENT_DASHBOARD,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                studentDashboardGraph(
-                    appState = LocalNavigationState.studentDashboardNavigation,
-                    route = UiConstants.AppRoute.STUDENT_DASHBOARD,
-                    snackbarHostState = snackbarHostState
-                )
-            }
-            SnackbarHost(hostState = snackbarHostState)
+            studentDashboardGraph(
+                appState = LocalNavigationState.studentDashboardNavigation,
+                route = UiConstants.AppRoute.STUDENT_DASHBOARD,
+                snackbarHostState = snackbarHostState
+            )
         }
     }
 }

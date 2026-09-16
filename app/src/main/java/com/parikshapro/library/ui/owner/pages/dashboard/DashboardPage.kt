@@ -57,8 +57,6 @@ import androidx.navigation.compose.rememberNavController
 import com.parikshapro.library.R
 import com.parikshapro.library.domain.parts.auth.states.rememberLibraryId
 import com.parikshapro.library.domain.parts.tenants.states.rememberTenantById
-import com.parikshapro.library.domain.parts.users.states.rememberActiveUserDetails
-import com.parikshapro.library.domain.parts.users.states.rememberActiveUserName
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.nav.NavigationEffects
@@ -188,10 +186,6 @@ fun DashboardScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val isInPreview = LocalInspectionMode.current
-    var userDetails by rememberActiveUserDetails()
-
-    var username by rememberActiveUserName()
-
 
     var tenantId by rememberLibraryId()
     var tenant by rememberTenantById(tenantId, isLocalFirst = true)
@@ -291,6 +285,29 @@ fun DashboardScreen(
                             }
                         }
 
+                        Box(
+                            modifier = Modifier
+                                .padding(end = TdResDimens.dp8)
+                                .clickable { onClickAccount() }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(TdResDimens.dp44)
+                                    .background(
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_security_user_outlined),
+                                    contentDescription = "Account",
+                                    modifier = Modifier.size(24.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+
                         if (uiSate.activeTab == NavDirectionsOwnerDashboard.Students.route) {
                             IconButton(onClick = onClickExport) {
                                 Icon(
@@ -300,7 +317,7 @@ fun DashboardScreen(
                             }
                         }
 
-                        StudentAvatarWidget(
+                        /*StudentAvatarWidget(
                             modifier = Modifier.padding(horizontal = 12.dp).clickable {
                                 onClickAccount.invoke()
                             },
@@ -310,7 +327,7 @@ fun DashboardScreen(
 
                             photoPath = userDetails?.photoPath,
                             name = userDetails?.getFullName()?:username
-                        )
+                        )*/
                     }
                 )
             },
