@@ -57,7 +57,7 @@ fun OWLockerAllocationEditPage(
             onOfficeChanged = { viewModel.loadStates() }, // Reload when office changes if needed
             onViewRequests = { requests ->
                 Timber.d("onViewRequests: $requests")
-                // TODO: Navigate to locker requests page
+                viewModel.navigateToLockerRequests()
             },
             resetLockerSelections = { viewModel.resetLockerSelections() }
         )

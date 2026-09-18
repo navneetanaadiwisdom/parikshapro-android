@@ -217,6 +217,16 @@ class OWLockerAllocationEditViewModel @Inject constructor(
         appNavigator.tryNavigateBack(result = getResultArgs(), resultKey = LockerAllocationEditResultArg.RESULT_KEY)
     }
 
+    fun navigateToLockerRequests() {
+        appNavigator.tryNavigateToOtherApp(
+            com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp.OWLockerRequests.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
     private fun getResultArgs(): LockerAllocationEditResultArg {
         return if (uiState.isDeleted) {
             LockerAllocationEditResultArg(resultArg = UiConstants.NavigationResultArgs.resultSuccess, data = null, deleted = true)

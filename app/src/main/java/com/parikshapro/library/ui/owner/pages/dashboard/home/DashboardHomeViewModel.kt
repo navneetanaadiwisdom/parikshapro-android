@@ -67,6 +67,7 @@ class DashboardHomeViewModel @Inject constructor(
     val mPaymentsRepository: PaymentsRepository,
     val mJoinLibraryRepository: OWJoinLibraryRepository,
     val mSeatRequestRepository: OWSeatRequestRepository,
+    val mLockerRequestRepository: com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository,
     val preferenceStorage: PreferenceStorage
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
@@ -126,7 +127,8 @@ class DashboardHomeViewModel @Inject constructor(
             val job2 = loadLockerPendingPayments()
             val job3 = loadJoiningRequests()
             val job4 = loadSeatRequests()
-            joinAll(job1, job2, job3, job4)
+            val job5 = loadLockerRequests()
+            joinAll(job1, job2, job3, job4, job5)
             uiState = uiState.copy(pendingPaymentsLoaded = true)
         }
     }
@@ -207,6 +209,16 @@ class DashboardHomeViewModel @Inject constructor(
     fun navigateToSeatRequests() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsOwnerApp.OWSeatRequests.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToLockerRequests() {
+        appNavigator.tryNavigateToOtherApp(
+            NavDirectionsOwnerApp.OWLockerRequests.route,
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -340,6 +352,25 @@ class DashboardHomeViewModel @Inject constructor(
                 uiState = uiState.copy(
                     seatRequestsCount = result.value.size,
                     seatRequestAvatars = result.value.take(3).map { it.student?.photoPath }
+                )
+            }
+            is DomainResult.Failure -> {
+                // Silent failure or log
+            }
+        }
+    }
+
+    fun loadLockerRequests() = viewModelScope.launch {
+        val requestTypes = listOf(
+            DataConstants.LockerAllocationRequest.TYPE_BOOKING,
+            DataConstants.LockerAllocationRequest.TYPE_CHANGE,
+            DataConstants.LockerAllocationRequest.TYPE_REMOVE
+        )
+        when (val result = mLockerRequestRepository.getPendingRequests(requestTypes)) {
+            is DomainResult.Success -> {
+                uiState = uiState.copy(
+                    lockerRequestsCount = result.value.size,
+                    lockerRequestAvatars = result.value.take(3).map { it.student?.photoPath }
                 )
             }
             is DomainResult.Failure -> {

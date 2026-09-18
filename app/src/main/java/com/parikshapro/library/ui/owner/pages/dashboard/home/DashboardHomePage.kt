@@ -123,6 +123,9 @@ fun DashboardHomePage(
             onClickSeatRequests = {
                 viewModel.navigateToSeatRequests()
             },
+            onClickLockerRequests = {
+                viewModel.navigateToLockerRequests()
+            },
             onNavigateToOWSeatAllocationEdit = {
                 viewModel.navigateToOWSeatAllocationEdit()
             },
@@ -177,6 +180,7 @@ fun DashboardHomeScreen(
     onClickLockerPendingPaymentAll: () -> Unit = {},
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
+    onClickLockerRequests: () -> Unit = {},
     onNavigateToOWSeatAllocationEdit: () -> Unit = {},
     onNavigateToOWLockerAllocationEdit: () -> Unit = {},
 
@@ -213,7 +217,10 @@ fun DashboardHomeScreen(
             onJoiningRequestsClick = onClickJoiningRequests,
             seatRequestsCount = uiState.seatRequestsCount,
             seatRequestAvatars = uiState.seatRequestAvatars,
-            onSeatRequestsClick = onClickSeatRequests
+            onSeatRequestsClick = onClickSeatRequests,
+            lockerRequestsCount = uiState.lockerRequestsCount,
+            lockerRequestAvatars = uiState.lockerRequestAvatars,
+            onLockerRequestsClick = onClickLockerRequests
         )
 
 

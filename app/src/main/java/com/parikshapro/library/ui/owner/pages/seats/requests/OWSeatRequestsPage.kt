@@ -91,12 +91,12 @@ fun OWSeatRequestsPage(
                 .padding(paddingValues)
         ) {
             // Office Selector
-            OfficeSelector(
+            /*OfficeSelector(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8),
                 isMock = true // As per requirement for owner branch mock support
-            )
+            )*/
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
