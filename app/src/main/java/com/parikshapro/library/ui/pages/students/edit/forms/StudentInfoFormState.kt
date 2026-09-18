@@ -2,6 +2,7 @@ package com.parikshapro.library.ui.pages.students.edit.forms
 
 import android.net.Uri
 import com.parikshapro.library.data.remote.api.parts.students.dto.StudentEditDto
+import com.parikshapro.library.types.branch.student.STProfileRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.readableDate
@@ -78,6 +79,25 @@ data class StudentInfoFormState(
         } ?: true
     }
 
+    fun isModified(profile: STProfileRM?): Boolean {
+        return profile?.let {
+            firstName != it.firstName ||
+                    middleName != (it.middleName ?: "") ||
+                    lastName != (it.lastName ?: "") ||
+                    emailId != (it.emailId ?: "") ||
+                    contact != (it.contact ?: "") ||
+                    whatsAppContact != (it.whatsAppContact ?: "") ||
+                    sameAsContact != (it.whatsAppContact == it.contact && it.contact?.isNotBlank() == true) ||
+                    gender != (it.gender ?: "") ||
+                    bloodGroup != (it.bloodGroup ?: "") ||
+                    it.registrationDate.fromIsoToDateOrNull()?.time != registrationDate?.time ||
+                    exam != (it.exam ?: "") ||
+                    educationalQualification != (it.educationalQualification ?: "") ||
+                    photoPath != it.photoPath ||
+                    avatarUri != null && !avatarSynced
+        } ?: true
+    }
+
     fun bind(student: StudentRM): StudentInfoFormState {
         return copy(
             firstName = student.firstName,
@@ -98,8 +118,44 @@ data class StudentInfoFormState(
             )
     }
 
+    fun bind(profile: STProfileRM): StudentInfoFormState {
+        return copy(
+            firstName = profile.firstName,
+            middleName = profile.middleName.orEmpty(),
+            lastName = profile.lastName.orEmpty(),
+            emailId = profile.emailId.orEmpty(),
+            contact = profile.contact.orEmpty(),
+            whatsAppContact = profile.whatsAppContact.orEmpty(),
+            whatsAppContactFromServer = profile.whatsAppContact.orEmpty(),
+            sameAsContact = profile.whatsAppContact == profile.contact && profile.contact?.isNotBlank() == true,
+            gender = profile.gender.orEmpty(),
+            bloodGroup = profile.bloodGroup.orEmpty(),
+            registrationDate = profile.registrationDate.fromIsoToDateOrNull(),
+            exam = profile.exam.orEmpty(),
+            educationalQualification = profile.educationalQualification.orEmpty(),
+            photoPath = profile.photoPath,
+        )
+    }
+
     fun toDto(student: StudentRM?): StudentEditDto {
         return StudentEditDto.fromStudent(student).copy(
+            firstName = firstName.trimEnd(),
+            middleName = middleName.trimEnd().ifBlank { null },
+            lastName = lastName.trimEnd(),
+            emailId = emailId.trimEnd().ifBlank { null },
+            contact = contact,
+            whatsAppContact = if (sameAsContact) contact else whatsAppContact.ifBlank { "" },
+            gender = gender.ifBlank { null },
+            bloodGroup = bloodGroup.ifBlank { null },
+            registrationDate = registrationDate?.toIsoStringOrNull(),
+            exam = exam.trimEnd().ifBlank { null },
+            educationalQualification = educationalQualification.trimEnd().ifBlank { null },
+            photoPath = photoPath
+        )
+    }
+
+    fun toRM(profile: STProfileRM?): STProfileRM {
+        return (profile ?: STProfileRM(firstName = firstName)).copy(
             firstName = firstName.trimEnd(),
             middleName = middleName.trimEnd().ifBlank { null },
             lastName = lastName.trimEnd(),

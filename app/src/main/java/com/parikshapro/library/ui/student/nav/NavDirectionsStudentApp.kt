@@ -20,6 +20,7 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}")
     object Notifications : NavDirectionsStudentApp("st_notifications")
     object PaymentDetail : NavDirectionsStudentApp("st_payment_detail/{paymentId}")
+    object ProfileEdit : NavDirectionsStudentApp("st_profile_edit")
 }
 
 /**
@@ -28,6 +29,10 @@ sealed class NavDirectionsStudentApp(val route: String) {
 fun NavGraphBuilder.studentAppGraph(navController: NavController) {
     composable(NavDirectionsStudentApp.Dashboard.route) {
         StudentDashboardPage(hiltViewModel(it))
+    }
+
+    composable(NavDirectionsStudentApp.ProfileEdit.route) {
+        com.parikshapro.library.ui.student.pages.profile.edit.STProfileEditPage()
     }
 
     composable(NavDirectionsStudentApp.JoinLibrary.route) {

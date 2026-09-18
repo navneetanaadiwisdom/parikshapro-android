@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +38,11 @@ fun StudentAccountPage(
     viewModel: STStudentAccountViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
+
+    // Reload data when navigated back to this page
+    LaunchedEffect(Unit) {
+        viewModel.loadData()
+    }
 
     StudentAccountScreen(
         uiState = uiState,

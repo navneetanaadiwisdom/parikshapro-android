@@ -5,15 +5,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
 import com.parikshapro.library.domain.student.profile.STProfileApiException
 import com.parikshapro.library.domain.student.profile.STProfileRepository
 import com.parikshapro.library.types.branch.student.STProfileRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import javax.inject.Named
 
 /**
  * Created by Niraj Agent on 16-09-2026
@@ -29,6 +34,7 @@ data class STStudentAccountUiState(
 
 @HiltViewModel
 class STStudentAccountViewModel @Inject constructor(
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     private val profileRepository: STProfileRepository,
     private val paymentsRepository: STStudentPaymentsRepository
 ) : ViewModel() {
@@ -73,7 +79,7 @@ class STStudentAccountViewModel @Inject constructor(
     }
 
     fun onEditClick() {
-        // TODO: Navigate to Edit Profile
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.ProfileEdit.route)
     }
 
     fun onSettingsClick() {
