@@ -107,7 +107,7 @@ fun OWLockerRequestItem(
                 Box(
                     modifier = Modifier
                         .size(TdResDimens.dp28)
-                        .background(color = TdResColors.ParikshaProPink, shape = CircleShape),
+                        .background(color = TdResColors.CameraBlue, shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -121,7 +121,7 @@ fun OWLockerRequestItem(
                     Box(
                         modifier = Modifier
                             .size(TdResDimens.dp28)
-                            .background(color = TdResColors.ParikshaProPink.copy(alpha = 0.15f), shape = CircleShape)
+                            .background(color = TdResColors.CameraBlue.copy(alpha = 0.15f), shape = CircleShape)
                     )
                 }
             }
@@ -228,3 +228,34 @@ fun OWLockerRequestItem(
         }
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun OWLockerRequestItemChangePreview() {
+    ParikshaProLibraryTheme {
+        OWLockerRequestItem(
+            request = OWLockerRequestRM(
+                id = 1,
+                requestType = "CHANGE",
+                requestedLockerNumber = 19,
+                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OWLockerRequestItemRemovePreview() {
+    ParikshaProLibraryTheme {
+        OWLockerRequestItem(
+            request = OWLockerRequestRM(
+                id = 2,
+                requestType = "REMOVE",
+                currentLockerNumber = 18,
+                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+            )
+        )
+    }
+}
+

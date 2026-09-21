@@ -57,7 +57,9 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object Students : NavDirectionsOwnerApp("students")
     object StudentJoiningRequests : NavDirectionsOwnerApp("student_joining_requests")
     object OWSeatRequests : NavDirectionsOwnerApp("ow_seat_requests")
+    object OWSeatRequestDetail : NavDirectionsOwnerApp("ow_seat_request_detail/")
     object OWLockerRequests : NavDirectionsOwnerApp("ow_locker_requests")
+    object OWLockerRequestDetail : NavDirectionsOwnerApp("ow_locker_request_detail/")
     object StudentDetails : NavDirectionsOwnerApp("student_details/")
     object StudentEdits : NavDirectionsOwnerApp("student_edit/")
     object Shifts : NavDirectionsOwnerApp(UiConstants.OwnerDashboardRoutes.SHIFTS)
@@ -131,8 +133,24 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
             viewModel = hiltViewModel(it)
         )
     }
+    composable(
+        "${NavDirectionsOwnerApp.OWSeatRequestDetail.route}{id}",
+        arguments = listOf(navArgument("id") { type = NavType.StringType })
+    ) {
+        com.parikshapro.library.ui.owner.pages.seats.requests.detail.OWSeatRequestDetailPage(
+            viewModel = hiltViewModel(it)
+        )
+    }
     composable(NavDirectionsOwnerApp.OWLockerRequests.route) {
         com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRequestsPage(
+            viewModel = hiltViewModel(it)
+        )
+    }
+    composable(
+        "${NavDirectionsOwnerApp.OWLockerRequestDetail.route}{id}",
+        arguments = listOf(navArgument("id") { type = NavType.StringType })
+    ) {
+        com.parikshapro.library.ui.owner.pages.lockers.requests.detail.OWLockerRequestDetailPage(
             viewModel = hiltViewModel(it)
         )
     }

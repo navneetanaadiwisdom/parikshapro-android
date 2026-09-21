@@ -30,35 +30,49 @@ import de.palm.composestateevents.EventEffect
 /**
  * Created by Niraj Agent on 18-09-2026
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OWLockerRequestsPage(
     viewModel: OWLockerRequestsViewModel
 ) {
     val uiState = viewModel.uiState
-    val snackbarHostState = remember { SnackbarHostState() }
-    var requestToRemove by remember { mutableStateOf<OWLockerRequestRM?>(null) }
 
     EventEffect(
         event = uiState.eventSnackbar,
         onConsumed = viewModel::onConsumedSnackbar
     ) {
-        snackbarHostState.showSnackbar(it)
+        // Handled via state event
     }
+
+    OWLockerRequestsScreen(
+        uiState = uiState,
+        onBackClick = viewModel::navigateBack,
+        onApproveRequest = viewModel::approveRequest,
+        onRejectRequest = viewModel::rejectRequest
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OWLockerRequestsScreen(
+    uiState: OWLockerRequestsUiState,
+    onBackClick: () -> Unit = {},
+    onApproveRequest: (OWLockerRequestRM) -> Unit = {},
+    onRejectRequest: (OWLockerRequestRM) -> Unit = {}
+) {
+    var requestToRemove by remember { mutableStateOf<OWLockerRequestRM?>(null) }
 
     if (requestToRemove != null) {
         OWLockerRemoveConfirmDialog(
             request = requestToRemove!!,
             onDismiss = { requestToRemove = null },
             onConfirm = {
-                viewModel.approveRequest(requestToRemove!!)
+                onApproveRequest(requestToRemove!!)
                 requestToRemove = null
             }
         )
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -69,7 +83,7 @@ fun OWLockerRequestsPage(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = viewModel::navigateBack) {
+                    IconButton(onClick = onBackClick) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -88,13 +102,13 @@ fun OWLockerRequestsPage(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            OfficeSelector(
+            /*OfficeSelector(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8),
                 isMock = true
             )
-
+*/
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(TdResDimens.dp16),
@@ -107,11 +121,11 @@ fun OWLockerRequestsPage(
                             if (request.requestType == "REMOVE") {
                                 requestToRemove = request
                             } else {
-                                viewModel.approveRequest(request)
+                                onApproveRequest(request)
                             }
                         },
                         onReject = {
-                            viewModel.rejectRequest(request)
+                            onRejectRequest(request)
                         }
                     )
                 }
@@ -216,7 +230,7 @@ fun OWLockerRemoveConfirmDialog(
                         Box(
                             modifier = Modifier
                                 .size(28.dp)
-                                .background(color = TdResColors.ParikshaProPink, shape = CircleShape),
+                                .background(color = TdResColors.CameraBlue, shape = CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -230,7 +244,7 @@ fun OWLockerRemoveConfirmDialog(
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .background(color = TdResColors.ParikshaProPink.copy(alpha = 0.15f), shape = CircleShape)
+                                    .background(color = TdResColors.CameraBlue.copy(alpha = 0.15f), shape = CircleShape)
                             )
                         }
                     }
@@ -267,5 +281,31 @@ fun OWLockerRemoveConfirmDialog(
                 }
             }
         }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+fun OWLockerRequestsPagePreview() {
+    com.parikshapro.library.ui.theme.ParikshaProLibraryTheme {
+        OWLockerRequestsScreen(
+            uiState = OWLockerRequestsUiState(
+                isLoading = false,
+                requests = listOf(
+                    OWLockerRequestRM(
+                        id = 1,
+                        requestType = "CHANGE",
+                        requestedLockerNumber = 19,
+                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                    ),
+                    OWLockerRequestRM(
+                        id = 2,
+                        requestType = "REMOVE",
+                        currentLockerNumber = 18,
+                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                    )
+                )
+            )
+        )
     }
 }

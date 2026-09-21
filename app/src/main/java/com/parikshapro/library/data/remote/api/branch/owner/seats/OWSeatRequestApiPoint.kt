@@ -31,4 +31,10 @@ interface OWSeatRequestApiPoint {
         @Path("id") id: Int
     ): Response<OWSeatRequestRM>
 
+    @Authorized
+    @GET("v1/admin/seat-request/{id}")
+    suspend fun getRequestById(
+        @Path("id") id: Int
+    ): Response<OWSeatRequestRM>
+
 }

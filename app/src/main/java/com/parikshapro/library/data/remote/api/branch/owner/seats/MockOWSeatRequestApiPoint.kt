@@ -43,4 +43,21 @@ class MockOWSeatRequestApiPoint @Inject constructor() : OWSeatRequestApiPoint {
             Response.error(404, okhttp3.ResponseBody.create(null, "Not Found"))
         }
     }
+
+    override suspend fun getRequestById(id: Int): Response<OWSeatRequestRM> {
+        val request = mockRequests.find { it.id == id }
+            ?: OWSeatRequestRM(
+                id = id,
+                tenantId = "demolib",
+                studentId = 2619,
+                requestType = "CHANGE",
+                status = "PENDING",
+                currentSeatNumber = 23,
+                currentOfficeId = 4,
+                requestedSeatNumber = 12,
+                requestedOfficeId = 4,
+                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+            )
+        return Response.success(request)
+    }
 }

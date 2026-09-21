@@ -34,4 +34,8 @@ class OWSeatRequestApiPointDispatcher(
     override suspend fun rejectRequest(id: Int): Response<OWSeatRequestRM> {
         return if (isMock()) mock.rejectRequest(id) else real.rejectRequest(id)
     }
+
+    override suspend fun getRequestById(id: Int): Response<OWSeatRequestRM> {
+        return if (isMock()) mock.getRequestById(id) else real.getRequestById(id)
+    }
 }

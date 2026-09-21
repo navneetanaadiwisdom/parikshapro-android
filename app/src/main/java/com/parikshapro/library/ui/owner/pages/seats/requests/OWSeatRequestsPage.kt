@@ -39,7 +39,6 @@ fun OWSeatRequestsPage(
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
-    var requestToRemove by remember { mutableStateOf<OWSeatRequestRM?>(null) }
 
     EventEffect(
         event = uiState.eventSnackbar,
@@ -48,12 +47,32 @@ fun OWSeatRequestsPage(
         snackbarHostState.showSnackbar(it)
     }
 
+    OWSeatRequestsScreen(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onBackClick = viewModel::navigateBack,
+        onApproveRequest = viewModel::approveRequest,
+        onRejectRequest = viewModel::rejectRequest
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OWSeatRequestsScreen(
+    uiState: OWSeatRequestsUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onBackClick: () -> Unit = {},
+    onApproveRequest: (OWSeatRequestRM) -> Unit = {},
+    onRejectRequest: (OWSeatRequestRM) -> Unit = {}
+) {
+    var requestToRemove by remember { mutableStateOf<OWSeatRequestRM?>(null) }
+
     if (requestToRemove != null) {
         OWSeatRemoveConfirmDialog(
             request = requestToRemove!!,
             onDismiss = { requestToRemove = null },
             onConfirm = {
-                viewModel.approveRequest(requestToRemove!!)
+                onApproveRequest(requestToRemove!!)
                 requestToRemove = null
             }
         )
@@ -71,7 +90,7 @@ fun OWSeatRequestsPage(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = viewModel::navigateBack) {
+                    IconButton(onClick = onBackClick) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -90,14 +109,6 @@ fun OWSeatRequestsPage(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Office Selector
-            /*OfficeSelector(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8),
-                isMock = true // As per requirement for owner branch mock support
-            )*/
-
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(TdResDimens.dp16),
@@ -110,11 +121,11 @@ fun OWSeatRequestsPage(
                             if (request.requestType == "REMOVE") {
                                 requestToRemove = request
                             } else {
-                                viewModel.approveRequest(request)
+                                onApproveRequest(request)
                             }
                         },
                         onReject = {
-                            viewModel.rejectRequest(request)
+                            onRejectRequest(request)
                         }
                     )
                 }
@@ -291,6 +302,24 @@ fun OWSeatRemoveConfirmDialog(
 @Composable
 fun OWSeatRequestsPagePreview() {
     ParikshaProLibraryTheme {
-        // Preview can't easily mock ViewModel, but we can preview the dialog or items
+        OWSeatRequestsScreen(
+            uiState = OWSeatRequestsUiState(
+                isLoading = false,
+                requests = listOf(
+                    OWSeatRequestRM(
+                        id = 1,
+                        requestType = "CHANGE",
+                        requestedSeatNumber = 21,
+                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                    ),
+                    OWSeatRequestRM(
+                        id = 2,
+                        requestType = "REMOVE",
+                        currentSeatNumber = 7,
+                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                    )
+                )
+            )
+        )
     }
 }

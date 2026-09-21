@@ -43,4 +43,21 @@ class MockOWLockerRequestApiPoint @Inject constructor() : OWLockerRequestApiPoin
             Response.error(404, okhttp3.ResponseBody.create(null, "Not Found"))
         }
     }
+
+    override suspend fun getRequestById(id: Int): Response<OWLockerRequestRM> {
+        val request = mockRequests.find { it.id == id }
+            ?: OWLockerRequestRM(
+                id = id,
+                tenantId = "demolib",
+                studentId = 2619,
+                requestType = "CHANGE",
+                status = "PENDING",
+                currentLockerNumber = 18,
+                currentOfficeId = 4,
+                requestedLockerNumber = 19,
+                requestedOfficeId = 4,
+                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+            )
+        return Response.success(request)
+    }
 }

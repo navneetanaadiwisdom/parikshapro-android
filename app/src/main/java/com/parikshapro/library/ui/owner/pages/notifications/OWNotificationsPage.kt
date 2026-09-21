@@ -41,7 +41,7 @@ fun OWNotificationsPage(
         uiState = uiState,
         onBack = viewModel::navigateBack,
         onMarkAllAsRead = viewModel::markAllAsRead,
-        onNotificationClick = { viewModel.markAsRead(it) }
+        onNotificationClick = { viewModel.onNotificationClick(it) }
     )
 }
 

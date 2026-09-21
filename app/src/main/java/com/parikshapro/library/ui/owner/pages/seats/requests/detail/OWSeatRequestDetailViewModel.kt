@@ -1,0 +1,131 @@
+package com.parikshapro.library.ui.owner.pages.seats.requests.detail
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
+import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRequestsResultArg
+import com.parikshapro.library.utils.getNonBlankOrNullString
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.palm.composestateevents.StateEventWithContent
+import de.palm.composestateevents.consumed
+import de.palm.composestateevents.triggered
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import javax.inject.Named
+
+data class OWSeatRequestDetailUiState(
+    val isLoading: Boolean = false,
+    val request: OWSeatRequestRM? = null,
+    val isUpdated: Boolean = false,
+    val eventSnackbar: StateEventWithContent<String> = consumed()
+)
+
+@HiltViewModel
+class OWSeatRequestDetailViewModel @Inject constructor(
+    private val repository: OWSeatRequestRepository,
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
+
+    var uiState by mutableStateOf(OWSeatRequestDetailUiState())
+        private set
+
+    init {
+        val id = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
+        if (id != null) {
+            fetchRequest(id)
+        } else {
+            uiState = uiState.copy(eventSnackbar = triggered("Invalid request ID"))
+        }
+    }
+
+    private fun fetchRequest(id: Int) {
+        uiState = uiState.copy(isLoading = true)
+        viewModelScope.launch {
+            when (val result = repository.getRequestById(id)) {
+                is DomainResult.Success -> {
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        request = result.value
+                    )
+                }
+                is DomainResult.Failure -> {
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to fetch request")
+                    )
+                }
+            }
+        }
+    }
+
+    fun approveRequest() {
+        val requestId = uiState.request?.id ?: return
+        uiState = uiState.copy(isLoading = true)
+        viewModelScope.launch {
+            when (val result = repository.approveRequest(requestId)) {
+                is DomainResult.Success -> {
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        request = result.value,
+                        eventSnackbar = triggered("Request approved successfully"),
+                        isUpdated = true
+                    )
+                }
+                is DomainResult.Failure -> {
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to approve request")
+                    )
+                }
+            }
+        }
+    }
+
+    fun rejectRequest() {
+        val requestId = uiState.request?.id ?: return
+        uiState = uiState.copy(isLoading = true)
+        viewModelScope.launch {
+            when (val result = repository.rejectRequest(requestId)) {
+                is DomainResult.Success -> {
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        request = result.value,
+                        eventSnackbar = triggered("Request rejected"),
+                        isUpdated = true
+                    )
+                }
+                is DomainResult.Failure -> {
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to reject request")
+                    )
+                }
+            }
+        }
+    }
+
+    fun navigateBack() {
+        val resultArgs = OWSeatRequestsResultArg(
+            resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled
+        )
+        appNavigator.tryNavigateBack(
+            result = resultArgs,
+            resultKey = OWSeatRequestsResultArg.RESULT_KEY
+        )
+    }
+
+    fun onConsumedSnackbar() {
+        uiState = uiState.copy(eventSnackbar = consumed())
+    }
+}

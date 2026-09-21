@@ -23,4 +23,8 @@ class OWLockerRequestApi @Inject constructor(
     suspend fun rejectRequest(id: Int) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.rejectRequest(id) }
     }
+
+    suspend fun getRequestById(id: Int) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getRequestById(id) }
+    }
 }

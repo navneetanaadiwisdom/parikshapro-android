@@ -1,120 +1,82 @@
-package com.parikshapro.library.ui.owner.pages.allocations.lockers.requests
+package com.parikshapro.library.ui.owner.pages.lockers.requests.detail
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository
 import com.parikshapro.library.types.students.OWLockerRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.di.AppModule
+import com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRequestsResultArg
+import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
-import com.parikshapro.library.ui.nav.LocalNavigationState
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
-/**
- * Created by Niraj Agent on 18-09-2026
- */
-
-data class OWLockerRequestsUiState(
+data class OWLockerRequestDetailUiState(
     val isLoading: Boolean = false,
-    val requests: List<OWLockerRequestRM> = emptyList(),
+    val request: OWLockerRequestRM? = null,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
 @HiltViewModel
-class OWLockerRequestsViewModel @Inject constructor(
+class OWLockerRequestDetailViewModel @Inject constructor(
     private val repository: OWLockerRequestRepository,
-    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator
+    @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    companion object {
-        const val KEY_SPECIAL_REQUESTS = "special_requests"
-    }
-
-    var uiState by mutableStateOf(OWLockerRequestsUiState())
+    var uiState by mutableStateOf(OWLockerRequestDetailUiState())
         private set
 
     init {
-        observeSpecialRequests()
-    }
-
-    private fun observeSpecialRequests() {
-        viewModelScope.launch {
-            val navController = LocalNavigationState.rootNavigation.getNavController
-            val previousHandle = navController.previousBackStackEntry?.savedStateHandle
-
-            Timber.d("OWLockerRequestsViewModel observeSpecialRequests: previousHandle=$previousHandle")
-
-            if (previousHandle != null) {
-                Timber.d("OWLockerRequestsViewModel observeSpecialRequests: previousHandle keys=${previousHandle.keys()}")
-                previousHandle.getStateFlow<List<OWLockerRequestRM>?>(KEY_SPECIAL_REQUESTS, null)
-                    .collect { specialCaseRequests ->
-                        Timber.d("fetchRequests: Observed specialCaseRequests in previous handle, count=${specialCaseRequests?.size}")
-                        if (specialCaseRequests != null) {
-                            uiState = uiState.copy(
-                                requests = specialCaseRequests,
-                                isLoading = false
-                            )
-                        } else if (uiState.requests.isEmpty()) {
-                            fetchRemoteRequests()
-                        }
-                    }
-            } else {
-                Timber.d("OWLockerRequestsViewModel observeSpecialRequests: No previous handle found, falling back to remote")
-                fetchRemoteRequests()
-            }
+        val id = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
+        if (id != null) {
+            fetchRequest(id)
+        } else {
+            uiState = uiState.copy(eventSnackbar = triggered("Invalid request ID"))
         }
     }
 
-    private fun fetchRemoteRequests() {
+    private fun fetchRequest(id: Int) {
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
-            val requestTypes = listOf(
-                DataConstants.LockerAllocationRequest.TYPE_BOOKING,
-                DataConstants.LockerAllocationRequest.TYPE_CHANGE,
-                DataConstants.LockerAllocationRequest.TYPE_REMOVE
-            )
-            when (val result = repository.getPendingRequests(requestTypes)) {
+            when (val result = repository.getRequestById(id)) {
                 is DomainResult.Success -> {
-                    Timber.d("fetchRequests Success: received ${result.value.size} requests from remote")
                     uiState = uiState.copy(
                         isLoading = false,
-                        requests = result.value
+                        request = result.value
                     )
                 }
                 is DomainResult.Failure -> {
-                    val error = result.throwable?.message ?: "Failed to fetch requests"
-                    Timber.e("fetchRequests Failure: $error")
                     uiState = uiState.copy(
                         isLoading = false,
-                        eventSnackbar = triggered(error)
+                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to fetch request")
                     )
                 }
             }
         }
     }
 
-    fun approveRequest(request: OWLockerRequestRM) {
-        val requestId = request.id ?: return
+    fun approveRequest() {
+        val requestId = uiState.request?.id ?: return
+        uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true)
             when (val result = repository.approveRequest(requestId)) {
                 is DomainResult.Success -> {
                     uiState = uiState.copy(
                         isLoading = false,
-                        requests = uiState.requests.filter { it.id != requestId },
+                        request = result.value,
                         eventSnackbar = triggered("Request approved successfully"),
                         isUpdated = true
                     )
@@ -129,15 +91,15 @@ class OWLockerRequestsViewModel @Inject constructor(
         }
     }
 
-    fun rejectRequest(request: OWLockerRequestRM) {
-        val requestId = request.id ?: return
+    fun rejectRequest() {
+        val requestId = uiState.request?.id ?: return
+        uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true)
             when (val result = repository.rejectRequest(requestId)) {
                 is DomainResult.Success -> {
                     uiState = uiState.copy(
                         isLoading = false,
-                        requests = uiState.requests.filter { it.id != requestId },
+                        request = result.value,
                         eventSnackbar = triggered("Request rejected"),
                         isUpdated = true
                     )

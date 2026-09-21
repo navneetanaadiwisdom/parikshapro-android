@@ -5,13 +5,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.notifications.OWNotificationsRepository
 import com.parikshapro.library.types.branch.owner.OWNotificationRM
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -65,6 +68,30 @@ class OWNotificationsViewModel @Inject constructor(
                     },
                     unreadCount = (uiState.unreadCount - 1).coerceAtLeast(0)
                 )
+            }
+        }
+    }
+
+    fun onNotificationClick(notification: OWNotificationRM) {
+        Timber.d("onNotificationClick: type=${notification.type}, sourceRequestId=${notification.sourceRequestId}")
+        markAsRead(notification)
+        val sourceId = notification.sourceRequestId ?: return
+
+        when (notification.type) {
+            DataConstants.Notification.TYPE_SEAT_BOOKING_REQUEST,
+            DataConstants.Notification.TYPE_SEAT_CHANGE_REQUEST,
+            DataConstants.Notification.TYPE_SEAT_REMOVE_REQUEST -> {
+                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWSeatRequestDetail.route}$sourceId")
+            }
+
+            DataConstants.Notification.TYPE_LOCKER_BOOKING_REQUEST,
+            DataConstants.Notification.TYPE_LOCKER_CHANGE_REQUEST,
+            DataConstants.Notification.TYPE_LOCKER_REMOVE_REQUEST -> {
+                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWLockerRequestDetail.route}$sourceId")
+            }
+
+            DataConstants.Notification.TYPE_JOIN_LIBRARY_REQUEST -> {
+                appNavigator.tryNavigateToInApp(NavDirectionsOwnerApp.StudentJoiningRequests.route)
             }
         }
     }

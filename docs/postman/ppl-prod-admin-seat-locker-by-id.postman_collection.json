@@ -1,0 +1,616 @@
+{
+  "info": {
+    "name": "ppl-prod-admin-seat-locker-by-id",
+    "description": "# Admin seat/locker by id + student notification parent\n\nHost: `https://bk.parikshapro.com`\n\nNo environment file. Paste `x-auth-token` from login into `PASTE_*_X_AUTH_TOKEN`.\n\n## Admin get-by-id\n\n| Method | Path |\n| --- | --- |\n| GET | `/v1/admin/seat-request/{id}` |\n| GET | `/v1/admin/locker-request/{id}` |\n\nScoped to `x-library-tenant`. 404 if the request is not in that library.\n\nExample ids in this collection: seat **12**, locker **8**, tenant **demolib**. Replace with real ids from pending lists.\n\n## Student notification navigation\n\n`GET /v1/student/notifications?userId=1459` now includes:\n\n- `parentType` \u2014 currently always `TENANT`\n- `parentId` \u2014 tenant id (same as `tenantId`)\n- `tenantId` \u2014 library to send as `x-library-tenant`\n- `sourceRequestId` \u2014 underlying request id\n- `type` \u2014 notification kind (`SEAT_CHANGE_REQUEST`, `LOCKER_BOOKING_REQUEST`, etc.)\n\nApp flow: tap notification -> read `parentType` + `parentId` (tenant) -> open that library. Use `type` and `sourceRequestId` if the screen needs the specific request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Auth",
+      "item": [
+        {
+          "name": "Login library admin (demolib)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "rajiv",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Paste x-auth-token into PASTE_ADMIN_X_AUTH_TOKEN on admin requests."
+          },
+          "response": [
+            {
+              "name": "200 copy x-auth-token from response headers",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/login",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "username",
+                      "value": "rajiv",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "bholu@123",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "x-auth-token",
+                  "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"username\": \"rajiv\",\n  \"role\": \"LIBRARY_ADMIN\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login student (suji@gmail.com)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "suji@gmail.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "suji@gmail.com",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Paste x-auth-token into PASTE_STUDENT_X_AUTH_TOKEN. userId 1459."
+          },
+          "response": [
+            {
+              "name": "200 copy x-auth-token from response headers",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/login",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "username",
+                      "value": "suji@gmail.com",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "suji@gmail.com",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "x-auth-token",
+                  "value": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"username\": \"suji@gmail.com\",\n  \"role\": \"STUDENT\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Admin seat request by id",
+      "description": "GET /v1/admin/seat-request/{id} for the current library tenant.",
+      "item": [
+        {
+          "name": "GET seat request 12",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/seat-request/12",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "seat-request",
+                "12"
+              ]
+            },
+            "description": "Returns SeatRequestDto for this tenant. Replace 12 with a real pending/history id."
+          },
+          "response": [
+            {
+              "name": "200 seat request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat-request/12",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat-request",
+                    "12"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 12,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 2619,\n  \"requestType\": \"CHANGE\",\n  \"status\": \"PENDING\",\n  \"currentSeatNumber\": 23,\n  \"currentShiftId\": \"SHIFT-A\",\n  \"currentOfficeId\": 4,\n  \"seatAllocationId\": 88,\n  \"requestedSeatNumber\": 12,\n  \"requestedShiftId\": \"SHIFT-B\",\n  \"requestedOfficeId\": 4,\n  \"validFrom\": \"2026-09-20\",\n  \"validTo\": \"2026-12-20\",\n  \"createdDate\": \"2026-09-18T10:00:00.000+0000\",\n  \"updatedDate\": \"2026-09-18T10:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET seat request not found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/seat-request/999999",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "seat-request",
+                "999999"
+              ]
+            },
+            "description": "Request id does not belong to x-library-tenant demolib."
+          },
+          "response": [
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/seat-request/999999",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "seat-request",
+                    "999999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Seat request not found.\",\n  \"errors\": [\n    \"Seat request not found.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Admin locker request by id",
+      "description": "GET /v1/admin/locker-request/{id} for the current library tenant.",
+      "item": [
+        {
+          "name": "GET locker request 8",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/locker-request/8",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "locker-request",
+                "8"
+              ]
+            },
+            "description": "Returns LockerRequestDto for this tenant. Replace 8 with a real pending/history id."
+          },
+          "response": [
+            {
+              "name": "200 locker request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker-request/8",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker-request",
+                    "8"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 8,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 2619,\n  \"requestType\": \"BOOKING\",\n  \"status\": \"PENDING\",\n  \"currentLockerNumber\": null,\n  \"currentOfficeId\": null,\n  \"lockerAllocationId\": null,\n  \"requestedLockerNumber\": 5,\n  \"requestedOfficeId\": 4,\n  \"validFrom\": \"2026-09-20\",\n  \"validTo\": \"2026-12-20\",\n  \"createdDate\": \"2026-09-18T10:05:00.000+0000\",\n  \"updatedDate\": \"2026-09-18T10:05:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET locker request not found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/locker-request/999999",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "locker-request",
+                "999999"
+              ]
+            },
+            "description": "Request id does not belong to x-library-tenant demolib."
+          },
+          "response": [
+            {
+              "name": "404",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/locker-request/999999",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "locker-request",
+                    "999999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Locker request not found.\",\n  \"errors\": [\n    \"Locker request not found.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Student notifications with parentId parentType tenantId",
+      "description": "Student inbox. parentType is TENANT; parentId is the tenant id (same as tenantId).",
+      "item": [
+        {
+          "name": "GET student notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=1459",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "1459"
+                }
+              ]
+            },
+            "description": "Each row includes parentType TENANT and parentId as the tenant id (same as tenantId)."
+          },
+          "response": [
+            {
+              "name": "200 with parent fields",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/notifications?userId=1459",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "1459"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 41,\n    \"userId\": 1459,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 12,\n    \"parentId\": \"demolib\",\n    \"parentType\": \"TENANT\",\n    \"type\": \"SEAT_CHANGE_REQUEST\",\n    \"isStudentRead\": false,\n    \"isAdminRead\": false,\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Seat change request\",\n    \"message\": \"Your seat change request is pending.\",\n    \"link\": \"seat-request/12\",\n    \"createdDate\": \"2026-09-18T10:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-18T10:00:00.000+0000\"\n  },\n  {\n    \"id\": 42,\n    \"userId\": 1459,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 8,\n    \"parentId\": \"demolib\",\n    \"parentType\": \"TENANT\",\n    \"type\": \"LOCKER_BOOKING_REQUEST\",\n    \"isStudentRead\": false,\n    \"isAdminRead\": false,\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Locker booking request\",\n    \"message\": \"Your locker booking request is pending.\",\n    \"link\": \"locker-request/8\",\n    \"createdDate\": \"2026-09-18T10:05:00.000+0000\",\n    \"updatedDate\": \"2026-09-18T10:05:00.000+0000\"\n  },\n  {\n    \"id\": 43,\n    \"userId\": 1459,\n    \"tenantId\": \"demolib\",\n    \"sourceRequestId\": 31,\n    \"parentId\": \"demolib\",\n    \"parentType\": \"TENANT\",\n    \"type\": \"SEAT_PAYMENT_REQUEST\",\n    \"isStudentRead\": false,\n    \"isAdminRead\": true,\n    \"requestStatus\": \"APPROVED\",\n    \"title\": \"Seat payment request\",\n    \"message\": \"Your seat payment request was approved.\",\n    \"link\": \"seat-payment-request/31\",\n    \"createdDate\": \"2026-09-17T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-17T09:00:00.000+0000\"\n  },\n  {\n    \"id\": 44,\n    \"userId\": 1459,\n    \"tenantId\": \"priya\",\n    \"sourceRequestId\": 1,\n    \"parentId\": \"priya\",\n    \"parentType\": \"TENANT\",\n    \"type\": \"JOIN_LIBRARY_REQUEST\",\n    \"isStudentRead\": false,\n    \"isAdminRead\": false,\n    \"requestStatus\": \"PENDING\",\n    \"title\": \"Library join request\",\n    \"message\": \"Your library join request is pending.\",\n    \"link\": \"join-library-request/1\",\n    \"createdDate\": \"2026-09-16T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-16T08:00:00.000+0000\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

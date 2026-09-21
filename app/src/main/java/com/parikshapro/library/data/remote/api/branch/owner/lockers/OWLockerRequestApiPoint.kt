@@ -31,4 +31,10 @@ interface OWLockerRequestApiPoint {
         @Path("id") id: Int
     ): Response<OWLockerRequestRM>
 
+    @Authorized
+    @GET("v1/admin/locker-request/{id}")
+    suspend fun getRequestById(
+        @Path("id") id: Int
+    ): Response<OWLockerRequestRM>
+
 }

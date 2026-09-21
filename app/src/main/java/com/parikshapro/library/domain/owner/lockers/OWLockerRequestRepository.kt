@@ -50,4 +50,16 @@ class OWLockerRequestRepository @Inject constructor(
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
         }
     }
+
+    suspend fun getRequestById(id: Int): DomainResult<OWLockerRequestRM> {
+        val apiResult = lockerRequestApi.getRequestById(id)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
 }
