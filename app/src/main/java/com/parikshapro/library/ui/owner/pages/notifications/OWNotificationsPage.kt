@@ -1,6 +1,5 @@
 package com.parikshapro.library.ui.owner.pages.notifications
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,9 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -168,7 +165,7 @@ fun OWNotificationItem(
             Box {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(40.dp)
                         .background(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
                             shape = RoundedCornerShape(TdResDimens.dp16)
@@ -198,7 +195,7 @@ fun OWNotificationItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = notification.title ?: "",
-                    style = TdResTextStyles.p1SemiBold,
+                    style = TdResTextStyles.h5Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
@@ -212,23 +209,10 @@ fun OWNotificationItem(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = notification.dateDisplay,
-                        style = TdResTextStyles.caption,
+                        style = TdResTextStyles.p1,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     )
                 }
-            }
-
-            // Optional Right Image
-            if (notification.type?.contains("REQUEST") == true) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Image(
-                    painter = painterResource(id = R.drawable.student_main), // Placeholder
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop
-                )
             }
         }
     }
