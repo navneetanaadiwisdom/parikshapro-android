@@ -98,6 +98,12 @@ object DataConstants {
 
     }
 
+    object PaymentRequest {
+        const val KIND_SEAT = "SEAT"
+        const val KIND_LOCKER = "LOCKER"
+        const val KIND_REGISTRATION = "REGISTRATION"
+    }
+
     object ClientPayment {
         val LIBRARY_PAYMENT_STATUS_COMPLETED = "COMPLETED"
         val LIBRARY_PAYMENT_STATUS_PENDING = "PENDING"

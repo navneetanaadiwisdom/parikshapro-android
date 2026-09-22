@@ -50,7 +50,13 @@ fun OWPendingRequestsWidget(
     onSeatRequestsClick: () -> Unit = {},
     lockerRequestsCount: Int = 0,
     lockerRequestAvatars: List<String?> = emptyList(),
-    onLockerRequestsClick: () -> Unit = {}
+    onLockerRequestsClick: () -> Unit = {},
+    seatPaymentRequestsCount: Int = 0,
+    seatPaymentRequestAvatars: List<String?> = emptyList(),
+    onSeatPaymentRequestsClick: () -> Unit = {},
+    lockerPaymentRequestsCount: Int = 0,
+    lockerPaymentRequestAvatars: List<String?> = emptyList(),
+    onLockerPaymentRequestsClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -122,6 +128,34 @@ fun OWPendingRequestsWidget(
                     label = "$lockerRequestsCount Locker Updates request",
                     avatars = lockerRequestAvatars,
                     onClick = onLockerRequestsClick
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                )
+            }
+
+            if (seatPaymentRequestsCount > 0) {
+                PendingRequestItem(
+                    label = "$seatPaymentRequestsCount Seat Payment Requests",
+                    avatars = seatPaymentRequestAvatars,
+                    onClick = onSeatPaymentRequestsClick
+                )
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                    thickness = 0.5.dp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                )
+            }
+
+            if (lockerPaymentRequestsCount > 0) {
+                PendingRequestItem(
+                    label = "$lockerPaymentRequestsCount Locker Payment Requests",
+                    avatars = lockerPaymentRequestAvatars,
+                    onClick = onLockerPaymentRequestsClick
                 )
             }
             

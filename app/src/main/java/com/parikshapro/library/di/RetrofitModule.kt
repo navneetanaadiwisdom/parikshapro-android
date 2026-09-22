@@ -35,6 +35,9 @@ import com.parikshapro.library.data.remote.api.branch.owner.lockers.OWLockerRequ
 import com.parikshapro.library.data.remote.api.branch.owner.seats.MockOWSeatRequestApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.seats.OWSeatRequestApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.seats.OWSeatRequestApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.owner.payments.MockOWPaymentRequestApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.payments.OWPaymentRequestApiPoint
+import com.parikshapro.library.data.remote.api.branch.owner.payments.OWPaymentRequestApiPointDispatcher
 import com.parikshapro.library.data.remote.api.branch.owner.notifications.OWNotificationsApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.notifications.MockOWNotificationsApiPoint
 import com.parikshapro.library.data.remote.api.branch.owner.notifications.OWNotificationsApiPointDispatcher
@@ -381,6 +384,19 @@ object RetrofitModule {
         return OWLockerRequestApiPointDispatcher(
             real = retrofit.create(OWLockerRequestApiPoint::class.java),
             mock = MockOWLockerRequestApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointOWPaymentRequest(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): OWPaymentRequestApiPoint {
+        return OWPaymentRequestApiPointDispatcher(
+            real = retrofit.create(OWPaymentRequestApiPoint::class.java),
+            mock = MockOWPaymentRequestApiPoint(),
             preferenceStorage = preferenceStorage
         )
     }

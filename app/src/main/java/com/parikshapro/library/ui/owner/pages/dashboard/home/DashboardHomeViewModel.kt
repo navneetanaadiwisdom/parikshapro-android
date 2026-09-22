@@ -50,6 +50,10 @@ data class DashboardHomeUiState(
     val seatRequestAvatars: List<String?> = emptyList(),
     val lockerRequestsCount: Int = 0,
     val lockerRequestAvatars: List<String?> = emptyList(),
+    val seatPaymentRequestsCount: Int = 0,
+    val seatPaymentRequestAvatars: List<String?> = emptyList(),
+    val lockerPaymentRequestsCount: Int = 0,
+    val lockerPaymentRequestAvatars: List<String?> = emptyList(),
     val isInProgress: Boolean = false,
     val pendingPaymentsLoaded: Boolean = false,
     val isMock: Boolean = false,
@@ -68,6 +72,7 @@ class DashboardHomeViewModel @Inject constructor(
     val mJoinLibraryRepository: OWJoinLibraryRepository,
     val mSeatRequestRepository: OWSeatRequestRepository,
     val mLockerRequestRepository: com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository,
+    val mPaymentRequestRepository: com.parikshapro.library.domain.owner.payments.OWPaymentRequestRepository,
     val preferenceStorage: PreferenceStorage
 //    private val authVerifyUseCase: AuthVerifyUseCase
 
@@ -128,7 +133,9 @@ class DashboardHomeViewModel @Inject constructor(
             val job3 = loadJoiningRequests()
             val job4 = loadSeatRequests()
             val job5 = loadLockerRequests()
-            joinAll(job1, job2, job3, job4, job5)
+            val job6 = loadSeatPaymentRequests()
+            val job7 = loadLockerPaymentRequests()
+            joinAll(job1, job2, job3, job4, job5, job6, job7)
             uiState = uiState.copy(pendingPaymentsLoaded = true)
         }
     }
@@ -239,6 +246,24 @@ class DashboardHomeViewModel @Inject constructor(
     fun navigateToOWLockerAllocationEdit() {
         appNavigator.tryNavigateToOtherApp(
             NavDirectionsOwnerApp.OWLockerAllocationEdit.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,
+            popUpToRoute = null,
+            inclusive = false
+        )
+    }
+
+    fun navigateToSeatPaymentRequests() {
+        navigateToPaymentRequests(DataConstants.PaymentRequest.KIND_SEAT)
+    }
+
+    fun navigateToLockerPaymentRequests() {
+        navigateToPaymentRequests(DataConstants.PaymentRequest.KIND_LOCKER)
+    }
+
+    fun navigateToPaymentRequests(kind: String) {
+        appNavigator.tryNavigateToOtherApp(
+            "${NavDirectionsOwnerApp.OWPaymentRequests.route}?kind=$kind",
             appRoute = UiConstants.AppRoute.ROOT,
             startRoute = null,
             popUpToRoute = null,
@@ -376,6 +401,30 @@ class DashboardHomeViewModel @Inject constructor(
             is DomainResult.Failure -> {
                 // Silent failure or log
             }
+        }
+    }
+
+    fun loadSeatPaymentRequests() = viewModelScope.launch {
+        when (val result = mPaymentRequestRepository.getPendingRequests(kind = DataConstants.PaymentRequest.KIND_SEAT)) {
+            is DomainResult.Success -> {
+                uiState = uiState.copy(
+                    seatPaymentRequestsCount = result.value.size,
+                    seatPaymentRequestAvatars = result.value.take(3).map { it.student?.photoPath }
+                )
+            }
+            is DomainResult.Failure -> {}
+        }
+    }
+
+    fun loadLockerPaymentRequests() = viewModelScope.launch {
+        when (val result = mPaymentRequestRepository.getPendingRequests(kind = DataConstants.PaymentRequest.KIND_LOCKER)) {
+            is DomainResult.Success -> {
+                uiState = uiState.copy(
+                    lockerPaymentRequestsCount = result.value.size,
+                    lockerPaymentRequestAvatars = result.value.take(3).map { it.student?.photoPath }
+                )
+            }
+            is DomainResult.Failure -> {}
         }
     }
 

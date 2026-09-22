@@ -1,0 +1,2226 @@
+{
+  "info": {
+    "_postman_id": "ppl-prod-payment-requests-20260921",
+    "name": "ppl-prod-payment-requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "# Unified payment requests + registration fee \u2014 prod\n\nHost: `https://bk.parikshapro.com`\n\nNo environment file. After login, paste `x-auth-token` into `PASTE_STUDENT_X_AUTH_TOKEN` / `PASTE_ADMIN_X_AUTH_TOKEN`.\n\nStatic identities (same as `ppl-prod-student-payment`):\n\n| Actor | Login | Headers |\n| --- | --- | --- |\n| Student | vikram / bholu@123 | userId **75**, studentId **82** |\n| Library admin | rajiv / bholu@123 | `x-library-tenant: demolib`, officeId **1** |\n\n## Unified list (seat + locker + registration)\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | GET | `/v1/student/payment-request?userId=` |\n| Library | GET | `/v1/admin/payment-request` |\n| Library | GET | `/v1/admin/payment-request/pending` |\n\nOptional filters: `status`, `kind` (`SEAT` \\| `LOCKER` \\| `REGISTRATION`), `paymentType` (`MONTHLY_FEE` \\| `LOCKER_FEE` \\| `REGISTRATION_FEE`). Student list also accepts `tenantId`.\n\nEach row has `kind` so the app can open the matching detail API. Ids are per-table (a seat id 1 and a registration id 1 can both exist).\n\n## Payment request detail by id\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | GET | `/v1/student/payment-request/{id}?userId=` |\n| Library | GET | `/v1/admin/payment-request/{id}` |\n\nResponse shape matches the unified list item (`kind`, payment fields, seat/locker extras).\n\n`kind` is optional. Pass `kind=SEAT` | `LOCKER` | `REGISTRATION` (from the list row) so ids that exist in more than one table are unambiguous. Student lookup is scoped to `userId`. Library lookup is scoped to `x-library-tenant`. 404 if not found.\n\n## Registration fee request (new)\n\nStudent submits a registration-fee payment request. Library admin approve writes `library_payment` with `paymentType=REGISTRATION_FEE`. Reject only updates request status.\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | POST | `/v1/student/registration/payment-request/{userId}` |\n| Student | GET | `/v1/student/registration/payment-request/{id}` |\n| Library | GET | `/v1/admin/registration/payment-request` |\n| Library | GET | `/v1/admin/registration/payment-request/pending` |\n| Library | GET | `/v1/admin/registration/payment-request/{id}` |\n| Library | PUT | `/v1/admin/registration/payment-request/approved/{id}` |\n| Library | PUT | `/v1/admin/registration/payment-request/rejected/{requestId}` |\n\nNotification type: `REGISTRATION_PAYMENT_REQUEST`. Office registration amount: `GET /v1/student/office/payment/setting?officeId=1&paymentType=REGISTRATION_FEE` (example amount **200**)."
+  },
+  "item": [
+    {
+      "name": "0. Auth",
+      "description": "Form login. Copy x-auth-token from the response header.",
+      "item": [
+        {
+          "name": "Login student (vikram)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "vikram",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Paste x-auth-token into PASTE_STUDENT_X_AUTH_TOKEN."
+          },
+          "response": []
+        },
+        {
+          "name": "Login library admin (demolib)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "rajiv",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Paste x-auth-token into PASTE_ADMIN_X_AUTH_TOKEN. Keep x-library-tenant=demolib on admin requests."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Student registration payment request",
+      "description": "Create and fetch a registration-fee payment request. paymentType is always REGISTRATION_FEE.",
+      "item": [
+        {
+          "name": "POST create registration payment request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/registration/payment-request/75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "registration",
+                "payment-request",
+                "75"
+              ]
+            },
+            "description": "Student submits registration fee with screenshot/transaction details. Status is PENDING.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201/200 created PENDING",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/registration/payment-request/75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "registration",
+                    "payment-request",
+                    "75"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"status\": \"PENDING\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET registration payment request by id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/registration/payment-request/1",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "registration",
+                "payment-request",
+                "1"
+              ]
+            },
+            "description": "Student detail for a registration payment request."
+          },
+          "response": [
+            {
+              "name": "200 PENDING",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/registration/payment-request/1",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "registration",
+                    "payment-request",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"status\": \"PENDING\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Student payment request list",
+      "description": "One list for seat (MONTHLY_FEE), locker (LOCKER_FEE), and registration (REGISTRATION_FEE). GET /{id} returns the same item shape. Pass kind from the list row.",
+      "item": [
+        {
+          "name": "GET all payment requests for student",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                }
+              ]
+            },
+            "description": "Merged list sorted by createdDate desc. Use kind + id to open the matching get-by-id API."
+          },
+          "response": [
+            {
+              "name": "200 mixed kinds",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  },\n  {\n    \"kind\": \"SEAT\",\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  },\n  {\n    \"kind\": \"LOCKER\",\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"LOCKER_FEE\",\n    \"status\": \"APPROVED\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n    \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n    \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment requests PENDING",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75&status=PENDING",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            },
+            "description": "Same list filtered to status=PENDING."
+          },
+          "response": [
+            {
+              "name": "200 pending only",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75&status=PENDING",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "status",
+                      "value": "PENDING"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  },\n  {\n    \"kind\": \"SEAT\",\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment requests kind=REGISTRATION",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75&kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "Filter to registration-fee requests only."
+          },
+          "response": [
+            {
+              "name": "200 registration only",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75&kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment requests paymentType=REGISTRATION_FEE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75&paymentType=REGISTRATION_FEE",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "paymentType",
+                  "value": "REGISTRATION_FEE"
+                }
+              ]
+            },
+            "description": "Same as kind=REGISTRATION when paymentType is REGISTRATION_FEE."
+          },
+          "response": [
+            {
+              "name": "200 registration fee",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request?userId=75&paymentType=REGISTRATION_FEE",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "paymentType",
+                      "value": "REGISTRATION_FEE"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment request REGISTRATION id=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/1?userId=75&kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "Detail for kind=REGISTRATION. userId is required. Same body as the list row."
+          },
+          "response": [
+            {
+              "name": "200 REGISTRATION",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/1?userId=75&kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"REGISTRATION\",\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n  \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment request SEAT id=5",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/5?userId=75&kind=SEAT",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "5"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                }
+              ]
+            },
+            "description": "Detail for kind=SEAT. userId is required. Same body as the list row."
+          },
+          "response": [
+            {
+              "name": "200 SEAT",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/5?userId=75&kind=SEAT",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "5"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"SEAT\",\n  \"id\": 5,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"MONTHLY_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n  \"transactionAmount\": 300,\n  \"paymentMode\": \"CASH\",\n  \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n  \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n  \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n  \"notificationId\": 28,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\",\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment request LOCKER id=2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/2?userId=75&kind=LOCKER",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "2"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "LOCKER"
+                }
+              ]
+            },
+            "description": "Detail for kind=LOCKER. userId is required. Same body as the list row."
+          },
+          "response": [
+            {
+              "name": "200 LOCKER",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/2?userId=75&kind=LOCKER",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "LOCKER"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"LOCKER\",\n  \"id\": 2,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"LOCKER_FEE\",\n  \"status\": \"APPROVED\",\n  \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n  \"transactionAmount\": 100,\n  \"paymentMode\": \"CASH\",\n  \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n  \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n  \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n  \"notificationId\": 27,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n  \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": 17,\n  \"lockerNumber\": 19\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment request by id without kind",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/1?userId=75",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                }
+              ]
+            },
+            "description": "If only one of seat/locker/registration has this id for the student, kind can be omitted."
+          },
+          "response": [
+            {
+              "name": "200 REGISTRATION",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/1?userId=75",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"REGISTRATION\",\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n  \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET student payment request not found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/99999?userId=75&kind=SEAT",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "99999"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                }
+              ]
+            },
+            "description": "404 when the id is not this student's request."
+          },
+          "response": [
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/99999?userId=75&kind=SEAT",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "99999"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Payment request not found.\",\n  \"errors\": [\n    \"Payment request not found.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Library admin payment request list",
+      "description": "Tenant-scoped (x-library-tenant). Contains seat, locker, and registration requests. GET /{id} returns one item. Pass kind from the list row.",
+      "item": [
+        {
+          "name": "GET all payment requests for library",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request"
+              ]
+            },
+            "description": "All payment requests in the current tenant, newest first."
+          },
+          "response": [
+            {
+              "name": "200 mixed kinds",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  },\n  {\n    \"kind\": \"SEAT\",\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  },\n  {\n    \"kind\": \"LOCKER\",\n    \"id\": 2,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"LOCKER_FEE\",\n    \"status\": \"APPROVED\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 100,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"notificationId\": 27,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n    \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n    \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": 17,\n    \"lockerNumber\": 19\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET pending payment requests for library",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request/pending",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request",
+                "pending"
+              ]
+            },
+            "description": "Convenience alias for status=PENDING."
+          },
+          "response": [
+            {
+              "name": "200 pending",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/pending",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "pending"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  },\n  {\n    \"kind\": \"SEAT\",\n    \"id\": 5,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n    \"transactionAmount\": 300,\n    \"paymentMode\": \"CASH\",\n    \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n    \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n    \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n    \"notificationId\": 28,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n    \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n    \"seatAllocationId\": 29,\n    \"seatNumber\": 22,\n    \"shiftId\": \"2\",\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET library payment requests kind=REGISTRATION",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request?kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "Registration-fee requests only for this library."
+          },
+          "response": [
+            {
+              "name": "200 registration",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request?kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"kind\": \"REGISTRATION\",\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"status\": \"PENDING\",\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"validFrom\": null,\n    \"validTo\": null,\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n    \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n    \"seatAllocationId\": null,\n    \"seatNumber\": null,\n    \"shiftId\": null,\n    \"lockerAllocationId\": null,\n    \"lockerNumber\": null\n  }\n]"
+            },
+            {
+              "name": "200 empty",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request?kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[]"
+            }
+          ]
+        },
+        {
+          "name": "GET library payment request REGISTRATION id=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request/1?kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "Detail for kind=REGISTRATION in the current tenant."
+          },
+          "response": [
+            {
+              "name": "200 REGISTRATION",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/1?kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"REGISTRATION\",\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n  \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET library payment request SEAT id=5",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request/5?kind=SEAT",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request",
+                "5"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                }
+              ]
+            },
+            "description": "Detail for kind=SEAT in the current tenant."
+          },
+          "response": [
+            {
+              "name": "200 SEAT",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/5?kind=SEAT",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "5"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"SEAT\",\n  \"id\": 5,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"MONTHLY_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n  \"transactionAmount\": 300,\n  \"paymentMode\": \"CASH\",\n  \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n  \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n  \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n  \"notificationId\": 28,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\",\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET library payment request LOCKER id=2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request/2?kind=LOCKER",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request",
+                "2"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "LOCKER"
+                }
+              ]
+            },
+            "description": "Detail for kind=LOCKER in the current tenant."
+          },
+          "response": [
+            {
+              "name": "200 LOCKER",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/2?kind=LOCKER",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "LOCKER"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"LOCKER\",\n  \"id\": 2,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"LOCKER_FEE\",\n  \"status\": \"APPROVED\",\n  \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n  \"transactionAmount\": 100,\n  \"paymentMode\": \"CASH\",\n  \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n  \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n  \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n  \"notificationId\": 27,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n  \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": 17,\n  \"lockerNumber\": 19\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET library payment request not found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/payment-request/99999?kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "payment-request",
+                "99999"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "404 when the request is not in this tenant."
+          },
+          "response": [
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/payment-request/99999?kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "payment-request",
+                    "99999"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Payment request not found.\",\n  \"errors\": [\n    \"Payment request not found.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Library admin registration accept / reject",
+      "description": "Approve writes library_payment as REGISTRATION_FEE. Reject does not create a payment.",
+      "item": [
+        {
+          "name": "GET registration payment requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "registration",
+                "payment-request"
+              ]
+            },
+            "description": "Registration-only list for this tenant."
+          },
+          "response": [
+            {
+              "name": "200 list",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "registration",
+                    "payment-request"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET pending registration payment requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/pending",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "registration",
+                "payment-request",
+                "pending"
+              ]
+            },
+            "description": "Pending registration-fee requests for this tenant."
+          },
+          "response": [
+            {
+              "name": "200 pending",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/pending",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "registration",
+                    "payment-request",
+                    "pending"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"userId\": 75,\n    \"tenantId\": \"demolib\",\n    \"studentId\": 82,\n    \"officeId\": 1,\n    \"transactionId\": \"pp_upi_reg_fee_20260921\",\n    \"transactionAmount\": 200,\n    \"paymentMode\": \"UPI\",\n    \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n    \"status\": \"PENDING\",\n    \"paymentType\": \"REGISTRATION_FEE\",\n    \"notificationId\": 51,\n    \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET registration payment request by id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/1",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "registration",
+                "payment-request",
+                "1"
+              ]
+            },
+            "description": "404 if the request is not in this tenant."
+          },
+          "response": [
+            {
+              "name": "200 PENDING",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/1",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "registration",
+                    "payment-request",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"status\": \"PENDING\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}"
+            },
+            {
+              "name": "404 not in tenant",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/99999",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "registration",
+                    "payment-request",
+                    "99999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Registration payment request not found.\",\n  \"errors\": [\n    \"Registration payment request not found.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT approve registration payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/approved/1",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "registration",
+                "payment-request",
+                "approved",
+                "1"
+              ]
+            },
+            "description": "Body is payment-shaped. Creates library_payment with REGISTRATION_FEE.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 APPROVED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/approved/1",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "registration",
+                    "payment-request",
+                    "approved",
+                    "1"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"status\": \"APPROVED\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT reject registration payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-library-tenant",
+                "value": "demolib",
+                "type": "text"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/rejected/1",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "registration",
+                "payment-request",
+                "rejected",
+                "1"
+              ]
+            },
+            "description": "Marks the request REJECTED. No library_payment row."
+          },
+          "response": [
+            {
+              "name": "200 REJECTED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-library-tenant",
+                    "value": "demolib",
+                    "type": "text"
+                  },
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_ADMIN_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/admin/registration/payment-request/rejected/1",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "admin",
+                    "registration",
+                    "payment-request",
+                    "rejected",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"status\": \"REJECTED\",\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

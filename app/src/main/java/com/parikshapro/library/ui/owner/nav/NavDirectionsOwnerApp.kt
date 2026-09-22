@@ -58,6 +58,8 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object StudentJoiningRequests : NavDirectionsOwnerApp("student_joining_requests")
     object OWSeatRequests : NavDirectionsOwnerApp("ow_seat_requests")
     object OWSeatRequestDetail : NavDirectionsOwnerApp("ow_seat_request_detail/")
+    object OWPaymentRequests : NavDirectionsOwnerApp("ow_payment_requests")
+    object OWPaymentRequestDetail : NavDirectionsOwnerApp("ow_payment_request_detail/")
     object OWLockerRequests : NavDirectionsOwnerApp("ow_locker_requests")
     object OWLockerRequestDetail : NavDirectionsOwnerApp("ow_locker_request_detail/")
     object StudentDetails : NavDirectionsOwnerApp("student_details/")
@@ -138,6 +140,22 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
         arguments = listOf(navArgument("id") { type = NavType.StringType })
     ) {
         com.parikshapro.library.ui.owner.pages.seats.requests.detail.OWSeatRequestDetailPage(
+            viewModel = hiltViewModel(it)
+        )
+    }
+    composable("${NavDirectionsOwnerApp.OWPaymentRequests.route}?kind={kind}") {
+        com.parikshapro.library.ui.owner.pages.payments.requests.OWPaymentRequestsPage(
+            viewModel = hiltViewModel(it)
+        )
+    }
+    composable(
+        "${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}{id}?kind={kind}",
+        arguments = listOf(
+            navArgument("id") { type = NavType.StringType },
+            navArgument("kind") { type = NavType.StringType; nullable = true; defaultValue = null }
+        )
+    ) {
+        com.parikshapro.library.ui.owner.pages.payments.requests.detail.OWPaymentRequestDetailPage(
             viewModel = hiltViewModel(it)
         )
     }

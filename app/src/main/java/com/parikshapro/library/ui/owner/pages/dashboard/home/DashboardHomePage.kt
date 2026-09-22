@@ -126,6 +126,12 @@ fun DashboardHomePage(
             onClickLockerRequests = {
                 viewModel.navigateToLockerRequests()
             },
+            onClickSeatPaymentRequests = {
+                viewModel.navigateToSeatPaymentRequests()
+            },
+            onClickLockerPaymentRequests = {
+                viewModel.navigateToLockerPaymentRequests()
+            },
             onNavigateToOWSeatAllocationEdit = {
                 viewModel.navigateToOWSeatAllocationEdit()
             },
@@ -181,6 +187,8 @@ fun DashboardHomeScreen(
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
     onClickLockerRequests: () -> Unit = {},
+    onClickSeatPaymentRequests: () -> Unit = {},
+    onClickLockerPaymentRequests: () -> Unit = {},
     onNavigateToOWSeatAllocationEdit: () -> Unit = {},
     onNavigateToOWLockerAllocationEdit: () -> Unit = {},
 
@@ -220,7 +228,13 @@ fun DashboardHomeScreen(
             onSeatRequestsClick = onClickSeatRequests,
             lockerRequestsCount = uiState.lockerRequestsCount,
             lockerRequestAvatars = uiState.lockerRequestAvatars,
-            onLockerRequestsClick = onClickLockerRequests
+            onLockerRequestsClick = onClickLockerRequests,
+            seatPaymentRequestsCount = uiState.seatPaymentRequestsCount,
+            seatPaymentRequestAvatars = uiState.seatPaymentRequestAvatars,
+            onSeatPaymentRequestsClick = onClickSeatPaymentRequests,
+            lockerPaymentRequestsCount = uiState.lockerPaymentRequestsCount,
+            lockerPaymentRequestAvatars = uiState.lockerPaymentRequestAvatars,
+            onLockerPaymentRequestsClick = onClickLockerPaymentRequests
         )
 
 

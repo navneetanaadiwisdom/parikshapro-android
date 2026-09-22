@@ -90,6 +90,14 @@ class OWNotificationsViewModel @Inject constructor(
                 appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWLockerRequestDetail.route}$sourceId")
             }
 
+            DataConstants.Notification.TYPE_SEAT_PAYMENT_REQUEST -> {
+                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_SEAT}")
+            }
+
+            DataConstants.Notification.TYPE_LOCKER_PAYMENT_REQUEST -> {
+                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_LOCKER}")
+            }
+
             DataConstants.Notification.TYPE_JOIN_LIBRARY_REQUEST -> {
                 appNavigator.tryNavigateToInApp(NavDirectionsOwnerApp.StudentJoiningRequests.route)
             }
