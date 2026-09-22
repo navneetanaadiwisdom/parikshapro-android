@@ -17,7 +17,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil3.compose.AsyncImage
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -230,15 +232,21 @@ fun OWPaymentRequestDetailScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
 
-                        Image(
-                            painter = painterResource(id = R.drawable.student_main),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(width = 60.dp, height = 45.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
-                            contentScale = ContentScale.Crop
-                        )
+                        val screenshotUrl = if (!request.screenshotPath.isNullOrBlank()) {
+                            if (request.screenshotPath.startsWith("http")) request.screenshotPath else DataConstants.URLS.PHOTO + request.screenshotPath
+                        } else null
+
+                        if (!screenshotUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = screenshotUrl,
+                                contentDescription = "Payment Screenshot",
+                                modifier = Modifier
+                                    .size(width = 60.dp, height = 45.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
                     }
                 }
             }

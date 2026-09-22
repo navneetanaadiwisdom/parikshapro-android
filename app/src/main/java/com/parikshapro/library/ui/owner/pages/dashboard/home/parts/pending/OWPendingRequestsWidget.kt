@@ -51,12 +51,9 @@ fun OWPendingRequestsWidget(
     lockerRequestsCount: Int = 0,
     lockerRequestAvatars: List<String?> = emptyList(),
     onLockerRequestsClick: () -> Unit = {},
-    seatPaymentRequestsCount: Int = 0,
-    seatPaymentRequestAvatars: List<String?> = emptyList(),
-    onSeatPaymentRequestsClick: () -> Unit = {},
-    lockerPaymentRequestsCount: Int = 0,
-    lockerPaymentRequestAvatars: List<String?> = emptyList(),
-    onLockerPaymentRequestsClick: () -> Unit = {}
+    paymentRequestsCount: Int = 0,
+    paymentRequestAvatars: List<String?> = emptyList(),
+    onPaymentRequestsClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -102,11 +99,13 @@ fun OWPendingRequestsWidget(
                     onClick = onJoiningRequestsClick
                 )
 
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                )
+                if (seatRequestsCount > 0 || lockerRequestsCount > 0 || paymentRequestsCount > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                    )
+                }
             }
 
             if (seatRequestsCount > 0) {
@@ -116,11 +115,13 @@ fun OWPendingRequestsWidget(
                     onClick = onSeatRequestsClick
                 )
 
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                )
+                if (lockerRequestsCount > 0 || paymentRequestsCount > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                    )
+                }
             }
 
             if (lockerRequestsCount > 0) {
@@ -130,32 +131,20 @@ fun OWPendingRequestsWidget(
                     onClick = onLockerRequestsClick
                 )
 
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                )
+                if (paymentRequestsCount > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = TdResDimens.dp16),
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                    )
+                }
             }
 
-            if (seatPaymentRequestsCount > 0) {
+            if (paymentRequestsCount > 0) {
                 PendingRequestItem(
-                    label = "$seatPaymentRequestsCount Seat Payment Requests",
-                    avatars = seatPaymentRequestAvatars,
-                    onClick = onSeatPaymentRequestsClick
-                )
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = TdResDimens.dp16),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                )
-            }
-
-            if (lockerPaymentRequestsCount > 0) {
-                PendingRequestItem(
-                    label = "$lockerPaymentRequestsCount Locker Payment Requests",
-                    avatars = lockerPaymentRequestAvatars,
-                    onClick = onLockerPaymentRequestsClick
+                    label = "$paymentRequestsCount Payment Requests",
+                    avatars = paymentRequestAvatars,
+                    onClick = onPaymentRequestsClick
                 )
             }
             

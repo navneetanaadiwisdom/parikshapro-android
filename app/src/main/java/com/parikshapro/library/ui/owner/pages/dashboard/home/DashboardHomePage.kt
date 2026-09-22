@@ -126,11 +126,8 @@ fun DashboardHomePage(
             onClickLockerRequests = {
                 viewModel.navigateToLockerRequests()
             },
-            onClickSeatPaymentRequests = {
-                viewModel.navigateToSeatPaymentRequests()
-            },
-            onClickLockerPaymentRequests = {
-                viewModel.navigateToLockerPaymentRequests()
+            onClickPaymentRequests = {
+                viewModel.navigateToPaymentRequests()
             },
             onNavigateToOWSeatAllocationEdit = {
                 viewModel.navigateToOWSeatAllocationEdit()
@@ -187,8 +184,7 @@ fun DashboardHomeScreen(
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
     onClickLockerRequests: () -> Unit = {},
-    onClickSeatPaymentRequests: () -> Unit = {},
-    onClickLockerPaymentRequests: () -> Unit = {},
+    onClickPaymentRequests: () -> Unit = {},
     onNavigateToOWSeatAllocationEdit: () -> Unit = {},
     onNavigateToOWLockerAllocationEdit: () -> Unit = {},
 
@@ -229,12 +225,9 @@ fun DashboardHomeScreen(
             lockerRequestsCount = uiState.lockerRequestsCount,
             lockerRequestAvatars = uiState.lockerRequestAvatars,
             onLockerRequestsClick = onClickLockerRequests,
-            seatPaymentRequestsCount = uiState.seatPaymentRequestsCount,
-            seatPaymentRequestAvatars = uiState.seatPaymentRequestAvatars,
-            onSeatPaymentRequestsClick = onClickSeatPaymentRequests,
-            lockerPaymentRequestsCount = uiState.lockerPaymentRequestsCount,
-            lockerPaymentRequestAvatars = uiState.lockerPaymentRequestAvatars,
-            onLockerPaymentRequestsClick = onClickLockerPaymentRequests
+            paymentRequestsCount = uiState.paymentRequestsCount,
+            paymentRequestAvatars = uiState.paymentRequestAvatars,
+            onPaymentRequestsClick = onClickPaymentRequests
         )
 
 
@@ -362,6 +355,8 @@ fun DashboardHomeLazyScroll(
     onClickPayment: (Int) -> Unit = {},
     onClickJoiningRequests: () -> Unit = {},
     onClickSeatRequests: () -> Unit = {},
+    onClickLockerRequests: () -> Unit = {},
+    onClickPaymentRequests: () -> Unit = {},
     onClickStudentPendingPaymentAll: () -> Unit = {},
     onNavigateToOWSeatAllocationEdit: () -> Unit = {},
     onNavigateToOWLockerAllocationEdit: () -> Unit = {}
@@ -403,7 +398,13 @@ fun DashboardHomeLazyScroll(
                 onJoiningRequestsClick = onClickJoiningRequests,
                 seatRequestsCount = uiState.seatRequestsCount,
                 seatRequestAvatars = uiState.seatRequestAvatars,
-                onSeatRequestsClick = onClickSeatRequests
+                onSeatRequestsClick = onClickSeatRequests,
+                lockerRequestsCount = uiState.lockerRequestsCount,
+                lockerRequestAvatars = uiState.lockerRequestAvatars,
+                onLockerRequestsClick = onClickLockerRequests,
+                paymentRequestsCount = uiState.paymentRequestsCount,
+                paymentRequestAvatars = uiState.paymentRequestAvatars,
+                onPaymentRequestsClick = onClickPaymentRequests
             )
         }
 

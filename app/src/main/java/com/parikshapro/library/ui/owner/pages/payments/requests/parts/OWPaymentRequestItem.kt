@@ -1,6 +1,5 @@
 package com.parikshapro.library.ui.owner.pages.payments.requests.parts
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,20 +10,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.R
+import coil3.compose.AsyncImage
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.types.students.OWPaymentRequestRM
-import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
-import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
 import timber.log.Timber
 
 /**
@@ -114,68 +110,25 @@ fun OWPaymentRequestItem(
                 )
             }
 
-            // Payment Image Placeholder (matching image)
-            Image(
-                painter = painterResource(id = R.drawable.student_main), // Placeholder for UPI/Success image
-                contentDescription = null,
-                modifier = Modifier
-                    .size(width = 60.dp, height = 45.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
-            )
-        }
+            val screenshotUrl = if (!request.screenshotPath.isNullOrBlank()) {
+                if (request.screenshotPath.startsWith("http")) request.screenshotPath else DataConstants.URLS.PHOTO + request.screenshotPath
+            } else null
 
-        // Action Section (Waiting/Extend)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(TdResDimens.dp12)
-                .background(
-                    color = TdResColors.ParikshaProPurple.copy(alpha = 0.03f),
-                    shape = RoundedCornerShape(TdResDimens.dp16)
-                )
-                .border(
-                    width = 1.dp,
-                    color = TdResColors.ParikshaProPurple.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(TdResDimens.dp16)
-                )
-                .padding(TdResDimens.dp12)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_if_calendar),
-                        contentDescription = null,
-                        tint = TdResColors.ParikshaProPurple,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text(
-                            text = "Next Period",
-                            style = TdResTextStyles.caption.copy(fontWeight = FontWeight.Medium),
-                            color = TdResColors.ParikshaProPurple
-                        )
-                        Text(
-                            text = "30 Jan - 30 Feb", // Dummy next period
-                            style = TdResTextStyles.p2.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-
-                MiniButtonWidget(
-                    label = "Extend",
-                    color = TdResColors.ParikshaProPurple,
-                    onClick = onExtend
+            if (!screenshotUrl.isNullOrBlank()) {
+                // Payment Image
+                AsyncImage(
+                    model = screenshotUrl,
+                    contentDescription = "Payment Screenshot",
+                    modifier = Modifier
+                        .size(width = 60.dp, height = 45.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop
                 )
             }
         }
+
+
     }
 }
 
