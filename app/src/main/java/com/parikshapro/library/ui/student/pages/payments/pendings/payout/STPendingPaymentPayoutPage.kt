@@ -1,7 +1,8 @@
-package com.parikshapro.library.ui.student.pages.payments.pendings
+package com.parikshapro.library.ui.student.pages.payments.pendings.payout
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,18 +34,13 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
-import com.parikshapro.library.types.branch.student.STStudentLockerAllocationRM
-import com.parikshapro.library.types.branch.student.STStudentSeatAllocationRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.images.ImagePickerWidget
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.readableDate
@@ -149,7 +145,7 @@ fun STPendingPaymentPayoutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(TdResDimens.dp24),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                 ) {
                     Row(
                         modifier = Modifier.padding(TdResDimens.dp12),
@@ -222,7 +218,7 @@ fun STPendingPaymentPayoutScreen(
                         modifier = Modifier.size(240.dp),
                         shape = RoundedCornerShape(TdResDimens.dp24),
                         color = Color.White,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.3f))
+                        border = BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.3f))
                     ) {
                         Box(modifier = Modifier.padding(TdResDimens.dp16)) {
                             Image(
@@ -266,7 +262,7 @@ fun STPendingPaymentPayoutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(TdResDimens.dp20),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                 ) {
                     Column {
                         val number = if (uiState.seatId != null) uiState.seatAllocation?.seatNumber else uiState.lockerAllocation?.lockerNumber
@@ -385,7 +381,7 @@ fun STPendingPaymentPayoutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(TdResDimens.dp20),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                 ) {
                     Row(
                         modifier = Modifier.padding(TdResDimens.dp16),

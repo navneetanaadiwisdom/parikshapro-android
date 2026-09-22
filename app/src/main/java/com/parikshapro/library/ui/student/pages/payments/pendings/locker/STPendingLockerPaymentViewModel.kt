@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.student.pages.payments.pendings
+package com.parikshapro.library.ui.student.pages.payments.pendings.locker
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,21 +20,21 @@ import javax.inject.Inject
 import javax.inject.Named
 
 /**
- * Created by Niraj Agent on 08-09-2026
+ * Created by Niraj Agent on 09-09-2026
  */
-data class STPendingSeatPaymentUiState(
+data class STPendingLockerPaymentUiState(
     val isInProgress: Boolean = false,
     val pendingPayments: List<STStudentPendingPaymentRM> = emptyList(),
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
 @HiltViewModel
-class STPendingSeatPaymentViewModel @Inject constructor(
+class STPendingLockerPaymentViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     private val paymentsRepository: STStudentPaymentsRepository
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(STPendingSeatPaymentUiState())
+    var uiState by mutableStateOf(STPendingLockerPaymentUiState())
         private set
 
     init {
@@ -44,7 +44,7 @@ class STPendingSeatPaymentViewModel @Inject constructor(
     fun loadPendingPayments() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
-            val result = paymentsRepository.getPendingSeatPayments()
+            val result = paymentsRepository.getPendingLockerPayments()
             uiState = when (result) {
                 is DomainResult.Success -> {
                     uiState.copy(
@@ -69,8 +69,8 @@ class STPendingSeatPaymentViewModel @Inject constructor(
     fun onPaymentClick(payment: STStudentPendingPaymentRM) {
         val route = NavDirectionsStudentApp.PendingPaymentPayout.route
             .replace("{tenantId}", payment.tenantId ?: "")
-            .replace("{seatId}", payment.seatAllocationId?.toString() ?: "")
-            .replace("{lockerId}", "")
+            .replace("{seatId}", "")
+            .replace("{lockerId}", payment.lockerAllocationId?.toString() ?: "")
         appNavigator.tryNavigateToInApp(route)
     }
 

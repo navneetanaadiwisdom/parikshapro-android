@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.student.pages.payments.pendings
+package com.parikshapro.library.ui.student.pages.payments.pendings.payout
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

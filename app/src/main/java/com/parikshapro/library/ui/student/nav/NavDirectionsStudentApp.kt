@@ -5,6 +5,9 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.parikshapro.library.ui.student.pages.dashboard.StudentDashboardPage
+import com.parikshapro.library.ui.student.pages.payments.pendings.locker.STPendingLockerPaymentPage
+import com.parikshapro.library.ui.student.pages.payments.pendings.payout.STPendingPaymentPayoutPage
+import com.parikshapro.library.ui.student.pages.payments.pendings.seat.STPendingSeatPaymentPage
 
 /**
  * Created by Niraj on 18-06-2026
@@ -63,11 +66,11 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
     }
 
     composable(NavDirectionsStudentApp.PendingSeatPayment.route) {
-        com.parikshapro.library.ui.student.pages.payments.pendings.STPendingSeatPaymentPage()
+        STPendingSeatPaymentPage()
     }
 
     composable(NavDirectionsStudentApp.PendingLockerPayment.route) {
-        com.parikshapro.library.ui.student.pages.payments.pendings.STPendingLockerPaymentPage()
+        STPendingLockerPaymentPage()
     }
 
     composable(
@@ -86,7 +89,7 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
             }
         )
     ) {
-        com.parikshapro.library.ui.student.pages.payments.pendings.STPendingPaymentPayoutPage()
+        STPendingPaymentPayoutPage()
     }
 
     composable(NavDirectionsStudentApp.Notifications.route) {

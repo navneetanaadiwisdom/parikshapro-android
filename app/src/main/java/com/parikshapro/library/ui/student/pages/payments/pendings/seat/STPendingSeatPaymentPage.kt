@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.student.pages.payments.pendings
+package com.parikshapro.library.ui.student.pages.payments.pendings.seat
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,9 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -41,12 +42,12 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
 /**
- * Created by Niraj Agent on 09-09-2026
+ * Created by Niraj Agent on 08-09-2026
  */
 
 @Composable
-fun STPendingLockerPaymentPage(
-    viewModel: STPendingLockerPaymentViewModel = hiltViewModel()
+fun STPendingSeatPaymentPage(
+    viewModel: STPendingSeatPaymentViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
@@ -58,7 +59,7 @@ fun STPendingLockerPaymentPage(
         snackbarHostState.showSnackbar(it)
     }
 
-    STPendingLockerPaymentScreen(
+    STPendingSeatPaymentScreen(
         uiState = uiState,
         onClose = viewModel::navigateBack,
         onPaymentClick = viewModel::onPaymentClick,
@@ -67,10 +68,10 @@ fun STPendingLockerPaymentPage(
 }
 
 @Composable
-fun STPendingLockerPaymentScreen(
-    uiState: STPendingLockerPaymentUiState,
+fun STPendingSeatPaymentScreen(
+    uiState: STPendingSeatPaymentUiState,
     onClose: () -> Unit = {},
-    onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {},
+    onPaymentClick: (STStudentPendingPaymentRM) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
@@ -93,7 +94,7 @@ fun STPendingLockerPaymentScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Pending Locker Payment",
+                    text = "Pending Seat Payment",
                     style = TdResTextStyles.h4SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -144,11 +145,11 @@ fun STPendingLockerPaymentScreen(
 
 @Preview(showBackground = true)
 @Composable
-fun STPendingLockerPaymentPagePreview() {
+fun STPendingSeatPaymentPagePreview() {
     ParikshaProLibraryTheme {
-        STPendingLockerPaymentScreen(
-            uiState = STPendingLockerPaymentUiState(
-                pendingPayments = com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment.PENDING_LOCKER_PAYMENTS_LIST
+        STPendingSeatPaymentScreen(
+            uiState = STPendingSeatPaymentUiState(
+                pendingPayments = STDummyDataPayment.PENDING_SEAT_PAYMENTS_LIST
             )
         )
     }
