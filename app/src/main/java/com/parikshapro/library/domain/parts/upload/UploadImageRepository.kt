@@ -4,53 +4,48 @@ import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.core.graphics.scale
+import androidx.exifinterface.media.ExifInterface
 import com.parikshapro.library.data.remote.api.parts.image_upload.ImageUploadApi
 import com.parikshapro.library.data.remote.api.parts.image_upload.dto.ImageUploadDto
-import com.parikshapro.library.data.remote.api.parts.shifts.ShiftsApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.ui.utilities.files.flip
 import com.parikshapro.library.ui.utilities.files.rotate
 import dagger.hilt.android.qualifiers.ApplicationContext
+import id.zelory.compressor.Compressor
+import id.zelory.compressor.constraint.format
+import id.zelory.compressor.constraint.quality
+import id.zelory.compressor.constraint.resolution
+import id.zelory.compressor.constraint.size
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.collections.get
-
 
 /**
  * Created by Niraj on 17-07-2025
  */
 @Singleton
 class UploadImageRepository @Inject constructor(
-
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val imageUploadApi: ImageUploadApi,
+) {
 
-    ) {
-
-    suspend fun uploadImage(uri: Uri): DomainResult<ImageUploadDto> {
-
-        /*val file: File?
-        try {
-            file  = compressFile(uri)
-
-        }catch (e: Exception) {
-            Timber.e("unable to proccess file")
-            return  DomainResult.Failure(Throwable("unable to process file"))
-        }*/
-
+    /**
+     * Original upload image implementation.
+     */
+    suspend fun uploadImage(
+        uri: Uri,
+        type: String = com.parikshapro.library.data.DataConstants.ImageUpload.TYPE_PHOTO,
+    ): DomainResult<ImageUploadDto> {
         val fileName = getFileNameFromUri(context, uri)
-
-        if (fileName == null) {
-            return DomainResult.Failure(Throwable("File not found"))
-        }
+            ?: return DomainResult.Failure(Throwable("File not found"))
 
         val tempFile = File(context.cacheDir, fileName)
 
@@ -69,33 +64,92 @@ class UploadImageRepository @Inject constructor(
             compressIfNeeded(context, tempFile)
         }
 
+        val uploadResult = imageUploadApi.upload(fileForUpload, type)
 
-        val uploadResult = imageUploadApi.upload(
-            fileForUpload,
-        )
-
-        var uploadDto: ImageUploadDto? = null
         when (uploadResult) {
             is ApiResult.Success -> {
-                uploadDto = uploadResult.data
-                return DomainResult.Success(uploadDto)
+                return DomainResult.Success(uploadResult.data)
             }
 
             is ApiResult.Exception -> {
                 uploadResult.throwable.printStackTrace()
-//                return DomainResult.Failure(Throwable("unable to upload Image"))
             }
 
             is ApiResult.Message -> {
-                return DomainResult.Failure(Throwable("${uploadResult.message}"))
+                return DomainResult.Failure(Throwable(uploadResult.message))
             }
         }
 
         return DomainResult.Failure(Throwable("unable to upload Image"))
-
-
     }
 
+    /**
+     * Upload image v2 using Compressor library for optimized image compression.
+     */
+    suspend fun uploadImageV2(
+        uri: Uri,
+        type: String = com.parikshapro.library.data.DataConstants.ImageUpload.TYPE_PHOTO,
+    ): DomainResult<ImageUploadDto> {
+        return withContext(Dispatchers.IO) {
+            val fileName = getFileNameFromUri(context, uri)
+                ?: "upload_${System.currentTimeMillis()}.jpg"
+
+            val tempFile = File(context.cacheDir, fileName)
+
+            try {
+                val contentResolver = context.contentResolver
+                contentResolver.openInputStream(uri)?.use { inputStream ->
+                    tempFile.outputStream().use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                } ?: return@withContext DomainResult.Failure(Throwable("Unable to open input stream from URI"))
+
+                val mime = contentResolver.getType(uri) ?: guessMimeFromName(fileName)
+                val fileForUpload = if (mime?.lowercase()?.contains("gif") == true) {
+                    tempFile
+                } else {
+                    try {
+                        Compressor.compress(context, tempFile) {
+                            resolution(MAX_DIMENSION, MAX_DIMENSION)
+                            quality(QUALITY_START)
+                            format(Bitmap.CompressFormat.JPEG)
+                            size(ONE_MB)
+                        }
+                    } catch (e: Exception) {
+                        Timber.e(e, "Compression with Compressor failed, falling back to temp file or custom compression")
+                        compressIfNeeded(context, tempFile)
+                    }
+                }
+
+                val uploadResult = imageUploadApi.upload(fileForUpload, type)
+
+                // Cleanup compressed file if created
+                if (fileForUpload.exists() && fileForUpload != tempFile) {
+                    fileForUpload.delete()
+                }
+
+                when (uploadResult) {
+                    is ApiResult.Success -> {
+                        DomainResult.Success(uploadResult.data)
+                    }
+                    is ApiResult.Exception -> {
+                        uploadResult.throwable.printStackTrace()
+                        DomainResult.Failure(uploadResult.throwable)
+                    }
+                    is ApiResult.Message -> {
+                        DomainResult.Failure(Throwable(uploadResult.message))
+                    }
+                }
+            } catch (e: Exception) {
+                Timber.e(e, "Error uploading image v2")
+                DomainResult.Failure(e)
+            } finally {
+                if (tempFile.exists()) {
+                    tempFile.delete()
+                }
+            }
+        }
+    }
 
     private fun getFileNameFromUri(context: Context, uri: Uri): String? {
         return when (uri.scheme) {
@@ -118,12 +172,11 @@ class UploadImageRepository @Inject constructor(
         }
     }
 
-
     private fun guessMimeFromName(name: String): String? = when {
-        name.endsWith(".jpg", true) || name.endsWith(".jpeg", true) -> "image/jpeg"
-        name.endsWith(".png", true) -> "image/png"
-        name.endsWith(".webp", true) -> "image/webp"
-        name.endsWith(".gif", true) -> "image/gif"
+        name.endsWith(".jpg", ignoreCase = true) || name.endsWith(".jpeg", ignoreCase = true) -> "image/jpeg"
+        name.endsWith(".png", ignoreCase = true) -> "image/png"
+        name.endsWith(".webp", ignoreCase = true) -> "image/webp"
+        name.endsWith(".gif", ignoreCase = true) -> "image/gif"
         else -> null
     }
 
@@ -175,7 +228,7 @@ class UploadImageRepository @Inject constructor(
             )
             val w = (rotated.width * ratio).toInt().coerceAtLeast(1)
             val h = (rotated.height * ratio).toInt().coerceAtLeast(1)
-            Bitmap.createScaledBitmap(rotated, w, h, true)
+            rotated.scale(w, h, filter = true)
                 .also { if (it != rotated) rotated.recycle() }
         } else rotated
 
@@ -183,36 +236,21 @@ class UploadImageRepository @Inject constructor(
         val outFile = File(context.cacheDir, "cmp_${src.nameWithoutExtension}.jpg")
 
         // Try compressing with decreasing quality until <= 1MB or min quality
-        val compressedBytes = compressToUnderLimit(finalBitmap, ONE_MB, QUALITY_MIN, QUALITY_START)
+        val compressedBytes = compressToUnderLimit(finalBitmap)
         outFile.outputStream().use { it.write(compressedBytes) }
-        /*
-        var q = QUALITY_START
-        while (true) {
-            ByteArrayOutputStream().use { bos ->
-                finalBitmap.compress(Bitmap.CompressFormat.JPEG, q, bos)
-                val bytes = bos.toByteArray()
-                if (bytes.size <= ONE_MB || q <= QUALITY_MIN) {
-                    outFile.outputStream().use { it.write(bytes) }
-                    break
-                }
-            }
-            q -= 5
-        }
-        */
-
 
         // Clean up bitmaps
         if (!finalBitmap.isRecycled) finalBitmap.recycle()
 
         // If compressed file somehow bigger, fallback to original
-        return if (outFile.exists() && outFile.length() < src.length()) outFile else src
+        return if (outFile.exists() && (outFile.length() < src.length())) outFile else src
     }
 
     private fun compressToUnderLimit(
         bitmap: Bitmap,
-        maxSize: Long,
-        minQuality: Int,
-        startQuality: Int
+        maxSize: Long = ONE_MB,
+        minQuality: Int = QUALITY_MIN,
+        startQuality: Int = QUALITY_START,
     ): ByteArray {
         var q = startQuality
         while (true) {
@@ -225,11 +263,11 @@ class UploadImageRepository @Inject constructor(
         }
     }
 
-    private fun computeInSampleSize(origW: Int, origH: Int, reqW: Int, reqH: Int): Int {
+    private fun computeInSampleSize(origW: Int, origH: Int, reqW: Int = MAX_DIMENSION, reqH: Int = MAX_DIMENSION): Int {
         var inSample = 1
         if (origH > reqH || origW > reqW) {
-            var halfH = origH / 2
-            var halfW = origW / 2
+            val halfH = origH / 2
+            val halfW = origW / 2
             while ((halfH / inSample) >= reqH && (halfW / inSample) >= reqW) {
                 inSample *= 2
             }
@@ -240,19 +278,7 @@ class UploadImageRepository @Inject constructor(
     companion object {
         private const val ONE_MB: Long = 1_048_576
         private const val MAX_DIMENSION = 1920          // max width/height in pixels
-        private const val QUALITY_START = 85            // initial JPEG quality
+        private const val QUALITY_START = 80            // initial JPEG quality
         private const val QUALITY_MIN = 60              // lowest quality we allow
     }
-
-//
-//    private suspend fun compressFile(uri: Uri): File {
-//        val file  = Compress.with(context, uri).concrete {
-//            withMaxHeight(400f)
-//            withMaxWidth(400f)
-//        }.get(Dispatchers.IO)
-//
-//        return file
-//    }
-
-
 }

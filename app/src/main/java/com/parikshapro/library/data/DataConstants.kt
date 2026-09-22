@@ -41,6 +41,7 @@ object DataConstants {
         const val TYPE_PHOTO = "photo"
         const val TYPE_GOVT_ID = "govtId"
         const val TYPE_SIGNATURE = "signature"
+        const val TYPE_PAYMENT_SCREENSHOT = "paymentScreenshot"
     }
 
     object AppLevel {

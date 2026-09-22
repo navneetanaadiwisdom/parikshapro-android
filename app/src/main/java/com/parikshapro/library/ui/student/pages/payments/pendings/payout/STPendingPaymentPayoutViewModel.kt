@@ -3,13 +3,16 @@ package com.parikshapro.library.ui.student.pages.payments.pendings.payout
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.domain.student.offices.STOfficesRepository
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
 import com.parikshapro.library.domain.student.tenants.STTenantsRepository
@@ -41,6 +44,7 @@ data class STPendingPaymentPayoutUiState(
     val paymentSetting: STOfficePaymentSettingRM? = null,
     val seatAllocation: STStudentSeatAllocationRM? = null,
     val lockerAllocation: STStudentLockerAllocationRM? = null,
+    val localScreenshotUri: String? = null,
     val screenshotPath: String? = null,
     val isUploading: Boolean = false,
     val isExpanded: Boolean = false,
@@ -54,8 +58,9 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
     private val paymentsRepository: STStudentPaymentsRepository,
     private val officesRepository: STOfficesRepository,
     private val tenantsRepository: STTenantsRepository,
+    private val uploadImageRepository: UploadImageRepository,
     private val preferenceStorage: PreferenceStorage,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(STPendingPaymentPayoutUiState())
@@ -65,7 +70,7 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
         val tenantId = savedStateHandle.get<String>("tenantId") ?: ""
         val seatId = savedStateHandle.get<String>("seatId")?.toIntOrNull()
         val lockerId = savedStateHandle.get<String>("lockerId")?.toIntOrNull()
-        
+
         uiState = uiState.copy(tenantId = tenantId, seatId = seatId, lockerId = lockerId)
         loadData()
     }
@@ -73,13 +78,13 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
     fun loadData() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
-            
+
             // Load UPI
             val upiResult = officesRepository.getLibraryUpi(uiState.tenantId)
             if (upiResult is DomainResult.Success) {
                 uiState = uiState.copy(upiDetails = upiResult.value)
             }
-            
+
             // Load Tenant Details (which includes allocations)
             val userId = preferenceStorage.studentUserId.first() ?: 0
             val emailId = preferenceStorage.studentEmailId.first() ?: ""
@@ -88,10 +93,10 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                 val tenant = tenantResult.value
                 uiState = uiState.copy(
                     seatAllocation = tenant.seatAllocation,
-                    lockerAllocation = tenant.lockerAllocation
+                    lockerAllocation = tenant.lockerAllocation,
                 )
             }
-            
+
             // Load Settings
             if (uiState.seatId != null) {
                 val settingResult = paymentsRepository.getSeatPaymentSetting(uiState.seatId!!)
@@ -104,7 +109,7 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                     uiState = uiState.copy(paymentSetting = settingResult.value)
                 }
             }
-            
+
             uiState = uiState.copy(isInProgress = false)
         }
     }
@@ -113,20 +118,58 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
         uiState = uiState.copy(isExpanded = !uiState.isExpanded)
     }
 
-    fun onScreenshotUploaded(path: String) {
-        uiState = uiState.copy(screenshotPath = path)
+    fun onScreenshotUploaded(uriString: String) {
+        // Store local URI string for UI display without uploading immediately
+        uiState = uiState.copy(
+            localScreenshotUri = uriString,
+            screenshotPath = null,
+        )
     }
 
     fun onConfirmPaid() {
-        if (uiState.screenshotPath == null) {
+        val localUri = uiState.localScreenshotUri
+        if (localUri.isNullOrBlank() && uiState.screenshotPath.isNullOrBlank()) {
             uiState = uiState.copy(eventSnackbar = triggered("Please upload a payment screenshot first"))
             return
         }
-        
+
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
+
+            // Step 1: Upload image screenshot if not already uploaded to server
+            var uploadedServerPath = uiState.screenshotPath
+            if (uploadedServerPath.isNullOrBlank() && !localUri.isNullOrBlank()) {
+                val uploadResult = uploadImageRepository.uploadImageV2(
+                    uri = localUri.toUri(),
+                    type = DataConstants.ImageUpload.TYPE_PAYMENT_SCREENSHOT,
+                )
+
+                when (uploadResult) {
+                    is DomainResult.Success -> {
+                        uploadedServerPath = uploadResult.value.path
+                        uiState = uiState.copy(screenshotPath = uploadedServerPath)
+                    }
+                    is DomainResult.Failure -> {
+                        uiState = uiState.copy(
+                            isInProgress = false,
+                            eventSnackbar = triggered(uploadResult.throwable?.message ?: "Failed to upload screenshot"),
+                        )
+                        return@launch
+                    }
+                }
+            }
+
+            if (uploadedServerPath.isNullOrBlank()) {
+                uiState = uiState.copy(
+                    isInProgress = false,
+                    eventSnackbar = triggered("Failed to upload screenshot"),
+                )
+                return@launch
+            }
+
+            // Step 2: Submit payment request with uploaded screenshot server path
             val studentId = preferenceStorage.studentUserId.first() ?: 0
-            
+
             val request = STPaymentRequest(
                 tenantId = uiState.tenantId,
                 studentId = studentId,
@@ -138,26 +181,29 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                 shiftId = uiState.seatAllocation?.office?.shifts?.firstOrNull()?.id?.toString(),
                 validTo = uiState.seatAllocation?.validTo ?: uiState.lockerAllocation?.validTo,
                 validFrom = uiState.seatAllocation?.validFrom ?: uiState.lockerAllocation?.validFrom,
-                transactionId = "pp_upi_${System.currentTimeMillis()}", 
+                transactionId = "pp_upi_${System.currentTimeMillis()}",
                 transactionAmount = uiState.paymentSetting?.amount,
                 paymentMode = "UPI",
                 paymentDate = UtilDate.formatQueryDate(Date()),
                 paymentType = uiState.paymentSetting?.paymentType,
-                screenshotPath = uiState.screenshotPath
+                screenshotPath = uploadedServerPath,
             )
-            
+
             val result = if (uiState.seatId != null) {
                 paymentsRepository.requestSeatPayment(studentId, request)
             } else {
                 paymentsRepository.requestLockerPayment(studentId, request)
             }
-            
+
             uiState = when (result) {
                 is DomainResult.Success -> {
                     uiState.copy(isInProgress = false, eventSuccess = triggered(Unit))
                 }
                 is DomainResult.Failure -> {
-                    uiState.copy(isInProgress = false, eventSnackbar = triggered(result.throwable?.message ?: "Failed to confirm payment"))
+                    uiState.copy(
+                        isInProgress = false,
+                        eventSnackbar = triggered(result.throwable?.message ?: "Failed to confirm payment"),
+                    )
                 }
             }
         }

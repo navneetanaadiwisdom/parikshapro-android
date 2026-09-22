@@ -200,6 +200,7 @@ dependencies {
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.identity)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.compressor)
 
     // phonepay
 

@@ -31,6 +31,7 @@ firebaseBom = "34.2.0"
 googleServicesPlugin = "4.4.3"
 credentials = "1.5.0"
 googleid = "1.1.1"
+compressor = "3.0.1"
 #playservices_auth = "21.4.0"      # or latest
 #playservices_identity = "18.1.0"   # optional if you prefer identity artifact
 
@@ -82,6 +83,7 @@ paging-compose = { group = "androidx.paging", name = "paging-compose", version.r
 # image
 coil3-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil3" }
 coil3-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil3" }
+compressor = { module = "id.zelory:compressor", version.ref = "compressor" }
 
 # firebase
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
