@@ -110,7 +110,7 @@ fun StudentHomeScreen(
                     )
                 },
                 actions = {
-                    Box(
+                    /*Box(
                         modifier = Modifier
                             .padding(end = TdResDimens.dp8)
                             .clickable { onAccountClick() }
@@ -131,7 +131,7 @@ fun StudentHomeScreen(
                                 tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                    }
+                    }*/
 
                     Box(
                         modifier = Modifier

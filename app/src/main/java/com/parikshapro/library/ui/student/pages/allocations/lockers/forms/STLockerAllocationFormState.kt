@@ -35,29 +35,48 @@ data class STLockerAllocationFormState(
     }
 
     fun isModified(currentTenant: STTenantRM?): Boolean {
-        val currentLocker = currentTenant?.lockerAllocation
-        return currentLocker?.let {
-            officeId != it.office?.id ||
-                    lockerNumber != it.lockerNumber ||
-                    it.validFrom.fromIsoToDateOrNull()?.time != validFrom?.time ||
-                    it.validTo.fromIsoToDateOrNull()?.time != validTo?.time
-        } ?: true
+        val pending = currentTenant?.pendingLockerRequest
+        val locker = currentTenant?.lockerAllocation
+
+        val hasPending = pending != null && (pending.requestType == "BOOKING" || pending.requestType == "CHANGE")
+
+        val initialOffice = if (hasPending && pending.office?.id != null) pending.office.id else locker?.office?.id
+        val initialLockerNum = if (hasPending && pending.requestedLockerNumber != null) pending.requestedLockerNumber else locker?.lockerNumber
+
+        return officeId != initialOffice ||
+                lockerNumber != initialLockerNum
     }
 
     fun bind(tenant: STTenantRM, studentId: Int? = null): STLockerAllocationFormState {
+        val pending = tenant.pendingLockerRequest
         val locker = tenant.lockerAllocation
-        val lockerNumber = locker?.lockerNumber
-        
-        Timber.d("bind: tenantId=${tenant.tenantId}, officeId=${locker?.office?.id}, lockerNumber=$lockerNumber")
-        
+
+        val hasPending = pending != null && (pending.requestType == "BOOKING" || pending.requestType == "CHANGE")
+
+        val officeId = if (hasPending && pending.office?.id != null) {
+            pending.office.id
+        } else {
+            locker?.office?.id
+        }
+
+        val lockerNumber = if (hasPending && pending.requestedLockerNumber != null) {
+            pending.requestedLockerNumber
+        } else {
+            locker?.lockerNumber
+        }
+
+        val resolvedStudentId = studentId ?: locker?.studentId
+
+        Timber.d("bind: tenantId=${tenant.tenantId}, hasPending=$hasPending, officeId=$officeId, lockerNumber=$lockerNumber")
+
         return copy(
-            studentId = studentId ?: tenant.lockerAllocation?.studentId,
+            studentId = resolvedStudentId,
             tenantId = tenant.tenantId,
-            officeId = locker?.office?.id,
+            officeId = officeId,
             lockerNumber = lockerNumber,
             validFrom = locker?.validFrom.fromIsoToDateOrNull() ?: Date(),
             validTo = locker?.validTo.fromIsoToDateOrNull(),
-            initialOfficeId = locker?.office?.id,
+            initialOfficeId = officeId,
             initialLockerNumber = lockerNumber
         )
     }

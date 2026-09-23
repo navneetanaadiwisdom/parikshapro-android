@@ -156,12 +156,13 @@ fun STStudentSpaceLockerCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
             }
-            
+
             Box {
                 IconButton(
                     onClick = { expandedMenu = true },
                     modifier = Modifier
-                        .size(TdResDimens.dp28).clip(
+                        .size(TdResDimens.dp28)
+                        .clip(
                             RoundedCornerShape(
                                 8.dp
                             )
@@ -174,7 +175,8 @@ fun STStudentSpaceLockerCard(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                             shape = RoundedCornerShape(TdResDimens.dp8),
                             width = 1.dp
-                        ).padding(0.dp),
+                        )
+                        .padding(0.dp),
                     colors = IconButtonDefaults.iconButtonColors(
                         containerColor = Color.Transparent,
                     )
@@ -208,7 +210,7 @@ fun STStudentSpaceLockerCard(
                 }
             }
         }
-        
+
         // Body (Current Allocation)
         allocation?.let { current ->
             Column(
@@ -221,9 +223,9 @@ fun STStudentSpaceLockerCard(
                     style = TdResTextStyles.h6Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp8))
-                
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Locker Number Badge
                     Box(
@@ -238,7 +240,7 @@ fun STStudentSpaceLockerCard(
                             color = Color.White
                         )
                     }
-                    
+
                     // Other locker circles
                     repeat(2) {
                         Spacer(modifier = Modifier.width(TdResDimens.dp4))
@@ -254,11 +256,11 @@ fun STStudentSpaceLockerCard(
                 }
             }
         }
-        
+
         // Pending Request Section (BOOKING or CHANGE)
         if (pendingRequest != null && (pendingRequest.requestType == "BOOKING" || pendingRequest.requestType == "CHANGE")) {
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-            
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -284,16 +286,16 @@ fun STStudentSpaceLockerCard(
                         style = TdResTextStyles.p2,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
-                    
+
                     MiniButtonWidget(
                         label = "Cancel",
                         color = TdResColors.ParikshaProPurple,
                         onClick = onCancelPending
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp12))
-                
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -306,6 +308,7 @@ fun STStudentSpaceLockerCard(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                             shape = RoundedCornerShape(12.dp)
                         )
+                        .clickable(enabled = true, onClick = onEditPending)
                         .padding(TdResDimens.dp12),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -316,9 +319,9 @@ fun STStudentSpaceLockerCard(
                             style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        
+
                         Spacer(modifier = Modifier.height(TdResDimens.dp4))
-                        
+
                         Box(
                             modifier = Modifier
                                 .height(24.dp)
@@ -333,14 +336,14 @@ fun STStudentSpaceLockerCard(
                             )
                         }
                     }
-                    
-                    IconButton(onClick = onEditPending, modifier = Modifier.size(TdResDimens.dp24)) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_if_edit_2),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
+
+//                    IconButton(onClick = onEditPending, modifier = Modifier.size(TdResDimens.dp24)) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_if_edit_2),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+//                    }
                 }
             }
         }
@@ -348,7 +351,7 @@ fun STStudentSpaceLockerCard(
         // Pending Remove Section (REMOVE)
         if (pendingRequest?.requestType == "REMOVE") {
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
-            
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -369,9 +372,9 @@ fun STStudentSpaceLockerCard(
                     style = TdResTextStyles.p2,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
-                
+
                 Spacer(modifier = Modifier.height(TdResDimens.dp12))
-                
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -388,7 +391,10 @@ fun STStudentSpaceLockerCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_if_trash_outlined),
                             contentDescription = null,
@@ -402,7 +408,7 @@ fun STStudentSpaceLockerCard(
                             color = TdResColors.StateErrorRed
                         )
                     }
-                    
+
                     MiniButtonWidget(
                         label = "Cancel",
                         color = TdResColors.StateErrorRed,

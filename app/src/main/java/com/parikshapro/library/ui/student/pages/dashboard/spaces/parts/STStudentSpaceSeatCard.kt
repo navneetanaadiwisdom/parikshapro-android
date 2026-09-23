@@ -162,7 +162,8 @@ fun STStudentSpaceSeatCard(
                     onClick = { expandedMenu = true },
 
                     modifier = Modifier
-                        .size(TdResDimens.dp28).clip(
+                        .size(TdResDimens.dp28)
+                        .clip(
                             RoundedCornerShape(
                                 8.dp
                             )
@@ -175,12 +176,13 @@ fun STStudentSpaceSeatCard(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                             shape = RoundedCornerShape(TdResDimens.dp8),
                             width = 1.dp
-                        ).padding(0.dp),
+                        )
+                        .padding(0.dp),
 
                     colors = IconButtonDefaults.iconButtonColors(
                         containerColor = Color.Transparent,
 
-                    )
+                        )
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_if_more),
@@ -331,6 +333,8 @@ fun STStudentSpaceSeatCard(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                             shape = RoundedCornerShape(12.dp)
                         )
+                        .clickable(enabled = true, onClick = onEditPending)
+
                         .padding(TdResDimens.dp12),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -372,16 +376,16 @@ fun STStudentSpaceSeatCard(
                         }
                     }
 
-                    IconButton(
-                        onClick = onEditPending,
-                        modifier = Modifier.size(TdResDimens.dp24)
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_if_edit_2),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
+//                    IconButton(
+//                        onClick = onEditPending,
+//                        modifier = Modifier.size(TdResDimens.dp24)
+//                    ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_if_edit_2),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+//                    }
                 }
             }
         }

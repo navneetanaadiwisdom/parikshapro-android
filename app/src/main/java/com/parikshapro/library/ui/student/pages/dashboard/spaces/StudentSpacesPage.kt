@@ -187,7 +187,7 @@ fun StudentSpacesScreen(
                         enabled = true,
                         onClick = onAddSpace
                     )
-                    Spacer(modifier = Modifier.width(TdResDimens.dp8))
+                    Spacer(modifier = Modifier.width(TdResDimens.dp24))
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = backgroundColor,

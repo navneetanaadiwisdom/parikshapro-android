@@ -22,7 +22,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
+import com.parikshapro.library.ui.student.sections.tenant.parts.STTenantAvatarWidget
 import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormState
 import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -123,11 +123,10 @@ fun STSeatAllocationChangeScreen(
                                      verticalAlignment = Alignment.CenterVertically,
                                      horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
                                  ) {
-                                     StudentAvatarWidget(
-                                         photoPath = null, // We might need to fetch student details separately if not in tenant
-                                         size = TdResDimens.dp48,
+                                     STTenantAvatarWidget(
+                                         logoPath = tenant.logoPath,
                                          name = tenant.organizationName ?: "S",
-                                         isCircular = true
+                                         size = TdResDimens.dp48
                                      )
                                      Column {
                                          Text(

@@ -19,7 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
+import com.parikshapro.library.ui.student.sections.tenant.parts.STTenantAvatarWidget
 import com.parikshapro.library.ui.student.pages.allocations.lockers.forms.STLockerAllocationFormState
 import com.parikshapro.library.ui.student.pages.allocations.lockers.forms.STLockerAllocationFormWidget
 import de.palm.composestateevents.EventEffect
@@ -119,11 +119,10 @@ fun STLockerAllocationChangeScreen(
                                      verticalAlignment = Alignment.CenterVertically,
                                      horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
                                  ) {
-                                     StudentAvatarWidget(
-                                         photoPath = null,
-                                         size = TdResDimens.dp48,
+                                     STTenantAvatarWidget(
+                                         logoPath = tenant.logoPath,
                                          name = tenant.organizationName ?: "S",
-                                         isCircular = true
+                                         size = TdResDimens.dp48
                                      )
                                      Column {
                                          Text(

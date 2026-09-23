@@ -40,31 +40,60 @@ data class STSeatAllocationFormState(
     }
 
     fun isModified(currentTenant: STTenantRM?): Boolean {
-        val currentSeat = currentTenant?.seatAllocation
-        return currentSeat?.let {
-            officeId != it.office?.id ||
-                    selectedShiftIds.toSet() != initialShiftIds.toSet() ||
-                    seatNumber != it.seatNumber ||
-                    it.validFrom.fromIsoToDateOrNull()?.time != validFrom?.time ||
-                    it.validTo.fromIsoToDateOrNull()?.time != validTo?.time
-        } ?: true
+        val pending = currentTenant?.pendingSeatRequest
+        val seat = currentTenant?.seatAllocation
+
+        val hasPending = pending != null && (pending.requestType == "BOOKING" || pending.requestType == "CHANGE")
+
+        val initialOffice = if (hasPending && pending?.office?.id != null) pending.office.id else seat?.office?.id
+        val initialSeatNum = if (hasPending && pending?.requestedSeatNumber != null) pending.requestedSeatNumber else seat?.seatNumber
+        val pendingShifts = pending?.office?.shifts?.mapNotNull { it.id } ?: emptyList()
+        val seatShifts = seat?.office?.shifts?.mapNotNull { it.id } ?: emptyList()
+        val initialShifts = if (hasPending && pendingShifts.isNotEmpty()) pendingShifts else seatShifts
+
+        return officeId != initialOffice ||
+                seatNumber != initialSeatNum ||
+                selectedShiftIds.toSet() != initialShifts.toSet()
     }
 
     fun bind(tenant: STTenantRM, studentId: Int? = null): STSeatAllocationFormState {
+        val pending = tenant.pendingSeatRequest
         val seat = tenant.seatAllocation
-        val shiftIds = tenant.seatAllocation?.office?.shifts?.mapNotNull { it.id } ?: emptyList()
-        val seatNumber = seat?.seatNumber
-        
-        Timber.d("bind: tenantId=${tenant.tenantId}, officeId=${seat?.office?.id}, seatNumber=$seatNumber, shifts=$shiftIds")
-        
+
+        val hasPending = pending != null && (pending.requestType == "BOOKING" || pending.requestType == "CHANGE")
+
+        val officeId = if (hasPending && pending?.office?.id != null) {
+            pending.office.id
+        } else {
+            seat?.office?.id
+        }
+
+        val seatNumber = if (hasPending && pending?.requestedSeatNumber != null) {
+            pending.requestedSeatNumber
+        } else {
+            seat?.seatNumber
+        }
+
+        val pendingShifts = pending?.office?.shifts?.mapNotNull { it.id } ?: emptyList()
+        val seatShifts = seat?.office?.shifts?.mapNotNull { it.id } ?: emptyList()
+        val shiftIds = if (hasPending && pendingShifts.isNotEmpty()) {
+            pendingShifts
+        } else {
+            seatShifts
+        }
+
+        val resolvedStudentId = studentId ?: seat?.studentId
+
+        Timber.d("bind: tenantId=${tenant.tenantId}, hasPending=$hasPending, officeId=$officeId, seatNumber=$seatNumber, shifts=$shiftIds")
+
         return copy(
-            studentId = studentId ?: tenant.seatAllocation?.studentId,
+            studentId = resolvedStudentId,
             tenantId = tenant.tenantId,
-            officeId = seat?.office?.id,
+            officeId = officeId,
             seatNumber = seatNumber,
             validFrom = seat?.validFrom.fromIsoToDateOrNull() ?: Date(),
             validTo = seat?.validTo.fromIsoToDateOrNull(),
-            initialOfficeId = seat?.office?.id,
+            initialOfficeId = officeId,
             initialSeatNumber = seatNumber,
             initialShiftIds = shiftIds,
             selectedShiftIds = shiftIds,

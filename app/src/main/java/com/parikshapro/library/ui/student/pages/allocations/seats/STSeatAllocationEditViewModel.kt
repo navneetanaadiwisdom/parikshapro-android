@@ -80,7 +80,7 @@ class STSeatAllocationEditViewModel @Inject constructor(
             val emailId = preferenceStorage.studentEmailId.first() ?: ""
             val tenantId = uiState.tenantId ?: ""
 
-            Timber.d("loadInitialData: userId=$userId, emailId=$emailId, tenantId=$tenantId")
+            Timber.d("#st_seat_edit loadInitialData: userId=$userId, emailId=$emailId, tenantId=$tenantId")
 
             if (tenantId.isEmpty()) {
                 Timber.w("loadInitialData: tenantId is empty")
@@ -91,16 +91,20 @@ class STSeatAllocationEditViewModel @Inject constructor(
             val tenantResult = tenantsRepository.getTenantDetails(userId, emailId, tenantId)
             if (tenantResult is DomainResult.Success) {
                 val tenant = tenantResult.value
-                Timber.d("loadInitialData: tenant details loaded successfully")
+                Timber.d("#st_seat_edit loadInitialData: tenant details loaded successfully")
                 uiState = uiState.copy(tenant = tenant)
                 formState.value = formState.value.bind(tenant, userId)
                 
                 // Load all offices for selection
                 loadOffices(tenantId)
                 
-                // Load current office details if student has allocation
-                tenant.seatAllocation?.office?.id?.let { officeId ->
-                    Timber.d("loadInitialData: student has active allocation in office $officeId")
+                // Load current/requested office details if student has allocation or pending request
+                val targetOfficeId = formState.value.officeId 
+                    ?: tenant.pendingSeatRequest?.office?.id 
+                    ?: tenant.seatAllocation?.office?.id
+
+                targetOfficeId?.let { officeId ->
+                    Timber.d("#st_seat_edit loadInitialData: loading office details for office $officeId")
                     loadCurrentOfficeDetails(officeId)
                     loadAllAllocations(officeId)
                 }
@@ -113,10 +117,10 @@ class STSeatAllocationEditViewModel @Inject constructor(
     }
 
     private suspend fun loadOffices(tenantId: String) {
-        Timber.d("loadOffices for tenant: $tenantId")
+        Timber.d("#st_seat_edit loadOffices for tenant: $tenantId")
         val result = officesRepository.getOfficesByTenantId(tenantId)
         if (result is DomainResult.Success) {
-            Timber.d("loadOffices: ${result.value.data.size} offices found")
+            Timber.d("#st_seat_edit loadOffices: ${result.value.data.size} offices found")
             uiState = uiState.copy(offices = result.value.data)
         } else if (result is DomainResult.Failure) {
             Timber.e(result.throwable, "loadOffices: failed")
@@ -124,10 +128,10 @@ class STSeatAllocationEditViewModel @Inject constructor(
     }
 
     private suspend fun loadCurrentOfficeDetails(officeId: Int) {
-        Timber.d("loadCurrentOfficeDetails: officeId=$officeId")
+        Timber.d("#st_seat_edit loadCurrentOfficeDetails: officeId=$officeId")
         val office = uiState.offices.find { it.id == officeId }
         if (office != null) {
-            Timber.d("loadCurrentOfficeDetails: found office '${office.name}'")
+            Timber.d("#st_seat_edit loadCurrentOfficeDetails: found office '${office.name}'")
             uiState = uiState.copy(
                 currentOffice = office,
                 currentShifts = office.shifts ?: emptyList()
@@ -140,11 +144,11 @@ class STSeatAllocationEditViewModel @Inject constructor(
     private suspend fun loadAllAllocations(officeId: Int) {
         val tenantId = uiState.tenantId ?: ""
         if (tenantId.isEmpty()) return
-        Timber.d("loadAllAllocations: fetching all allocations for tenant $tenantId, office $officeId")
+        Timber.d("#st_seat_edit loadAllAllocations: fetching all allocations for tenant $tenantId, office $officeId")
         val result = allocationsRepository.getSeatAllocationsByTenantId(tenantId)
         if (result is DomainResult.Success) {
             val filtered = result.value.filter { it.officeId == officeId }
-            Timber.d("loadAllAllocations: ${filtered.size} allocations found for office $officeId")
+            Timber.d("#st_seat_edit loadAllAllocations: ${filtered.size} allocations found for office $officeId")
             uiState = uiState.copy(allAllocations = filtered)
         } else if (result is DomainResult.Failure) {
             Timber.e(result.throwable, "loadAllAllocations: failed")
@@ -181,7 +185,7 @@ class STSeatAllocationEditViewModel @Inject constructor(
             formState.value.officeId != formState.value.initialOfficeId
         ) {
             formState.value = formState.value.resetSeatSelections()
-            Timber.d("resetSeatSelections: reloading initial office details")
+            Timber.d("#st_seat_edit resetSeatSelections: reloading initial office details")
             formState.value.officeId?.let { officeId ->
                 viewModelScope.launch {
                     loadCurrentOfficeDetails(officeId)
@@ -189,7 +193,7 @@ class STSeatAllocationEditViewModel @Inject constructor(
                 }
             }
         } else {
-            Timber.d("resetSeatSelections: simple form reset")
+            Timber.d("#st_seat_edit resetSeatSelections: simple form reset")
             formState.value = formState.value.resetSeatSelections()
         }
     }
@@ -201,11 +205,11 @@ class STSeatAllocationEditViewModel @Inject constructor(
             val isBooking = uiState.tenant?.seatAllocation == null
             val result = if (isBooking) {
                 val dto = formState.value.toBookDto()
-                Timber.d("submitChange (Booking): sending dto $dto")
+                Timber.d("#st_seat_edit submitChange (Booking): sending dto $dto")
                 allocationsRepository.bookRequest(dto)
             } else {
                 val dto = formState.value.toChangeDto()
-                Timber.d("submitChange (Change): sending dto $dto")
+                Timber.d("#st_seat_edit submitChange (Change): sending dto $dto")
                 allocationsRepository.changeRequest(dto)
             }
             
@@ -217,7 +221,7 @@ class STSeatAllocationEditViewModel @Inject constructor(
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
             val dto = formState.value.toRemoveDto()
-            Timber.d("submitRemove: sending dto $dto")
+            Timber.d("#st_seat_edit submitRemove: sending dto $dto")
             val result = allocationsRepository.removeRequest(dto)
             handleRequestResult(result, "submitRemove")
         }
@@ -227,7 +231,7 @@ class STSeatAllocationEditViewModel @Inject constructor(
         uiState = uiState.copy(isLoading = false)
         when (result) {
             is DomainResult.Success -> {
-                Timber.d("$tag: success")
+                Timber.d("#st_seat_edit $tag: success")
                 uiState = uiState.copy(isUpdated = true, eventSnackbar = triggered("Request sent successfully"))
             }
             is DomainResult.Failure -> {

@@ -64,7 +64,7 @@ fun StudentDashboardScaffold(
                     NavigationBar(
                         containerColor = Color.Transparent,
                         tonalElevation = 0.dp,
-                        modifier = Modifier.height(72.dp),
+                        modifier = Modifier.height(72.dp).padding(horizontal = 8.dp),
                         windowInsets = WindowInsets(0),
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     ) {

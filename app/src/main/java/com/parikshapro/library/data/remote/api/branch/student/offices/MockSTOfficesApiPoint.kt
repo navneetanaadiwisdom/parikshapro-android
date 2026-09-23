@@ -18,7 +18,7 @@ class MockSTOfficesApiPoint @Inject constructor() : STOfficesApiPoint {
         page: Int?,
         size: Int?
     ): Response<OfficeGetAllDto> {
-        val offices = listOf(STDummyDataOffice.OFFICE_96)
+        val offices = listOf(STDummyDataOffice.OFFICE_96, STDummyDataOffice.OFFICE_275)
         return Response.success(
             OfficeGetAllDto(
                 totalCount = offices.size,

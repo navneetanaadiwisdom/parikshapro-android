@@ -96,9 +96,13 @@ class STLockerAllocationEditViewModel @Inject constructor(
                 // Load all offices for selection
                 loadOffices(tenantId)
                 
-                // Load current office details if student has allocation
-                tenant.lockerAllocation?.office?.id?.let { officeId ->
-                    Timber.d("loadInitialData: student has active locker allocation in office $officeId")
+                // Load current/requested office details if student has allocation or pending request
+                val targetOfficeId = formState.value.officeId 
+                    ?: tenant.pendingLockerRequest?.office?.id 
+                    ?: tenant.lockerAllocation?.office?.id
+
+                targetOfficeId?.let { officeId ->
+                    Timber.d("loadInitialData: student has active/pending locker allocation in office $officeId")
                     loadCurrentOfficeDetails(officeId)
                     loadAllAllocations(officeId)
                 }
