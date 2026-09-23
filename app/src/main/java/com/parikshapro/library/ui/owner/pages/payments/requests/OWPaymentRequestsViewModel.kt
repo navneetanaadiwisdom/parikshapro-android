@@ -10,7 +10,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.payments.OWPaymentRequestRepository
-import com.parikshapro.library.types.students.OWPaymentRequestRM
+import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.utils.getNonBlankOrNullString

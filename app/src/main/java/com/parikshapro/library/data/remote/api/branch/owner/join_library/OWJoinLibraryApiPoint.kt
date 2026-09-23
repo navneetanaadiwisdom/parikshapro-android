@@ -1,7 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.owner.join_library
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
-import com.parikshapro.library.types.students.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.PUT

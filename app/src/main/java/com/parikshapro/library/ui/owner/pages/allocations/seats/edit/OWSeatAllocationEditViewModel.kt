@@ -20,12 +20,11 @@ import com.parikshapro.library.domain.owner.seats.OWSeatAllocationsRepository
 import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
 import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
-import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -50,6 +49,8 @@ import javax.inject.Named
  */
 data class OWSeatAllocationEditUiState(
     val seatAllocationId: Int? = null,
+    val allocationRequestId: Int? = null,
+    val seatRequest: OWSeatRequestRM? = null,
     val seatAllocation: SeatAllocationRM? = null,
     val student: StudentRM? = null,
     val office: OfficeRM? = null,
@@ -78,7 +79,8 @@ class OWSeatAllocationEditViewModel @Inject constructor(
 
     var uiState by mutableStateOf(
         OWSeatAllocationEditUiState(
-            seatAllocationId = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
+            seatAllocationId = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull(),
+            allocationRequestId = savedStateHandle.getNonBlankOrNullString("allocationRequestId")?.toIntOrNull()
         )
     )
         private set
@@ -115,10 +117,37 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         if (isUpdated) uiState = uiState.copy(isUpdated = true)
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
-            loadSeatAllocation()
-            loadStudent(formState.value.studentId)
+
+            if (uiState.allocationRequestId != null) {
+                loadAllocationRequest(uiState.allocationRequestId!!)
+            }
+
+            val targetAllocationId = uiState.seatAllocationId ?: uiState.seatRequest?.seatAllocationId
+            if (targetAllocationId != null) {
+                uiState = uiState.copy(seatAllocationId = targetAllocationId)
+                loadSeatAllocation()
+            }
+
+            uiState.seatRequest?.let { request ->
+                formState.value = formState.value.bindRequest(request)
+            }
+
+            val targetStudentId = formState.value.studentId ?: uiState.seatRequest?.studentId
+            loadStudent(targetStudentId)
             loadOfficeAndDetails()
+
             uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+    private suspend fun loadAllocationRequest(requestId: Int) {
+        val result = seatRequestRepository.getRequestById(requestId)
+        if (result is DomainResult.Success) {
+            Timber.d("OWSeatAllocationEditViewModel loadAllocationRequest Success: id=$requestId, requestType=${result.value.requestType}")
+            uiState = uiState.copy(seatRequest = result.value)
+        } else if (result is DomainResult.Failure) {
+            Timber.e(result.throwable, "OWSeatAllocationEditViewModel loadAllocationRequest Failed: id=$requestId")
+            triggerEventSnackbar(result.throwable?.message ?: "Failed to load request")
         }
     }
 

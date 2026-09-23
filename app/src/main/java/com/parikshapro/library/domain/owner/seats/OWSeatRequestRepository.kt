@@ -3,7 +3,7 @@ package com.parikshapro.library.domain.owner.seats
 import com.parikshapro.library.data.remote.api.branch.owner.seats.OWSeatRequestApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

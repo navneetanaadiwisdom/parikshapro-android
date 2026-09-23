@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.types.locker.LockerAllocationRM
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.owner.sections.lockers.inputs.OWLockerRequestConflictAlert
 import com.parikshapro.library.ui.owner.sections.lockers.inputs.rememberLockerAlertController
 import com.parikshapro.library.ui.resources.values.TdResDimens

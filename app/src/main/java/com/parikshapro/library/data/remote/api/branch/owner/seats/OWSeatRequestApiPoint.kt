@@ -1,7 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.owner.seats
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.PUT

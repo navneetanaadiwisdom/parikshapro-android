@@ -3,7 +3,7 @@ package com.parikshapro.library.domain.owner.payments
 import com.parikshapro.library.data.remote.api.branch.owner.payments.OWPaymentRequestApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.students.OWPaymentRequestRM
+import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import javax.inject.Inject
 import javax.inject.Singleton
 

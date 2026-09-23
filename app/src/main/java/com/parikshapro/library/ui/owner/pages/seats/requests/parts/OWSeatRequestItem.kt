@@ -17,7 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -33,7 +34,8 @@ fun OWSeatRequestItem(
     request: OWSeatRequestRM,
     modifier: Modifier = Modifier,
     onApprove: () -> Unit = {},
-    onReject: () -> Unit = {}
+    onReject: () -> Unit = {},
+    onChangeSeat: () -> Unit = {},
 ) {
     val student = request.student
     val isRemove = request.requestType == "REMOVE"
@@ -43,7 +45,7 @@ fun OWSeatRequestItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(color = MaterialTheme.colorScheme.surface)
-            .clickable { onApprove() }
+
             .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(TdResDimens.dp20))
     ) {
         // Student Info Header
@@ -214,6 +216,7 @@ fun OWSeatRequestItem(
                         .fillMaxWidth()
                         .background(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp))
                         .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), shape = RoundedCornerShape(12.dp))
+                        .clickable { onChangeSeat() }
                         .padding(TdResDimens.dp12),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -247,13 +250,13 @@ fun OWSeatRequestItem(
                             )
                         }
                     }
-                    IconButton(onClick = {}, modifier = Modifier.size(TdResDimens.dp24)) {
+//                    IconButton(onClick = onChangeSeat, modifier = Modifier.size(TdResDimens.dp24)) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_if_edit_2),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
-                    }
+//                    }
                 }
             }
         }
@@ -269,7 +272,7 @@ fun OWSeatRequestItemRemovePreview() {
                 id = 1,
                 requestType = "REMOVE",
                 currentSeatNumber = 7,
-                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT
             )
         )
     }
@@ -284,7 +287,7 @@ fun OWSeatRequestItemChangePreview() {
                 id = 2,
                 requestType = "CHANGE",
                 requestedSeatNumber = 21,
-                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT
             )
         )
     }

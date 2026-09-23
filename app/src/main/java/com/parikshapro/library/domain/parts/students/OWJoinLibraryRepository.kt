@@ -3,7 +3,7 @@ package com.parikshapro.library.domain.parts.students
 import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinLibraryApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.students.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
 import javax.inject.Inject
 import javax.inject.Singleton
 

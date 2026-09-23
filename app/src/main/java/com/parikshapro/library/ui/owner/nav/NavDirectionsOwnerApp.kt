@@ -39,7 +39,7 @@ import com.parikshapro.library.ui.pages.students.list.StudentsListPage
 import com.parikshapro.library.ui.pages.subscriptions.packages.SubscriptionPackagesPage
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.OWSeatAllocationEditPage
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.OWLockerAllocationEditPage
-import com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRequestsPage
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsPage
 
 
 /**
@@ -237,13 +237,14 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
     }
 
     composable(
-        "${NavDirectionsOwnerApp.OWSeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}&studentId={studentId}&officeId={officeId}",
+        "${NavDirectionsOwnerApp.OWSeatAllocationEdit.route}{id}?shiftIds={shiftIds}&seatNumber={seatNumber}&studentId={studentId}&officeId={officeId}&allocationRequestId={allocationRequestId}",
         arguments = listOf(
             navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
             navArgument("shiftIds") { type = NavType.StringType; nullable = true; defaultValue = null },
             navArgument("seatNumber") { type = NavType.StringType; nullable = true; defaultValue = null },
             navArgument("studentId") { type = NavType.StringType; nullable = true; defaultValue = null },
-            navArgument("officeId") { type = NavType.StringType; nullable = true; defaultValue = null }
+            navArgument("officeId") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("allocationRequestId") { type = NavType.StringType; nullable = true; defaultValue = null }
         )
     ) {
         OWSeatAllocationEditPage(it, hiltViewModel(it))
@@ -278,12 +279,13 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
     }
 
     composable(
-        "${NavDirectionsOwnerApp.OWLockerAllocationEdit.route}{id}?lockerNumber={lockerNumber}&studentId={studentId}&officeId={officeId}",
+        "${NavDirectionsOwnerApp.OWLockerAllocationEdit.route}{id}?lockerNumber={lockerNumber}&studentId={studentId}&officeId={officeId}&allocationRequestId={allocationRequestId}",
         arguments = listOf(
             navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
             navArgument("lockerNumber") { type = NavType.StringType; nullable = true; defaultValue = null },
             navArgument("studentId") { type = NavType.StringType; nullable = true; defaultValue = null },
-            navArgument("officeId") { type = NavType.StringType; nullable = true; defaultValue = null }
+            navArgument("officeId") { type = NavType.StringType; nullable = true; defaultValue = null },
+            navArgument("allocationRequestId") { type = NavType.StringType; nullable = true; defaultValue = null }
         )
     ) {
         OWLockerAllocationEditPage(hiltViewModel(it))

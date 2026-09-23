@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.owner.pages.seats.requests
+package com.parikshapro.library.ui.owner.pages.seats.requests.list
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize

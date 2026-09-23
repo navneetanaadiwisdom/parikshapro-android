@@ -10,15 +10,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.parikshapro.library.data.dummy.DummyDataSeatAllocation
 import com.parikshapro.library.data.dummy.DummyDataShift
-import com.parikshapro.library.domain.parts.offices.states.rememberOfficeById
-import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.owner.sections.office.inputs.OWOfficeInputField

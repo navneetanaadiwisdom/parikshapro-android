@@ -29,7 +29,7 @@ import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataSeatAllocation
 import com.parikshapro.library.domain.parts.shifts.states.rememberShiftById
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.seats.box.SeatBoxWidget

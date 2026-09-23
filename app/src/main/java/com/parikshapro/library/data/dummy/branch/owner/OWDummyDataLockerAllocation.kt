@@ -3,7 +3,7 @@ package com.parikshapro.library.data.dummy.branch.owner
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.locker.LockerAllocationRM
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 
 /**
  * Created by Niraj Agent on 01-09-2026

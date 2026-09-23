@@ -9,11 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.parikshapro.library.types.students.OWPaymentRequestRM
+import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.owner.pages.payments.requests.parts.OWPaymentRequestItem
 import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.resources.values.TdResColors

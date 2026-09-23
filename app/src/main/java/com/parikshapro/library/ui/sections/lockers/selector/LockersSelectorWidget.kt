@@ -14,11 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.data.dummy.DummyDataLockerAllocation
-import com.parikshapro.library.data.dummy.DummyDataShift
-import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.locker.LockerAllocationRM
-import com.parikshapro.library.types.students.OWLockerRequestRM
-import com.parikshapro.library.types.shifts.ShiftRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.sections.lockers.LockerGridWidget
 import com.parikshapro.library.ui.sections.lockers.filters.LockerFilterOption

@@ -1,7 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.owner.payments
 
 import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataPaymentRequest
-import com.parikshapro.library.types.students.OWPaymentRequestRM
+import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import retrofit2.Response
 import javax.inject.Inject
 

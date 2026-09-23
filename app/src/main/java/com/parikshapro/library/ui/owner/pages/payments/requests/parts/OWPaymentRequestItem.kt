@@ -16,7 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.parikshapro.library.data.DataConstants
-import com.parikshapro.library.types.students.OWPaymentRequestRM
+import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget

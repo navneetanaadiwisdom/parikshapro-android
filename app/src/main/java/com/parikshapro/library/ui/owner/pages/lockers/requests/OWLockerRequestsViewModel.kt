@@ -8,9 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.di.AppModule
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent

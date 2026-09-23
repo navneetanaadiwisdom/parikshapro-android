@@ -3,7 +3,7 @@ package com.parikshapro.library.domain.owner.lockers
 import com.parikshapro.library.data.remote.api.branch.owner.lockers.OWLockerRequestApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import javax.inject.Inject
 import javax.inject.Singleton
 

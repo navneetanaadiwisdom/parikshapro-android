@@ -1,8 +1,9 @@
 package com.parikshapro.library.data.remote.api.branch.owner.seats
 
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataSeatAllocation
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import retrofit2.Response
 import javax.inject.Inject
 
@@ -56,7 +57,7 @@ class MockOWSeatRequestApiPoint @Inject constructor() : OWSeatRequestApiPoint {
                 currentOfficeId = 4,
                 requestedSeatNumber = 12,
                 requestedOfficeId = 4,
-                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT
             )
         return Response.success(request)
     }

@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 
 /**
  * Created by Niraj Agent on 01-09-2026

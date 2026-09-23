@@ -8,11 +8,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.seats.OWSeatRequestRepository
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.di.AppModule
-import com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRequestsResultArg
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -112,6 +113,12 @@ class OWSeatRequestDetailViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun navigateToSeatAllocationEdit() {
+        val request = uiState.request ?: return
+        val route = "${NavDirectionsOwnerApp.OWSeatAllocationEdit.route}${request.seatAllocationId ?: ""}?allocationRequestId=${request.id ?: ""}&studentId=${request.studentId ?: ""}"
+        appNavigator.tryNavigateToInApp(route)
     }
 
     fun navigateBack() {

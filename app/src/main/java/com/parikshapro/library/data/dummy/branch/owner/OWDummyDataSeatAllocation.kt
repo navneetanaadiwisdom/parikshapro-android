@@ -3,8 +3,8 @@ package com.parikshapro.library.data.dummy.branch.owner
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.seats.SeatAllocationRM
-import com.parikshapro.library.types.students.OWJoinLibraryRequestRM
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 
 /**
  * Created by Niraj Agent on 29-08-2026

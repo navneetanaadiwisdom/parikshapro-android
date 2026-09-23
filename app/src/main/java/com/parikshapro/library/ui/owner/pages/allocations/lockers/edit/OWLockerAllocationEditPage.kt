@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormState
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme

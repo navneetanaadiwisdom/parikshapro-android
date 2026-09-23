@@ -1,7 +1,7 @@
-package com.parikshapro.library.types.students
+package com.parikshapro.library.types.branch.owner
 
 import android.os.Parcelable
-import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 
@@ -17,11 +17,11 @@ data class OWSeatRequestRM(
     val tenantId: String? = null,
     val studentId: Int? = null,
     /**
-     * @see DataConstants.SeatAllocationRequest for types: [DataConstants.SeatAllocationRequest.TYPE_BOOKING], [DataConstants.SeatAllocationRequest.TYPE_CHANGE], etc.
+     * @see com.parikshapro.library.data.DataConstants.SeatAllocationRequest for types: [com.parikshapro.library.data.DataConstants.SeatAllocationRequest.TYPE_BOOKING], [com.parikshapro.library.data.DataConstants.SeatAllocationRequest.TYPE_CHANGE], etc.
      */
     val requestType: String? = null,
     /**
-     * @see DataConstants.SeatAllocationRequest for statuses: [DataConstants.SeatAllocationRequest.STATUS_PENDING], [DataConstants.SeatAllocationRequest.STATUS_APPROVED], etc.
+     * @see com.parikshapro.library.data.DataConstants.SeatAllocationRequest for statuses: [com.parikshapro.library.data.DataConstants.SeatAllocationRequest.STATUS_PENDING], [com.parikshapro.library.data.DataConstants.SeatAllocationRequest.STATUS_APPROVED], etc.
      */
     val status: String? = null,
     val currentSeatNumber: Int? = null,
@@ -52,4 +52,3 @@ data class OWSeatRequestRM(
 
 
 }
-

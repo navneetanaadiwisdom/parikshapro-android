@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.owner.pages.seats.requests
+package com.parikshapro.library.ui.owner.pages.seats.requests.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,9 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.R
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.owner.pages.seats.requests.parts.OWSeatRequestItem
-import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -52,7 +53,8 @@ fun OWSeatRequestsPage(
         snackbarHostState = snackbarHostState,
         onBackClick = viewModel::navigateBack,
         onApproveRequest = viewModel::approveRequest,
-        onRejectRequest = viewModel::rejectRequest
+        onRejectRequest = viewModel::rejectRequest,
+        onChangeSeat = viewModel::navigateToSeatAllocationEdit
     )
 }
 
@@ -63,7 +65,8 @@ fun OWSeatRequestsScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBackClick: () -> Unit = {},
     onApproveRequest: (OWSeatRequestRM) -> Unit = {},
-    onRejectRequest: (OWSeatRequestRM) -> Unit = {}
+    onRejectRequest: (OWSeatRequestRM) -> Unit = {},
+    onChangeSeat: (OWSeatRequestRM) -> Unit = {}
 ) {
     var requestToRemove by remember { mutableStateOf<OWSeatRequestRM?>(null) }
 
@@ -126,6 +129,9 @@ fun OWSeatRequestsScreen(
                         },
                         onReject = {
                             onRejectRequest(request)
+                        },
+                        onChangeSeat = {
+                            onChangeSeat(request)
                         }
                     )
                 }
@@ -209,7 +215,7 @@ fun OWSeatRemoveConfirmDialog(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            painter = painterResource(id = com.parikshapro.library.R.drawable.ic_if_seats),
+                            painter = painterResource(id = R.drawable.ic_if_seats),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             modifier = Modifier.size(18.dp)
@@ -310,13 +316,13 @@ fun OWSeatRequestsPagePreview() {
                         id = 1,
                         requestType = "CHANGE",
                         requestedSeatNumber = 21,
-                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                        student = DummyDataStudent.STUDENT
                     ),
                     OWSeatRequestRM(
                         id = 2,
                         requestType = "REMOVE",
                         currentSeatNumber = 7,
-                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                        student = DummyDataStudent.STUDENT
                     )
                 )
             )

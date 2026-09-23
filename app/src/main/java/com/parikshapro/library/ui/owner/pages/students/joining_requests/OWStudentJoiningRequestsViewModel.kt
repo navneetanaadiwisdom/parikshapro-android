@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.parts.students.OWJoinLibraryRepository
-import com.parikshapro.library.types.students.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.di.AppModule

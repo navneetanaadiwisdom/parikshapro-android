@@ -1,8 +1,9 @@
 package com.parikshapro.library.data.remote.api.branch.owner.lockers
 
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataLockerAllocation
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import retrofit2.Response
 import javax.inject.Inject
 
@@ -56,7 +57,7 @@ class MockOWLockerRequestApiPoint @Inject constructor() : OWLockerRequestApiPoin
                 currentOfficeId = 4,
                 requestedLockerNumber = 19,
                 requestedOfficeId = 4,
-                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT
             )
         return Response.success(request)
     }

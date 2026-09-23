@@ -1,7 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.owner.lockers
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.PUT

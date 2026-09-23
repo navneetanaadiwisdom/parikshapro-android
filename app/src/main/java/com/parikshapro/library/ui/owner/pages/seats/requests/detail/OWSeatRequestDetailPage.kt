@@ -9,8 +9,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.parikshapro.library.types.students.OWSeatRequestRM
-import com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRemoveConfirmDialog
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRemoveConfirmDialog
 import com.parikshapro.library.ui.owner.pages.seats.requests.parts.OWSeatRequestItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -39,7 +40,8 @@ fun OWSeatRequestDetailPage(
         snackbarHostState = snackbarHostState,
         onBackClick = viewModel::navigateBack,
         onApproveRequest = viewModel::approveRequest,
-        onRejectRequest = viewModel::rejectRequest
+        onRejectRequest = viewModel::rejectRequest,
+        onChangeSeat = viewModel::navigateToSeatAllocationEdit
     )
 }
 
@@ -50,7 +52,8 @@ fun OWSeatRequestDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBackClick: () -> Unit = {},
     onApproveRequest: () -> Unit = {},
-    onRejectRequest: () -> Unit = {}
+    onRejectRequest: () -> Unit = {},
+    onChangeSeat: () -> Unit = {}
 ) {
     var showRemoveDialog by remember { mutableStateOf(false) }
 
@@ -111,7 +114,8 @@ fun OWSeatRequestDetailScreen(
                                 onApproveRequest()
                             }
                         },
-                        onReject = onRejectRequest
+                        onReject = onRejectRequest,
+                        onChangeSeat = onChangeSeat
                     )
                 }
             } else if (!uiState.isLoading) {
@@ -142,7 +146,7 @@ fun OWSeatRequestDetailPagePreview() {
                     status = "PENDING",
                     currentSeatNumber = 23,
                     requestedSeatNumber = 12,
-                    student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                    student = DummyDataStudent.STUDENT
                 )
             )
         )

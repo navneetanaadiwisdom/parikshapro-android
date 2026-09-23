@@ -19,13 +19,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
-import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.students.StudentRM
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormState
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormWidget
-import com.parikshapro.library.ui.owner.pages.seats.requests.OWSeatRequestsViewModel
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsViewModel
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber

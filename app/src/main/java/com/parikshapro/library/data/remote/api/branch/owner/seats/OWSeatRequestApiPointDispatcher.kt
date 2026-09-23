@@ -2,7 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.owner.seats
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
 

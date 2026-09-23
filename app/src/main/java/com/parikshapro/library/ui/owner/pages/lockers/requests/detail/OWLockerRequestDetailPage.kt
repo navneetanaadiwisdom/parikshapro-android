@@ -9,7 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRemoveConfirmDialog
 import com.parikshapro.library.ui.owner.pages.lockers.requests.parts.OWLockerRequestItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -143,7 +144,7 @@ fun OWLockerRequestDetailPagePreview() {
                     requestType = "BOOKING",
                     status = "PENDING",
                     requestedLockerNumber = 5,
-                    student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                    student = DummyDataStudent.STUDENT
                 )
             )
         )

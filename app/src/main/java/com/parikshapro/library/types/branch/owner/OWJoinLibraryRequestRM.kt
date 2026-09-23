@@ -1,6 +1,7 @@
-package com.parikshapro.library.types.students
+package com.parikshapro.library.types.branch.owner
 
 import android.os.Parcelable
+import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 

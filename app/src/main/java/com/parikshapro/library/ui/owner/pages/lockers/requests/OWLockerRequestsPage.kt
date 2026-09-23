@@ -18,9 +18,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.owner.pages.lockers.requests.parts.OWLockerRequestItem
-import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -296,13 +296,13 @@ fun OWLockerRequestsPagePreview() {
                         id = 1,
                         requestType = "CHANGE",
                         requestedLockerNumber = 19,
-                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                        student = DummyDataStudent.STUDENT
                     ),
                     OWLockerRequestRM(
                         id = 2,
                         requestType = "REMOVE",
                         currentLockerNumber = 18,
-                        student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                        student = DummyDataStudent.STUDENT
                     )
                 )
             )

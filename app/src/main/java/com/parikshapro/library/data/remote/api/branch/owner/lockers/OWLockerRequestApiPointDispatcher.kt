@@ -2,7 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.owner.lockers
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
 

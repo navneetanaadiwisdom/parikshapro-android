@@ -2,7 +2,7 @@ package com.parikshapro.library.data.dummy.branch.owner
 
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
-import com.parikshapro.library.types.students.OWPaymentRequestRM
+import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 
 /**
  * Created by Niraj Agent on 21-09-2026

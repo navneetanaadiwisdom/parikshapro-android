@@ -1,6 +1,7 @@
-package com.parikshapro.library.types.students
+package com.parikshapro.library.types.branch.owner
 
 import android.os.Parcelable
+import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.readableDate
 import com.squareup.moshi.JsonClass
@@ -48,8 +49,18 @@ data class OWPaymentRequestRM(
 
     val periodDisplay: String
         get() {
-            val from = validFrom.fromIsoToDateOrNull().readableDate(SimpleDateFormat("d MMM", Locale.getDefault()))
-            val to = validTo.fromIsoToDateOrNull().readableDate(SimpleDateFormat("d MMM", Locale.getDefault()))
+            val from = validFrom.fromIsoToDateOrNull().readableDate(
+                SimpleDateFormat(
+                    "d MMM",
+                    Locale.getDefault()
+                )
+            )
+            val to = validTo.fromIsoToDateOrNull().readableDate(
+                SimpleDateFormat(
+                    "d MMM",
+                    Locale.getDefault()
+                )
+            )
             return if (from != null && to != null) "$from - $to" else "-"
         }
 }

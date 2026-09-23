@@ -1,11 +1,12 @@
 package com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.seat_allocations.dto.SeatAllocationEditDto
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
-import timber.log.Timber
 import java.util.Date
 
 /**
@@ -115,6 +116,35 @@ data class OWSeatAllocationFormState(
                 seat.shiftId.split(",").mapNotNull { id ->
                     id.toIntOrNull()?.let { it to seat.seatNumber }
                 } else emptyList()
+        )
+    }
+
+    fun bindRequest(request: OWSeatRequestRM): OWSeatAllocationFormState {
+        val resolvedStudentId = request.studentId ?: studentId
+        val isRemove = request.requestType == DataConstants.SeatAllocationRequest.TYPE_REMOVE
+
+        val officeId = if (isRemove) officeId else (request.requestedOfficeId ?: request.currentOfficeId ?: officeId)
+        val seatNumber = if (isRemove) null else (request.requestedSeatNumber ?: request.currentSeatNumber ?: seatNumber)
+
+        val reqShifts = request.getRequestedShiftIds()
+        val currShifts = request.getCurrentShiftIds()
+        val shiftIds = if (isRemove) emptyList()
+                       else if (reqShifts.isNotEmpty()) reqShifts
+                       else if (currShifts.isNotEmpty()) currShifts
+                       else selectedShiftIds
+
+        return copy(
+            studentId = resolvedStudentId,
+            initialStudentId = initialStudentId ?: resolvedStudentId,
+            officeId = officeId,
+            seatNumber = seatNumber,
+            selectedShiftIds = shiftIds,
+            validFrom = request.validFrom.fromIsoToDateOrNull() ?: validFrom,
+            validTo = request.validTo.fromIsoToDateOrNull() ?: validTo,
+            initialOfficeId = initialOfficeId ?: officeId,
+            initialShiftToSeat = if (seatNumber != null && seatNumber > 0)
+                shiftIds.map { id -> id to seatNumber }
+            else initialShiftToSeat
         )
     }
 

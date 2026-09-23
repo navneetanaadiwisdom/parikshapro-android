@@ -17,7 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.data.dummy.DummyDataStudent
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -33,7 +34,8 @@ fun OWLockerRequestItem(
     request: OWLockerRequestRM,
     modifier: Modifier = Modifier,
     onApprove: () -> Unit = {},
-    onReject: () -> Unit = {}
+    onReject: () -> Unit = {},
+    onChangeLocker: () -> Unit = {},
 ) {
     val student = request.student
     val isRemove = request.requestType == "REMOVE"
@@ -44,14 +46,21 @@ fun OWLockerRequestItem(
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(color = MaterialTheme.colorScheme.surface)
             .clickable { onApprove() }
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(TdResDimens.dp20))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                shape = RoundedCornerShape(TdResDimens.dp20)
+            )
     ) {
         // Student Info Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(TdResDimens.dp12)
-                .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f), shape = RoundedCornerShape(TdResDimens.dp16))
+                .background(
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f),
+                    shape = RoundedCornerShape(TdResDimens.dp16)
+                )
                 .padding(TdResDimens.dp12),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
@@ -100,7 +109,7 @@ fun OWLockerRequestItem(
             Spacer(modifier = Modifier.height(TdResDimens.dp8))
 
             Text(
-                text = "Andh Library", 
+                text = "Andh Library",
                 style = TdResTextStyles.h6Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -125,13 +134,19 @@ fun OWLockerRequestItem(
                     Box(
                         modifier = Modifier
                             .size(TdResDimens.dp28)
-                            .background(color = TdResColors.CameraBlue.copy(alpha = 0.15f), shape = CircleShape)
+                            .background(
+                                color = TdResColors.CameraBlue.copy(alpha = 0.15f),
+                                shape = CircleShape
+                            )
                     )
                 }
             }
         }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), modifier = Modifier.padding(vertical = TdResDimens.dp8))
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+            modifier = Modifier.padding(vertical = TdResDimens.dp8)
+        )
 
         // Waiting For Approval Section
         Column(
@@ -139,12 +154,16 @@ fun OWLockerRequestItem(
                 .fillMaxWidth()
                 .padding(TdResDimens.dp12)
                 .background(
-                    color = (if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple).copy(alpha = 0.03f),
+                    color = (if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple).copy(
+                        alpha = 0.03f
+                    ),
                     shape = RoundedCornerShape(TdResDimens.dp16)
                 )
                 .border(
                     width = 1.dp,
-                    color = (if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple).copy(alpha = 0.1f),
+                    color = (if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple).copy(
+                        alpha = 0.1f
+                    ),
                     shape = RoundedCornerShape(TdResDimens.dp16)
                 )
                 .padding(TdResDimens.dp12)
@@ -166,7 +185,11 @@ fun OWLockerRequestItem(
                         modifier = Modifier.height(TdResDimens.dp24),
                         contentPadding = PaddingValues(0.dp)
                     ) {
-                        Text(text = "Reject", style = TdResTextStyles.buttonSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
+                        Text(
+                            text = "Reject",
+                            style = TdResTextStyles.buttonSmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
                     }
 
                     MiniButtonWidget(
@@ -198,15 +221,24 @@ fun OWLockerRequestItem(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp))
-                        .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), shape = RoundedCornerShape(12.dp))
+                        .background(
+                            color = MaterialTheme.colorScheme.surface,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        .clickable { onChangeLocker() }
                         .padding(TdResDimens.dp12),
+
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
                         Text(
-                            text = "Common Library", 
+                            text = "Common Library",
                             style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -242,7 +274,7 @@ fun OWLockerRequestItemChangePreview() {
                 id = 1,
                 requestType = "CHANGE",
                 requestedLockerNumber = 19,
-                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT
             )
         )
     }
@@ -257,7 +289,7 @@ fun OWLockerRequestItemRemovePreview() {
                 id = 2,
                 requestType = "REMOVE",
                 currentLockerNumber = 18,
-                student = com.parikshapro.library.data.dummy.DummyDataStudent.STUDENT
+                student = DummyDataStudent.STUDENT
             )
         )
     }

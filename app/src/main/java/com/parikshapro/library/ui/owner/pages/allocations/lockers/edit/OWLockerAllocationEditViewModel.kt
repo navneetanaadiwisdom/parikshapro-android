@@ -22,7 +22,7 @@ import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.students.OWLockerRequestRM
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -47,6 +47,8 @@ import javax.inject.Named
  */
 data class OWLockerAllocationEditUiState(
     val lockerAllocationId: Int? = null,
+    val allocationRequestId: Int? = null,
+    val lockerRequest: OWLockerRequestRM? = null,
     val lockerAllocation: LockerAllocationRM? = null,
     val student: StudentRM? = null,
     val office: OfficeRM? = null,
@@ -74,7 +76,9 @@ class OWLockerAllocationEditViewModel @Inject constructor(
 
     var uiState by mutableStateOf(
         OWLockerAllocationEditUiState(
-            lockerAllocationId = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
+            lockerAllocationId = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull(),
+            allocationRequestId = savedStateHandle.getNonBlankOrNullString("allocationRequestId")?.toIntOrNull()
+                ?: savedStateHandle.getNonBlankOrNullString("requestId")?.toIntOrNull()
         )
     )
         private set
@@ -108,10 +112,42 @@ class OWLockerAllocationEditViewModel @Inject constructor(
         if (isUpdated) uiState = uiState.copy(isUpdated = true)
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
-            loadLockerAllocation()
-            loadStudent(formState.value.studentId)
+
+            // 1. If allocationRequestId is present, load the locker request first
+            val requestId = uiState.allocationRequestId
+            if (requestId != null) {
+                loadLockerRequest(requestId)
+            }
+
+            // 2. Load locker allocation if lockerAllocationId is present (from nav args or lockerRequest.lockerAllocationId)
+            val targetAllocationId = uiState.lockerAllocationId ?: uiState.lockerRequest?.lockerAllocationId
+            if (targetAllocationId != null) {
+                uiState = uiState.copy(lockerAllocationId = targetAllocationId)
+                loadLockerAllocation()
+            }
+
+            // 3. Apply locker request details as changes on top of formState
+            uiState.lockerRequest?.let { request ->
+                formState.value = formState.value.bindRequest(request)
+            }
+
+            // 4. Load student, office, and allocations
+            val targetStudentId = formState.value.studentId ?: uiState.lockerRequest?.studentId
+            loadStudent(targetStudentId)
             loadOfficeAndDetails()
+
             uiState = uiState.copy(isInProgress = false)
+        }
+    }
+
+    private suspend fun loadLockerRequest(requestId: Int) {
+        val result = lockerRequestRepository.getRequestById(requestId)
+        if (result is DomainResult.Success) {
+            Timber.d("OWLockerAllocationEditViewModel loadLockerRequest Success: id=$requestId, type=${result.value.requestType}")
+            uiState = uiState.copy(lockerRequest = result.value)
+        } else if (result is DomainResult.Failure) {
+            Timber.e(result.throwable, "OWLockerAllocationEditViewModel loadLockerRequest Failed: id=$requestId")
+            triggerEventSnackbar(result.throwable?.message ?: "Failed to load request")
         }
     }
 

@@ -26,7 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.types.seats.SeatAllocationRM
 import com.parikshapro.library.types.shifts.ShiftRM
-import com.parikshapro.library.types.students.OWSeatRequestRM
+import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.owner.sections.seats.inputs.OWSeatRequestConflictAlert
 import com.parikshapro.library.ui.owner.sections.seats.inputs.rememberShiftWithSeatAlertController
 import com.parikshapro.library.ui.resources.values.TdResDimens

@@ -1,6 +1,8 @@
 package com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms
 
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.remote.api.parts.locker_allocations.dto.LockerAllocationEditDto
+import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.types.locker.LockerAllocationRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
@@ -81,6 +83,25 @@ data class OWLockerAllocationFormState(
             initialLocker = locker.lockerNumber,
             validFrom = locker.validFrom.fromIsoToDateOrNull(),
             validTo = locker.validTo.fromIsoToDateOrNull(),
+        )
+    }
+
+    fun bindRequest(request: OWLockerRequestRM): OWLockerAllocationFormState {
+        val resolvedStudentId = request.studentId ?: studentId
+        val isRemove = request.requestType == DataConstants.LockerAllocationRequest.TYPE_REMOVE
+
+        val officeId = if (isRemove) officeId else (request.requestedOfficeId ?: request.currentOfficeId ?: officeId)
+        val lockerNumber = if (isRemove) null else (request.requestedLockerNumber ?: request.currentLockerNumber ?: lockerNumber)
+
+        return copy(
+            studentId = resolvedStudentId,
+            initialStudentId = initialStudentId ?: resolvedStudentId,
+            officeId = officeId,
+            lockerNumber = lockerNumber,
+            validFrom = request.validFrom.fromIsoToDateOrNull() ?: validFrom,
+            validTo = request.validTo.fromIsoToDateOrNull() ?: validTo,
+            initialOfficeId = initialOfficeId ?: officeId,
+            initialLocker = lockerNumber ?: initialLocker
         )
     }
 
