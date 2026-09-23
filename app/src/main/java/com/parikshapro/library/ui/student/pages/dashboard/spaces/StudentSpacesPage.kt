@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,12 +35,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Observer
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
+import com.parikshapro.library.ui.student.pages.allocations.lockers.STLockerAllocationEditResultArg
+import com.parikshapro.library.ui.student.pages.allocations.seats.STSeatAllocationEditResultArg
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
 
@@ -52,6 +57,45 @@ fun StudentSpacesPage(
     viewModel: StudentSpacesViewModel = hiltViewModel()
 ) {
     val navController = LocalNavigationState.rootNavigation.getNavController
+
+    val backStackEntry = navController.currentBackStackEntry
+    if (backStackEntry != null) {
+        DisposableEffect(backStackEntry) {
+            val saved = backStackEntry.savedStateHandle
+            val seatAllocationLive = saved.getLiveData<STSeatAllocationEditResultArg>(
+                STSeatAllocationEditResultArg.RESULT_KEY
+            )
+            val lockerAllocationLive = saved.getLiveData<STLockerAllocationEditResultArg>(
+                STLockerAllocationEditResultArg.RESULT_KEY
+            )
+
+            val seatObserver = Observer<STSeatAllocationEditResultArg?> { result ->
+                if (result != null) {
+                    saved.remove<STSeatAllocationEditResultArg>(STSeatAllocationEditResultArg.RESULT_KEY)
+                    if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                        viewModel.loadSpaces()
+                    }
+                }
+            }
+
+            val lockerObserver = Observer<STLockerAllocationEditResultArg?> { result ->
+                if (result != null) {
+                    saved.remove<STLockerAllocationEditResultArg>(STLockerAllocationEditResultArg.RESULT_KEY)
+                    if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                        viewModel.loadSpaces()
+                    }
+                }
+            }
+
+            seatAllocationLive.observeForever(seatObserver)
+            lockerAllocationLive.observeForever(lockerObserver)
+
+            onDispose {
+                seatAllocationLive.removeObserver(seatObserver)
+                lockerAllocationLive.removeObserver(lockerObserver)
+            }
+        }
+    }
 
     StudentSpacesScreen(
         uiState = viewModel.uiState,
@@ -181,7 +225,11 @@ fun StudentSpacesScreen(
                         }
                     },
                     onCancelSeatPending = { /* TODO */ },
-                    onEditSeatPending = { /* TODO */ },
+                    onEditSeatPending = {
+                        tenant.tenantId?.let { id ->
+                            onChangeSeat(id)
+                        }
+                    },
                     onChangeLocker = {
                         tenant.tenantId?.let { id ->
                             onChangeLocker(id)

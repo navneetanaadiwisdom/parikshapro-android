@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.ui.resources.themes.TdThemeBase
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -53,7 +54,7 @@ fun STStudentSpacePendingJoinCard(
             Icon(
                 painter = painterResource(id = R.drawable.ic_if_clock),
                 contentDescription = null,
-                tint = TdResColors.ParikshaProYellow30,
+                tint = TdResColors.blendColors(Color.Black.copy(0.3f), TdResColors.ParikshaProYellow),
                 modifier = Modifier.size(TdResDimens.dp20)
             )
             
@@ -61,8 +62,8 @@ fun STStudentSpacePendingJoinCard(
             
             Text(
                 text = "Wait for approval from library",
-                style = TdResTextStyles.p2,
-                color = MaterialTheme.colorScheme.onSurface
+                style = TdResTextStyles.h5,
+                color = Color.Black.copy(alpha = 0.8f)
             )
         }
         SolidMiniButtonV2Widget(

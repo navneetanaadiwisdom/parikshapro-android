@@ -52,7 +52,7 @@ fun STStudentSpaceLibraryHeader(
         Column {
             Text(
                 text = "Library",
-                style = TdResTextStyles.caption,
+                style = TdResTextStyles.p2,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
             Text(

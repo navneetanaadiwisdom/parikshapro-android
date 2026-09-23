@@ -50,12 +50,15 @@ fun StudentSpaceItemV2(
         
         if (tenant.pendingJoinRequest == true) {
             STStudentSpacePendingJoinCard(onCancel = onCancelJoin)
-        } else if (tenant.isPendingPayment) {
+        }
+        /*else if (tenant.isPendingPayment) {
+
             STStudentSpacePendingPaymentCard(
                 amount = tenant.amountDue,
                 onPayNow = onPayNow
             )
-        } else {
+        }*/
+        else {
             // Show Seat Card
             STStudentSpaceSeatCard(
                 allocation = tenant.seatAllocation,
