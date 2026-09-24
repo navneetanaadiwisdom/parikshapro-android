@@ -11,6 +11,7 @@ import com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRequestsResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -112,6 +113,12 @@ class OWLockerRequestDetailViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun navigateToLockerAllocationEdit() {
+        val request = uiState.request ?: return
+        val route = "${NavDirectionsOwnerApp.OWLockerAllocationEdit.route}${request.lockerAllocationId ?: ""}?allocationRequestId=${request.id ?: ""}&studentId=${request.studentId ?: ""}"
+        appNavigator.tryNavigateToInApp(route)
     }
 
     fun navigateBack() {

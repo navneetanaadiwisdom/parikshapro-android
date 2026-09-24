@@ -47,7 +47,8 @@ fun OWLockerRequestsPage(
         uiState = uiState,
         onBackClick = viewModel::navigateBack,
         onApproveRequest = viewModel::approveRequest,
-        onRejectRequest = viewModel::rejectRequest
+        onRejectRequest = viewModel::rejectRequest,
+        onChangeLocker = viewModel::navigateToLockerAllocationEdit
     )
 }
 
@@ -57,7 +58,8 @@ fun OWLockerRequestsScreen(
     uiState: OWLockerRequestsUiState,
     onBackClick: () -> Unit = {},
     onApproveRequest: (OWLockerRequestRM) -> Unit = {},
-    onRejectRequest: (OWLockerRequestRM) -> Unit = {}
+    onRejectRequest: (OWLockerRequestRM) -> Unit = {},
+    onChangeLocker: (OWLockerRequestRM) -> Unit = {}
 ) {
     var requestToRemove by remember { mutableStateOf<OWLockerRequestRM?>(null) }
 
@@ -126,6 +128,9 @@ fun OWLockerRequestsScreen(
                         },
                         onReject = {
                             onRejectRequest(request)
+                        },
+                        onChangeLocker = {
+                            onChangeLocker(request)
                         }
                     )
                 }

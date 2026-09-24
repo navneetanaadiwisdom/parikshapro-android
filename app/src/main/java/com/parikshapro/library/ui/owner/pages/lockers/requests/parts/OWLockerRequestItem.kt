@@ -45,7 +45,6 @@ fun OWLockerRequestItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(TdResDimens.dp20))
             .background(color = MaterialTheme.colorScheme.surface)
-            .clickable { onApprove() }
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
@@ -258,6 +257,13 @@ fun OWLockerRequestItem(
                                 )
                             }
                         }
+                    }
+                    IconButton(onClick = onChangeLocker, modifier = Modifier.size(TdResDimens.dp24)) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_if_edit_2),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
                     }
                 }
             }

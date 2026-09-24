@@ -153,6 +153,11 @@ class OWLockerRequestsViewModel @Inject constructor(
         }
     }
 
+    fun navigateToLockerAllocationEdit(request: OWLockerRequestRM) {
+        val route = "${NavDirectionsOwnerApp.OWLockerAllocationEdit.route}${request.lockerAllocationId ?: ""}?allocationRequestId=${request.id ?: ""}&studentId=${request.studentId ?: ""}"
+        appNavigator.tryNavigateToInApp(route)
+    }
+
     fun navigateBack() {
         val resultArgs = OWLockerRequestsResultArg(
             resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess

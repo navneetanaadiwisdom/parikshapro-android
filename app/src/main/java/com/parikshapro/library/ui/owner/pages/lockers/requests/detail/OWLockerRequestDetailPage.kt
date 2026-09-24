@@ -40,7 +40,8 @@ fun OWLockerRequestDetailPage(
         snackbarHostState = snackbarHostState,
         onBackClick = viewModel::navigateBack,
         onApproveRequest = viewModel::approveRequest,
-        onRejectRequest = viewModel::rejectRequest
+        onRejectRequest = viewModel::rejectRequest,
+        onChangeLocker = viewModel::navigateToLockerAllocationEdit
     )
 }
 
@@ -51,7 +52,8 @@ fun OWLockerRequestDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBackClick: () -> Unit = {},
     onApproveRequest: () -> Unit = {},
-    onRejectRequest: () -> Unit = {}
+    onRejectRequest: () -> Unit = {},
+    onChangeLocker: () -> Unit = {}
 ) {
     var showRemoveDialog by remember { mutableStateOf(false) }
 
@@ -114,7 +116,8 @@ fun OWLockerRequestDetailScreen(
                         },
                         onReject = {
                             onRejectRequest()
-                        }
+                        },
+                        onChangeLocker = onChangeLocker
                     )
                 }
             } else if (!uiState.isLoading) {
