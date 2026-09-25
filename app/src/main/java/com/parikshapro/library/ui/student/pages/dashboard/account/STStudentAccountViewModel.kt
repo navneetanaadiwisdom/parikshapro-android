@@ -83,6 +83,6 @@ class STStudentAccountViewModel @Inject constructor(
     }
 
     fun onSettingsClick() {
-        // TODO: Navigate to Settings
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.Settings.route)
     }
 }

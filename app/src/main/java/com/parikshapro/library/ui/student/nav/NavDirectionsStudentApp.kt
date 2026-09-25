@@ -24,6 +24,10 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object Notifications : NavDirectionsStudentApp("st_notifications")
     object PaymentDetail : NavDirectionsStudentApp("st_payment_detail/{paymentId}")
     object ProfileEdit : NavDirectionsStudentApp("st_profile_edit")
+    object Settings : NavDirectionsStudentApp("st_settings")
+    object SupportChat : NavDirectionsStudentApp("st_support_chat")
+    object RefundPolicy : NavDirectionsStudentApp("st_refund_policy")
+    object PrivacyPolicy : NavDirectionsStudentApp("st_privacy_policy")
 }
 
 /**
@@ -94,6 +98,28 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
 
     composable(NavDirectionsStudentApp.Notifications.route) {
         com.parikshapro.library.ui.student.pages.notifications.STNotificationsPage()
+    }
+
+    composable(NavDirectionsStudentApp.Settings.route) {
+        com.parikshapro.library.ui.student.pages.settings.STSettingsPage()
+    }
+
+    composable(NavDirectionsStudentApp.SupportChat.route) {
+        com.parikshapro.library.ui.pages.others.SupportChatPage(navController)
+    }
+
+    composable(NavDirectionsStudentApp.RefundPolicy.route) {
+        com.parikshapro.library.ui.pages.others.RefundsScreen(
+            navController = navController,
+            url = "https://parikshapro.com/refund"
+        )
+    }
+
+    composable(NavDirectionsStudentApp.PrivacyPolicy.route) {
+        com.parikshapro.library.ui.pages.others.RefundsScreen(
+            navController = navController,
+            url = "https://parikshapro.com/privacy"
+        )
     }
 
     composable(
