@@ -83,6 +83,7 @@ class STStudentPaymentsRepository @Inject constructor(
         }
     }
 
+    @Deprecated("Use STPaymentRequestRepository instead")
     suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STStudentPendingPaymentRM> {
         val apiResult = paymentsApi.requestSeatPayment(studentId, body)
         return when (apiResult) {
@@ -95,6 +96,7 @@ class STStudentPaymentsRepository @Inject constructor(
         }
     }
 
+    @Deprecated("Use STPaymentRequestRepository instead")
     suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STStudentPendingPaymentRM> {
         val apiResult = paymentsApi.requestLockerPayment(studentId, body)
         return when (apiResult) {

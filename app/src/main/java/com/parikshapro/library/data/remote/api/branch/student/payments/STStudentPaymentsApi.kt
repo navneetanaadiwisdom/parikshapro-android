@@ -29,10 +29,12 @@ class STStudentPaymentsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getLockerPaymentSetting(lockerAllocationId) }
     }
 
+    @Deprecated("Use STPaymentRequestApi instead")
     suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequestEdit) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.requestSeatPayment(studentId, body) }
     }
 
+    @Deprecated("Use STPaymentRequestApi instead")
     suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequestEdit) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.requestLockerPayment(studentId, body) }
     }
