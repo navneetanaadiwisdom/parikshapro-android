@@ -1,6 +1,6 @@
 package com.parikshapro.library.data.remote.api.branch.student.payments
 
-import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.data.remote.base.handleApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,11 +29,11 @@ class STStudentPaymentsApi @Inject constructor(
         return@withContext handleApi { apiPoint.getLockerPaymentSetting(lockerAllocationId) }
     }
 
-    suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequest) = withContext(Dispatchers.IO) {
+    suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequestEdit) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.requestSeatPayment(studentId, body) }
     }
 
-    suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequest) = withContext(Dispatchers.IO) {
+    suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequestEdit) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.requestLockerPayment(studentId, body) }
     }
 

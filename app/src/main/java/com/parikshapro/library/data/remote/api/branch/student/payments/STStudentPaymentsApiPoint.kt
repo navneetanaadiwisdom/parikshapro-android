@@ -1,7 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.student.payments
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
-import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import com.parikshapro.library.types.branch.student.STPaymentListRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
@@ -44,18 +44,20 @@ interface STStudentPaymentsApiPoint {
         @Query("lockerAllocationId") lockerAllocationId: Int
     ): Response<STOfficePaymentSettingRM>
 
+    @Deprecated("Use STPaymentRequestApiPoint instead")
     @AuthorizedStudent
     @POST("v1/student/seat/payment-request/{studentId}")
     suspend fun requestSeatPayment(
         @Path("studentId") studentId: Int,
-        @Body body: STPaymentRequest
+        @Body body: STPaymentRequestEdit
     ): Response<STStudentPendingPaymentRM>
 
+    @Deprecated("Use STPaymentRequestApiPoint instead")
     @AuthorizedStudent
     @POST("v1/student/locker/payment-request/{studentId}")
     suspend fun requestLockerPayment(
         @Path("studentId") studentId: Int,
-        @Body body: STPaymentRequest
+        @Body body: STPaymentRequestEdit
     ): Response<STStudentPendingPaymentRM>
 
     @AuthorizedStudent

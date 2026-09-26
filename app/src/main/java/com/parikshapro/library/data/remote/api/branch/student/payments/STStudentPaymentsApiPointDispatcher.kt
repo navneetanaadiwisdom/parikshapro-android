@@ -2,7 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
-import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import com.parikshapro.library.types.branch.student.STPaymentListRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
@@ -51,14 +51,14 @@ class STStudentPaymentsApiPointDispatcher(
 
     override suspend fun requestSeatPayment(
         studentId: Int,
-        body: STPaymentRequest
+        body: STPaymentRequestEdit
     ): Response<STStudentPendingPaymentRM> {
         return if (isMock()) mock.requestSeatPayment(studentId, body) else real.requestSeatPayment(studentId, body)
     }
 
     override suspend fun requestLockerPayment(
         studentId: Int,
-        body: STPaymentRequest
+        body: STPaymentRequestEdit
     ): Response<STStudentPendingPaymentRM> {
         return if (isMock()) mock.requestLockerPayment(studentId, body) else real.requestLockerPayment(studentId, body)
     }

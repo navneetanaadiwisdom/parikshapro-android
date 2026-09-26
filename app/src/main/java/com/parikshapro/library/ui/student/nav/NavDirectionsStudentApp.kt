@@ -20,7 +20,7 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object LockerAllocationEdit : NavDirectionsStudentApp("st_locker_allocation_edit/{tenantId}")
     object PendingSeatPayment : NavDirectionsStudentApp("st_pending_seat_payment")
     object PendingLockerPayment : NavDirectionsStudentApp("st_pending_locker_payment")
-    object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}")
+    object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}&paymentRequestId={paymentRequestId}&kind={kind}")
     object Notifications : NavDirectionsStudentApp("st_notifications")
     object PaymentDetail : NavDirectionsStudentApp("st_payment_detail/{paymentId}")
     object ProfileEdit : NavDirectionsStudentApp("st_profile_edit")

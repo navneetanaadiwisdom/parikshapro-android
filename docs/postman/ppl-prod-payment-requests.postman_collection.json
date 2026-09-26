@@ -3,7 +3,7 @@
     "_postman_id": "ppl-prod-payment-requests-20260921",
     "name": "ppl-prod-payment-requests",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "# Unified payment requests + registration fee \u2014 prod\n\nHost: `https://bk.parikshapro.com`\n\nNo environment file. After login, paste `x-auth-token` into `PASTE_STUDENT_X_AUTH_TOKEN` / `PASTE_ADMIN_X_AUTH_TOKEN`.\n\nStatic identities (same as `ppl-prod-student-payment`):\n\n| Actor | Login | Headers |\n| --- | --- | --- |\n| Student | vikram / bholu@123 | userId **75**, studentId **82** |\n| Library admin | rajiv / bholu@123 | `x-library-tenant: demolib`, officeId **1** |\n\n## Unified list (seat + locker + registration)\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | GET | `/v1/student/payment-request?userId=` |\n| Library | GET | `/v1/admin/payment-request` |\n| Library | GET | `/v1/admin/payment-request/pending` |\n\nOptional filters: `status`, `kind` (`SEAT` \\| `LOCKER` \\| `REGISTRATION`), `paymentType` (`MONTHLY_FEE` \\| `LOCKER_FEE` \\| `REGISTRATION_FEE`). Student list also accepts `tenantId`.\n\nEach row has `kind` so the app can open the matching detail API. Ids are per-table (a seat id 1 and a registration id 1 can both exist).\n\n## Payment request detail by id\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | GET | `/v1/student/payment-request/{id}?userId=` |\n| Library | GET | `/v1/admin/payment-request/{id}` |\n\nResponse shape matches the unified list item (`kind`, payment fields, seat/locker extras).\n\n`kind` is optional. Pass `kind=SEAT` | `LOCKER` | `REGISTRATION` (from the list row) so ids that exist in more than one table are unambiguous. Student lookup is scoped to `userId`. Library lookup is scoped to `x-library-tenant`. 404 if not found.\n\n## Registration fee request (new)\n\nStudent submits a registration-fee payment request. Library admin approve writes `library_payment` with `paymentType=REGISTRATION_FEE`. Reject only updates request status.\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | POST | `/v1/student/registration/payment-request/{userId}` |\n| Student | GET | `/v1/student/registration/payment-request/{id}` |\n| Library | GET | `/v1/admin/registration/payment-request` |\n| Library | GET | `/v1/admin/registration/payment-request/pending` |\n| Library | GET | `/v1/admin/registration/payment-request/{id}` |\n| Library | PUT | `/v1/admin/registration/payment-request/approved/{id}` |\n| Library | PUT | `/v1/admin/registration/payment-request/rejected/{requestId}` |\n\nNotification type: `REGISTRATION_PAYMENT_REQUEST`. Office registration amount: `GET /v1/student/office/payment/setting?officeId=1&paymentType=REGISTRATION_FEE` (example amount **200**)."
+    "description": "# Unified payment requests + registration fee \u2014 prod\n\nHost: `https://bk.parikshapro.com`\n\nNo environment file. After login, paste `x-auth-token` into `PASTE_STUDENT_X_AUTH_TOKEN` / `PASTE_ADMIN_X_AUTH_TOKEN`.\n\nStatic identities (same as `ppl-prod-student-payment`):\n\n| Actor | Login | Headers |\n| --- | --- | --- |\n| Student | vikram / bholu@123 | userId **75**, studentId **82** |\n| Library admin | rajiv / bholu@123 | `x-library-tenant: demolib`, officeId **1** |\n\n## Unified list (seat + locker + registration)\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | GET | `/v1/student/payment-request?userId=` |\n| Library | GET | `/v1/admin/payment-request` |\n| Library | GET | `/v1/admin/payment-request/pending` |\n\nOptional filters: `status`, `kind` (`SEAT` \\| `LOCKER` \\| `REGISTRATION`), `paymentType` (`MONTHLY_FEE` \\| `LOCKER_FEE` \\| `REGISTRATION_FEE`). Student list also accepts `tenantId`.\n\nEach row has `kind` so the app can open the matching detail API. Ids are per-table (a seat id 1 and a registration id 1 can both exist).\n\n## Payment request detail by id\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | GET | `/v1/student/payment-request/{id}?userId=` |\n| Library | GET | `/v1/admin/payment-request/{id}` |\n\nResponse shape matches the unified list item (`kind`, payment fields, seat/locker extras).\n\n`kind` is optional. Pass `kind=SEAT` | `LOCKER` | `REGISTRATION` (from the list row) so ids that exist in more than one table are unambiguous. Student lookup is scoped to `userId`. Library lookup is scoped to `x-library-tenant`. 404 if not found.\n\n## Student status update\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | PUT | `/v1/student/payment-request/{id}?userId=&status=` |\n\n`status` is `CANCEL` or `CANCELLED`. The request must belong to `userId` and be `PENDING`. The stored status becomes `CANCELLED` and the notification is updated. `kind` is optional and required when the same id exists in more than one payment table. Approve and reject stay on the library admin APIs.\n\n## Student screenshot update\n\nUpload a new image, then set that path on a pending request owned by `userId`.\n\n| Method | Path |\n| --- | --- |\n| POST | `/uploadImage` with `type=paymentScreenshot` |\n| PUT | `/v1/student/payment-request/{id}/screenshot?userId=&screenshotPath=` |\n\nThe request must be `PENDING`. `kind` is optional and required when the same id exists in more than one payment table. Status is unchanged.\n\n## Student payment request update\n\n| Method | Path |\n| --- | --- |\n| PUT | `/v1/student/payment-request/{id}/update?userId=` |\n\nBody fields a student can change on a **PENDING** request. Send only the fields to change.\n\n- Common: `officeId`, `transactionId`, `transactionAmount`, `paymentMode`, `paymentDate`, `validFrom`, `validTo`, `screenshotPath`, `status`\n- Seat: `seatAllocationId`, `seatNumber`, `shiftId`\n- Locker: `lockerAllocationId`, `lockerNumber`\n\n`status` may be `PENDING` (unchanged), `CANCEL`, or `CANCELLED`. `kind` is required when the same id exists in more than one payment table. `userId`, `tenantId`, `studentId`, `paymentType`, and `notificationId` are not changed.\n\n## Registration fee request (new)\n\nStudent submits a registration-fee payment request. Library admin approve writes `library_payment` with `paymentType=REGISTRATION_FEE`. Reject only updates request status.\n\n| Side | Method | Path |\n| --- | --- | --- |\n| Student | POST | `/v1/student/registration/payment-request/{userId}` |\n| Student | GET | `/v1/student/registration/payment-request/{id}` |\n| Library | GET | `/v1/admin/registration/payment-request` |\n| Library | GET | `/v1/admin/registration/payment-request/pending` |\n| Library | GET | `/v1/admin/registration/payment-request/{id}` |\n| Library | PUT | `/v1/admin/registration/payment-request/approved/{id}` |\n| Library | PUT | `/v1/admin/registration/payment-request/rejected/{requestId}` |\n\nNotification type: `REGISTRATION_PAYMENT_REQUEST`. Office registration amount: `GET /v1/student/office/payment/setting?officeId=1&paymentType=REGISTRATION_FEE` (example amount **200**)."
   },
   "item": [
     {
@@ -1055,6 +1055,952 @@
               ],
               "cookie": [],
               "body": "{\n  \"code\": 404,\n  \"message\": \"Payment request not found.\",\n  \"errors\": [\n    \"Payment request not found.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel student seat payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/5?userId=75&status=CANCELLED&kind=SEAT",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "5"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "status",
+                  "value": "CANCELLED"
+                },
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                }
+              ]
+            },
+            "description": "Student cancels their own pending payment request. status=CANCEL or CANCELLED. kind comes from the list row. Stored status is CANCELLED and the notification is updated."
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/5?userId=75&status=CANCELLED&kind=SEAT",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "5"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "status",
+                      "value": "CANCELLED"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"SEAT\",\n  \"id\": 5,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"MONTHLY_FEE\",\n  \"status\": \"CANCELLED\",\n  \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n  \"transactionAmount\": 300,\n  \"paymentMode\": \"CASH\",\n  \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n  \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n  \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n  \"notificationId\": 28,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/07-Sep-2026/421_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\",\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel student registration payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/1?userId=75&status=CANCELLED&kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "status",
+                  "value": "CANCELLED"
+                },
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "Same status update for a registration-fee request."
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/1?userId=75&status=CANCELLED&kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "status",
+                      "value": "CANCELLED"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"REGISTRATION\",\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"status\": \"CANCELLED\",\n  \"transactionId\": \"pp_upi_reg_fee_20260921\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-21T00:00:00.000+0000\",\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/21-Sep-2026/reg_fee.jpg\",\n  \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel already decided payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/2?userId=75&status=CANCELLED&kind=LOCKER",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "2"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "status",
+                  "value": "CANCELLED"
+                },
+                {
+                  "key": "kind",
+                  "value": "LOCKER"
+                }
+              ]
+            },
+            "description": "Only PENDING requests can be cancelled. This locker example is already APPROVED."
+          },
+          "response": [
+            {
+              "name": "406 not pending",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/2?userId=75&status=CANCELLED&kind=LOCKER",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "2"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "status",
+                      "value": "CANCELLED"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "LOCKER"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Acceptable",
+              "code": 406,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 406,\n  \"message\": \"Only a pending payment request can be updated.\",\n  \"errors\": [\n    \"Only a pending payment request can be updated.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT student cannot approve payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/5?userId=75&status=APPROVED&kind=SEAT",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "5"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "status",
+                  "value": "APPROVED"
+                },
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                }
+              ]
+            },
+            "description": "APPROVED and REJECTED are library-admin actions."
+          },
+          "response": [
+            {
+              "name": "406 status not allowed",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/5?userId=75&status=APPROVED&kind=SEAT",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "5"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "status",
+                      "value": "APPROVED"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Acceptable",
+              "code": 406,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 406,\n  \"message\": \"Student can only cancel a pending payment request.\",\n  \"errors\": [\n    \"Student can only cancel a pending payment request.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST upload replacement payment screenshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "type",
+                  "value": "paymentScreenshot",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/uploadImage",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "uploadImage"
+              ]
+            },
+            "description": "Upload the new image first. type=paymentScreenshot. Copy path from the response into screenshotPath on the update call."
+          },
+          "response": [
+            {
+              "name": "200 path",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/uploadImage",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "uploadImage"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": ""
+                    },
+                    {
+                      "key": "type",
+                      "value": "paymentScreenshot",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"path\": \"demolib/library/payment/screenshot/images/75/23-Sep-2026/new_payment_screenshot.jpg\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update student payment request screenshot",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/5/screenshot?userId=75&kind=SEAT&screenshotPath=demolib/library/payment/screenshot/images/75/23-Sep-2026/new_payment_screenshot.jpg",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "5",
+                "screenshot"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                },
+                {
+                  "key": "screenshotPath",
+                  "value": "demolib/library/payment/screenshot/images/75/23-Sep-2026/new_payment_screenshot.jpg"
+                }
+              ]
+            },
+            "description": "Replaces screenshotPath on the student's pending payment request. Status stays PENDING. kind comes from the list row."
+          },
+          "response": [
+            {
+              "name": "200 screenshot updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/5/screenshot?userId=75&kind=SEAT&screenshotPath=demolib/library/payment/screenshot/images/75/23-Sep-2026/new_payment_screenshot.jpg",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "5",
+                    "screenshot"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    },
+                    {
+                      "key": "screenshotPath",
+                      "value": "demolib/library/payment/screenshot/images/75/23-Sep-2026/new_payment_screenshot.jpg"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"SEAT\",\n  \"id\": 5,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"MONTHLY_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_cash_44686463-6607-4797-90b9-1a20b6bad4oo\",\n  \"transactionAmount\": 300,\n  \"paymentMode\": \"CASH\",\n  \"paymentDate\": \"2026-09-04T00:00:00.000+0000\",\n  \"validFrom\": \"2026-05-05T00:00:00.000+0000\",\n  \"validTo\": \"2026-04-04T00:00:00.000+0000\",\n  \"notificationId\": 28,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/23-Sep-2026/new_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\",\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update student seat payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PENDING\",\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_seat_updated_20260925\",\n  \"transactionAmount\": 350,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25\",\n  \"validFrom\": \"2026-09-25\",\n  \"validTo\": \"2026-10-25\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/5/update?userId=75&kind=SEAT",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "5",
+                "update"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "SEAT"
+                }
+              ]
+            },
+            "description": "Updates every student-editable field on a pending seat payment request. Omit a field to leave it unchanged. status PENDING keeps the request pending. status CANCEL or CANCELLED cancels it. Seat fields: seatAllocationId, seatNumber, shiftId."
+          },
+          "response": [
+            {
+              "name": "200 updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/5/update?userId=75&kind=SEAT",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "5",
+                    "update"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "SEAT"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"PENDING\",\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_seat_updated_20260925\",\n  \"transactionAmount\": 350,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25\",\n  \"validFrom\": \"2026-09-25\",\n  \"validTo\": \"2026-10-25\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"SEAT\",\n  \"id\": 5,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"MONTHLY_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_seat_updated_20260925\",\n  \"transactionAmount\": 350,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25T00:00:00.000+0000\",\n  \"validFrom\": \"2026-09-25T00:00:00.000+0000\",\n  \"validTo\": \"2026-10-25T00:00:00.000+0000\",\n  \"notificationId\": 28,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"updatedDate\": \"2026-09-05T13:51:53.944+0000\",\n  \"seatAllocationId\": 29,\n  \"seatNumber\": 22,\n  \"shiftId\": \"2\",\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update student locker payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_locker_updated_20260925\",\n  \"transactionAmount\": 120,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25\",\n  \"validFrom\": \"2026-09-25\",\n  \"validTo\": \"2026-10-25\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"lockerAllocationId\": 17,\n  \"lockerNumber\": 19\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/2/update?userId=75&kind=LOCKER",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "2",
+                "update"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "LOCKER"
+                }
+              ]
+            },
+            "description": "Locker fields: lockerAllocationId, lockerNumber. Request must be PENDING."
+          },
+          "response": [
+            {
+              "name": "200 updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/2/update?userId=75&kind=LOCKER",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "2",
+                    "update"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "LOCKER"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_locker_updated_20260925\",\n  \"transactionAmount\": 120,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25\",\n  \"validFrom\": \"2026-09-25\",\n  \"validTo\": \"2026-10-25\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"lockerAllocationId\": 17,\n  \"lockerNumber\": 19\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"LOCKER\",\n  \"id\": 2,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"LOCKER_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_locker_updated_20260925\",\n  \"transactionAmount\": 120,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25T00:00:00.000+0000\",\n  \"validFrom\": \"2026-09-25T00:00:00.000+0000\",\n  \"validTo\": \"2026-10-25T00:00:00.000+0000\",\n  \"notificationId\": 27,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-05T13:40:00.000+0000\",\n  \"updatedDate\": \"2026-09-05T14:10:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": 17,\n  \"lockerNumber\": 19\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update and cancel student registration payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_updated_20260925\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/payment-request/1/update?userId=75&kind=REGISTRATION",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "payment-request",
+                "1",
+                "update"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "75"
+                },
+                {
+                  "key": "kind",
+                  "value": "REGISTRATION"
+                }
+              ]
+            },
+            "description": "Registration has no seat or locker fields. status CANCELLED updates the request and the notification."
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/payment-request/1/update?userId=75&kind=REGISTRATION",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "payment-request",
+                    "1",
+                    "update"
+                  ],
+                  "query": [
+                    {
+                      "key": "userId",
+                      "value": "75"
+                    },
+                    {
+                      "key": "kind",
+                      "value": "REGISTRATION"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"officeId\": 1,\n  \"transactionId\": \"pp_upi_reg_updated_20260925\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"status\": \"CANCELLED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"kind\": \"REGISTRATION\",\n  \"id\": 1,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"officeId\": 1,\n  \"paymentType\": \"REGISTRATION_FEE\",\n  \"status\": \"CANCELLED\",\n  \"transactionId\": \"pp_upi_reg_updated_20260925\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-09-25T00:00:00.000+0000\",\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"notificationId\": 51,\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/75/25-Sep-2026/updated_payment_screenshot.jpg\",\n  \"createdDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"updatedDate\": \"2026-09-21T08:00:00.000+0000\",\n  \"seatAllocationId\": null,\n  \"seatNumber\": null,\n  \"shiftId\": null,\n  \"lockerAllocationId\": null,\n  \"lockerNumber\": null\n}"
             }
           ]
         }

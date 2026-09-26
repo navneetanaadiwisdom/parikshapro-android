@@ -17,6 +17,7 @@ Before making any changes, please review these documents:
 5. **[Owner Space Details](docs/owner_space.md)**: Context on existing administrative features.
 6. **[Common Elements](docs/common_elements.md)**: List of reusable widgets and logic patterns.
 7. **[API Documentation](docs/api_documentation.md)**: Overview of Retrofit interfaces and data mapping.
+8. **[ViewModel & Domain Separation Pattern](docs/patterns/viewmodel_pattern.md)**: Standard for separating UI/click event handlers from private domain repository calls in ViewModels.
 
 ## AI Agent Instructions
 
@@ -25,8 +26,9 @@ Before making any changes, please review these documents:
 - **DO NOT** create new text styles if a standard one in `TdResTextStyles` exists.
 - Always check `ui/widgets/` for existing components before building new ones.
 
-### 2. State Management
+### 2. State Management & ViewModel Architecture
 - Use the `UiState` + `ViewModel` pattern documented in `architecture.md`.
+- Separate public UI/click event handlers from private domain repository functions using the pattern in `docs/patterns/viewmodel_pattern.md`.
 - For one-time UI events (Snackbars, Navigation), use `StateEventWithContent` from the `compose-state-events` library.
 
 ### 3. Data Flow

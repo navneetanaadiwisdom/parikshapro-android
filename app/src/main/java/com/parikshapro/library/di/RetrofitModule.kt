@@ -56,6 +56,9 @@ import com.parikshapro.library.data.remote.api.branch.student.allocations.STLock
 import com.parikshapro.library.data.remote.api.branch.student.payments.STStudentPaymentsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.payments.MockSTStudentPaymentsApiPoint
 import com.parikshapro.library.data.remote.api.branch.student.payments.STStudentPaymentsApiPointDispatcher
+import com.parikshapro.library.data.remote.api.branch.student.payments.STPaymentRequestApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.payments.MockSTPaymentRequestApiPoint
+import com.parikshapro.library.data.remote.api.branch.student.payments.STPaymentRequestApiPointDispatcher
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.TenantInterceptor
 import com.parikshapro.library.data.remote.api.parts.users.UsersApiPoint
@@ -462,6 +465,19 @@ object RetrofitModule {
         return STStudentPaymentsApiPointDispatcher(
             real = retrofit.create(STStudentPaymentsApiPoint::class.java),
             mock = MockSTStudentPaymentsApiPoint(),
+            preferenceStorage = preferenceStorage
+        )
+    }
+
+    @Singleton
+    @Provides
+    fun provideApiPointSTPaymentRequest(
+        @Named(RETROFIT_API) retrofit: Retrofit,
+        preferenceStorage: PreferenceStorage
+    ): STPaymentRequestApiPoint {
+        return STPaymentRequestApiPointDispatcher(
+            real = retrofit.create(STPaymentRequestApiPoint::class.java),
+            mock = MockSTPaymentRequestApiPoint(),
             preferenceStorage = preferenceStorage
         )
     }

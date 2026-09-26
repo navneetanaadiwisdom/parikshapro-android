@@ -142,7 +142,7 @@ fun STPendingPaymentPayoutScreen(
             // Amount Section
             item {
                 STPendingPaymentPayoutAmountSection(
-                    amount = uiState.paymentSetting?.amount,
+                    amount = uiState.paymentSetting?.amount ?: uiState.paymentRequest?.transactionAmount,
                 )
             }
 

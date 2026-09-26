@@ -5,7 +5,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.parikshapro.library.data.remote.api.branch.student.payments.STStudentPaymentsApi
-import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequest
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.data.remote.api.branch.student.payments.paging.STPaymentsPagingSource
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
@@ -83,7 +83,7 @@ class STStudentPaymentsRepository @Inject constructor(
         }
     }
 
-    suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequest): DomainResult<STStudentPendingPaymentRM> {
+    suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STStudentPendingPaymentRM> {
         val apiResult = paymentsApi.requestSeatPayment(studentId, body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
@@ -95,7 +95,7 @@ class STStudentPaymentsRepository @Inject constructor(
         }
     }
 
-    suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequest): DomainResult<STStudentPendingPaymentRM> {
+    suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STStudentPendingPaymentRM> {
         val apiResult = paymentsApi.requestLockerPayment(studentId, body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
