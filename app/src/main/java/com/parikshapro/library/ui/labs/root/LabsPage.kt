@@ -317,17 +317,18 @@ fun LabsScreen(
             Button(
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
-                        NavDirectionsApp.Launcher.route
+                        NavDirectionsApp.SplashV2.route
                     )
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
-                Text(text = "Launcher")
+                Text(text = "Splash v2")
             }
-            Spacer(modifier = Modifier.height(TdResDimens.dp16))
+            /*Spacer(modifier = Modifier.height(TdResDimens.dp16))
             Button(
+
                 onClick = {
                     LocalNavigationState.rootNavigation.getNavController.navigate(
                         NavDirectionsOwnerApp.Splash.route
@@ -335,6 +336,7 @@ fun LabsScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
+
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Owner Launcher")
@@ -417,7 +419,7 @@ fun LabsScreen(
                     .padding(start = TdResDimens.dp16, end = TdResDimens.dp16)
             ) {
                 Text(text = "Helpbook")
-            }
+            }*/
 
             /*
                    Spacer(modifier = Modifier.height(TdResDimens.dp16))

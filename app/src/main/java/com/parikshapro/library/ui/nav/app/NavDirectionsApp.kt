@@ -16,8 +16,8 @@ import com.parikshapro.library.ui.owner.nav.ownerAppGraph
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentDashboard
 import com.parikshapro.library.ui.student.nav.studentAppGraph
 import com.parikshapro.library.ui.nav.rememberMultiNavigationAppState
-import com.parikshapro.library.ui.pages.launcher.LauncherPage
-import com.parikshapro.library.ui.pages.splash.SplashPage
+import com.parikshapro.library.ui.pagesv2.launcher.LauncherPage
+import com.parikshapro.library.ui.pagesv2.splash.SplashV2Page
 
 /**
  * Created by Niraj on 03-01-2025.
@@ -27,6 +27,7 @@ import com.parikshapro.library.ui.pages.splash.SplashPage
 
 sealed class NavDirectionsApp(val route: String) {
     object Launcher : NavDirectionsApp("app_launcher")
+    object SplashV2 : NavDirectionsApp("splash_v2")
 }
 
 
@@ -37,7 +38,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
     LocalNavigationState = MultiNavigationStates(
         rootNavigation = rememberMultiNavigationAppState(
             startDestination =
-                if (BuildConfig.DEBUG_OVERALL) "labs1" else NavDirectionsOwnerApp.Splash.route
+                if (BuildConfig.DEBUG_OVERALL) "labs1" else NavDirectionsApp.SplashV2.route
         ),
         ownerDashboardNavigation = rememberMultiNavigationAppState(startDestination = NavDirectionsOwnerDashboard.Root.route),
         studentDashboardNavigation = rememberMultiNavigationAppState(startDestination = NavDirectionsStudentDashboard.Root.route),
@@ -66,6 +67,7 @@ fun NavGraphApp(viewModel: NavDirectionsAppViewModel = hiltViewModel()) {
         studentAppGraph(navController)
 
         composable(NavDirectionsApp.Launcher.route) { LauncherPage(hiltViewModel(it)) }
+        composable(NavDirectionsApp.SplashV2.route) { SplashV2Page(hiltViewModel(it)) }
 
 //        // startDestination "labs1"
 ////        val viewModelHome: HomeViewModel = HomeViewModel()

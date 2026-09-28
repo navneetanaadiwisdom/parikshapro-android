@@ -51,6 +51,7 @@ sealed class NavDirectionsOwnerApp(val route: String) {
     object Dashboard : NavDirectionsOwnerApp("owner_dashboard")
     object LabsMultiNavOwner : NavDirectionsOwnerApp("lab_multi_nav")
     object Splash : NavDirectionsOwnerApp("splash_page")
+    object SplashV2 : NavDirectionsOwnerApp("splash_v2")
     object Helpbook : NavDirectionsOwnerApp("helpbook_page")
     object Account : NavDirectionsOwnerApp("account_page")
     object Auth : NavDirectionsOwnerApp("auth")

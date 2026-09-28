@@ -1,4 +1,4 @@
-package com.parikshapro.library.ui.pages.launcher
+package com.parikshapro.library.ui.pagesv2.launcher
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
