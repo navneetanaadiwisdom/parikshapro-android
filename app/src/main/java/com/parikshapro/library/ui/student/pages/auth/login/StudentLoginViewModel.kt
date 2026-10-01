@@ -165,8 +165,7 @@ class StudentLoginViewModel @Inject constructor(
     */
 
     private suspend fun googleLogin(idToken: String): AuthGoogleUserRM? {
-        val result = authRepository.googleLogin(idToken, )
-        DataConstants.Auth.ROLE_STUDENT
+        val result = authRepository.googleLogin(idToken, role = DataConstants.Auth.ROLE_STUDENT)
         if (result is DomainResult.Success) {
             return result.value
         } else if (result is DomainResult.Failure) {

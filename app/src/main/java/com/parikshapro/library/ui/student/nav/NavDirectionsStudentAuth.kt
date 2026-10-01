@@ -23,6 +23,7 @@ sealed class NavDirectionsStudentAuth(val route: String) {
 fun NavGraphBuilder.studentAuthGraph(navController: NavController) {
     composable(NavDirectionsStudentAuth.Selector.route) {
         StudentAuthSelectorPage(
+            viewModel = hiltViewModel(it),
             onLogin = {
                 navController.navigate(NavDirectionsStudentAuth.Login.route)
             },
