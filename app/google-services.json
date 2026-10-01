@@ -38,6 +38,14 @@
           }
         },
         {
+          "client_id": "149390075418-l6ufgeunau8uo01gnonkh11kagjl2scn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.parikshapro.library",
+            "certificate_hash": "ed90556a2465577e3a06a1092e63bae99ed2536a"
+          }
+        },
+        {
           "client_id": "149390075418-l0r53juapb97a33gmv8sjdotr2cd3t29.apps.googleusercontent.com",
           "client_type": 3
         }
