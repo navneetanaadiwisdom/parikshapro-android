@@ -170,7 +170,7 @@ class AuthRepository @Inject constructor(
 
         val apiResult = authApi.googleLogin(
             idToken,
-            if (role == DataConstants.Auth.ROLE_STUDENT) role else null
+            if (role == DataConstants.Auth.ROLE_STUDENT) role else if(role == DataConstants.Auth.ROLE_LIBRARY) role else null
         )
         if (apiResult is ApiResult.Success) {
             Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")

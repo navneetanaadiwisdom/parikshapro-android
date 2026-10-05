@@ -1,6 +1,7 @@
 package com.parikshapro.library.data.remote.api.parts.auth
 
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.DataConstants.Auth.ROLE_STUDENT
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserGoogleLoginDto
@@ -37,7 +38,14 @@ class AuthApi @Inject constructor(
     }
 
     suspend fun googleLogin(idToken: String, role: String?) = withContext(Dispatchers.IO) {
-        return@withContext handleApi{ apiPoint.googleLogin(UserGoogleLoginDto(idToken = idToken, role)) }
+        return@withContext handleApi{
+            if(role == ROLE_STUDENT){
+
+                apiPoint.googleLoginByStudent(UserGoogleLoginDto(idToken = idToken, role))
+            }else {
+
+                apiPoint.googleLoginByTenant(UserGoogleLoginDto(idToken = idToken, role))
+            } }
     }
 
     suspend fun loginOwner(username: String, password: String) = withContext(Dispatchers.IO) {

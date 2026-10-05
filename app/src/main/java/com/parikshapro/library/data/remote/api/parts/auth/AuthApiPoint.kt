@@ -52,10 +52,15 @@ interface AuthApiPoint {
 
     @OnlyTenant
     @POST("users/google/login")
-    suspend fun googleLogin(
+    suspend fun googleLoginByTenant(
         @Body() body: UserGoogleLoginDto
     ): Response<AuthGoogleUserRM>
 
+
+    @POST("users/google/login")
+    suspend fun googleLoginByStudent(
+        @Body() body: UserGoogleLoginDto
+    ): Response<AuthGoogleUserRM>
     /**
      * if (response.isSuccessful) {
      *     val token = response.headers()["X-Auth-Token"]

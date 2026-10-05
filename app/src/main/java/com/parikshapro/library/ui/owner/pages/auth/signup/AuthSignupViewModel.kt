@@ -304,7 +304,7 @@ class AuthSignupViewModel @Inject constructor(
     */
 
     private suspend fun googleLogin(idToken: String): AuthGoogleUserRM? {
-        var result = authRepository.googleLogin(idToken)
+        var result = authRepository.googleLogin(idToken, role = DataConstants.Auth.ROLE_LIBRARY)
 
         if (result is DomainResult.Success) {
             Timber.d("validateTenant: ${result.value}")
