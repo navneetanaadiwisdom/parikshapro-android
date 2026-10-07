@@ -55,7 +55,7 @@ class STStudentAccountViewModel @Inject constructor(
                 uiState = uiState.copy(profile = profileResult.value, isProfileMissing = false)
             } else if (profileResult is DomainResult.Failure) {
                 val exception = profileResult.throwable
-                if (exception is STProfileApiException && exception.code == 404) {
+                if (exception is STProfileApiException && (exception.code == 404 || exception.code == 403)) {
                     uiState = uiState.copy(isProfileMissing = true)
                 }
             }

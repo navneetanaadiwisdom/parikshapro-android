@@ -162,10 +162,16 @@ fun STPaymentsScreen(
                         loadState.refresh is LoadState.NotLoading && itemCount == 0 -> {
                             item {
                                 Box(
-                                    modifier = Modifier.fillParentMaxSize(),
+                                    modifier = Modifier
+                                        .fillParentMaxSize()
+                                        .padding(horizontal = TdResDimens.dp24),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(text = "No payments found", style = TdResTextStyles.p1)
+                                    Text(
+                                        text = "No payments found",
+                                        style = TdResTextStyles.p1,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                    )
                                 }
                             }
                         }
@@ -241,3 +247,17 @@ fun STPaymentsPreview() {
         )
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun STPaymentsEmptyPreview() {
+    ParikshaProLibraryTheme {
+        STPaymentsScreen(
+            uiState = StudentPaymentsUiState(
+                totalAmount = 0.0
+            ),
+            pagingDataState = remember { MutableStateFlow(PagingData.empty()) }
+        )
+    }
+}
+

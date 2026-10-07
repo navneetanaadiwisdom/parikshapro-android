@@ -244,11 +244,30 @@ fun StudentHomeScreen(
             }
 
             // Recent Activities
-            item {
-                STHomeRecentActivitiesSection(
-                    recentActivities = uiState.recentActivities,
-                    onSeeAll = onSeeAllNotifications
-                )
+            if (uiState.recentActivities.isEmpty()) {
+                if (!uiState.isInProgress) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = TdResDimens.dp32),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "No activities so far",
+                                style = TdResTextStyles.p1,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
+                }
+            } else {
+                item {
+                    STHomeRecentActivitiesSection(
+                        recentActivities = uiState.recentActivities,
+                        onSeeAll = onSeeAllNotifications
+                    )
+                }
             }
 
             // Pending Seat Payments
@@ -287,3 +306,18 @@ fun StudentHomeScreenPreview() {
         )
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun StudentHomeScreenEmptyPreview() {
+    ParikshaProLibraryTheme {
+        StudentHomeScreen(
+            uiState = StudentHomeUiState(
+                pendingSeatPayments = emptyList(),
+                pendingLockerPayments = emptyList(),
+                recentActivities = emptyList()
+            )
+        )
+    }
+}
+

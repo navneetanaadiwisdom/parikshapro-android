@@ -2,20 +2,24 @@ package com.parikshapro.library.ui.student.pages.dashboard.spaces
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +34,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +46,7 @@ import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
@@ -47,6 +54,7 @@ import com.parikshapro.library.ui.student.pages.allocations.lockers.STLockerAllo
 import com.parikshapro.library.ui.student.pages.allocations.seats.STSeatAllocationEditResultArg
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
+import com.parikshapro.library.ui.widgets.v2.buttons.SolidButtonV2Widget
 
 /**
  * Created by Niraj on 20-06-2026
@@ -199,55 +207,131 @@ fun StudentSpacesScreen(
                 )
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            state = lazyListState,
-            contentPadding = PaddingValues(
-                start = TdResDimens.dp24,
-                end = TdResDimens.dp24,
-                top = paddingValues.calculateTopPadding(),
-                bottom = TdResDimens.dp24
-            ),
-            verticalArrangement = Arrangement.spacedBy(TdResDimens.dp24)
-        ) {
-            items(uiState.spaces) { tenant ->
-                StudentSpaceItemV2(
-                    tenant = tenant,
-                    onCancelJoin = { /* TODO */ },
-                    onChangeSeat = {
-                        tenant.tenantId?.let { id ->
-                            onChangeSeat(id)
+        if (uiState.spaces.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = TdResDimens.dp24),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "No spaces joined yet",
+                        style = TdResTextStyles.p1,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+
+                    Spacer(modifier = Modifier.height(TdResDimens.dp20))
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(TdResDimens.dp24))
+                            .background(
+                                brush = Brush.linearGradient(
+                                    colors = listOf(
+                                        TdResColors.ParikshaProPurple60,
+                                        TdResColors.ParikshaProPurple30
+                                    )
+                                )
+                            )
+                            .clickable { onAddSpace() }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .padding(TdResDimens.dp20)
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Join new space",
+                                    style = TdResTextStyles.h5SemiBold,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = "Join using Library Id Provided",
+                                    style = TdResTextStyles.caption,
+                                    color = Color.White.copy(alpha = 0.8f)
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .size(TdResDimens.dp44)
+                                    .background(
+                                        color = Color.White.copy(alpha = 0.15f),
+                                        shape = RoundedCornerShape(TdResDimens.dp12)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_rounded_person_add_24),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(TdResDimens.dp24),
+                                    tint = Color.White
+                                )
+                            }
                         }
-                    },
-                    onAddSeat = {
-                        tenant.tenantId?.let { id ->
-                            onAddSeat(id)
-                        }
-                    },
-                    onCancelSeatPending = { /* TODO */ },
-                    onEditSeatPending = {
-                        tenant.tenantId?.let { id ->
-                            onChangeSeat(id)
-                        }
-                    },
-                    onChangeLocker = {
-                        tenant.tenantId?.let { id ->
-                            onChangeLocker(id)
-                        }
-                    },
-                    onAddLocker = {
-                        tenant.tenantId?.let { id ->
-                            onAddLocker(id)
-                        }
-                    },
-                    onCancelLockerPending = { /* TODO */ },
-                    onEditLockerPending = {
-                        tenant.tenantId?.let { id ->
-                            onChangeLocker(id)
-                        }
-                    },
-                    onPayNow = onPayNow
-                )
+                    }
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = lazyListState,
+                contentPadding = PaddingValues(
+                    start = TdResDimens.dp24,
+                    end = TdResDimens.dp24,
+                    top = paddingValues.calculateTopPadding(),
+                    bottom = TdResDimens.dp24
+                ),
+                verticalArrangement = Arrangement.spacedBy(TdResDimens.dp24)
+            ) {
+                items(uiState.spaces) { tenant ->
+                    StudentSpaceItemV2(
+                        tenant = tenant,
+                        onCancelJoin = { /* TODO */ },
+                        onChangeSeat = {
+                            tenant.tenantId?.let { id ->
+                                onChangeSeat(id)
+                            }
+                        },
+                        onAddSeat = {
+                            tenant.tenantId?.let { id ->
+                                onAddSeat(id)
+                            }
+                        },
+                        onCancelSeatPending = { /* TODO */ },
+                        onEditSeatPending = {
+                            tenant.tenantId?.let { id ->
+                                onChangeSeat(id)
+                            }
+                        },
+                        onChangeLocker = {
+                            tenant.tenantId?.let { id ->
+                                onChangeLocker(id)
+                            }
+                        },
+                        onAddLocker = {
+                            tenant.tenantId?.let { id ->
+                                onAddLocker(id)
+                            }
+                        },
+                        onCancelLockerPending = { /* TODO */ },
+                        onEditLockerPending = {
+                            tenant.tenantId?.let { id ->
+                                onChangeLocker(id)
+                            }
+                        },
+                        onPayNow = onPayNow
+                    )
+                }
             }
         }
     }
@@ -276,3 +360,16 @@ fun StudentSpacesPageDarkPreview() {
         )
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun StudentSpacesPageEmptyPreview() {
+    ParikshaProLibraryTheme {
+        StudentSpacesScreen(
+            uiState = StudentSpacesUiState(
+                spaces = emptyList()
+            )
+        )
+    }
+}
+
