@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 
 /**
@@ -21,7 +22,7 @@ fun STInfoRowWidget(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
     ) {
         Text(
             text = label,
@@ -29,8 +30,14 @@ fun STInfoRowWidget(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.width(80.dp)
         )
+
         Text(
-            text = ": $value",
+                text = ": ",
+        style = TdResTextStyles.h6,
+        color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "$value",
             style = TdResTextStyles.h6,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.87f),
             modifier = Modifier.weight(1f)

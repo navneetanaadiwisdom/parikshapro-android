@@ -30,8 +30,12 @@ class STTenantsApi @Inject constructor(
     suspend fun joinLibraryRequest(
         userId: Int,
         tenantId: String
-    ): com.parikshapro.library.data.remote.base.ApiResult<com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM> =
+    ): com.parikshapro.library.data.remote.base.ApiResult<com.parikshapro.library.types.branch.student.STJoinLibraryRequestRM> =
         withContext(Dispatchers.IO) {
-            return@withContext handleApi { apiPoint.joinLibraryRequest(userId, tenantId) }
+            val body = com.parikshapro.library.data.remote.api.branch.student.tenants.dto.STJoinLibraryRequestDto(
+                userId = userId,
+                tenantId = tenantId
+            )
+            return@withContext handleApi { apiPoint.joinLibraryRequest(body = body, tenantHeader = tenantId) }
         }
 }

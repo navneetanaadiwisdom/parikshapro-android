@@ -1,10 +1,13 @@
 package com.parikshapro.library.data.remote.api.branch.student.tenants
 
+import com.parikshapro.library.data.remote.api.branch.student.tenants.dto.STJoinLibraryRequestDto
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
-import com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM
+import com.parikshapro.library.types.branch.student.STJoinLibraryRequestRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -36,11 +39,10 @@ interface STTenantsApiPoint {
     ): Response<STTenantRM>
 
     @AuthorizedStudent
-    @POST("v1/student/request")
+    @POST("v1/student/join-library-request")
     suspend fun joinLibraryRequest(
-        @Query("userId") userId: Int,
-        @Query("tenantId") tenantId: String,
-        @Query("notificationType") notificationType: String = "JOIN_LIBRARY_REQUEST"
-    ): Response<STStudentRequestNotificationRM>
+        @Body body: STJoinLibraryRequestDto,
+        @Header("x-library-tenant") tenantHeader: String? = null
+    ): Response<STJoinLibraryRequestRM>
 
 }

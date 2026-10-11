@@ -4,7 +4,7 @@ This document details the organization of UI resources, separating common shared
 
 ## Common UI Resources (`ui/resources/`)
 
-These resources are designed to be used across all spaces in the application to maintain a unified look and feel.
+These resources are designed to be used across all spaces in the application to maintain a unified look and feel. For web portals, responsive marketing sites, and print collateral, refer to the platform-independent [Design Specs & Brand Guidelines](design_specs.md).
 
 ### 1. Values (`ui/resources/values/`)
 - **`TdResColors`**: Centralized color palette. Includes:

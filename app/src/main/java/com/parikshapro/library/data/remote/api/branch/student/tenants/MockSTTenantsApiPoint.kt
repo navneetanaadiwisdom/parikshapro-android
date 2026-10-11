@@ -1,7 +1,8 @@
 package com.parikshapro.library.data.remote.api.branch.student.tenants
 
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
-import com.parikshapro.library.types.branch.student.STStudentRequestNotificationRM
+import com.parikshapro.library.data.remote.api.branch.student.tenants.dto.STJoinLibraryRequestDto
+import com.parikshapro.library.types.branch.student.STJoinLibraryRequestRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import retrofit2.Response
 import javax.inject.Inject
@@ -38,19 +39,15 @@ class MockSTTenantsApiPoint @Inject constructor() : STTenantsApiPoint {
     }
 
     override suspend fun joinLibraryRequest(
-        userId: Int,
-        tenantId: String,
-        notificationType: String
-    ): Response<STStudentRequestNotificationRM> {
+        body: STJoinLibraryRequestDto,
+        tenantHeader: String?
+    ): Response<STJoinLibraryRequestRM> {
         return Response.success(
-            STStudentRequestNotificationRM(
+            STJoinLibraryRequestRM(
                 id = 1,
-                userId = userId,
-                tenantId = tenantId,
-                type = notificationType,
-                requestStatus = "PENDING",
-                adminRead = false,
-                studentRead = false
+                userId = body.userId,
+                tenantId = body.tenantId,
+                status = "PENDING"
             )
         )
     }

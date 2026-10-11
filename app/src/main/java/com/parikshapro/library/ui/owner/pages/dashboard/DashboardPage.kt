@@ -267,7 +267,7 @@ fun DashboardScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_if_info_circle),
+                                    painter = painterResource(id = R.drawable.ic_if_notification),
                                     contentDescription = "Notifications",
                                     modifier = Modifier.size(TdResDimens.dp24),
                                     tint = MaterialTheme.colorScheme.onSurface

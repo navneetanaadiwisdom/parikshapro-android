@@ -18,6 +18,7 @@ Before making any changes, please review these documents:
 6. **[Common Elements](docs/common_elements.md)**: List of reusable widgets and logic patterns.
 7. **[API Documentation](docs/api_documentation.md)**: Overview of Retrofit interfaces and data mapping.
 8. **[ViewModel & Domain Separation Pattern](docs/patterns/viewmodel_pattern.md)**: Standard for separating UI/click event handlers from private domain repository calls in ViewModels.
+9. **[Design Specs & Brand Guidelines](docs/design_specs.md)**: Platform-independent design tokens, typography, grid, and collateral guidelines for websites and marketing.
 
 ## AI Agent Instructions
 
