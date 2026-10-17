@@ -121,7 +121,8 @@ fun StudentLoginPage(
                     }
                 }
             },
-            onForgotPasswordClick = { /* viewModel.navigateToForgotPassword() */ },
+            navigateBack = { viewModel.onBackPress() },
+            onForgotPasswordClick = { viewModel.navigateToForgotPassword() },
             onSignupClick = { viewModel.navigateToSignup() },
             snackbarHostState = snackbarHostState
         )

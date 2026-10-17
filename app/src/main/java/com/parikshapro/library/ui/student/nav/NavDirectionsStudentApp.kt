@@ -28,6 +28,7 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object SupportChat : NavDirectionsStudentApp("st_support_chat")
     object RefundPolicy : NavDirectionsStudentApp("st_refund_policy")
     object PrivacyPolicy : NavDirectionsStudentApp("st_privacy_policy")
+    object ChangePassword : NavDirectionsStudentApp("st_change_password")
 }
 
 /**
@@ -129,5 +130,9 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
         )
     ) {
         com.parikshapro.library.ui.student.pages.payments.list.STPaymentDetailPage()
+    }
+
+    composable(NavDirectionsStudentApp.ChangePassword.route) {
+        com.parikshapro.library.ui.student.pages.auth.password.change.StudentChangePasswordPage()
     }
 }

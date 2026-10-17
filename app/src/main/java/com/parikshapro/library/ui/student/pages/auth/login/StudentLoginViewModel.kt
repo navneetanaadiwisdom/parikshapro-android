@@ -88,6 +88,10 @@ class StudentLoginViewModel @Inject constructor(
         )
     }
 
+    fun navigateToForgotPassword() {
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentAuth.ForgotPassword.route)
+    }
+
     fun bSubmit() {
         submit()
     }

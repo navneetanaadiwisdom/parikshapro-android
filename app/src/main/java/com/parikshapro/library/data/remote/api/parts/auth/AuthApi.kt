@@ -95,8 +95,31 @@ class AuthApi @Inject constructor(
             body.password, body.randomToken) }
     }
 
+    suspend fun forgotPasswordStudent(username: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.forgotPasswordStudent(username) }
+    }
 
+    suspend fun forgotPasswordResendCodeStudent(username: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.forgotPasswordResendCodeStudent(username) }
+    }
 
+    suspend fun resetPasswordStudent(body: ResetPasswordDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.resetPasswordStudent(
+                body.username,
+                body.password,
+                body.randomToken
+            )
+        }
+    }
 
+    suspend fun changePasswordStudent(oldPassword: String, newPassword: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi {
+            apiPoint.changePasswordStudent(
+                oldPassword,
+                newPassword
+            )
+        }
+    }
 
 }

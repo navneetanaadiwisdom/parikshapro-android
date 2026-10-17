@@ -385,6 +385,85 @@ class AuthRepository @Inject constructor(
 
     }
 
+    suspend fun forgotPasswordStudent(username: String): DomainResult<Boolean> {
+        val apiResult = authApi.forgotPasswordStudent(username)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
+    }
+
+    suspend fun forgotPasswordResendCodeStudent(username: String): DomainResult<Boolean> {
+        val apiResult = authApi.forgotPasswordResendCodeStudent(username)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
+    }
+
+    suspend fun resetPasswordStudent(reqDto: ResetPasswordDto): DomainResult<AuthUserRM> {
+        val apiResult = authApi.resetPasswordStudent(reqDto)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
+                return login(
+                    username = reqDto.username,
+                    password = reqDto.password,
+                    role = DataConstants.Auth.ROLE_STUDENT
+                )
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
+    }
+
+    suspend fun changePasswordStudent(oldPassword: String, newPassword: String): DomainResult<Boolean> {
+        val apiResult = authApi.changePasswordStudent(oldPassword, newPassword)
+        when (apiResult) {
+            is ApiResult.Success -> {
+                Timber.d("apiResult.data: ${apiResult.data}")
+                mPreferenceStorage.studentSetPassword(newPassword)
+                return DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+            }
+
+            is ApiResult.Message -> {
+                return DomainResult.Failure(Throwable("${apiResult.message}"))
+            }
+        }
+        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
+    }
+
     /* **************************************************************************************
      *                                         google
      */
@@ -434,6 +513,10 @@ class AuthRepository @Inject constructor(
 
 //        Timber.d("hasAccount refreshToken: $refreshToken")
         return accessToken != null && password != null
+    }
+
+    suspend fun getStudentUsername(): String? {
+        return mPreferenceStorage.studentUsername.first()
     }
 
     suspend fun logout(

@@ -299,7 +299,7 @@ fun LibraryResultCard(
                 )
             ) {
                 Column(modifier = Modifier.padding(TdResDimens.dp12)) {
-                    STInfoRowWidget(label = "Email", value = (tenant.emailId ?: "-")+ "jdnj ndijfosmds djfiodoskfs")
+                    STInfoRowWidget(label = "Email", value = (tenant.emailId ?: "-"))
                     STInfoRowWidget(label = "Phone", value = tenant.contact ?: "-")
                     STInfoRowWidget(label = "Whatsapp", value = tenant.whatsAppContact ?: "-")
                 }

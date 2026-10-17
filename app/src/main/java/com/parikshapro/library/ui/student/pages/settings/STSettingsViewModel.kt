@@ -51,7 +51,7 @@ class STSettingsViewModel @Inject constructor(
     }
 
     fun onChangePasswordClick() {
-        uiState = uiState.copy(eventSnackbar = triggered("Change Password feature coming soon"))
+        appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.ChangePassword.route)
     }
 
     fun onRefundPolicyClick() {
