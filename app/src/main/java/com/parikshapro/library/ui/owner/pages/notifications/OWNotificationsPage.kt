@@ -23,6 +23,7 @@ import com.parikshapro.library.types.branch.owner.OWNotificationRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import androidx.activity.compose.BackHandler
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 
 /**
@@ -33,6 +34,10 @@ fun OWNotificationsPage(
     viewModel: OWNotificationsViewModel = hiltViewModel()
 ) {
     val uiState = viewModel.uiState
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
 
     OWNotificationsScreen(
         uiState = uiState,
@@ -147,7 +152,7 @@ fun OWNotificationItem(
     notification: OWNotificationRM,
     onClick: () -> Unit = {}
 ) {
-    val isUnread = notification.adminRead != true
+    val isUnread = notification.isAdminRead != true
     val iconRes = notification.iconRes
 
     Surface(

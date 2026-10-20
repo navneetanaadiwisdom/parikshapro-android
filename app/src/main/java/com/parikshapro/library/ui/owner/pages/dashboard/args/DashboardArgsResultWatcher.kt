@@ -18,6 +18,7 @@ import com.parikshapro.library.ui.pages.shifts.edit.ShiftEditResultArg
 import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.owner.pages.students.joining_requests.OWStudentJoiningRequestsResultArg
+import com.parikshapro.library.ui.owner.pages.notifications.OWNotificationsResultArg
 
 
 /**
@@ -65,6 +66,9 @@ fun DashboardArgsResultWatcher(
 
         val studentJoiningRequestsLive =
             saved.getLiveData<OWStudentJoiningRequestsResultArg>(OWStudentJoiningRequestsResultArg.RESULT_KEY)
+
+        val notificationsLive =
+            saved.getLiveData<OWNotificationsResultArg>(OWNotificationsResultArg.RESULT_KEY)
 
         val shiftObserver = Observer<ShiftEditResultArg?> { result ->
             if (result != null) {
@@ -166,6 +170,15 @@ fun DashboardArgsResultWatcher(
             }
         }
 
+        val notificationsObserver = Observer<OWNotificationsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWNotificationsResultArg>(OWNotificationsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
 
 
         shiftLive.observeForever(shiftObserver)
@@ -179,6 +192,7 @@ fun DashboardArgsResultWatcher(
         paymentEditLive.observeForever(paymentEditObserver)
         paymentUpdateLive.observeForever(paymentUpdateObserver)
         studentJoiningRequestsLive.observeForever(studentJoiningRequestsObserver)
+        notificationsLive.observeForever(notificationsObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
@@ -192,6 +206,7 @@ fun DashboardArgsResultWatcher(
             paymentEditLive.removeObserver(paymentEditObserver)
             paymentUpdateLive.removeObserver(paymentUpdateObserver)
             studentJoiningRequestsLive.removeObserver(studentJoiningRequestsObserver)
+            notificationsLive.removeObserver(notificationsObserver)
 
         }
     }

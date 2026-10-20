@@ -28,9 +28,7 @@ data class STNotificationRM(
     val createdDate: String? = null,
     val updatedDate: String? = null,
     val isStudentRead: Boolean? = null,
-    val studentRead: Boolean? = null,
-    val isAdminRead: Boolean? = null,
-    val adminRead: Boolean? = null
+    val isAdminRead: Boolean? = null
 ) : Parcelable {
 
     val dateDisplay: String
@@ -39,7 +37,7 @@ data class STNotificationRM(
         ) ?: "-"
 
     val isRead: Boolean
-        get() = isStudentRead == true || studentRead == true
+        get() = isStudentRead == true
 
     val iconRes: Int
         get() = when (type) {

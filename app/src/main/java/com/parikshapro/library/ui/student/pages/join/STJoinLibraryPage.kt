@@ -37,7 +37,7 @@ import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
 import com.parikshapro.library.ui.widgets.v2.buttons.SolidButtonV2Widget
 import com.parikshapro.library.ui.student.widgets.info.STInfoRowWidget
 import com.parikshapro.library.ui.student.pages.join.parts.STJoinLibraryAlerts
-import de.palm.composestateevents.NavigationEventEffect
+import de.palm.composestateevents.EventEffect
 
 /**
  * Created by Niraj Agent on 24-08-2026
@@ -49,10 +49,12 @@ fun STJoinLibraryPage(
     onBack: () -> Unit,
     onNavigateToDashboard: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
     val uiState = viewModel.uiState
 
     STJoinLibraryScreen(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onSearchQueryChange = viewModel::onSearchQueryChange,
         onSearch = viewModel::searchLibrary,
         onJoin = viewModel::joinLibrary,
@@ -68,12 +70,11 @@ fun STJoinLibraryPage(
         onDismiss = viewModel::onDismissAlerts
     )
 
-    // Simple snackbar trigger for error events
-    NavigationEventEffect(
+    EventEffect(
         event = uiState.eventSnackbar,
         onConsumed = viewModel::onConsumedEventSnackbar
     ) { message ->
-        // In a real app, you'd show a snackbar here
+        snackbarHostState.showSnackbar(message)
     }
 }
 
@@ -81,6 +82,7 @@ fun STJoinLibraryPage(
 @Composable
 fun STJoinLibraryScreen(
     uiState: STJoinLibraryUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onSearchQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onJoin: () -> Unit,
@@ -97,6 +99,7 @@ fun STJoinLibraryScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize()
             .imePadding(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             val backgroundColor by animateColorAsState(
                 targetValue = if (isScrolled) MaterialTheme.colorScheme.surface else Color.Transparent,

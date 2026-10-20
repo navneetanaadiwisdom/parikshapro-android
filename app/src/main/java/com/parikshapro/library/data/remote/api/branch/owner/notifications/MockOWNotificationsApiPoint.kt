@@ -15,7 +15,7 @@ class MockOWNotificationsApiPoint @Inject constructor() : OWNotificationsApiPoin
         unreadOnly: Boolean?
     ): Response<List<OWNotificationRM>> {
         val list = if (unreadOnly == true) {
-            OWDummyDataNotification.NOTIFICATIONS.filter { it.adminRead != true }
+            OWDummyDataNotification.NOTIFICATIONS.filter { it.isAdminRead != true }
         } else {
             OWDummyDataNotification.NOTIFICATIONS
         }
@@ -23,14 +23,14 @@ class MockOWNotificationsApiPoint @Inject constructor() : OWNotificationsApiPoin
     }
 
     override suspend fun getUnreadCount(): Response<OWUnreadCountRM> {
-        val count = OWDummyDataNotification.NOTIFICATIONS.count { it.adminRead != true }
+        val count = OWDummyDataNotification.NOTIFICATIONS.count { it.isAdminRead != true }
         return Response.success(OWUnreadCountRM(count = count))
     }
 
     override suspend fun markAsRead(id: Int): Response<OWNotificationRM> {
         val notification = OWDummyDataNotification.NOTIFICATIONS.find { it.id == id }
-            ?.copy(adminRead = true, isAdminRead = true)
-            ?: OWDummyDataNotification.NOTIFICATIONS.first().copy(id = id, adminRead = true, isAdminRead = true)
+            ?.copy(isAdminRead = true)
+            ?: OWDummyDataNotification.NOTIFICATIONS.first().copy(id = id, isAdminRead = true)
         return Response.success(notification)
     }
 

@@ -16,7 +16,7 @@ class MockSTNotificationsApiPoint @Inject constructor() : STNotificationsApiPoin
         unreadOnly: Boolean?
     ): Response<List<STNotificationRM>> {
         val list = if (unreadOnly == true) {
-            STDummyDataNotification.NOTIFICATIONS.filter { it.studentRead != true }
+            STDummyDataNotification.NOTIFICATIONS.filter { it.isStudentRead != true }
         } else {
             STDummyDataNotification.NOTIFICATIONS
         }
@@ -24,14 +24,14 @@ class MockSTNotificationsApiPoint @Inject constructor() : STNotificationsApiPoin
     }
 
     override suspend fun getUnreadCount(userId: Int): Response<STUnreadCountRM> {
-        val count = STDummyDataNotification.NOTIFICATIONS.count { it.studentRead != true }
+        val count = STDummyDataNotification.NOTIFICATIONS.count { it.isStudentRead != true }
         return Response.success(STUnreadCountRM(count = count))
     }
 
     override suspend fun markAsRead(id: Int): Response<STNotificationRM> {
         val notification = STDummyDataNotification.NOTIFICATIONS.find { it.id == id }
-            ?.copy(studentRead = true, isStudentRead = true)
-            ?: STDummyDataNotification.NOTIFICATION_101.copy(id = id, studentRead = true, isStudentRead = true)
+            ?.copy(isStudentRead = true)
+            ?: STDummyDataNotification.NOTIFICATION_101.copy(id = id, isStudentRead = true)
         return Response.success(notification)
     }
 

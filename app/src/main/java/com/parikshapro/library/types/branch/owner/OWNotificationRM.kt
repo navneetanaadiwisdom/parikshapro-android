@@ -28,9 +28,7 @@ data class OWNotificationRM(
     val createdDate: String? = null,
     val updatedDate: String? = null,
     val isStudentRead: Boolean? = null,
-    val studentRead: Boolean? = null,
-    val isAdminRead: Boolean? = null,
-    val adminRead: Boolean? = null
+    val isAdminRead: Boolean? = null
 ) : Parcelable {
 
     val dateDisplay: String
@@ -39,7 +37,7 @@ data class OWNotificationRM(
         ) ?: "-"
 
     val isRead: Boolean
-        get() = isAdminRead == true || adminRead == true
+        get() = isAdminRead == true
 
     val iconRes: Int
         get() = when (type) {

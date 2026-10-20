@@ -22,6 +22,7 @@ import com.parikshapro.library.types.branch.student.STNotificationRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import androidx.activity.compose.BackHandler
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
@@ -34,11 +35,15 @@ fun STNotificationsPage(
 ) {
     val uiState = viewModel.uiState
 
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
+
     STNotificationsScreen(
         uiState = uiState,
         onBack = viewModel::navigateBack,
         onMarkAllAsRead = viewModel::markAllAsRead,
-        onNotificationClick = { viewModel.markAsRead(it) }
+        onNotificationClick = { viewModel.onNotificationClick(it) }
     )
 }
 
@@ -147,7 +152,7 @@ fun STNotificationItem(
     notification: STNotificationRM,
     onClick: () -> Unit = {}
 ) {
-    val isUnread = notification.studentRead != true
+    val isUnread = notification.isStudentRead != true
     val iconRes = notification.iconRes
 
     Surface(

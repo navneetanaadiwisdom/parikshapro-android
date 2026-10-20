@@ -43,7 +43,7 @@ fun NavGraphBuilder.studentDashboardGraphInner(
     }
 
     composable(NavDirectionsStudentDashboard.Home.route) {
-        StudentHomePage(snackbarHostState = snackbarHostState)
+        StudentHomePage(entry = it, snackbarHostState = snackbarHostState)
     }
     composable(NavDirectionsStudentDashboard.Spaces.route) {
         StudentSpacesPage()

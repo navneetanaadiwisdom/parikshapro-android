@@ -214,21 +214,23 @@ fun DashboardHomeScreen(
             onClickAdd = onAddOffice
         )
 
-        OWPendingRequestsWidget(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            joiningRequestsCount = uiState.joiningRequestsCount,
-            joiningRequestAvatars = uiState.joiningRequestAvatars,
-            onJoiningRequestsClick = onClickJoiningRequests,
-            seatRequestsCount = uiState.seatRequestsCount,
-            seatRequestAvatars = uiState.seatRequestAvatars,
-            onSeatRequestsClick = onClickSeatRequests,
-            lockerRequestsCount = uiState.lockerRequestsCount,
-            lockerRequestAvatars = uiState.lockerRequestAvatars,
-            onLockerRequestsClick = onClickLockerRequests,
-            paymentRequestsCount = uiState.paymentRequestsCount,
-            paymentRequestAvatars = uiState.paymentRequestAvatars,
-            onPaymentRequestsClick = onClickPaymentRequests
-        )
+        if (uiState.hasPendingRequests) {
+            OWPendingRequestsWidget(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                joiningRequestsCount = uiState.joiningRequestsCount,
+                joiningRequestAvatars = uiState.joiningRequestAvatars,
+                onJoiningRequestsClick = onClickJoiningRequests,
+                seatRequestsCount = uiState.seatRequestsCount,
+                seatRequestAvatars = uiState.seatRequestAvatars,
+                onSeatRequestsClick = onClickSeatRequests,
+                lockerRequestsCount = uiState.lockerRequestsCount,
+                lockerRequestAvatars = uiState.lockerRequestAvatars,
+                onLockerRequestsClick = onClickLockerRequests,
+                paymentRequestsCount = uiState.paymentRequestsCount,
+                paymentRequestAvatars = uiState.paymentRequestAvatars,
+                onPaymentRequestsClick = onClickPaymentRequests
+            )
+        }
 
 
         if (uiState.isMock) {
@@ -390,22 +392,24 @@ fun DashboardHomeLazyScroll(
             )
         }
 
-        item {
-            OWPendingRequestsWidget(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                joiningRequestsCount = uiState.joiningRequestsCount,
-                joiningRequestAvatars = uiState.joiningRequestAvatars,
-                onJoiningRequestsClick = onClickJoiningRequests,
-                seatRequestsCount = uiState.seatRequestsCount,
-                seatRequestAvatars = uiState.seatRequestAvatars,
-                onSeatRequestsClick = onClickSeatRequests,
-                lockerRequestsCount = uiState.lockerRequestsCount,
-                lockerRequestAvatars = uiState.lockerRequestAvatars,
-                onLockerRequestsClick = onClickLockerRequests,
-                paymentRequestsCount = uiState.paymentRequestsCount,
-                paymentRequestAvatars = uiState.paymentRequestAvatars,
-                onPaymentRequestsClick = onClickPaymentRequests
-            )
+        if (uiState.hasPendingRequests) {
+            item {
+                OWPendingRequestsWidget(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    joiningRequestsCount = uiState.joiningRequestsCount,
+                    joiningRequestAvatars = uiState.joiningRequestAvatars,
+                    onJoiningRequestsClick = onClickJoiningRequests,
+                    seatRequestsCount = uiState.seatRequestsCount,
+                    seatRequestAvatars = uiState.seatRequestAvatars,
+                    onSeatRequestsClick = onClickSeatRequests,
+                    lockerRequestsCount = uiState.lockerRequestsCount,
+                    lockerRequestAvatars = uiState.lockerRequestAvatars,
+                    onLockerRequestsClick = onClickLockerRequests,
+                    paymentRequestsCount = uiState.paymentRequestsCount,
+                    paymentRequestAvatars = uiState.paymentRequestAvatars,
+                    onPaymentRequestsClick = onClickPaymentRequests
+                )
+            }
         }
 
         if (uiState.isMock) {

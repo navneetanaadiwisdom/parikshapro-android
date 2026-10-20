@@ -90,6 +90,12 @@ object NavigationHelper {
                         intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
                         intent.result
                     )
+                navHostController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.set(
+                        intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
+                        intent.result
+                    )
             }else if (route == UiConstants.AppRoute.STUDENT_DASHBOARD && intent.selfAppRoute != UiConstants.AppRoute.STUDENT_DASHBOARD) {
                 val dashboardNavController =
                     getNavigation(appRoute = UiConstants.AppRoute.STUDENT_DASHBOARD).getNavController
@@ -101,6 +107,12 @@ object NavigationHelper {
                     } ${intent.result}"
                 )
                 dashboardNavController.currentBackStackEntry
+                    ?.savedStateHandle
+                    ?.set(
+                        intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,
+                        intent.result
+                    )
+                navHostController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.set(
                         intent.resultKey ?: UiConstants.NavigationResultArgs.RESULT_KEY,

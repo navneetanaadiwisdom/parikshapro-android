@@ -5,15 +5,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.notifications.STNotificationsRepository
 import com.parikshapro.library.types.branch.student.STNotificationRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -36,6 +40,8 @@ class STNotificationsViewModel @Inject constructor(
     var uiState by mutableStateOf(STNotificationsUiState())
         private set
 
+    private var hasUnreadCountChanged = false
+
     init {
         loadNotifications()
     }
@@ -49,7 +55,7 @@ class STNotificationsViewModel @Inject constructor(
             if (result is DomainResult.Success) {
                 uiState = uiState.copy(
                     notifications = result.value,
-                    unreadCount = result.value.count { it.studentRead != true }
+                    unreadCount = result.value.count { it.isStudentRead != true }
                 )
             }
             uiState = uiState.copy(isInProgress = false)
@@ -57,7 +63,7 @@ class STNotificationsViewModel @Inject constructor(
     }
 
     fun markAsRead(notification: STNotificationRM) {
-        if (notification.studentRead == true || notification.id == null) return
+        if (notification.isStudentRead == true || notification.id == null) return
         
         viewModelScope.launch {
             val result = notificationsRepository.markAsRead(notification.id)
@@ -65,10 +71,63 @@ class STNotificationsViewModel @Inject constructor(
                 // Update locally
                 uiState = uiState.copy(
                     notifications = uiState.notifications.map {
-                        if (it.id == notification.id) it.copy(studentRead = true, isStudentRead = true) else it
+                        if (it.id == notification.id) it.copy(isStudentRead = true) else it
                     },
                     unreadCount = (uiState.unreadCount - 1).coerceAtLeast(0)
                 )
+                hasUnreadCountChanged = true
+            }
+        }
+    }
+
+    fun onNotificationClick(notification: STNotificationRM) {
+        Timber.d("onNotificationClick: type=${notification.type}, tenantId=${notification.tenantId}")
+        viewModelScope.launch {
+            if (notification.isStudentRead != true && notification.id != null) {
+                val result = notificationsRepository.markAsRead(notification.id)
+                if (result is DomainResult.Success) {
+                    uiState = uiState.copy(
+                        notifications = uiState.notifications.map {
+                            if (it.id == notification.id) it.copy(isStudentRead = true) else it
+                        },
+                        unreadCount = (uiState.unreadCount - 1).coerceAtLeast(0)
+                    )
+                    hasUnreadCountChanged = true
+                }
+            }
+
+            navigateToDestination(notification)
+        }
+    }
+
+    private fun navigateToDestination(notification: STNotificationRM) {
+        val tenantId = notification.tenantId
+        when (notification.type) {
+            DataConstants.Notification.TYPE_SEAT_PAYMENT_REQUEST -> {
+                appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.PendingSeatPayment.route)
+            }
+            DataConstants.Notification.TYPE_LOCKER_PAYMENT_REQUEST -> {
+                appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.PendingLockerPayment.route)
+            }
+            DataConstants.Notification.TYPE_SEAT_BOOKING_REQUEST,
+            DataConstants.Notification.TYPE_SEAT_CHANGE_REQUEST,
+            DataConstants.Notification.TYPE_SEAT_REMOVE_REQUEST -> {
+                if (!tenantId.isNullOrEmpty()) {
+                    appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.SeatAllocationChange.route.replace("{tenantId}", tenantId))
+                }
+            }
+            DataConstants.Notification.TYPE_LOCKER_BOOKING_REQUEST,
+            DataConstants.Notification.TYPE_LOCKER_CHANGE_REQUEST,
+            DataConstants.Notification.TYPE_LOCKER_REMOVE_REQUEST -> {
+                if (!tenantId.isNullOrEmpty()) {
+                    appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.LockerAllocationEdit.route.replace("{tenantId}", tenantId))
+                }
+            }
+            DataConstants.Notification.TYPE_JOIN_LIBRARY_REQUEST -> {
+                appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.JoinLibrary.route)
+            }
+            DataConstants.Notification.TYPE_PROFILE_REMINDER -> {
+                appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.ProfileEdit.route)
             }
         }
     }
@@ -78,8 +137,11 @@ class STNotificationsViewModel @Inject constructor(
             val userId = preferenceStorage.studentUserId.first() ?: 0
             val result = notificationsRepository.markAllAsRead(userId)
             if (result is DomainResult.Success) {
+                if (uiState.unreadCount > 0) {
+                    hasUnreadCountChanged = true
+                }
                 uiState = uiState.copy(
-                    notifications = uiState.notifications.map { it.copy(studentRead = true, isStudentRead = true) },
+                    notifications = uiState.notifications.map { it.copy(isStudentRead = true) },
                     unreadCount = 0
                 )
             }
@@ -87,6 +149,14 @@ class STNotificationsViewModel @Inject constructor(
     }
 
     fun navigateBack() {
-        appNavigator.tryNavigateBack<Unit>()
+        val resultArgs = STNotificationsResultArg(
+            resultArg = if (hasUnreadCountChanged) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled,
+            unreadCount = uiState.unreadCount
+        )
+        appNavigator.tryNavigateBack(
+            result = resultArgs,
+            resultKey = STNotificationsResultArg.RESULT_KEY
+        )
     }
 }

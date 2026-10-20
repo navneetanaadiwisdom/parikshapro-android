@@ -1,24 +1,20 @@
 package com.parikshapro.library.ui.student.pages.dashboard.home
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -33,13 +29,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.ui.student.pages.dashboard.home.args.STStudentHomeArgsResultWatcher
 import com.parikshapro.library.ui.student.pages.dashboard.home.parts.*
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
@@ -49,10 +46,18 @@ import de.palm.composestateevents.EventEffect
  */
 @Composable
 fun StudentHomePage(
+    entry: NavBackStackEntry? = null,
     viewModel: StudentHomeViewModel = hiltViewModel(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val uiState = viewModel.uiState
+
+    STStudentHomeArgsResultWatcher(entry) { result ->
+        if (result.unreadCount != null) {
+            viewModel.updateUnreadCount(result.unreadCount)
+        }
+        viewModel.loadData()
+    }
 
     EventEffect(
         event = uiState.eventSnackbar,
@@ -156,13 +161,15 @@ fun StudentHomeScreen(
                         }
                         // Unread Badge
                         if (uiState.unreadNotificationCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .size(TdResDimens.dp10)
-                                    .align(Alignment.TopEnd)
-                                    .background(color = TdResColors.ParikshaProPink, shape = CircleShape)
-                                    .border(BorderStroke(1.dp, Color.White), CircleShape)
-                            )
+                            Badge(
+                                modifier = Modifier.align(Alignment.TopEnd),
+                                containerColor = TdResColors.ParikshaProPink,
+                                contentColor = Color.White
+                            ) {
+                                Text(
+                                    text = if (uiState.unreadNotificationCount > 99) "99+" else uiState.unreadNotificationCount.toString()
+                                )
+                            }
                         }
                     }
                 },

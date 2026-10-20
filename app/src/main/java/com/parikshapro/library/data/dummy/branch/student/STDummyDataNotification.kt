@@ -19,7 +19,7 @@ object STDummyDataNotification {
         message = "Your library join request was approved.",
         link = "join-library-request/11",
         createdDate = "2026-08-01T10:00:00.000+0000",
-        studentRead = true
+        isStudentRead = true
     )
 
     val NOTIFICATION_102 = STNotificationRM(
@@ -33,7 +33,7 @@ object STDummyDataNotification {
         message = "Your seat booking request for seat 5 is pending approval.",
         link = "seat-request/21",
         createdDate = "2026-09-08T08:15:00.000+0000",
-        studentRead = false
+        isStudentRead = false
     )
 
     val NOTIFICATION_103 = STNotificationRM(
@@ -47,7 +47,7 @@ object STDummyDataNotification {
         message = "Your seat change request from seat 3 to seat 8 was approved.",
         link = "seat-request/22",
         createdDate = "2026-09-07T09:00:00.000+0000",
-        studentRead = false
+        isStudentRead = false
     )
 
     val NOTIFICATION_104 = STNotificationRM(
@@ -61,7 +61,7 @@ object STDummyDataNotification {
         message = "Your seat remove request for seat 5 was rejected.",
         link = "seat-request/23",
         createdDate = "2026-09-06T12:00:00.000+0000",
-        studentRead = false
+        isStudentRead = false
     )
 
     val NOTIFICATION_105 = STNotificationRM(
@@ -75,7 +75,7 @@ object STDummyDataNotification {
         message = "Your locker booking request for locker 12 is pending approval.",
         link = "locker-request/31",
         createdDate = "2026-09-08T09:30:00.000+0000",
-        studentRead = false
+        isStudentRead = false
     )
 
     val NOTIFICATION_106 = STNotificationRM(
@@ -89,7 +89,7 @@ object STDummyDataNotification {
         message = "Your locker change request from locker 4 to locker 9 was cancelled.",
         link = "locker-request/32",
         createdDate = "2026-09-05T14:00:00.000+0000",
-        studentRead = true
+        isStudentRead = true
     )
 
     val NOTIFICATION_107 = STNotificationRM(
@@ -103,7 +103,7 @@ object STDummyDataNotification {
         message = "Your locker remove request for locker 7 was approved.",
         link = "locker-request/33",
         createdDate = "2026-09-04T16:00:00.000+0000",
-        studentRead = true
+        isStudentRead = true
     )
 
     val NOTIFICATION_108 = STNotificationRM(
@@ -117,7 +117,7 @@ object STDummyDataNotification {
         message = "Your seat payment of Rs 300 for seat 22 is pending approval.",
         link = "seat-payment-request/5",
         createdDate = "2026-09-05T13:51:53.944+0000",
-        studentRead = false
+        isStudentRead = false
     )
 
     val NOTIFICATION_109 = STNotificationRM(
@@ -131,7 +131,7 @@ object STDummyDataNotification {
         message = "Your locker payment of Rs 100 for locker 19 was approved.",
         link = "locker-payment-request/2",
         createdDate = "2026-09-05T13:40:00.000+0000",
-        studentRead = true
+        isStudentRead = true
     )
 
     val NOTIFICATIONS = listOf(

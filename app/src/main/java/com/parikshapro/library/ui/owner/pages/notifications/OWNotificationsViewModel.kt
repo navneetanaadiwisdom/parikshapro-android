@@ -10,8 +10,9 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.notifications.OWNotificationsRepository
 import com.parikshapro.library.types.branch.owner.OWNotificationRM
-import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -36,6 +37,8 @@ class OWNotificationsViewModel @Inject constructor(
     var uiState by mutableStateOf(OWNotificationsUiState())
         private set
 
+    private var hasUnreadCountChanged = false
+
     init {
         loadNotifications()
     }
@@ -48,7 +51,7 @@ class OWNotificationsViewModel @Inject constructor(
             if (result is DomainResult.Success) {
                 uiState = uiState.copy(
                     notifications = result.value,
-                    unreadCount = result.value.count { it.adminRead != true }
+                    unreadCount = result.value.count { it.isAdminRead != true }
                 )
             }
             uiState = uiState.copy(isInProgress = false)
@@ -56,7 +59,7 @@ class OWNotificationsViewModel @Inject constructor(
     }
 
     fun markAsRead(notification: OWNotificationRM) {
-        if (notification.adminRead == true || notification.id == null) return
+        if (notification.isAdminRead == true || notification.id == null) return
         
         viewModelScope.launch {
             val result = notificationsRepository.markAsRead(notification.id)
@@ -64,38 +67,64 @@ class OWNotificationsViewModel @Inject constructor(
                 // Update locally
                 uiState = uiState.copy(
                     notifications = uiState.notifications.map {
-                        if (it.id == notification.id) it.copy(adminRead = true, isAdminRead = true) else it
+                        if (it.id == notification.id) it.copy(isAdminRead = true) else it
                     },
                     unreadCount = (uiState.unreadCount - 1).coerceAtLeast(0)
                 )
+                hasUnreadCountChanged = true
             }
         }
     }
 
     fun onNotificationClick(notification: OWNotificationRM) {
         Timber.d("onNotificationClick: type=${notification.type}, sourceRequestId=${notification.sourceRequestId}")
-        markAsRead(notification)
-        val sourceId = notification.sourceRequestId ?: return
+        viewModelScope.launch {
+            if (notification.isAdminRead != true && notification.id != null) {
+                val result = notificationsRepository.markAsRead(notification.id)
+                if (result is DomainResult.Success) {
+                    uiState = uiState.copy(
+                        notifications = uiState.notifications.map {
+                            if (it.id == notification.id) it.copy(isAdminRead = true) else it
+                        },
+                        unreadCount = (uiState.unreadCount - 1).coerceAtLeast(0)
+                    )
+                    hasUnreadCountChanged = true
+                }
+            }
 
+            navigateToDestination(notification)
+        }
+    }
+
+    private fun navigateToDestination(notification: OWNotificationRM) {
+        val sourceId = notification.sourceRequestId
         when (notification.type) {
             DataConstants.Notification.TYPE_SEAT_BOOKING_REQUEST,
             DataConstants.Notification.TYPE_SEAT_CHANGE_REQUEST,
             DataConstants.Notification.TYPE_SEAT_REMOVE_REQUEST -> {
-                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWSeatRequestDetail.route}$sourceId")
+                if (sourceId != null) {
+                    appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWSeatRequestDetail.route}$sourceId")
+                }
             }
 
             DataConstants.Notification.TYPE_LOCKER_BOOKING_REQUEST,
             DataConstants.Notification.TYPE_LOCKER_CHANGE_REQUEST,
             DataConstants.Notification.TYPE_LOCKER_REMOVE_REQUEST -> {
-                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWLockerRequestDetail.route}$sourceId")
+                if (sourceId != null) {
+                    appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWLockerRequestDetail.route}$sourceId")
+                }
             }
 
             DataConstants.Notification.TYPE_SEAT_PAYMENT_REQUEST -> {
-                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_SEAT}")
+                if (sourceId != null) {
+                    appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_SEAT}")
+                }
             }
 
             DataConstants.Notification.TYPE_LOCKER_PAYMENT_REQUEST -> {
-                appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_LOCKER}")
+                if (sourceId != null) {
+                    appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_LOCKER}")
+                }
             }
 
             DataConstants.Notification.TYPE_JOIN_LIBRARY_REQUEST -> {
@@ -108,8 +137,11 @@ class OWNotificationsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = notificationsRepository.markAllAsRead()
             if (result is DomainResult.Success) {
+                if (uiState.unreadCount > 0) {
+                    hasUnreadCountChanged = true
+                }
                 uiState = uiState.copy(
-                    notifications = uiState.notifications.map { it.copy(adminRead = true, isAdminRead = true) },
+                    notifications = uiState.notifications.map { it.copy(isAdminRead = true) },
                     unreadCount = 0
                 )
             }
@@ -117,6 +149,14 @@ class OWNotificationsViewModel @Inject constructor(
     }
 
     fun navigateBack() {
-        appNavigator.tryNavigateBack<Unit>()
+        val resultArgs = OWNotificationsResultArg(
+            resultArg = if (hasUnreadCountChanged) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled,
+            unreadCount = uiState.unreadCount
+        )
+        appNavigator.tryNavigateBack(
+            result = resultArgs,
+            resultKey = OWNotificationsResultArg.RESULT_KEY
+        )
     }
 }

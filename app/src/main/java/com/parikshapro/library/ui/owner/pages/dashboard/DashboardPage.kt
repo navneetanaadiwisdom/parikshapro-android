@@ -31,11 +31,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Observer
+import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.ui.owner.pages.notifications.OWNotificationsResultArg
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -80,8 +85,30 @@ import timber.log.Timber
 @SuppressLint("RestrictedApi")
 @Composable
 fun DashboardPage(
+    entry: NavBackStackEntry? = null,
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
+    if (entry != null) {
+        DisposableEffect(entry) {
+            val liveData = entry.savedStateHandle.getLiveData<OWNotificationsResultArg>(OWNotificationsResultArg.RESULT_KEY)
+            val observer = Observer<OWNotificationsResultArg?> { result ->
+                if (result != null) {
+                    entry.savedStateHandle.remove<OWNotificationsResultArg>(OWNotificationsResultArg.RESULT_KEY)
+                    if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                        if (result.unreadCount != null) {
+                            viewModel.updateUnreadCount(result.unreadCount)
+                        } else {
+                            viewModel.loadUnreadCount()
+                        }
+                    }
+                }
+            }
+            liveData.observeForever(observer)
+            onDispose {
+                liveData.removeObserver(observer)
+            }
+        }
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -275,13 +302,15 @@ fun DashboardScreen(
                             }
                             // Unread Badge
                             if (uiSate.unreadNotificationCount > 0) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(TdResDimens.dp10)
-                                        .align(Alignment.TopEnd)
-                                        .background(color = TdResColors.ParikshaProPink, shape = CircleShape)
-                                        .border(BorderStroke(1.dp, Color.White), CircleShape)
-                                )
+                                Badge(
+                                    modifier = Modifier.align(Alignment.TopEnd),
+                                    containerColor = TdResColors.ParikshaProPink,
+                                    contentColor = Color.White
+                                ) {
+                                    Text(
+                                        text = if (uiSate.unreadNotificationCount > 99) "99+" else uiSate.unreadNotificationCount.toString()
+                                    )
+                                }
                             }
                         }
 

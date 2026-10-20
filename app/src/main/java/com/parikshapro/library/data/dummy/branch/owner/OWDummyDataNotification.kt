@@ -16,7 +16,7 @@ object OWDummyDataNotification {
             title = "Library join request",
             message = "A student submitted a library join request.",
             createdDate = "2026-08-01T10:00:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 102,
@@ -25,7 +25,7 @@ object OWDummyDataNotification {
             title = "Seat booking request",
             message = "A student submitted a seat booking request for seat 10.",
             createdDate = "2026-09-08T08:15:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 103,
@@ -34,7 +34,7 @@ object OWDummyDataNotification {
             title = "Seat change request",
             message = "A student requested to change seat from 1 to 5.",
             createdDate = "2026-09-09T09:15:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 104,
@@ -43,7 +43,7 @@ object OWDummyDataNotification {
             title = "Seat remove request",
             message = "A student requested to remove their seat 3.",
             createdDate = "2026-09-10T10:15:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 105,
@@ -52,7 +52,7 @@ object OWDummyDataNotification {
             title = "Locker booking request",
             message = "A student submitted a locker booking request for locker 10.",
             createdDate = "2026-09-11T11:15:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 106,
@@ -61,7 +61,7 @@ object OWDummyDataNotification {
             title = "Locker change request",
             message = "A student requested to change locker from 1 to 5.",
             createdDate = "2026-09-12T12:15:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 107,
@@ -70,7 +70,7 @@ object OWDummyDataNotification {
             title = "Locker remove request",
             message = "A student requested to remove their locker 3.",
             createdDate = "2026-09-13T13:15:00.000+0000",
-            adminRead = false
+            isAdminRead = false
         ),
         OWNotificationRM(
             id = 108,
@@ -79,7 +79,7 @@ object OWDummyDataNotification {
             title = "Seat payment request",
             message = "A student submitted a seat payment of Rs 300.",
             createdDate = "2026-09-05T13:51:53.944+0000",
-            adminRead = true
+            isAdminRead = true
         )
     )
 }

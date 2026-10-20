@@ -55,6 +55,15 @@ fun OWPendingRequestsWidget(
     paymentRequestAvatars: List<String?> = emptyList(),
     onPaymentRequestsClick: () -> Unit = {}
 ) {
+    val hasPendingRequests = joiningRequestsCount > 0 ||
+        seatRequestsCount > 0 ||
+        lockerRequestsCount > 0 ||
+        paymentRequestsCount > 0
+
+    if (!hasPendingRequests) {
+        return
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()

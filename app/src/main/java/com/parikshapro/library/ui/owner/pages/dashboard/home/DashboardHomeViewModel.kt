@@ -60,7 +60,10 @@ data class DashboardHomeUiState(
 
 //    val dayCycle: DayCycle
 
-)
+) {
+    val hasPendingRequests: Boolean
+        get() = joiningRequestsCount > 0 || seatRequestsCount > 0 || lockerRequestsCount > 0 || paymentRequestsCount > 0
+}
 
 @HiltViewModel
 class DashboardHomeViewModel @Inject constructor(

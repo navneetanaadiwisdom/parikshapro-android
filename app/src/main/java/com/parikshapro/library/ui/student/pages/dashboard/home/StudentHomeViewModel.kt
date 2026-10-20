@@ -77,6 +77,10 @@ class StudentHomeViewModel @Inject constructor(
         }
     }
 
+    fun updateUnreadCount(count: Int) {
+        uiState = uiState.copy(unreadNotificationCount = count)
+    }
+
     fun onJoinNewSpace() {
         appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.JoinLibrary.route)
     }

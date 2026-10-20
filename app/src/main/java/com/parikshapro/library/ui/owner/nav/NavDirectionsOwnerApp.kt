@@ -103,7 +103,7 @@ fun NavGraphBuilder.ownerAppGraph(navController: NavController) {
     composable(NavDirectionsOwnerApp.Splash.route) { SplashPage(hiltViewModel(it)) }
     composable(NavDirectionsOwnerApp.Helpbook.route) { HelpbookPage(hiltViewModel(it)) }
     composable(NavDirectionsOwnerApp.Account.route) { AccountPage(hiltViewModel(it)) }
-    composable(NavDirectionsOwnerApp.Dashboard.route) { DashboardPage(hiltViewModel(it)) }
+    composable(NavDirectionsOwnerApp.Dashboard.route) { DashboardPage(entry = it, viewModel = hiltViewModel(it)) }
     composable(NavDirectionsOwnerApp.Configure.route) { ConfigurePage(hiltViewModel(it)) }
     composable(NavDirectionsOwnerApp.Shifts.route) { ShiftsPage(it,
         hiltViewModel(it)

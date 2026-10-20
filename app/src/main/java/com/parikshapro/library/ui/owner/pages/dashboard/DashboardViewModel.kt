@@ -266,7 +266,11 @@ class DashboardViewModel @Inject constructor(
 
     }
 
-    private fun loadUnreadCount() {
+    fun updateUnreadCount(count: Int) {
+        uiState = uiState.copy(unreadNotificationCount = count)
+    }
+
+    fun loadUnreadCount() {
         viewModelScope.launch {
             val result = notificationsRepository.getUnreadCount()
             if (result is DomainResult.Success) {
