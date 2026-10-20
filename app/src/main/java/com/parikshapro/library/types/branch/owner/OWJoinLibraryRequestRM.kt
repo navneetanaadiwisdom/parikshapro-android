@@ -17,5 +17,47 @@ data class OWJoinLibraryRequestRM(
     val userId: Int? = null,
     val tenantId: String? = null,
     val status: String? = null,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val emailId: String? = null,
+    val contact: String? = null,
+    val canCopyProfile: Boolean? = null,
+    val studentAppProfile: OWStudentAppProfileRM? = null,
     val student: StudentRM? = null // Enriched with student details for the UI
-) : Parcelable
+) : Parcelable {
+
+    fun toStudentRM(): StudentRM {
+        val profile = studentAppProfile
+        return StudentRM(
+            id = profile?.id ?: userId ?: id ?: 0,
+            firstName = profile?.firstName?.takeIf { it.isNotBlank() } ?: firstName ?: "",
+            middleName = profile?.middleName,
+            lastName = profile?.lastName ?: lastName,
+            emailId = profile?.emailId ?: emailId,
+            contact = profile?.contact ?: contact,
+            gender = profile?.gender,
+            whatsAppContact = profile?.whatsAppContact ?: profile?.contact ?: contact,
+            photoPath = profile?.photoPath,
+            signaturePath = profile?.signaturePath,
+            govtIdPath = profile?.govtIdPath,
+            address = profile?.address,
+            city = profile?.city,
+            state = profile?.state,
+            country = profile?.country,
+            zipcode = profile?.zipcode,
+            registrationDate = profile?.registrationDate,
+            exam = profile?.exam,
+            guardianName = profile?.guardianName,
+            relation = profile?.relation,
+            educationalQualification = profile?.educationalQualification,
+            bloodGroup = profile?.bloodGroup,
+            guardianEmergencyContact = profile?.guardianEmergencyContact,
+            status = profile?.status ?: status ?: "PENDING",
+            seatAllocation = null,
+            lockerAllocation = null
+        )
+    }
+
+    val displayStudent: StudentRM
+        get() = student ?: toStudentRM()
+}

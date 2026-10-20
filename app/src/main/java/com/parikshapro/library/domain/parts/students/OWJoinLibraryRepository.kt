@@ -18,7 +18,16 @@ class OWJoinLibraryRepository @Inject constructor(
     suspend fun getPendingRequests(): DomainResult<List<OWJoinLibraryRequestRM>> {
         val apiResult = joinLibraryApi.getPendingRequests()
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> {
+                val requests = apiResult.data.map { request ->
+                    if (request.student == null) {
+                        request.copy(student = request.displayStudent)
+                    } else {
+                        request
+                    }
+                }
+                DomainResult.Success(requests)
+            }
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
                 DomainResult.Failure(apiResult.throwable)
@@ -30,7 +39,15 @@ class OWJoinLibraryRepository @Inject constructor(
     suspend fun approveRequest(id: Int): DomainResult<OWJoinLibraryRequestRM> {
         val apiResult = joinLibraryApi.approveRequest(id)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> {
+                val request = apiResult.data
+                val mapped = if (request.student == null) {
+                    request.copy(student = request.displayStudent)
+                } else {
+                    request
+                }
+                DomainResult.Success(mapped)
+            }
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
                 DomainResult.Failure(apiResult.throwable)
@@ -42,7 +59,15 @@ class OWJoinLibraryRepository @Inject constructor(
     suspend fun rejectRequest(id: Int): DomainResult<OWJoinLibraryRequestRM> {
         val apiResult = joinLibraryApi.rejectRequest(id)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> {
+                val request = apiResult.data
+                val mapped = if (request.student == null) {
+                    request.copy(student = request.displayStudent)
+                } else {
+                    request
+                }
+                DomainResult.Success(mapped)
+            }
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
                 DomainResult.Failure(apiResult.throwable)

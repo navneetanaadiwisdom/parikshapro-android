@@ -1,6 +1,9 @@
 package com.parikshapro.library.ui.owner.pages.students.joining_requests
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -83,19 +86,47 @@ fun OWStudentJoiningRequestsPage(
             )
         }
     ) { paddingValues ->
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(TdResDimens.dp16),
-            verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+                .padding(paddingValues)
         ) {
-            items(uiState.requests, key = { it.id ?: 0 }) { request ->
-                OWJoiningRequestItem(
-                    request = request,
-                    onAccept = { viewModel.approveRequest(request) },
-                    onReject = viewModel::rejectRequest
-                )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(TdResDimens.dp16),
+                verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+            ) {
+                items(uiState.requests, key = { it.id ?: 0 }) { request ->
+                    OWJoiningRequestItem(
+                        request = request,
+                        onAccept = { viewModel.approveRequest(request) },
+                        onReject = viewModel::rejectRequest
+                    )
+                }
+
+                if (uiState.requests.isEmpty() && !uiState.isLoading) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillParentMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "No pending joining requests",
+                                style = TdResTextStyles.p1,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (uiState.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
             }
         }
     }

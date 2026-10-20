@@ -82,7 +82,7 @@ fun OWStudentJoiningRequestAlerts(
                 Column {
                     SuggestionChipWidget(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
-                        label = rejectRequest.student?.getFirstAndLastName() ?: "",
+                        label = rejectRequest.displayStudent.getFirstAndLastName(),
                         primaryColor = MaterialTheme.colorScheme.primary,
                         onClick = {}
                     )
@@ -118,7 +118,7 @@ private fun OWStudentJoiningRequestSuccessContent(
     onGoBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val student = request.student ?: return
+    val student = request.displayStudent
 
     Surface(
         modifier = modifier

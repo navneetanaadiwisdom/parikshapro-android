@@ -46,7 +46,7 @@ fun OWJoiningRequestItem(
     onAccept: () -> Unit,
     onReject: (OWJoinLibraryRequestRM) -> Unit
 ) {
-    val student = request.student ?: return
+    val student = request.displayStudent
     var expandedMenu by remember { mutableStateOf(false) }
 
     val controller = rememberOWJoiningRequestItemController(
