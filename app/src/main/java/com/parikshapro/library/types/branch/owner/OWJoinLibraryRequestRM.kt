@@ -26,10 +26,12 @@ data class OWJoinLibraryRequestRM(
     val student: StudentRM? = null // Enriched with student details for the UI
 ) : Parcelable {
 
-    fun toStudentRM(): StudentRM {
+    fun toStudentRM(): StudentRM? {
         val profile = studentAppProfile
+
+        val localId =profile?.id ?: userId ?: return null
         return StudentRM(
-            id = profile?.id ?: userId ?: id ?: 0,
+            id = localId,
             firstName = profile?.firstName?.takeIf { it.isNotBlank() } ?: firstName ?: "",
             middleName = profile?.middleName,
             lastName = profile?.lastName ?: lastName,
@@ -58,6 +60,6 @@ data class OWJoinLibraryRequestRM(
         )
     }
 
-    val displayStudent: StudentRM
+    val displayStudent: StudentRM?
         get() = student ?: toStudentRM()
 }

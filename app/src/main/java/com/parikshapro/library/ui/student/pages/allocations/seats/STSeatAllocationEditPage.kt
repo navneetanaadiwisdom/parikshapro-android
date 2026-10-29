@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
+import com.parikshapro.library.types.shifts.ShiftRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.student.sections.tenant.parts.STTenantAvatarWidget
@@ -179,8 +180,8 @@ fun STSeatAllocationChangeScreenPreview() {
         STSeatAllocationChangeScreen(
             uiState = STSeatAllocationEditUiState(
                 tenant = mockTenant,
-                currentShifts = mockTenant.seatAllocation?.office?.shifts?.map { 
-                    com.parikshapro.library.types.shifts.ShiftRM(
+                currentShifts = mockTenant.seatAllocation?.office?.shifts?.map {
+                    ShiftRM(
                         id = it.id ?: 0,
                         shiftName = it.shiftName ?: "",
                         startTime = it.startTime ?: "",

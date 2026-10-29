@@ -74,7 +74,7 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
                     uiState = uiState.copy(
                         isLoading = false,
                         requests = uiState.requests.filter { it.id != requestId },
-                        successRequest = result.value,
+                        successRequest = request.copy(status = result.value.status),
                         isUpdated = true
                     )
                 }

@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.owner.join_library
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.Authorized
 import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestStatusRM
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.PUT
@@ -21,13 +22,13 @@ interface OWJoinLibraryApiPoint {
     suspend fun approveRequest(
         @Query("joinLibraryId") joinLibraryId: Int,
         @Query("status") status: String = "APPROVED"
-    ): Response<OWJoinLibraryRequestRM>
+    ): Response<OWJoinLibraryRequestStatusRM>
 
     @Authorized
     @PUT("v1/admin/join-library-request/rejected")
     suspend fun rejectRequest(
         @Query("joinLibraryId") joinLibraryId: Int,
         @Query("status") status: String = "REJECTED"
-    ): Response<OWJoinLibraryRequestRM>
+    ): Response<OWJoinLibraryRequestStatusRM>
 
 }

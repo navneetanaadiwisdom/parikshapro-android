@@ -82,7 +82,7 @@ fun OWStudentJoiningRequestAlerts(
                 Column {
                     SuggestionChipWidget(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
-                        label = rejectRequest.displayStudent.getFirstAndLastName(),
+                        label = rejectRequest.displayStudent?.getFirstAndLastName() ?: "",
                         primaryColor = MaterialTheme.colorScheme.primary,
                         onClick = {}
                     )
@@ -183,9 +183,9 @@ private fun OWStudentJoiningRequestSuccessContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     StudentAvatarWidget(
-                        photoPath = student.photoPath,
+                        photoPath = student?.photoPath,
                         size = TdResDimens.dp48,
-                        name = student.getFirstAndLastName(),
+                        name = student?.getFirstAndLastName(),
                         isCircular = true
                     )
 
@@ -193,12 +193,12 @@ private fun OWStudentJoiningRequestSuccessContent(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = student.getFirstAndLastName(),
+                            text = student?.getFirstAndLastName()?:"",
                             style = TdResTextStyles.h6Medium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = student.getContactInfo(),
+                            text = student?.getContactInfo()?:"",
                             style = TdResTextStyles.p2,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
@@ -209,7 +209,7 @@ private fun OWStudentJoiningRequestSuccessContent(
                         colorPrimary = TdResColors.ParikshaProPurple.copy(alpha = 0.1f),
                         colorText = TdResColors.ParikshaProPurple,
                         enabled = true,
-                        onClick = { onOpenStudent(student.id) }
+                        onClick = { student?.id?.let { onOpenStudent(it) } }
                     )
                 }
 

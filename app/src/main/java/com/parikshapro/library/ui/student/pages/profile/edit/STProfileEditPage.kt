@@ -210,33 +210,35 @@ fun STProfileEditScreen(
 }
 
 // Helper to map STProfileRM to StudentRM for existing card components
-private fun STProfileRM.toStudentRM(): StudentRM {
-    return StudentRM(
-        id = this.id ?: 0,
-        firstName = this.firstName,
-        middleName = this.middleName,
-        lastName = this.lastName,
-        emailId = this.emailId,
-        contact = this.contact,
-        gender = this.gender,
-        whatsAppContact = this.whatsAppContact,
-        photoPath = this.photoPath,
-        signaturePath = this.signaturePath,
-        govtIdPath = this.govtIdPath,
-        address = this.address,
-        city = this.city,
-        state = this.state,
-        country = this.country,
-        zipcode = this.zipcode,
-        registrationDate = this.registrationDate,
-        exam = this.exam,
-        guardianName = this.guardianName,
-        relation = this.relation,
-        educationalQualification = this.educationalQualification,
-        bloodGroup = this.bloodGroup,
-        guardianEmergencyContact = this.guardianEmergencyContact,
-        status = this.status ?: "",
-        seatAllocation = null,
-        lockerAllocation = null
-    )
+private fun STProfileRM.toStudentRM(): StudentRM? {
+    return this.id?.let {
+        StudentRM(
+            id = it,
+            firstName = this.firstName,
+            middleName = this.middleName,
+            lastName = this.lastName,
+            emailId = this.emailId,
+            contact = this.contact,
+            gender = this.gender,
+            whatsAppContact = this.whatsAppContact,
+            photoPath = this.photoPath,
+            signaturePath = this.signaturePath,
+            govtIdPath = this.govtIdPath,
+            address = this.address,
+            city = this.city,
+            state = this.state,
+            country = this.country,
+            zipcode = this.zipcode,
+            registrationDate = this.registrationDate,
+            exam = this.exam,
+            guardianName = this.guardianName,
+            relation = this.relation,
+            educationalQualification = this.educationalQualification,
+            bloodGroup = this.bloodGroup,
+            guardianEmergencyContact = this.guardianEmergencyContact,
+            status = this.status ?: "",
+            seatAllocation = null,
+            lockerAllocation = null
+        )
+    }
 }

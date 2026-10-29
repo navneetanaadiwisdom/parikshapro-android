@@ -4,6 +4,7 @@ import com.parikshapro.library.data.remote.api.branch.owner.join_library.OWJoinL
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestStatusRM
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -36,17 +37,11 @@ class OWJoinLibraryRepository @Inject constructor(
         }
     }
 
-    suspend fun approveRequest(id: Int): DomainResult<OWJoinLibraryRequestRM> {
+    suspend fun approveRequest(id: Int): DomainResult<OWJoinLibraryRequestStatusRM> {
         val apiResult = joinLibraryApi.approveRequest(id)
         return when (apiResult) {
             is ApiResult.Success -> {
-                val request = apiResult.data
-                val mapped = if (request.student == null) {
-                    request.copy(student = request.displayStudent)
-                } else {
-                    request
-                }
-                DomainResult.Success(mapped)
+                DomainResult.Success(apiResult.data)
             }
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
@@ -56,17 +51,11 @@ class OWJoinLibraryRepository @Inject constructor(
         }
     }
 
-    suspend fun rejectRequest(id: Int): DomainResult<OWJoinLibraryRequestRM> {
+    suspend fun rejectRequest(id: Int): DomainResult<OWJoinLibraryRequestStatusRM> {
         val apiResult = joinLibraryApi.rejectRequest(id)
         return when (apiResult) {
             is ApiResult.Success -> {
-                val request = apiResult.data
-                val mapped = if (request.student == null) {
-                    request.copy(student = request.displayStudent)
-                } else {
-                    request
-                }
-                DomainResult.Success(mapped)
+                DomainResult.Success(apiResult.data)
             }
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()

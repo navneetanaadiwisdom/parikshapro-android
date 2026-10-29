@@ -3,6 +3,7 @@ package com.parikshapro.library.data.remote.api.branch.owner.join_library
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestStatusRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
 
@@ -27,7 +28,7 @@ class OWJoinLibraryApiPointDispatcher(
         return if (isMock()) mock.getPendingRequests() else real.getPendingRequests()
     }
 
-    override suspend fun approveRequest(joinLibraryId: Int, status: String): Response<OWJoinLibraryRequestRM> {
+    override suspend fun approveRequest(joinLibraryId: Int, status: String): Response<OWJoinLibraryRequestStatusRM> {
         return if (isMock()) {
             mock.approveRequest(joinLibraryId, status)
         } else {
@@ -35,7 +36,7 @@ class OWJoinLibraryApiPointDispatcher(
         }
     }
 
-    override suspend fun rejectRequest(joinLibraryId: Int, status: String): Response<OWJoinLibraryRequestRM> {
+    override suspend fun rejectRequest(joinLibraryId: Int, status: String): Response<OWJoinLibraryRequestStatusRM> {
         return if (isMock()) {
             mock.rejectRequest(joinLibraryId, status)
         } else {

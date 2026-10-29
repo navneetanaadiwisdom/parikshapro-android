@@ -69,9 +69,9 @@ fun OWJoiningRequestItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         StudentAvatarWidget(
-            photoPath = student.photoPath,
+            photoPath = student?.photoPath,
             size = TdResDimens.dp48,
-            name = student.getFirstAndLastName(),
+            name = student?.getFirstAndLastName(),
             isCircular = true
         )
 
@@ -79,12 +79,12 @@ fun OWJoiningRequestItem(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = student.getFirstAndLastName(),
+                text = student?.getFirstAndLastName()?:"",
                 style = TdResTextStyles.h6Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = student.getContactInfo(),
+                text = student?.getContactInfo()?:"",
                 style = TdResTextStyles.p2,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )
