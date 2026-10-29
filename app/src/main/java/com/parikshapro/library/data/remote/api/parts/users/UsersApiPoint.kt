@@ -47,11 +47,4 @@ interface UsersApiPoint {
         @Path("oldPassword") oldPassword: String
     ): Response<Boolean>
 
-    @Authorized
-    @POST("users/resetpwd")
-    suspend fun resetPassword(
-        @Query("username") username: String,
-        @Query("randomToken") randomToken: String,
-        @Query("password") password: String
-    ): Response<Boolean>
 }

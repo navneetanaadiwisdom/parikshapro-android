@@ -35,8 +35,5 @@ class UsersApi @Inject constructor(
         return@withContext handleApi { apiPoint.sendOtpForPasswordChange(username, oldPassword) }
     }
 
-    suspend fun resetPassword(username: String, token: String, password: String) =
-        withContext(Dispatchers.IO) {
-            return@withContext handleApi { apiPoint.resetPassword(username, token, password) }
-        }
+
 }

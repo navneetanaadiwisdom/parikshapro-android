@@ -140,26 +140,5 @@ class UsersRepository @Inject constructor(
         return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
 
-    suspend fun resetPassword(
-        username: String,
-        token: String,
-        password: String
-    ): DomainResult<Boolean> {
-        val apiResult = usersApi.resetPassword(username, token, password)
-        when (apiResult) {
-            is ApiResult.Success -> {
-                return DomainResult.Success(apiResult.data)
-            }
 
-            is ApiResult.Exception -> {
-                apiResult.throwable.printStackTrace()
-            }
-
-            is ApiResult.Message -> {
-                return DomainResult.Failure(Throwable("${apiResult.message}"))
-            }
-        }
-
-        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
-    }
 }
