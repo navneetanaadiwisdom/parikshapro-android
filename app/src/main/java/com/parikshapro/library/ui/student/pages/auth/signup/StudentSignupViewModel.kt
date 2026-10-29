@@ -238,7 +238,7 @@ class StudentSignupViewModel @Inject constructor(
     }
 
     private suspend fun verifyOtp(otpCode: String): Boolean {
-        val result = authRepository.signupUserActivateAndLogin(otpCode)
+        val result = authRepository.signupUserActivateAndLogin(otpCode = otpCode, role = DataConstants.Auth.ROLE_STUDENT)
         if (result is DomainResult.Success) return true
         if (result is DomainResult.Failure) {
             result.throwable?.message?.let { triggerEventSnackbar(it) }

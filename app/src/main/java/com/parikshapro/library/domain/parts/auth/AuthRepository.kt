@@ -105,6 +105,7 @@ class AuthRepository @Inject constructor(
         signInType: Int = DataConstants.Authorization.SIGN_IN_TYPE_DEFAULT,
         role: String = DataConstants.Auth.DEFAULT_ROLE
     ): DomainResult<AuthUserRM> {
+        Timber.d("AuthRepository login: ${role} ")
 
         val apiResult = if (role == DataConstants.Auth.ROLE_LIBRARY) authApi.loginOwner(
             username, password
@@ -270,7 +271,10 @@ class AuthRepository @Inject constructor(
     }
 
 
-    suspend fun signupUserActivateAndLogin(otpCode: String): DomainResult<AuthUserRM> {
+    suspend fun signupUserActivateAndLogin(
+        otpCode: String,
+        role: String = DataConstants.Auth.DEFAULT_ROLE
+    ): DomainResult<AuthUserRM> {
 
         val activateResult = signupUserActivate(otpCode)
 
@@ -291,7 +295,10 @@ class AuthRepository @Inject constructor(
             return DomainResult.Failure(Throwable("unable to login"))
         }
 
-        return login(username = signupDto.username, password = signupDto.password)
+        val targetRole = if (role.isNotBlank()) role else (signupDto.role ?: DataConstants.Auth.DEFAULT_ROLE)
+        Timber.d("signupUserActivateAndLogin .data: ${role} ${targetRole}")
+
+        return login(username = signupDto.username, password = signupDto.password, role = targetRole)
 
 //        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
 

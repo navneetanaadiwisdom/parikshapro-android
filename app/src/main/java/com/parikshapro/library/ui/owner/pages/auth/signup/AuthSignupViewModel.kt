@@ -367,7 +367,7 @@ class AuthSignupViewModel @Inject constructor(
     }
 
     private suspend fun verifyOtp(otpCode: String): Boolean {
-        var result = authRepository.signupUserActivateAndLogin(otpCode)
+        var result = authRepository.signupUserActivateAndLogin(otpCode = otpCode, role = DataConstants.Auth.ROLE_LIBRARY)
 
         if (result is DomainResult.Success) {
 //            Timber.d("validateTenant: ${result.value}")
