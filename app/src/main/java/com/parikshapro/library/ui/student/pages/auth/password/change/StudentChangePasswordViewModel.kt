@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.domain.student.users.STUsersRepository
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.pages.auth.password.change.forms.StudentChangePasswordFormState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,7 +38,7 @@ data class StudentChangePasswordUiState(
 class StudentChangePasswordViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
-    private val authRepository: AuthRepository,
+    private val usersRepository: STUsersRepository,
 ) : ViewModel() {
 
     var uiState by mutableStateOf(StudentChangePasswordUiState())
@@ -96,7 +96,7 @@ class StudentChangePasswordViewModel @Inject constructor(
      */
 
     private suspend fun changePassword(oldPassword: String, newPassword: String): Boolean {
-        val result = authRepository.changePasswordStudent(oldPassword, newPassword)
+        val result = usersRepository.changePassword(oldPassword, newPassword)
 
         if (result is DomainResult.Success && result.value) {
             return true

@@ -3,7 +3,6 @@ package com.parikshapro.library.data.remote.api.parts.auth
 import com.parikshapro.library.data.remote.api.parts.auth.dto.TenantCreateDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserGoogleLoginDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
-import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
 import com.parikshapro.library.data.remote.api.parts.tenants.internal.OnlyTenant
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.types.users.AuthGoogleUserRM
@@ -136,14 +135,6 @@ interface AuthApiPoint {
         @Query("username") username: String,
         @Query("password") password: String,
         @Query("randomToken") randomToken: String
-    ): Response<Boolean>
-
-    @AuthorizedStudent
-    @FormUrlEncoded
-    @POST("students/changepassword")
-    suspend fun changePasswordStudent(
-        @Field("oldpassword") oldPassword: String,
-        @Field("newpassword") newPassword: String
     ): Response<Boolean>
 
 }

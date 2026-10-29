@@ -444,25 +444,6 @@ class AuthRepository @Inject constructor(
         return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
     }
 
-    suspend fun changePasswordStudent(oldPassword: String, newPassword: String): DomainResult<Boolean> {
-        val apiResult = authApi.changePasswordStudent(oldPassword, newPassword)
-        when (apiResult) {
-            is ApiResult.Success -> {
-                Timber.d("apiResult.data: ${apiResult.data}")
-                mPreferenceStorage.studentSetPassword(newPassword)
-                return DomainResult.Success(apiResult.data)
-            }
-
-            is ApiResult.Exception -> {
-                apiResult.throwable.printStackTrace()
-            }
-
-            is ApiResult.Message -> {
-                return DomainResult.Failure(Throwable("${apiResult.message}"))
-            }
-        }
-        return DomainResult.Failure(Throwable("Something went wrong. Please Try After Sometime!"))
-    }
 
     /* **************************************************************************************
      *                                         google

@@ -113,13 +113,4 @@ class AuthApi @Inject constructor(
         }
     }
 
-    suspend fun changePasswordStudent(oldPassword: String, newPassword: String) = withContext(Dispatchers.IO) {
-        return@withContext handleApi {
-            apiPoint.changePasswordStudent(
-                oldPassword,
-                newPassword
-            )
-        }
-    }
-
 }
