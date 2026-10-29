@@ -26,6 +26,7 @@ import com.parikshapro.library.domain.parts.upload.UploadImageRepository
 import com.parikshapro.library.types.subscriptions.ClientSubscriptionRM
 import com.parikshapro.library.types.users.UserDetailRM
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerAuth
 import com.parikshapro.library.ui.nav.base.AppNavigator
@@ -142,6 +143,19 @@ class AccountViewModel @Inject constructor(
         appNavigator.tryNavigateToInApp(
             route = NavDirectionsOwnerApp.Splash.route,
 //            startRoute = null,// NavDirectionsApp.Splash.route,
+//            appRoute = UiConstants.AppRoute.ROOT,
+            popUpToRoute = NavDirectionsOwnerApp.Dashboard.route,
+            inclusive = true,
+        )
+    }
+
+    private fun navigateToMainLauncher() {
+
+        appNavigator.tryNavigateToOtherApp(
+            route = NavDirectionsApp.Launcher.route,
+
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,// NavDirectionsApp.Splash.route,
 //            appRoute = UiConstants.AppRoute.ROOT,
             popUpToRoute = NavDirectionsOwnerApp.Dashboard.route,
             inclusive = true,
@@ -524,9 +538,17 @@ class AccountViewModel @Inject constructor(
     }
 
     fun bLogout() {
+
+
+
         viewModelScope.launch {
             authRepository.logout()
+
+
             sharedOwnerRepository.clearAll()
+
+
+
             usersRepository.clearAll()
             studentsRepository.clearAll()
             officesRepository.clearAll()
@@ -534,7 +556,11 @@ class AccountViewModel @Inject constructor(
             seatAllocationsRepository.clearAll()
             shiftsRepository.clearAll()
             lockerAllocationsRepository.clearAll()
-            navigateToLauncher()
+            navigateToMainLauncher()
+
+
+
+
         }
 
     }

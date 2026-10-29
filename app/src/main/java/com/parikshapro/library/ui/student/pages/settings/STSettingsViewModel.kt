@@ -9,7 +9,10 @@ import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.parts.auth.AuthRepository
+import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.nav.app.NavDirectionsApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -73,13 +76,32 @@ class STSettingsViewModel @Inject constructor(
     fun confirmLogout() {
         uiState = uiState.copy(showLogoutDialog = false)
         viewModelScope.launch {
-            authRepository.logout(role = DataConstants.Auth.ROLE_STUDENT)
-            appNavigator.tryNavigateToInApp(
-                route = NavDirectionsStudentAuth.Selector.route,
-                popUpToRoute = NavDirectionsStudentApp.Dashboard.route,
-                inclusive = true
-            )
+            logout()
+            navigateToMainLauncher()
         }
+    }
+
+    private suspend fun logout(){
+        authRepository.logout(role = DataConstants.Auth.ROLE_STUDENT)
+    }
+
+
+    fun navigateToMainLauncher(){
+        appNavigator.tryNavigateToOtherApp(
+            route = NavDirectionsApp.Launcher.route,
+            appRoute = UiConstants.AppRoute.ROOT,
+            startRoute = null,// NavDirectionsApp.Splash.route,
+            popUpToRoute = NavDirectionsStudentApp.Dashboard.route,
+            inclusive = true,
+        )
+    }
+
+    fun navigateToLauncher(){
+        appNavigator.tryNavigateToInApp(
+            route = NavDirectionsStudentAuth.Selector.route,
+            popUpToRoute = NavDirectionsStudentApp.Dashboard.route,
+            inclusive = true
+        )
     }
 
     fun onSnackbarDismiss() {

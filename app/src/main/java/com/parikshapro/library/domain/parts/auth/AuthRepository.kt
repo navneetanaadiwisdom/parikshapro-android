@@ -524,7 +524,8 @@ class AuthRepository @Inject constructor(
     ): Boolean {
 //        box.removeAllObjects()
 
-        val roleLocal = role ?: mPreferenceStorage.currentActiveRole.first() ?: null;
+        val roleLocal = role ?: mPreferenceStorage.currentActiveRole.first();
+        Timber.d("logout roleLocal: ${roleLocal} ")
 
         if (roleLocal == DataConstants.Auth.ROLE_STUDENT) {
             mPreferenceStorage.clearStudent()
@@ -536,7 +537,7 @@ class AuthRepository @Inject constructor(
             Timber.d("#logout -- ROLE_LIBRARY")
             mTenant = null
         } else {
-            Timber.d("#logout -- ROLE_LIBRARY")
+            Timber.d("#logout -- ROLE_LIBRARY, ROLE_STUDENT")
             mPreferenceStorage.clearAll()
             val signInType = mPreferenceStorage.ownerSignInType.first()
             if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY) {
@@ -546,6 +547,9 @@ class AuthRepository @Inject constructor(
                 googleSignInProvider.signOut()
             }
         }
+
+
+
 //        val signInType = mPreferenceStorage.ownerSignInType.first()
 //        if (signInType == DataConstants.Authorization.SIGN_IN_TYPE_GOOGLE_LEGACY) {
 //            Timber.d("#logout -- legacy")
