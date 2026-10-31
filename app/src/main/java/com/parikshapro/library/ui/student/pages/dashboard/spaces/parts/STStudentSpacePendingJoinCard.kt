@@ -70,6 +70,7 @@ fun STStudentSpacePendingJoinCard(
             label = "Cancel",
             colorPrimary = TdResColors.ParikshaProYellow40,
             colorText = Color.Black.copy(0.85f),
+            enabled = true,
             onClick = onCancel,
             modifier = Modifier.align(Alignment.CenterVertically)
         )

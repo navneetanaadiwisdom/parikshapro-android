@@ -43,6 +43,13 @@ Before making any changes, please review these documents:
 - **Perspective Switching**: Be mindful that the current architecture is management-heavy. Future updates will involve a global navigation entry point that routes to either the Owner or Student space based on the user's role/selection.
 - Add new routes to the appropriate modular graph in `NavDirectionsOwnerApp`.
 
+### 5. Strict ID Handling & No Fake / Random IDs
+- **DO NOT** hardcode or generate fallback / random / fake IDs (e.g. `?: 1`, `?: 0`, `?: -1`, `?: 99`) when an entity ID is missing from models, payloads, or arguments.
+- Always handle missing or null IDs safely:
+  - Validate before making API calls (e.g., `val id = entity.id ?: return` or show user-facing error via `eventSnackbar`).
+  - Log a warning using `Timber.w("...: ID is missing")`.
+  - Never swallow null by sending an invented ID to the backend or repository.
+
 ## Coding Style
 - Follow Kotlin best practices and ensure proper null safety.
 - Use `Timber` for all logging.

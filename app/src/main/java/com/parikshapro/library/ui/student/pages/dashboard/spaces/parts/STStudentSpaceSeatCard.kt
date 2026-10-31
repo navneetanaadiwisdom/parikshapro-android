@@ -283,7 +283,7 @@ fun STStudentSpaceSeatCard(
         }
 
         // Pending Request Section (BOOKING or CHANGE)
-        if (pendingRequest != null && (pendingRequest.requestType == "BOOKING" || pendingRequest.requestType == "CHANGE")) {
+        if (pendingRequest != null && (pendingRequest.requestType.equals("BOOKING", ignoreCase = true) || pendingRequest.requestType.equals("CHANGE", ignoreCase = true))) {
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
 
             Column(
@@ -391,7 +391,7 @@ fun STStudentSpaceSeatCard(
         }
 
         // Pending Remove Section (REMOVE)
-        if (pendingRequest?.requestType == "REMOVE") {
+        if (pendingRequest?.requestType.equals("REMOVE", ignoreCase = true) == true) {
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
 
             Column(

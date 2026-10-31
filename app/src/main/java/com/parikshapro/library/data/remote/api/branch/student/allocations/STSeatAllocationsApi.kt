@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.data.remote.base.handleApi
@@ -28,6 +29,10 @@ class STSeatAllocationsApi @Inject constructor(
 
     suspend fun removeRequest(body: STSeatRemoveDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.removeRequest(body) }
+    }
+
+    suspend fun cancelRequest(id: Int, body: STSeatCancelDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.cancelRequest(id, body) }
     }
 
 }

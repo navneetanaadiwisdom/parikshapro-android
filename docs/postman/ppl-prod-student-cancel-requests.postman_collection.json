@@ -1,0 +1,1060 @@
+{
+  "info": {
+    "name": "ppl-prod-student-cancel-requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "# Student cancel requests \u2014 prod\n\nHost: `https://bk.parikshapro.com`\n\nNo environment file. Login as the student, then paste `x-auth-token` into `PASTE_STUDENT_X_AUTH_TOKEN`.\n\nStudent: **vikram / bholu@123**, userId **75**, library studentId **82**, tenant **demolib**.\n\nThese cancel APIs already exist. Seat and locker use one cancel path for add (`BOOKING`), change, and remove. The request must be `PENDING` and belong to `studentId` in `tenantId`.\n\n| Action | Method | Path |\n| --- | --- | --- |\n| Cancel join | PUT | `/v1/student/join-library-request/canceled?joinLibraryId=&status=CANCELLED` |\n| Cancel seat add / change / remove | PUT | `/v1/student/seat-request/cancel/{id}` |\n| Cancel locker add / change / remove | PUT | `/v1/student/locker-request/cancel/{id}` |\n\nSeat and locker body:\n\n```json\n{ \"tenantId\": \"demolib\", \"studentId\": 82 }\n```\n\n`requestType` on the saved request is `BOOKING` (add), `CHANGE`, or `REMOVE`. Cancel does not depend on that type."
+  },
+  "item": [
+    {
+      "name": "0. Auth",
+      "item": [
+        {
+          "name": "Login student (vikram)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "username",
+                  "value": "vikram",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "bholu@123",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://bk.parikshapro.com/login",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Paste x-auth-token into PASTE_STUDENT_X_AUTH_TOKEN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Cancel join library",
+      "item": [
+        {
+          "name": "PUT cancel join library request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/join-library-request/canceled?joinLibraryId=11&status=CANCELLED",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "join-library-request",
+                "canceled"
+              ],
+              "query": [
+                {
+                  "key": "joinLibraryId",
+                  "value": "11"
+                },
+                {
+                  "key": "status",
+                  "value": "CANCELLED"
+                }
+              ]
+            },
+            "description": "Student cancels their own pending join. status must be CANCELLED."
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/join-library-request/canceled?joinLibraryId=11&status=CANCELLED",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "join-library-request",
+                    "canceled"
+                  ],
+                  "query": [
+                    {
+                      "key": "joinLibraryId",
+                      "value": "11"
+                    },
+                    {
+                      "key": "status",
+                      "value": "CANCELLED"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 11,\n  \"userId\": 75,\n  \"tenantId\": \"demolib\",\n  \"status\": \"CANCELLED\",\n  \"firstName\": null,\n  \"lastName\": null,\n  \"emailId\": null,\n  \"contact\": null,\n  \"canCopyProfile\": null,\n  \"studentAppProfile\": null\n}"
+            },
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/join-library-request/canceled?joinLibraryId=99&status=CANCELLED",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "join-library-request",
+                    "canceled"
+                  ],
+                  "query": [
+                    {
+                      "key": "joinLibraryId",
+                      "value": "99"
+                    },
+                    {
+                      "key": "status",
+                      "value": "CANCELLED"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Data not found with join library id: 99\",\n  \"errors\": [\n    \"Data not found with join library id: 99\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Cancel seat request",
+      "description": "Same PUT for add (BOOKING), change, and remove. Only a PENDING request for this student and tenant can be cancelled.",
+      "item": [
+        {
+          "name": "PUT cancel seat add (BOOKING)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/21",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "seat-request",
+                "cancel",
+                "21"
+              ]
+            },
+            "description": "Cancels a pending seat booking (add) request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/21",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat-request",
+                    "cancel",
+                    "21"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 21,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"requestType\": \"BOOKING\",\n  \"status\": \"CANCELLED\",\n  \"currentSeatNumber\": null,\n  \"currentShiftId\": null,\n  \"currentOfficeId\": null,\n  \"seatAllocationId\": null,\n  \"requestedSeatNumber\": 5,\n  \"requestedShiftId\": \"2\",\n  \"requestedOfficeId\": 1,\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"createdDate\": \"2026-10-17T04:30:00.000+0000\",\n  \"updatedDate\": \"2026-10-17T05:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel seat change",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/22",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "seat-request",
+                "cancel",
+                "22"
+              ]
+            },
+            "description": "Cancels a pending seat change request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/22",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat-request",
+                    "cancel",
+                    "22"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 22,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"requestType\": \"CHANGE\",\n  \"status\": \"CANCELLED\",\n  \"currentSeatNumber\": 3,\n  \"currentShiftId\": \"2\",\n  \"currentOfficeId\": null,\n  \"seatAllocationId\": 29,\n  \"requestedSeatNumber\": 8,\n  \"requestedShiftId\": \"2\",\n  \"requestedOfficeId\": null,\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"createdDate\": \"2026-10-17T04:30:00.000+0000\",\n  \"updatedDate\": \"2026-10-17T05:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel seat remove",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/23",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "seat-request",
+                "cancel",
+                "23"
+              ]
+            },
+            "description": "Cancels a pending seat remove request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/23",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat-request",
+                    "cancel",
+                    "23"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 23,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"requestType\": \"REMOVE\",\n  \"status\": \"CANCELLED\",\n  \"currentSeatNumber\": 22,\n  \"currentShiftId\": \"2\",\n  \"currentOfficeId\": null,\n  \"seatAllocationId\": 29,\n  \"requestedSeatNumber\": null,\n  \"requestedShiftId\": null,\n  \"requestedOfficeId\": null,\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"createdDate\": \"2026-10-17T04:30:00.000+0000\",\n  \"updatedDate\": \"2026-10-17T05:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel seat request not pending",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/99",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "seat-request",
+                "cancel",
+                "99"
+              ]
+            },
+            "description": "404 if the id is not in this tenant. 406 if the request is not PENDING.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/99",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat-request",
+                    "cancel",
+                    "99"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Seat request not found.\",\n  \"errors\": [\n    \"Seat request not found.\"\n  ]\n}"
+            },
+            {
+              "name": "406 not pending",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/seat-request/cancel/22",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "seat-request",
+                    "cancel",
+                    "22"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Acceptable",
+              "code": 406,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 406,\n  \"message\": \"Only pending requests can be cancelled.\",\n  \"errors\": [\n    \"Only pending requests can be cancelled.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Cancel locker request",
+      "description": "Same PUT for add (BOOKING), change, and remove.",
+      "item": [
+        {
+          "name": "PUT cancel locker add (BOOKING)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/31",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker-request",
+                "cancel",
+                "31"
+              ]
+            },
+            "description": "Cancels a pending locker booking (add) request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/31",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker-request",
+                    "cancel",
+                    "31"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 31,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"requestType\": \"BOOKING\",\n  \"status\": \"CANCELLED\",\n  \"currentLockerNumber\": null,\n  \"currentOfficeId\": null,\n  \"lockerAllocationId\": null,\n  \"requestedLockerNumber\": 12,\n  \"requestedOfficeId\": 1,\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"createdDate\": \"2026-10-17T04:30:00.000+0000\",\n  \"updatedDate\": \"2026-10-17T05:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel locker change",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/32",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker-request",
+                "cancel",
+                "32"
+              ]
+            },
+            "description": "Cancels a pending locker change request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/32",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker-request",
+                    "cancel",
+                    "32"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 32,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"requestType\": \"CHANGE\",\n  \"status\": \"CANCELLED\",\n  \"currentLockerNumber\": 4,\n  \"currentOfficeId\": null,\n  \"lockerAllocationId\": 17,\n  \"requestedLockerNumber\": 9,\n  \"requestedOfficeId\": null,\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"createdDate\": \"2026-10-17T04:30:00.000+0000\",\n  \"updatedDate\": \"2026-10-17T05:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel locker remove",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/33",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker-request",
+                "cancel",
+                "33"
+              ]
+            },
+            "description": "Cancels a pending locker remove request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 CANCELLED",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/33",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker-request",
+                    "cancel",
+                    "33"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 33,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82,\n  \"requestType\": \"REMOVE\",\n  \"status\": \"CANCELLED\",\n  \"currentLockerNumber\": 19,\n  \"currentOfficeId\": null,\n  \"lockerAllocationId\": 17,\n  \"requestedLockerNumber\": null,\n  \"requestedOfficeId\": null,\n  \"validFrom\": null,\n  \"validTo\": null,\n  \"createdDate\": \"2026-10-17T04:30:00.000+0000\",\n  \"updatedDate\": \"2026-10-17T05:00:00.000+0000\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT cancel locker request not found",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-auth-token",
+                "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/99",
+              "protocol": "https",
+              "host": [
+                "bk",
+                "parikshapro",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "student",
+                "locker-request",
+                "cancel",
+                "99"
+              ]
+            },
+            "description": "404 when the locker request is not in this tenant.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "404 not found",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "x-auth-token",
+                    "value": "PASTE_STUDENT_X_AUTH_TOKEN",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "https://bk.parikshapro.com/v1/student/locker-request/cancel/99",
+                  "protocol": "https",
+                  "host": [
+                    "bk",
+                    "parikshapro",
+                    "com"
+                  ],
+                  "path": [
+                    "v1",
+                    "student",
+                    "locker-request",
+                    "cancel",
+                    "99"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"studentId\": 82\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"code\": 404,\n  \"message\": \"Locker request not found.\",\n  \"errors\": [\n    \"Locker request not found.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

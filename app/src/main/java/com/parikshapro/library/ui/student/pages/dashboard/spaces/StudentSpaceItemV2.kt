@@ -30,11 +30,11 @@ fun StudentSpaceItemV2(
     onChangeSeat: () -> Unit = {},
     onCancelSeatPending: () -> Unit = {},
     onEditSeatPending: () -> Unit = {},
-    onCancelSeatRemove: () -> Unit = {},
+    onCancelSeatRemove: () -> Unit = onCancelSeatPending,
     onChangeLocker: () -> Unit = {},
     onCancelLockerPending: () -> Unit = {},
     onEditLockerPending: () -> Unit = {},
-    onCancelLockerRemove: () -> Unit = {},
+    onCancelLockerRemove: () -> Unit = onCancelLockerPending,
     onAddSeat: () -> Unit = {},
     onAddLocker: () -> Unit = {},
     onPayNow: () -> Unit = {}

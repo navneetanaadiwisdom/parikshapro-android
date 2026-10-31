@@ -1,6 +1,7 @@
 package com.parikshapro.library.domain.student.allocations
 
 import com.parikshapro.library.data.remote.api.branch.student.allocations.STSeatAllocationsApi
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.data.remote.base.ApiResult
@@ -64,5 +65,21 @@ class STSeatAllocationsRepository @Inject constructor(
             }
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
         }
+    }
+
+    suspend fun cancelRequest(id: Int, body: STSeatCancelDto): DomainResult<STSeatRequestRM> {
+        val apiResult = seatAllocationsApi.cancelRequest(id, body)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun cancelRequest(id: Int, studentId: Int, tenantId: String): DomainResult<STSeatRequestRM> {
+        return cancelRequest(id, STSeatCancelDto(studentId = studentId, tenantId = tenantId))
     }
 }

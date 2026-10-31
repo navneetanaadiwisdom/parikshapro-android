@@ -9,6 +9,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -43,6 +44,13 @@ interface STTenantsApiPoint {
     suspend fun joinLibraryRequest(
         @Body body: STJoinLibraryRequestDto,
         @Header("x-library-tenant") tenantHeader: String? = null
+    ): Response<STJoinLibraryRequestRM>
+
+    @AuthorizedStudent
+    @PUT("v1/student/join-library-request/canceled")
+    suspend fun cancelJoinLibraryRequest(
+        @Query("joinLibraryId") joinLibraryId: Int,
+        @Query("status") status: String = "CANCELLED"
     ): Response<STJoinLibraryRequestRM>
 
 }

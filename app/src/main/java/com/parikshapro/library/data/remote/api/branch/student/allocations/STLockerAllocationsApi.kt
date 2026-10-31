@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRequestDto
 import com.parikshapro.library.data.remote.base.handleApi
@@ -28,6 +29,10 @@ class STLockerAllocationsApi @Inject constructor(
 
     suspend fun remove(body: STLockerRemoveDto) = withContext(Dispatchers.IO) {
         return@withContext handleApi { apiPoint.removeRequest(body) }
+    }
+
+    suspend fun cancel(id: Int, body: STLockerCancelDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.cancelRequest(id, body) }
     }
 
 }

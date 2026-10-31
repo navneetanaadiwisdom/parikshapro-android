@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +23,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -44,17 +45,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Observer
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
+import com.parikshapro.library.types.branch.student.STTenantRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import com.parikshapro.library.ui.student.pages.allocations.lockers.STLockerAllocationEditResultArg
 import com.parikshapro.library.ui.student.pages.allocations.seats.STSeatAllocationEditResultArg
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.v2.buttons.AppIconButtonV2Widget
 import com.parikshapro.library.ui.widgets.v2.buttons.SolidButtonV2Widget
+import de.palm.composestateevents.EventEffect
 
 /**
  * Created by Niraj on 20-06-2026
@@ -105,46 +107,27 @@ fun StudentSpacesPage(
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    EventEffect(
+        event = viewModel.uiState.eventSnackbar,
+        onConsumed = viewModel::onConsumedSnackbar
+    ) {
+        snackbarHostState.showSnackbar(it)
+    }
+
     StudentSpacesScreen(
         uiState = viewModel.uiState,
-        onAddSpace = {
-            navController.navigate(NavDirectionsStudentApp.JoinLibrary.route)
-        },
-        onChangeSeat = { tenantId ->
-            navController.navigate(
-                NavDirectionsStudentApp.SeatAllocationChange.route.replace(
-                    "{tenantId}",
-                    tenantId
-                )
-            )
-        },
-        onAddSeat = { tenantId ->
-            navController.navigate(
-                NavDirectionsStudentApp.SeatAllocationChange.route.replace(
-                    "{tenantId}",
-                    tenantId
-                )
-            )
-        },
-        onChangeLocker = { tenantId ->
-            navController.navigate(
-                NavDirectionsStudentApp.LockerAllocationEdit.route.replace(
-                    "{tenantId}",
-                    tenantId
-                )
-            )
-        },
-        onAddLocker = { tenantId ->
-            navController.navigate(
-                NavDirectionsStudentApp.LockerAllocationEdit.route.replace(
-                    "{tenantId}",
-                    tenantId
-                )
-            )
-        },
-        onPayNow = {
-            navController.navigate(NavDirectionsStudentApp.PendingSeatPayment.route)
-        }
+        snackbarHostState = snackbarHostState,
+        onAddSpace = viewModel::onAddSpace,
+        onChangeSeat = viewModel::onChangeSeat,
+        onAddSeat = viewModel::onAddSeat,
+        onChangeLocker = viewModel::onChangeLocker,
+        onAddLocker = viewModel::onAddLocker,
+        onPayNow = viewModel::onPayNow,
+        onCancelJoin = viewModel::onCancelJoin,
+        onCancelSeatPending = viewModel::onCancelSeatPending,
+        onCancelLockerPending = viewModel::onCancelLockerPending
     )
 }
 
@@ -152,12 +135,16 @@ fun StudentSpacesPage(
 @Composable
 fun StudentSpacesScreen(
     uiState: StudentSpacesUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onAddSpace: () -> Unit = {},
     onChangeSeat: (String) -> Unit = {},
     onAddSeat: (String) -> Unit = {},
     onChangeLocker: (String) -> Unit = {},
     onAddLocker: (String) -> Unit = {},
-    onPayNow: () -> Unit = {}
+    onPayNow: () -> Unit = {},
+    onCancelJoin: (STTenantRM) -> Unit = {},
+    onCancelSeatPending: (STTenantRM) -> Unit = {},
+    onCancelLockerPending: (STTenantRM) -> Unit = {}
 ) {
     val lazyListState = rememberLazyListState()
     val isScrolled by remember {
@@ -169,6 +156,7 @@ fun StudentSpacesScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
 
             val backgroundColor by animateColorAsState(
@@ -202,9 +190,7 @@ fun StudentSpacesScreen(
                     titleContentColor = MaterialTheme.colorScheme.onSurface,
                     actionIconContentColor = MaterialTheme.colorScheme.onSurface
                 ),
-//                windowInsets = WindowInsets(0),
-
-                )
+            )
         }
     ) { paddingValues ->
         if (uiState.spaces.isEmpty()) {
@@ -219,66 +205,52 @@ fun StudentSpacesScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(
-                        text = "No spaces joined yet",
-                        style = TdResTextStyles.p1,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-
-                    Spacer(modifier = Modifier.height(TdResDimens.dp20))
-
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .size(80.dp)
                             .clip(RoundedCornerShape(TdResDimens.dp24))
                             .background(
-                                brush = Brush.linearGradient(
+                                Brush.linearGradient(
                                     colors = listOf(
-                                        TdResColors.ParikshaProPurple60,
-                                        TdResColors.ParikshaProPurple30
+                                        TdResColors.ParikshaProPurple.copy(alpha = 0.1f),
+                                        TdResColors.ParikshaProPurple.copy(alpha = 0.05f)
                                     )
                                 )
-                            )
-                            .clickable { onAddSpace() }
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(TdResDimens.dp20)
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Join new space",
-                                    style = TdResTextStyles.h5SemiBold,
-                                    color = Color.White
-                                )
-                                Text(
-                                    text = "Join using Library Id Provided",
-                                    style = TdResTextStyles.caption,
-                                    color = Color.White.copy(alpha = 0.8f)
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .size(TdResDimens.dp44)
-                                    .background(
-                                        color = Color.White.copy(alpha = 0.15f),
-                                        shape = RoundedCornerShape(TdResDimens.dp12)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_rounded_person_add_24),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(TdResDimens.dp24),
-                                    tint = Color.White
-                                )
-                            }
-                        }
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_if_book_saved),
+                            contentDescription = null,
+                            tint = TdResColors.ParikshaProPurple,
+                            modifier = Modifier.size(TdResDimens.dp40)
+                        )
                     }
+
+                    Spacer(modifier = Modifier.height(TdResDimens.dp24))
+
+                    Text(
+                        text = "No Spaces Added Yet",
+                        style = TdResTextStyles.h4SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Spacer(modifier = Modifier.height(TdResDimens.dp8))
+
+                    Text(
+                        text = "Join a library by scanning their QR code or entering their library code to access your seat, locker, and payment details.",
+                        style = TdResTextStyles.p1,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(TdResDimens.dp32))
+
+                    SolidButtonV2Widget(
+                        label = "Join Library",
+                        onClick = onAddSpace,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         } else {
@@ -296,7 +268,7 @@ fun StudentSpacesScreen(
                 items(uiState.spaces) { tenant ->
                     StudentSpaceItemV2(
                         tenant = tenant,
-                        onCancelJoin = { /* TODO */ },
+                        onCancelJoin = { onCancelJoin(tenant) },
                         onChangeSeat = {
                             tenant.tenantId?.let { id ->
                                 onChangeSeat(id)
@@ -307,7 +279,8 @@ fun StudentSpacesScreen(
                                 onAddSeat(id)
                             }
                         },
-                        onCancelSeatPending = { /* TODO */ },
+                        onCancelSeatPending = { onCancelSeatPending(tenant) },
+                        onCancelSeatRemove = { onCancelSeatPending(tenant) },
                         onEditSeatPending = {
                             tenant.tenantId?.let { id ->
                                 onChangeSeat(id)
@@ -323,7 +296,8 @@ fun StudentSpacesScreen(
                                 onAddLocker(id)
                             }
                         },
-                        onCancelLockerPending = { /* TODO */ },
+                        onCancelLockerPending = { onCancelLockerPending(tenant) },
+                        onCancelLockerRemove = { onCancelLockerPending(tenant) },
                         onEditLockerPending = {
                             tenant.tenantId?.let { id ->
                                 onChangeLocker(id)
@@ -372,4 +346,3 @@ fun StudentSpacesPageEmptyPreview() {
         )
     }
 }
-

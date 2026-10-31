@@ -78,7 +78,10 @@ class STJoinLibraryViewModel @Inject constructor(
 
             val tenant = (tenantResult as DomainResult.Success).value
             val tenantId = tenant.tenantId ?: query
-            val userId = preferenceStorage.studentUserId.first() ?: -1
+            val userId = preferenceStorage.studentUserId.first() ?: run {
+                uiState = uiState.copy(isLoading = false, eventSnackbar = triggered("Session student ID missing"))
+                return@launch
+            }
             val emailId = preferenceStorage.studentEmailId.first() ?: ""
 
             Timber.d("Fetching details for userId: $userId, emailId: $emailId, tenantId: $tenantId")

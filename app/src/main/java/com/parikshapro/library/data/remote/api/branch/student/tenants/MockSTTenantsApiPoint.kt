@@ -12,12 +12,38 @@ import javax.inject.Inject
  */
 class MockSTTenantsApiPoint @Inject constructor() : STTenantsApiPoint {
 
+    companion object {
+        var tenants = STDummyDataTenant.TENANTS.toMutableList()
+
+        fun removeJoinRequest(joinLibraryId: Int) {
+            tenants.removeAll { it.joinLibraryId == joinLibraryId || it.id == joinLibraryId || it.pendingJoinRequest == true }
+        }
+
+        fun removePendingSeatRequest(tenantId: String?, requestId: Int? = null) {
+            val index = tenants.indexOfFirst {
+                (tenantId != null && it.tenantId == tenantId) || (requestId != null && it.pendingSeatRequest?.id == requestId)
+            }
+            if (index != -1) {
+                tenants[index] = tenants[index].copy(pendingSeatRequest = null)
+            }
+        }
+
+        fun removePendingLockerRequest(tenantId: String?, requestId: Int? = null) {
+            val index = tenants.indexOfFirst {
+                (tenantId != null && it.tenantId == tenantId) || (requestId != null && it.pendingLockerRequest?.id == requestId)
+            }
+            if (index != -1) {
+                tenants[index] = tenants[index].copy(pendingLockerRequest = null)
+            }
+        }
+    }
+
     override suspend fun getTenants(userId: Int, emailId: String): Response<List<STTenantRM>> {
-        return Response.success(STDummyDataTenant.TENANTS)
+        return Response.success(tenants.toList())
     }
 
     override suspend fun getTenantById(tenantId: String): Response<STTenantRM> {
-        val tenant = STDummyDataTenant.TENANTS.find { it.tenantId == tenantId }
+        val tenant = tenants.find { it.tenantId == tenantId }
         return if (tenant != null) {
             Response.success(tenant)
         } else {
@@ -30,7 +56,7 @@ class MockSTTenantsApiPoint @Inject constructor() : STTenantsApiPoint {
         emailId: String,
         tenantId: String
     ): Response<STTenantRM> {
-        val tenant = STDummyDataTenant.TENANTS.find { it.tenantId == tenantId }
+        val tenant = tenants.find { it.tenantId == tenantId }
         return if (tenant != null) {
             Response.success(tenant)
         } else {
@@ -48,6 +74,22 @@ class MockSTTenantsApiPoint @Inject constructor() : STTenantsApiPoint {
                 userId = body.userId,
                 tenantId = body.tenantId,
                 status = "PENDING"
+            )
+        )
+    }
+
+    override suspend fun cancelJoinLibraryRequest(
+        joinLibraryId: Int,
+        status: String
+    ): Response<STJoinLibraryRequestRM> {
+        val matched = tenants.find { it.joinLibraryId == joinLibraryId || it.id == joinLibraryId }
+        removeJoinRequest(joinLibraryId)
+        return Response.success(
+            STJoinLibraryRequestRM(
+                id = joinLibraryId,
+                userId = matched?.studentId,
+                tenantId = matched?.tenantId,
+                status = status
             )
         )
     }

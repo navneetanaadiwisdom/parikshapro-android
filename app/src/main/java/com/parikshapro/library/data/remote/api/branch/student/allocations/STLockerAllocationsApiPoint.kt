@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRequestDto
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
@@ -9,6 +10,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 /**
@@ -38,6 +40,13 @@ interface STLockerAllocationsApiPoint {
     @POST("v1/student/locker-request/remove")
     suspend fun removeRequest(
         @Body body: STLockerRemoveDto
+    ): Response<STLockerRequestRM>
+
+    @AuthorizedStudent
+    @PUT("v1/student/locker-request/cancel/{id}")
+    suspend fun cancelRequest(
+        @Path("id") id: Int,
+        @Body body: STLockerCancelDto
     ): Response<STLockerRequestRM>
 
 }

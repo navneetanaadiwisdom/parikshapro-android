@@ -61,4 +61,15 @@ class STTenantsApiPointDispatcher(
             real.joinLibraryRequest(body, tenantHeader)
         }
     }
+
+    override suspend fun cancelJoinLibraryRequest(
+        joinLibraryId: Int,
+        status: String
+    ): Response<STJoinLibraryRequestRM> {
+        return if (isMock()) {
+            mock.cancelJoinLibraryRequest(joinLibraryId, status)
+        } else {
+            real.cancelJoinLibraryRequest(joinLibraryId, status)
+        }
+    }
 }

@@ -38,4 +38,11 @@ class STTenantsApi @Inject constructor(
             )
             return@withContext handleApi { apiPoint.joinLibraryRequest(body = body, tenantHeader = tenantId) }
         }
+
+    suspend fun cancelJoinLibraryRequest(
+        joinLibraryId: Int,
+        status: String = "CANCELLED"
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.cancelJoinLibraryRequest(joinLibraryId, status) }
+    }
 }

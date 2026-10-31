@@ -3,6 +3,7 @@ package com.parikshapro.library.domain.student.tenants
 import com.parikshapro.library.data.remote.api.branch.student.tenants.STTenantsApi
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
+import com.parikshapro.library.types.branch.student.STJoinLibraryRequestRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -76,8 +77,29 @@ class STTenantsRepository @Inject constructor(
     suspend fun joinLibraryRequest(
         userId: Int,
         tenantId: String
-    ): DomainResult<com.parikshapro.library.types.branch.student.STJoinLibraryRequestRM> {
+    ): DomainResult<STJoinLibraryRequestRM> {
         val apiResult = tenantsApi.joinLibraryRequest(userId, tenantId)
+        return when (apiResult) {
+            is ApiResult.Success -> {
+                DomainResult.Success(apiResult.data)
+            }
+
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+
+            is ApiResult.Message -> {
+                DomainResult.Failure(Throwable(apiResult.message))
+            }
+        }
+    }
+
+    suspend fun cancelJoinLibraryRequest(
+        joinLibraryId: Int,
+        status: String = "CANCELLED"
+    ): DomainResult<STJoinLibraryRequestRM> {
+        val apiResult = tenantsApi.cancelJoinLibraryRequest(joinLibraryId, status)
         return when (apiResult) {
             is ApiResult.Success -> {
                 DomainResult.Success(apiResult.data)

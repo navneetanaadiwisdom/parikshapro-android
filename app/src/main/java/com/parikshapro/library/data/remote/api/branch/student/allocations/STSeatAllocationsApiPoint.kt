@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.branch.student.allocations
 
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
@@ -9,6 +10,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 /**
@@ -38,6 +40,13 @@ interface STSeatAllocationsApiPoint {
     @POST("v1/student/seat-request/remove")
     suspend fun removeRequest(
         @Body body: STSeatRemoveDto
+    ): Response<STSeatRequestRM>
+
+    @AuthorizedStudent
+    @PUT("v1/student/seat-request/cancel/{id}")
+    suspend fun cancelRequest(
+        @Path("id") id: Int,
+        @Body body: STSeatCancelDto
     ): Response<STSeatRequestRM>
 
 }

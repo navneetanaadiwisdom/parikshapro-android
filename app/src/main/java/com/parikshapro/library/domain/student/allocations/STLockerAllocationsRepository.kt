@@ -1,6 +1,7 @@
 package com.parikshapro.library.domain.student.allocations
 
 import com.parikshapro.library.data.remote.api.branch.student.allocations.STLockerAllocationsApi
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRequestDto
 import com.parikshapro.library.data.remote.base.ApiResult
@@ -64,5 +65,21 @@ class STLockerAllocationsRepository @Inject constructor(
             }
             is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
         }
+    }
+
+    suspend fun cancel(id: Int, body: STLockerCancelDto): DomainResult<STLockerRequestRM> {
+        val apiResult = lockerAllocationsApi.cancel(id, body)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun cancel(id: Int, studentId: Int, tenantId: String): DomainResult<STLockerRequestRM> {
+        return cancel(id, STLockerCancelDto(studentId = studentId, tenantId = tenantId))
     }
 }

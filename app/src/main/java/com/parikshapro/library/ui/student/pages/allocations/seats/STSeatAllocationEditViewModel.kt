@@ -76,7 +76,10 @@ class STSeatAllocationEditViewModel @Inject constructor(
     private fun loadInitialData() {
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
-            val userId = preferenceStorage.studentUserId.first() ?: -1
+            val userId = preferenceStorage.studentUserId.first() ?: run {
+                uiState = uiState.copy(isLoading = false, eventSnackbar = triggered("Session student ID missing"))
+                return@launch
+            }
             val emailId = preferenceStorage.studentEmailId.first() ?: ""
             val tenantId = uiState.tenantId ?: ""
 

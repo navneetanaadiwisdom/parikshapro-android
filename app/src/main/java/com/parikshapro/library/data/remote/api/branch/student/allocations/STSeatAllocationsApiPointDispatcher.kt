@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.student.allocations
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STSeatRequestDto
 import com.parikshapro.library.types.branch.student.STSeatRequestRM
@@ -40,6 +41,10 @@ class STSeatAllocationsApiPointDispatcher(
 
     override suspend fun removeRequest(body: STSeatRemoveDto): Response<STSeatRequestRM> {
         return if (isMock()) mock.removeRequest(body) else real.removeRequest(body)
+    }
+
+    override suspend fun cancelRequest(id: Int, body: STSeatCancelDto): Response<STSeatRequestRM> {
+        return if (isMock()) mock.cancelRequest(id, body) else real.cancelRequest(id, body)
     }
 
 }

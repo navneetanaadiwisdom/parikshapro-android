@@ -47,7 +47,7 @@ fun SolidMiniButtonV2Widget(
     colorPrimary: Color = MaterialTheme.colorScheme.primary,
     colorText: Color = Color.White,
 
-    enabled: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit = {},
 
     ) {

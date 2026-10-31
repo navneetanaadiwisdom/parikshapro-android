@@ -2,6 +2,7 @@ package com.parikshapro.library.data.remote.api.branch.student.allocations
 
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerCancelDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRemoveDto
 import com.parikshapro.library.data.remote.api.branch.student.allocations.dto.STLockerRequestDto
 import com.parikshapro.library.types.branch.student.STLockerRequestRM
@@ -40,6 +41,10 @@ class STLockerAllocationsApiPointDispatcher(
 
     override suspend fun removeRequest(body: STLockerRemoveDto): Response<STLockerRequestRM> {
         return if (isMock()) mock.removeRequest(body) else real.removeRequest(body)
+    }
+
+    override suspend fun cancelRequest(id: Int, body: STLockerCancelDto): Response<STLockerRequestRM> {
+        return if (isMock()) mock.cancelRequest(id, body) else real.cancelRequest(id, body)
     }
 
 }

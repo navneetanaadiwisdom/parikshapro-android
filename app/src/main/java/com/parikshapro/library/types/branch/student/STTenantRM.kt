@@ -30,7 +30,10 @@ data class STTenantRM(
     val pendingSeatRequest: STPendingSeatRequestRM? = null,
     val pendingLockerRequest: STPendingLockerRequestRM? = null,
     val amountDue: Double? = null,
-    val pendingPayment: Boolean? = null
+    val pendingPayment: Boolean? = null,
+    val studentId: Int? = null,
+    val joinLibraryId: Int? = null,
+    val id: Int? = null
 ) : Parcelable {
     val isPendingPayment: Boolean
         get() = pendingPayment == true || (amountDue ?: 0.0) > 0.0
@@ -84,7 +87,9 @@ data class STPendingSeatRequestRM(
     val requestType: String?, // BOOKING, CHANGE, REMOVE, CANCEL
     val status: String?, // PENDING, APPROVED, REJECTED, CANCELLED
     val requestedSeatNumber: Int?,
-    val office: STAllocatedOfficeRM? = null
+    val office: STAllocatedOfficeRM? = null,
+    val studentId: Int? = null,
+    val tenantId: String? = null
 ) : Parcelable
 
 @Parcelize
@@ -94,5 +99,7 @@ data class STPendingLockerRequestRM(
     val requestType: String?, // BOOKING, CHANGE, REMOVE, CANCEL
     val status: String?, // PENDING, APPROVED, REJECTED, CANCELLED
     val requestedLockerNumber: Int?,
-    val office: STAllocatedOfficeRM? = null
+    val office: STAllocatedOfficeRM? = null,
+    val studentId: Int? = null,
+    val tenantId: String? = null
 ) : Parcelable
