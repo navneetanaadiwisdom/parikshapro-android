@@ -1,6 +1,7 @@
 package com.parikshapro.library.types.branch.owner
 
 import android.os.Parcelable
+import com.parikshapro.library.types.students.StudentRM
 import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 
@@ -15,5 +16,6 @@ data class OWJoinLibraryRequestStatusRM(
     val id: Int? = null,
     val userId: Int? = null,
     val tenantId: String? = null,
-    val status: String? = null
+    val status: String? = null,
+    val student: StudentRM? = null
 ) : Parcelable

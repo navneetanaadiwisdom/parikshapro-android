@@ -38,8 +38,7 @@ import de.palm.composestateevents.EventEffect
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OWStudentJoiningRequestsPage(
-    viewModel: OWStudentJoiningRequestsViewModel,
-    onOpenStudent: (Int) -> Unit
+    viewModel: OWStudentJoiningRequestsViewModel
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
@@ -53,7 +52,7 @@ fun OWStudentJoiningRequestsPage(
 
     OWStudentJoiningRequestAlerts(
         successRequest = uiState.successRequest,
-        onOpenStudent = onOpenStudent,
+        onOpenStudent = viewModel::onOpenStudent,
         onDismiss = {
             viewModel.onDismissSuccess()
             viewModel.navigateBack()

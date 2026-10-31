@@ -10,6 +10,7 @@ import com.parikshapro.library.domain.parts.students.OWJoinLibraryRepository
 import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.di.AppModule
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -74,7 +75,8 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
                     uiState = uiState.copy(
                         isLoading = false,
                         requests = uiState.requests.filter { it.id != requestId },
-                        successRequest = request.copy(status = result.value.status),
+                        successRequest = request.copy(status = result.value.status,
+                            student = result.value.student),
                         isUpdated = true
                     )
                 }
@@ -124,6 +126,15 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
 
     fun onDismissSuccess() {
         uiState = uiState.copy(successRequest = null)
+    }
+
+    fun onOpenStudent(studentId: Int) {
+        onDismissSuccess()
+        navigateToStudentDetail(studentId)
+    }
+
+    fun navigateToStudentDetail(studentId: Int) {
+        appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.StudentDetails.route}$studentId")
     }
 
     fun onConsumedSnackbar() {
