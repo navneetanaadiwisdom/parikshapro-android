@@ -2,8 +2,6 @@ package com.parikshapro.library.ui.owner.pages.students.joining_requests
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,18 +23,22 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.parikshapro.library.data.dummy.branch.owner.OWDummyDataSeatAllocation
+import com.parikshapro.library.types.branch.owner.OWJoinLibraryRequestRM
 import com.parikshapro.library.ui.owner.pages.students.joining_requests.parts.OWJoiningRequestItem
 import com.parikshapro.library.ui.owner.pages.students.joining_requests.parts.OWStudentJoiningRequestAlerts
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
 /**
  * Created by Niraj Agent on 26-08-2026
  */
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OWStudentJoiningRequestsPage(
     viewModel: OWStudentJoiningRequestsViewModel
@@ -50,13 +53,35 @@ fun OWStudentJoiningRequestsPage(
         snackbarHostState.showSnackbar(it)
     }
 
-    OWStudentJoiningRequestAlerts(
-        successRequest = uiState.successRequest,
+    OWStudentJoiningRequestsScreen(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onBackClick = viewModel::navigateBack,
+        onApproveRequest = { viewModel.approveRequest(it) },
+        onRejectRequest = viewModel::rejectRequest,
         onOpenStudent = viewModel::onOpenStudent,
-        onDismiss = {
+        onDismissSuccess = {
             viewModel.onDismissSuccess()
             viewModel.navigateBack()
         }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OWStudentJoiningRequestsScreen(
+    uiState: OWStudentJoiningRequestsUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onBackClick: () -> Unit = {},
+    onApproveRequest: (OWJoinLibraryRequestRM) -> Unit = {},
+    onRejectRequest: (OWJoinLibraryRequestRM) -> Unit = {},
+    onOpenStudent: (Int) -> Unit = {},
+    onDismissSuccess: () -> Unit = {}
+) {
+    OWStudentJoiningRequestAlerts(
+        successRequest = uiState.successRequest,
+        onOpenStudent = onOpenStudent,
+        onDismiss = onDismissSuccess
     )
 
     Scaffold(
@@ -71,7 +96,7 @@ fun OWStudentJoiningRequestsPage(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = viewModel::navigateBack) {
+                    IconButton(onClick = onBackClick) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
@@ -98,8 +123,8 @@ fun OWStudentJoiningRequestsPage(
                 items(uiState.requests, key = { it.id ?: 0 }) { request ->
                     OWJoiningRequestItem(
                         request = request,
-                        onAccept = { viewModel.approveRequest(request) },
-                        onReject = viewModel::rejectRequest
+                        onAccept = { onApproveRequest(request) },
+                        onReject = onRejectRequest
                     )
                 }
 
@@ -128,5 +153,31 @@ fun OWStudentJoiningRequestsPage(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OWStudentJoiningRequestsPagePreview() {
+    ParikshaProLibraryTheme {
+        OWStudentJoiningRequestsScreen(
+            uiState = OWStudentJoiningRequestsUiState(
+                isLoading = false,
+                requests = OWDummyDataSeatAllocation.JOIN_REQUESTS
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OWStudentJoiningRequestsPageEmptyPreview() {
+    ParikshaProLibraryTheme {
+        OWStudentJoiningRequestsScreen(
+            uiState = OWStudentJoiningRequestsUiState(
+                isLoading = false,
+                requests = emptyList()
+            )
+        )
     }
 }

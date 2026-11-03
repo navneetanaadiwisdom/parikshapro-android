@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,10 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Observer
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataTenant
@@ -104,6 +108,24 @@ fun StudentSpacesPage(
                 seatAllocationLive.removeObserver(seatObserver)
                 lockerAllocationLive.removeObserver(lockerObserver)
             }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        var isInitial = true
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (isInitial) {
+                    isInitial = false
+                } else {
+                    viewModel.loadSpaces()
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -193,7 +215,16 @@ fun StudentSpacesScreen(
             )
         }
     ) { paddingValues ->
-        if (uiState.spaces.isEmpty()) {
+        if (uiState.isLoading && uiState.spaces.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = TdResColors.ParikshaProPurple)
+            }
+        } else if (uiState.spaces.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -248,6 +279,8 @@ fun StudentSpacesScreen(
 
                     SolidButtonV2Widget(
                         label = "Join Library",
+                        colorPrimary = TdResColors.ParikshaProPurple,
+                        enabled = true,
                         onClick = onAddSpace,
                         modifier = Modifier.fillMaxWidth()
                     )

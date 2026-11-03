@@ -86,7 +86,7 @@ class StudentSpacesViewModel @Inject constructor(
         Timber.d("onCancelJoin clicked for tenant=${tenant.tenantId}")
         viewModelScope.launch {
             val isMock = preferenceStorage.isMockMode.first() ?: false
-            val joinLibraryId = tenant.joinLibraryId ?: tenant.id ?: if (isMock) 11 else null
+            val joinLibraryId = tenant.joinLibraryId ?:  if (isMock) 11 else null
 
             if (joinLibraryId == null) {
                 Timber.w("cancelJoin: joinLibraryId is missing for tenant=${tenant.tenantId}")
