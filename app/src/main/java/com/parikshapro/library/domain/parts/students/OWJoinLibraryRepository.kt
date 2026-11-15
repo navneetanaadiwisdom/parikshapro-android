@@ -20,14 +20,7 @@ class OWJoinLibraryRepository @Inject constructor(
         val apiResult = joinLibraryApi.getPendingRequests()
         return when (apiResult) {
             is ApiResult.Success -> {
-                val requests = apiResult.data.map { request ->
-                    if (request.student == null) {
-                        request.copy(student = request.displayStudent)
-                    } else {
-                        request
-                    }
-                }
-                DomainResult.Success(requests)
+                DomainResult.Success(apiResult.data)
             }
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()

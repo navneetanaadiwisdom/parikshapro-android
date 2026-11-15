@@ -6,6 +6,33 @@ import com.squareup.moshi.JsonClass
 import kotlinx.parcelize.Parcelize
 
 /**
+ * Display-only student details for a join library request.
+ * Intentionally omits any ID because [OWStudentAppProfileRM.id] is not a library [StudentRM.id].
+ */
+@Parcelize
+data class OWJoinLibraryDisplayStudent(
+    val firstName: String,
+    val lastName: String? = null,
+    val emailId: String? = null,
+    val contact: String? = null,
+    val photoPath: String? = null
+) : Parcelable {
+    fun getFirstAndLastName(): String {
+        return listOfNotNull(
+            firstName.takeIf { it.isNotBlank() },
+            lastName?.takeIf { it.isNotBlank() }
+        ).joinToString(" ")
+    }
+
+    fun getContactInfo(): String {
+        return listOfNotNull(
+            contact?.takeIf { it.isNotBlank() },
+            emailId?.takeIf { it.isNotBlank() }
+        ).joinToString(" ")
+    }
+}
+
+/**
  * Created by Niraj Agent on 26-08-2026
  *
  * Represents a student's request to join a library from the admin perspective.
@@ -23,43 +50,42 @@ data class OWJoinLibraryRequestRM(
     val contact: String? = null,
     val canCopyProfile: Boolean? = null,
     val studentAppProfile: OWStudentAppProfileRM? = null,
-    val student: StudentRM? = null // Enriched with student details for the UI
+    val student: StudentRM? = null // Populated with library student details after approval
 ) : Parcelable {
 
-    fun toStudentRM(): StudentRM? {
-        val profile = studentAppProfile
+    val displayStudent: OWJoinLibraryDisplayStudent?
+        get() {
+            student?.let {
+                return OWJoinLibraryDisplayStudent(
+                    firstName = it.firstName,
+                    lastName = it.lastName,
+                    emailId = it.emailId,
+                    contact = it.contact,
+                    photoPath = it.photoPath
+                )
+            }
+            val profile = studentAppProfile
+            val resolvedFirstName = profile?.firstName?.takeIf { it.isNotBlank() } ?: firstName
+            val resolvedLastName = profile?.lastName?.takeIf { it.isNotBlank() } ?: lastName
+            val resolvedEmail = profile?.emailId?.takeIf { it.isNotBlank() } ?: emailId
+            val resolvedContact = profile?.contact?.takeIf { it.isNotBlank() } ?: contact
+            val resolvedPhoto = profile?.photoPath?.takeIf { it.isNotBlank() }
 
-        val localId =profile?.id ?: userId ?: return null
-        return StudentRM(
-            id = localId,
-            firstName = profile?.firstName?.takeIf { it.isNotBlank() } ?: firstName ?: "",
-            middleName = profile?.middleName,
-            lastName = profile?.lastName ?: lastName,
-            emailId = profile?.emailId ?: emailId,
-            contact = profile?.contact ?: contact,
-            gender = profile?.gender,
-            whatsAppContact = profile?.whatsAppContact ?: profile?.contact ?: contact,
-            photoPath = profile?.photoPath,
-            signaturePath = profile?.signaturePath,
-            govtIdPath = profile?.govtIdPath,
-            address = profile?.address,
-            city = profile?.city,
-            state = profile?.state,
-            country = profile?.country,
-            zipcode = profile?.zipcode,
-            registrationDate = profile?.registrationDate,
-            exam = profile?.exam,
-            guardianName = profile?.guardianName,
-            relation = profile?.relation,
-            educationalQualification = profile?.educationalQualification,
-            bloodGroup = profile?.bloodGroup,
-            guardianEmergencyContact = profile?.guardianEmergencyContact,
-            status = profile?.status ?: status ?: "PENDING",
-            seatAllocation = null,
-            lockerAllocation = null
-        )
-    }
+            if (resolvedFirstName.isNullOrBlank() &&
+                resolvedLastName.isNullOrBlank() &&
+                resolvedEmail.isNullOrBlank() &&
+                resolvedContact.isNullOrBlank() &&
+                resolvedPhoto.isNullOrBlank()
+            ) {
+                return null
+            }
 
-    val displayStudent: StudentRM?
-        get() = student ?: toStudentRM()
+            return OWJoinLibraryDisplayStudent(
+                firstName = resolvedFirstName ?: "",
+                lastName = resolvedLastName,
+                emailId = resolvedEmail,
+                contact = resolvedContact,
+                photoPath = resolvedPhoto
+            )
+        }
 }

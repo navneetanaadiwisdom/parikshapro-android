@@ -204,12 +204,13 @@ private fun OWStudentJoiningRequestSuccessContent(
                         )
                     }
 
+                    val approvedStudentId = request.student?.id
                     SolidMiniButtonV2Widget(
                         label = "Open",
                         colorPrimary = TdResColors.ParikshaProPurple.copy(alpha = 0.1f),
                         colorText = TdResColors.ParikshaProPurple,
-                        enabled = true,
-                        onClick = { student?.id?.let { onOpenStudent(it) } }
+                        enabled = approvedStudentId != null,
+                        onClick = { approvedStudentId?.let { onOpenStudent(it) } }
                     )
                 }
 

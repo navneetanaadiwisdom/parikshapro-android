@@ -19,6 +19,7 @@ import de.palm.composestateevents.triggered
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Named
+import timber.log.Timber
 
 /**
  * Created by Niraj Agent on 26-08-2026
@@ -66,11 +67,16 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
     }
 
     fun approveRequest(request: OWJoinLibraryRequestRM) {
-        val requestId = request.id ?: return
+        Timber.d("approveRequest: student details: ${request.displayStudent ?: request.student}")
+        val requestId = request.id ?: run {
+            Timber.w("approveRequest: ID is missing")
+            return
+        }
         viewModelScope.launch {
             uiState = uiState.copy(isLoading = true)
             when (val result = repository.approveRequest(requestId)) {
                 is DomainResult.Success -> {
+                    Timber.d("approveRequest Success: student details: ${result.value.student}")
                     // Remove from list and show success
                     uiState = uiState.copy(
                         isLoading = false,
@@ -81,6 +87,7 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
                     )
                 }
                 is DomainResult.Failure -> {
+                    Timber.e("approveRequest Failure: ${result.throwable?.message}")
                     uiState = uiState.copy(
                         isLoading = false,
                         eventSnackbar = triggered(result.throwable?.message ?: "Failed to approve request")
@@ -129,6 +136,12 @@ class OWStudentJoiningRequestsViewModel @Inject constructor(
     }
 
     fun onOpenStudent(studentId: Int) {
+        val approvedStudent = uiState.successRequest?.student
+        Timber.d("onOpenStudent: studentId=$studentId, student details: $approvedStudent")
+        if (approvedStudent?.id != studentId) {
+            Timber.w("onOpenStudent: studentId=$studentId is not an approved student id=${approvedStudent?.id}")
+            return
+        }
         onDismissSuccess()
         navigateToStudentDetail(studentId)
     }
