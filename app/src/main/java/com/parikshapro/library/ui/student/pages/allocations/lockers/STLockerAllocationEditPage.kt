@@ -22,6 +22,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.student.sections.tenant.parts.STTenantAvatarWidget
 import com.parikshapro.library.ui.student.pages.allocations.lockers.forms.STLockerAllocationFormState
 import com.parikshapro.library.ui.student.pages.allocations.lockers.forms.STLockerAllocationFormWidget
+import com.parikshapro.library.ui.student.pages.allocations.lockers.parts.STLockerAllocationAlerts
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -55,6 +56,11 @@ fun STLockerAllocationEditPage(
         resetLockerSelections = viewModel::resetLockerSelections,
         onSubmitChange = viewModel::submitChange,
         onSubmitRemove = viewModel::submitRemove
+    )
+
+    STLockerAllocationAlerts(
+        submittedRequestType = uiState.submittedRequestType,
+        onOk = viewModel::onConfirmSubmittedAlert
     )
 }
 

@@ -7,11 +7,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.allocations.STLockerAllocationsRepository
 import com.parikshapro.library.domain.student.offices.STOfficesRepository
 import com.parikshapro.library.domain.student.tenants.STTenantsRepository
+import com.parikshapro.library.types.branch.student.STLockerRequestRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.locker.LockerAllocationRM
@@ -44,6 +46,8 @@ data class STLockerAllocationEditUiState(
     val currentOffice: OfficeRM? = null,
     val allAllocations: List<LockerAllocationRM> = emptyList(),
     val isUpdated: Boolean = false,
+    val submittedRequest: STLockerRequestRM? = null,
+    val submittedRequestType: String? = null,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -203,6 +207,11 @@ class STLockerAllocationEditViewModel @Inject constructor(
             uiState = uiState.copy(isLoading = true)
             
             val isBooking = uiState.tenant?.lockerAllocation == null
+            val actionType = if (isBooking) {
+                DataConstants.LockerAllocationRequest.TYPE_BOOKING
+            } else {
+                DataConstants.LockerAllocationRequest.TYPE_CHANGE
+            }
             val result = if (isBooking) {
                 val dto = formState.value.toBookDto()
                 Timber.d("submitChange (Booking): sending dto $dto")
@@ -213,7 +222,7 @@ class STLockerAllocationEditViewModel @Inject constructor(
                 allocationsRepository.change(dto)
             }
             
-            handleRequestResult(result, if (isBooking) "submitBook" else "submitChange")
+            handleRequestResult(result, if (isBooking) "submitBook" else "submitChange", actionType)
         }
     }
 
@@ -223,22 +232,32 @@ class STLockerAllocationEditViewModel @Inject constructor(
             val dto = formState.value.toRemoveDto()
             Timber.d("submitRemove: sending dto $dto")
             val result = allocationsRepository.remove(dto)
-            handleRequestResult(result, "submitRemove")
+            handleRequestResult(result, "submitRemove", DataConstants.LockerAllocationRequest.TYPE_REMOVE)
         }
     }
 
-    private fun handleRequestResult(result: DomainResult<*>, tag: String) {
+    private fun handleRequestResult(result: DomainResult<STLockerRequestRM>, tag: String, actionType: String) {
         uiState = uiState.copy(isLoading = false)
         when (result) {
             is DomainResult.Success -> {
                 Timber.d("$tag: success")
-                uiState = uiState.copy(isUpdated = true, eventSnackbar = triggered("Request sent successfully"))
+                uiState = uiState.copy(
+                    isUpdated = true,
+                    submittedRequest = result.value,
+                    submittedRequestType = actionType
+                )
             }
             is DomainResult.Failure -> {
                 Timber.e(result.throwable, "$tag: failed")
-                uiState = uiState.copy(eventSnackbar = triggered(result.throwable?.message ?: "Request failed"))
+                val errorMessage = result.throwable?.message?.takeIf { it.isNotBlank() } ?: "Request failed"
+                uiState = uiState.copy(eventSnackbar = triggered(errorMessage))
             }
         }
+    }
+
+    fun onConfirmSubmittedAlert() {
+        uiState = uiState.copy(submittedRequestType = null)
+        navigateBack()
     }
 
     fun onConsumedSnackbar() {
@@ -255,7 +274,8 @@ class STLockerAllocationEditViewModel @Inject constructor(
     private fun getResultArgs(): STLockerAllocationEditResultArg {
         return STLockerAllocationEditResultArg(
             resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
-            else UiConstants.NavigationResultArgs.resultCanceled
+            else UiConstants.NavigationResultArgs.resultCanceled,
+            data = uiState.submittedRequest
         )
     }
 }

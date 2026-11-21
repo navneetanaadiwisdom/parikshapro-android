@@ -99,6 +99,11 @@ class OWSeatRequestsViewModel @Inject constructor(
         }
     }
 
+    fun reloadRequests() {
+        uiState = uiState.copy(isUpdated = true)
+        fetchRemoteRequests()
+    }
+
     private fun fetchRemoteRequests() {
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {

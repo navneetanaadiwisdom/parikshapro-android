@@ -5,6 +5,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.parikshapro.library.ui.student.pages.dashboard.StudentDashboardPage
+import com.parikshapro.library.ui.student.pages.payments.list.STPaymentDetailPage
 import com.parikshapro.library.ui.student.pages.payments.pendings.locker.STPendingLockerPaymentPage
 import com.parikshapro.library.ui.student.pages.payments.pendings.payout.STPendingPaymentPayoutPage
 import com.parikshapro.library.ui.student.pages.payments.pendings.seat.STPendingSeatPaymentPage
@@ -129,7 +130,7 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
             androidx.navigation.navArgument("paymentId") { type = androidx.navigation.NavType.StringType }
         )
     ) {
-        com.parikshapro.library.ui.student.pages.payments.list.STPaymentDetailPage()
+        STPaymentDetailPage()
     }
 
     composable(NavDirectionsStudentApp.ChangePassword.route) {

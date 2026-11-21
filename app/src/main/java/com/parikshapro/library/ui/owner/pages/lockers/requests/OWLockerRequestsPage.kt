@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.owner.pages.lockers.requests.args.OWLockerRequestsArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.lockers.requests.parts.OWLockerRequestItem
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -35,6 +37,11 @@ fun OWLockerRequestsPage(
     viewModel: OWLockerRequestsViewModel
 ) {
     val uiState = viewModel.uiState
+    val navController = LocalNavigationState.rootNavigation.getNavController
+
+    OWLockerRequestsArgsResultWatcher(navController.currentBackStackEntry) {
+        viewModel.reloadRequests()
+    }
 
     EventEffect(
         event = uiState.eventSnackbar,

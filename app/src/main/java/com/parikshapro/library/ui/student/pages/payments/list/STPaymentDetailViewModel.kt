@@ -22,6 +22,7 @@ import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -64,13 +65,22 @@ class STPaymentDetailViewModel @Inject constructor(
             val result = paymentsRepository.getPaymentById(paymentId, studentId)
             if (result is DomainResult.Success) {
                 val payment = result.value
-                uiState = uiState.copy(payment = payment)
-                
-                if (payment.tenantId != null) {
+                uiState = uiState.copy(
+                    payment = payment,
+                    tenant = TenantRM(
+                        tenantId = payment.tenantId ?: "",
+                        organizationName = payment.libraryName,
+                        logoPath = null,
+                        isActive = true
+                    )
+                )
+
+                if (!payment.tenantId.isNullOrBlank()) {
                     loadOffice(payment.tenantId, payment.officeId)
                     loadTenant(payment.tenantId)
                 }
             } else if (result is DomainResult.Failure) {
+                Timber.e(result.throwable, "STPaymentDetailViewModel loadStates failed for paymentId=$paymentId")
                 uiState = uiState.copy(
                     isLoading = false,
                     eventSnackbar = triggered(result.throwable?.message ?: "Failed to load payment details")
@@ -84,6 +94,8 @@ class STPaymentDetailViewModel @Inject constructor(
         val result = officesRepository.getOfficeById(tenantId, officeId)
         if (result is DomainResult.Success) {
             uiState = uiState.copy(office = result.value)
+        } else if (result is DomainResult.Failure) {
+            Timber.w(result.throwable, "STPaymentDetailViewModel loadOffice failed for officeId=$officeId")
         }
     }
 
@@ -91,16 +103,16 @@ class STPaymentDetailViewModel @Inject constructor(
         val result = tenantsRepository.getTenantById(tenantId)
         if (result is DomainResult.Success) {
             val tenantRM = result.value
-            // Convert STTenantRM to TenantRM for the receipt section if types differ, 
-            // but here we might just need a basic TenantRM wrapper.
             uiState = uiState.copy(
                 tenant = TenantRM(
-                    tenantId = tenantRM.tenantId ?: "",
-                    organizationName = tenantRM.organizationName,
+                    tenantId = tenantRM.tenantId ?: tenantId,
+                    organizationName = tenantRM.organizationName ?: uiState.payment?.libraryName,
                     logoPath = tenantRM.logoPath,
                     isActive = tenantRM.isActive ?: true
                 )
             )
+        } else if (result is DomainResult.Failure) {
+            Timber.w(result.throwable, "STPaymentDetailViewModel loadTenant failed for tenantId=$tenantId")
         }
     }
 

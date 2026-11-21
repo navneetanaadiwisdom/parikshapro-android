@@ -36,6 +36,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -226,7 +227,11 @@ class OWSeatAllocationEditViewModel @Inject constructor(
                     seatNumber = dto.seatNumber,
                     shiftIds = formState.value.selectedShiftIds
                 )
-                if (checkAvailability(availabilityDto) == null) {
+                val availability = checkAvailability(availabilityDto)
+                if (availability == null || !availability.availability) {
+                    if (availability?.availability == false) {
+                        triggerEventSnackbar("Selected seat is not available")
+                    }
                     uiState = uiState.copy(isInProgress = false)
                     return@launch
                 }
@@ -235,12 +240,19 @@ class OWSeatAllocationEditViewModel @Inject constructor(
                 result = createSeatAllocation(dto)
             }
 
+            val isUpdate = uiState.seatAllocationId != null
             uiState = uiState.copy(
                 isInProgress = false,
                 seatAllocation = result ?: uiState.seatAllocation,
                 isUpdated = result != null
             )
-            if (result != null) navigateBack()
+            if (result != null) {
+                triggerEventSnackbar(
+                    if (isUpdate) "Seat allocation updated successfully" else "Seat allocated successfully"
+                )
+                delay(1000)
+                navigateBack()
+            }
         }
     }
 
@@ -249,7 +261,11 @@ class OWSeatAllocationEditViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = true)
             val result = if (uiState.seatAllocationId != null) deleteSeatAllocation(uiState.seatAllocationId!!) else null
             uiState = uiState.copy(isInProgress = false, isUpdated = result == true, isDeleted = result == true)
-            if (result == true) navigateBack()
+            if (result == true) {
+                triggerEventSnackbar("Seat allocation removed successfully")
+                delay(1000)
+                navigateBack()
+            }
         }
     }
 

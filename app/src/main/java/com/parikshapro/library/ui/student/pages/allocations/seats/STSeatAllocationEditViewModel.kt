@@ -7,11 +7,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.allocations.STSeatAllocationsRepository
 import com.parikshapro.library.domain.student.offices.STOfficesRepository
 import com.parikshapro.library.domain.student.tenants.STTenantsRepository
+import com.parikshapro.library.types.branch.student.STSeatRequestRM
 import com.parikshapro.library.types.branch.student.STTenantRM
 import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.types.seats.SeatAllocationRM
@@ -46,6 +48,8 @@ data class STSeatAllocationEditUiState(
     val currentShifts: List<ShiftRM> = emptyList(),
     val allAllocations: List<SeatAllocationRM> = emptyList(),
     val isUpdated: Boolean = false,
+    val submittedRequest: STSeatRequestRM? = null,
+    val submittedRequestType: String? = null,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -206,6 +210,11 @@ class STSeatAllocationEditViewModel @Inject constructor(
             uiState = uiState.copy(isLoading = true)
             
             val isBooking = uiState.tenant?.seatAllocation == null
+            val actionType = if (isBooking) {
+                DataConstants.SeatAllocationRequest.TYPE_BOOKING
+            } else {
+                DataConstants.SeatAllocationRequest.TYPE_CHANGE
+            }
             val result = if (isBooking) {
                 val dto = formState.value.toBookDto()
                 Timber.d("#st_seat_edit submitChange (Booking): sending dto $dto")
@@ -216,7 +225,7 @@ class STSeatAllocationEditViewModel @Inject constructor(
                 allocationsRepository.changeRequest(dto)
             }
             
-            handleRequestResult(result, if (isBooking) "submitBook" else "submitChange")
+            handleRequestResult(result, if (isBooking) "submitBook" else "submitChange", actionType)
         }
     }
 
@@ -226,22 +235,32 @@ class STSeatAllocationEditViewModel @Inject constructor(
             val dto = formState.value.toRemoveDto()
             Timber.d("#st_seat_edit submitRemove: sending dto $dto")
             val result = allocationsRepository.removeRequest(dto)
-            handleRequestResult(result, "submitRemove")
+            handleRequestResult(result, "submitRemove", DataConstants.SeatAllocationRequest.TYPE_REMOVE)
         }
     }
 
-    private fun handleRequestResult(result: DomainResult<*>, tag: String) {
+    private fun handleRequestResult(result: DomainResult<STSeatRequestRM>, tag: String, actionType: String) {
         uiState = uiState.copy(isLoading = false)
         when (result) {
             is DomainResult.Success -> {
                 Timber.d("#st_seat_edit $tag: success")
-                uiState = uiState.copy(isUpdated = true, eventSnackbar = triggered("Request sent successfully"))
+                uiState = uiState.copy(
+                    isUpdated = true,
+                    submittedRequest = result.value,
+                    submittedRequestType = actionType
+                )
             }
             is DomainResult.Failure -> {
                 Timber.e(result.throwable, "$tag: failed")
-                uiState = uiState.copy(eventSnackbar = triggered(result.throwable?.message ?: "Request failed"))
+                val errorMessage = result.throwable?.message?.takeIf { it.isNotBlank() } ?: "Request failed"
+                uiState = uiState.copy(eventSnackbar = triggered(errorMessage))
             }
         }
+    }
+
+    fun onConfirmSubmittedAlert() {
+        uiState = uiState.copy(submittedRequestType = null)
+        navigateBack()
     }
 
     fun onConsumedSnackbar() {
@@ -258,7 +277,8 @@ class STSeatAllocationEditViewModel @Inject constructor(
     private fun getResultArgs(): STSeatAllocationEditResultArg {
         return STSeatAllocationEditResultArg(
             resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
-            else UiConstants.NavigationResultArgs.resultCanceled
+            else UiConstants.NavigationResultArgs.resultCanceled,
+            data = uiState.submittedRequest
         )
     }
 }

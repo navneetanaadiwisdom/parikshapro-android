@@ -22,6 +22,8 @@ import androidx.compose.ui.window.Dialog
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.args.OWSeatRequestsArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.seats.requests.parts.OWSeatRequestItem
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
@@ -40,6 +42,11 @@ fun OWSeatRequestsPage(
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
+    val navController = LocalNavigationState.rootNavigation.getNavController
+
+    OWSeatRequestsArgsResultWatcher(navController.currentBackStackEntry) {
+        viewModel.reloadRequests()
+    }
 
     EventEffect(
         event = uiState.eventSnackbar,

@@ -26,6 +26,7 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.student.sections.tenant.parts.STTenantAvatarWidget
 import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormState
 import com.parikshapro.library.ui.student.pages.allocations.seats.forms.STSeatAllocationFormWidget
+import com.parikshapro.library.ui.student.pages.allocations.seats.parts.STSeatAllocationAlerts
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 
@@ -60,6 +61,11 @@ fun STSeatAllocationEditPage(
         resetSeatSelections = viewModel::resetSeatSelections,
         onSubmitChange = viewModel::submitChange,
         onSubmitRemove = viewModel::submitRemove
+    )
+
+    STSeatAllocationAlerts(
+        submittedRequestType = uiState.submittedRequestType,
+        onOk = viewModel::onConfirmSubmittedAlert
     )
 }
 

@@ -34,6 +34,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -222,7 +223,11 @@ class OWLockerAllocationEditViewModel @Inject constructor(
                     uiState.lockerAllocationId!!, officeId = dto.officeId,
                     lockerNumber = dto.lockerNumber
                 )
-                if (checkAvailability(availabilityDto)?.availability == false) {
+                val availability = checkAvailability(availabilityDto)
+                if (availability == null || !availability.availability) {
+                    if (availability?.availability == false) {
+                        triggerEventSnackbar("Selected locker is not available")
+                    }
                     uiState = uiState.copy(isInProgress = false)
                     return@launch
                 }
@@ -231,12 +236,19 @@ class OWLockerAllocationEditViewModel @Inject constructor(
                 result = createLockerAllocation(dto)
             }
 
+            val isUpdate = uiState.lockerAllocationId != null
             uiState = uiState.copy(
                 isInProgress = false,
                 lockerAllocation = result ?: uiState.lockerAllocation,
                 isUpdated = result != null
             )
-            if (result != null) navigateBack()
+            if (result != null) {
+                triggerEventSnackbar(
+                    if (isUpdate) "Locker allocation updated successfully" else "Locker allocated successfully"
+                )
+                delay(1000)
+                navigateBack()
+            }
         }
     }
 
@@ -245,7 +257,11 @@ class OWLockerAllocationEditViewModel @Inject constructor(
             uiState = uiState.copy(isInProgress = true)
             val result = if (uiState.lockerAllocationId != null) deleteLockerAllocation(uiState.lockerAllocationId!!) else null
             uiState = uiState.copy(isInProgress = false, isUpdated = result == true, isDeleted = result == true)
-            if (result == true) navigateBack()
+            if (result == true) {
+                triggerEventSnackbar("Locker allocation removed successfully")
+                delay(1000)
+                navigateBack()
+            }
         }
     }
 

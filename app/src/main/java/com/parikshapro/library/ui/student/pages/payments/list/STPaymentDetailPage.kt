@@ -65,10 +65,15 @@ fun STPaymentDetailPage(
         onBack = viewModel::navigateBack,
         onClickDownload = { isSharing ->
             val payment = uiState.payment
-            val tenant = uiState.tenant
             val office = uiState.office
             
-            if (payment == null || tenant == null || activity == null) return@STPaymentDetailScreen
+            if (payment == null || activity == null) return@STPaymentDetailScreen
+            val tenant = uiState.tenant ?: com.parikshapro.library.types.tenants.TenantRM(
+                tenantId = payment.tenantId ?: "",
+                organizationName = payment.libraryName,
+                logoPath = null,
+                isActive = true
+            )
 
             val history = payment.toHistoryRM()
             val student = StudentRM(
@@ -231,7 +236,13 @@ fun STPaymentDetailScreen(
                     modifier = Modifier.align(Alignment.Center),
                     color = TdResColors.ParikshaProPurple
                 )
-            } else if (uiState.payment != null && uiState.tenant != null) {
+            } else if (uiState.payment != null) {
+                val tenant = uiState.tenant ?: com.parikshapro.library.types.tenants.TenantRM(
+                    tenantId = uiState.payment.tenantId ?: "",
+                    organizationName = uiState.payment.libraryName,
+                    logoPath = null,
+                    isActive = true
+                )
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -270,11 +281,18 @@ fun STPaymentDetailScreen(
 
                     PaymentReceiptSection(
                         payment = history,
-                        tenant = uiState.tenant,
+                        tenant = tenant,
                         student = student,
                         office = uiState.office
                     )
                 }
+            } else {
+                Text(
+                    text = "Payment details not available",
+                    style = TdResTextStyles.p1,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier.align(Alignment.Center)
+                )
             }
         }
     }
