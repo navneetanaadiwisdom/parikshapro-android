@@ -8,7 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository
+import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
@@ -20,12 +22,14 @@ import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
 import de.palm.composestateevents.triggered
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
 data class OWLockerRequestDetailUiState(
     val isLoading: Boolean = false,
     val request: OWLockerRequestRM? = null,
+    val officesMap: Map<Int, OfficeRM> = emptyMap(),
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
@@ -33,6 +37,7 @@ data class OWLockerRequestDetailUiState(
 @HiltViewModel
 class OWLockerRequestDetailViewModel @Inject constructor(
     private val repository: OWLockerRequestRepository,
+    private val owOfficesRepository: OWOfficesRepository,
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -41,11 +46,25 @@ class OWLockerRequestDetailViewModel @Inject constructor(
         private set
 
     init {
+        loadOffices()
         val id = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
         if (id != null) {
             fetchRequest(id)
         } else {
             uiState = uiState.copy(eventSnackbar = triggered("Invalid request ID"))
+        }
+    }
+
+    private fun loadOffices() {
+        viewModelScope.launch {
+            when (val result = owOfficesRepository.getOffices()) {
+                is DomainResult.Success -> {
+                    uiState = uiState.copy(officesMap = result.value.associateBy { it.id })
+                }
+                is DomainResult.Failure -> {
+                    Timber.w(result.throwable, "loadOffices: Failed to load offices")
+                }
+            }
         }
     }
 

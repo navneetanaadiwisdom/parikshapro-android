@@ -107,6 +107,7 @@ fun OWLockerRequestDetailScreen(
                 ) {
                     OWLockerRequestItem(
                         request = uiState.request,
+                        offices = uiState.officesMap,
                         onApprove = {
                             if (uiState.request.requestType == "REMOVE") {
                                 showRemoveDialog = true

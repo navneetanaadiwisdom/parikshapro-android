@@ -17,8 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -33,12 +35,22 @@ import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
 fun OWSeatRequestItem(
     request: OWSeatRequestRM,
     modifier: Modifier = Modifier,
+    offices: Map<Int, OfficeRM> = emptyMap(),
     onApprove: () -> Unit = {},
     onReject: () -> Unit = {},
     onChangeSeat: () -> Unit = {},
 ) {
     val student = request.student
-    val isRemove = request.requestType == "REMOVE"
+    val isRemove = request.requestType == DataConstants.SeatAllocationRequest.TYPE_REMOVE
+    val currentOffice = request.currentOfficeId?.let { offices[it] }
+    val requestedOffice = request.requestedOfficeId?.let { offices[it] }
+    val currentOfficeName = currentOffice?.name
+    val requestedOfficeName = requestedOffice?.name
+    val currentShiftNames = resolveShiftNames(request.getCurrentShiftIds(), currentOffice, offices)
+    val requestedShiftNames = resolveShiftNames(request.getRequestedShiftIds(), requestedOffice, offices)
+    val hasCurrentSeatInfo = request.currentSeatNumber != null ||
+        !currentOfficeName.isNullOrBlank() ||
+        currentShiftNames.isNotEmpty()
 
     Column(
         modifier = modifier
@@ -79,75 +91,70 @@ fun OWSeatRequestItem(
         }
 
         // Current Seat Info (if applicable)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_if_seats),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.size(TdResDimens.dp18)
-                )
-                Spacer(modifier = Modifier.width(TdResDimens.dp8))
-                Text(
-                    text = "Seat",
-                    style = TdResTextStyles.p2,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(TdResDimens.dp8))
-
-            Text(
-                text = "Andh Library", // Placeholder, should come from enriched data or currentOfficeId
-                style = TdResTextStyles.h6Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(TdResDimens.dp8))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(TdResDimens.dp28)
-                        .background(color = TdResColors.ParikshaProPink, shape = CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
+        if (hasCurrentSeatInfo) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_if_seats),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(TdResDimens.dp18)
+                    )
+                    Spacer(modifier = Modifier.width(TdResDimens.dp8))
                     Text(
-                        text = "${if (isRemove) request.currentSeatNumber else request.requestedSeatNumber ?: ""}",
-                        style = TdResTextStyles.buttonSmall,
-                        color = Color.White
+                        text = "Seat",
+                        style = TdResTextStyles.p2,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
-                repeat(2) {
-                    Spacer(modifier = Modifier.width(TdResDimens.dp4))
+
+                if (!currentOfficeName.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(TdResDimens.dp8))
+                    Text(
+                        text = currentOfficeName,
+                        style = TdResTextStyles.h6Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                if (request.currentSeatNumber != null) {
+                    Spacer(modifier = Modifier.height(TdResDimens.dp8))
                     Box(
                         modifier = Modifier
                             .size(TdResDimens.dp28)
-                            .background(color = TdResColors.ParikshaProPink.copy(alpha = 0.15f), shape = CircleShape)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(TdResDimens.dp12))
-
-            Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
-                listOf("Morning", "Evening").forEach { shift ->
-                    Box(
-                        modifier = Modifier
-                            .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(8.dp))
-                            .padding(horizontal = TdResDimens.dp8, vertical = TdResDimens.dp4)
+                            .background(color = TdResColors.ParikshaProPink, shape = CircleShape),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(text = shift, style = TdResTextStyles.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+                        Text(
+                            text = "${request.currentSeatNumber}",
+                            style = TdResTextStyles.buttonSmall,
+                            color = Color.White
+                        )
+                    }
+                }
+
+                if (currentShiftNames.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(TdResDimens.dp12))
+                    Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
+                        currentShiftNames.forEach { shift ->
+                            Box(
+                                modifier = Modifier
+                                    .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(8.dp))
+                                    .padding(horizontal = TdResDimens.dp8, vertical = TdResDimens.dp4)
+                            ) {
+                                Text(text = shift, style = TdResTextStyles.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+                            }
+                        }
                     }
                 }
             }
-        }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), modifier = Modifier.padding(vertical = TdResDimens.dp8))
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), modifier = Modifier.padding(vertical = TdResDimens.dp8))
+        }
 
         // Waiting For Approval Section
         Column(
@@ -222,12 +229,14 @@ fun OWSeatRequestItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(
-                            text = "Common Library", // Placeholder
-                            style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(TdResDimens.dp4))
+                        if (!requestedOfficeName.isNullOrBlank()) {
+                            Text(
+                                text = requestedOfficeName,
+                                style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(TdResDimens.dp4))
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
@@ -242,12 +251,14 @@ fun OWSeatRequestItem(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                            Spacer(modifier = Modifier.width(TdResDimens.dp8))
-                            Text(
-                                text = "Morning, Evening", // Placeholder
-                                style = TdResTextStyles.caption,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                            )
+                            if (requestedShiftNames.isNotEmpty()) {
+                                Spacer(modifier = Modifier.width(TdResDimens.dp8))
+                                Text(
+                                    text = requestedShiftNames.joinToString(", "),
+                                    style = TdResTextStyles.caption,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                            }
                         }
                     }
 //                    IconButton(onClick = onChangeSeat, modifier = Modifier.size(TdResDimens.dp24)) {
@@ -260,6 +271,19 @@ fun OWSeatRequestItem(
                 }
             }
         }
+    }
+}
+
+private fun resolveShiftNames(
+    shiftIds: List<Int>,
+    primaryOffice: OfficeRM?,
+    offices: Map<Int, OfficeRM>
+): List<String> {
+    if (shiftIds.isEmpty()) return emptyList()
+    val primaryShifts = primaryOffice?.shifts.orEmpty().associateBy { it.id }
+    val allShifts = offices.values.flatMap { it.shifts.orEmpty() }.associateBy { it.id }
+    return shiftIds.mapNotNull { id ->
+        (primaryShifts[id] ?: allShifts[id])?.shiftName?.takeIf { it.isNotBlank() }
     }
 }
 

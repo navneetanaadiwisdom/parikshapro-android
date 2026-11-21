@@ -17,8 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -33,12 +35,16 @@ import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
 fun OWLockerRequestItem(
     request: OWLockerRequestRM,
     modifier: Modifier = Modifier,
+    offices: Map<Int, OfficeRM> = emptyMap(),
     onApprove: () -> Unit = {},
     onReject: () -> Unit = {},
     onChangeLocker: () -> Unit = {},
 ) {
     val student = request.student
-    val isRemove = request.requestType == "REMOVE"
+    val isRemove = request.requestType == DataConstants.LockerAllocationRequest.TYPE_REMOVE
+    val currentOfficeName = request.currentOfficeId?.let { offices[it]?.name }
+    val requestedOfficeName = request.requestedOfficeId?.let { offices[it]?.name }
+    val hasCurrentLockerInfo = request.currentLockerNumber != null || !currentOfficeName.isNullOrBlank()
 
     Column(
         modifier = modifier
@@ -85,67 +91,58 @@ fun OWLockerRequestItem(
         }
 
         // Current Locker Info (if applicable)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_if_lock),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.size(TdResDimens.dp18)
-                )
-                Spacer(modifier = Modifier.width(TdResDimens.dp8))
-                Text(
-                    text = "Locker",
-                    style = TdResTextStyles.p2,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(TdResDimens.dp8))
-
-            Text(
-                text = "Andh Library",
-                style = TdResTextStyles.h6Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(TdResDimens.dp8))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(TdResDimens.dp28)
-                        .background(color = TdResColors.CameraBlue, shape = CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
+        if (hasCurrentLockerInfo) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TdResDimens.dp16, vertical = TdResDimens.dp8)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_if_lock),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.size(TdResDimens.dp18)
+                    )
+                    Spacer(modifier = Modifier.width(TdResDimens.dp8))
                     Text(
-                        text = "${if (isRemove) request.currentLockerNumber ?: "" else request.requestedLockerNumber ?: ""}",
-                        style = TdResTextStyles.buttonSmall,
-                        color = Color.White
+                        text = "Locker",
+                        style = TdResTextStyles.p2,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
-                repeat(2) {
-                    Spacer(modifier = Modifier.width(TdResDimens.dp4))
+
+                if (!currentOfficeName.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(TdResDimens.dp8))
+                    Text(
+                        text = currentOfficeName,
+                        style = TdResTextStyles.h6Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                if (request.currentLockerNumber != null) {
+                    Spacer(modifier = Modifier.height(TdResDimens.dp8))
                     Box(
                         modifier = Modifier
                             .size(TdResDimens.dp28)
-                            .background(
-                                color = TdResColors.CameraBlue.copy(alpha = 0.15f),
-                                shape = CircleShape
-                            )
-                    )
+                            .background(color = TdResColors.CameraBlue, shape = CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "${request.currentLockerNumber}",
+                            style = TdResTextStyles.buttonSmall,
+                            color = Color.White
+                        )
+                    }
                 }
             }
-        }
 
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
-            modifier = Modifier.padding(vertical = TdResDimens.dp8)
-        )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                modifier = Modifier.padding(vertical = TdResDimens.dp8)
+            )
+        }
 
         // Waiting For Approval Section
         Column(
@@ -236,12 +233,14 @@ fun OWLockerRequestItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(
-                            text = "Common Library",
-                            style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(TdResDimens.dp4))
+                        if (!requestedOfficeName.isNullOrBlank()) {
+                            Text(
+                                text = requestedOfficeName,
+                                style = TdResTextStyles.p2.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(TdResDimens.dp4))
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier

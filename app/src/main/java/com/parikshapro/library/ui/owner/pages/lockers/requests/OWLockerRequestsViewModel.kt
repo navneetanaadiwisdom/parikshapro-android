@@ -8,7 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.lockers.OWLockerRequestRepository
+import com.parikshapro.library.domain.owner.offices.OWOfficesRepository
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
@@ -30,6 +32,7 @@ import javax.inject.Named
 data class OWLockerRequestsUiState(
     val isLoading: Boolean = false,
     val requests: List<OWLockerRequestRM> = emptyList(),
+    val officesMap: Map<Int, OfficeRM> = emptyMap(),
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
@@ -37,6 +40,7 @@ data class OWLockerRequestsUiState(
 @HiltViewModel
 class OWLockerRequestsViewModel @Inject constructor(
     private val repository: OWLockerRequestRepository,
+    private val owOfficesRepository: OWOfficesRepository,
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator
 ) : ViewModel() {
 
@@ -48,7 +52,21 @@ class OWLockerRequestsViewModel @Inject constructor(
         private set
 
     init {
+        loadOffices()
         observeSpecialRequests()
+    }
+
+    private fun loadOffices() {
+        viewModelScope.launch {
+            when (val result = owOfficesRepository.getOffices()) {
+                is DomainResult.Success -> {
+                    uiState = uiState.copy(officesMap = result.value.associateBy { it.id })
+                }
+                is DomainResult.Failure -> {
+                    Timber.w(result.throwable, "loadOffices: Failed to load offices")
+                }
+            }
+        }
     }
 
     private fun observeSpecialRequests() {
@@ -64,8 +82,9 @@ class OWLockerRequestsViewModel @Inject constructor(
                     .collect { specialCaseRequests ->
                         Timber.d("fetchRequests: Observed specialCaseRequests in previous handle, count=${specialCaseRequests?.size}")
                         if (specialCaseRequests != null) {
+                            val enriched = repository.enrichRequests(specialCaseRequests)
                             uiState = uiState.copy(
-                                requests = specialCaseRequests,
+                                requests = enriched,
                                 isLoading = false
                             )
                         } else if (uiState.requests.isEmpty()) {

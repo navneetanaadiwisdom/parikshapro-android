@@ -117,9 +117,10 @@ fun OWSeatRequestsScreen(
                 contentPadding = PaddingValues(TdResDimens.dp16),
                 verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
             ) {
-                items(uiState.requests, key = { it.id ?: 0 }) { request ->
+                items(uiState.requests, key = { it.id ?: it.hashCode() }) { request ->
                     OWSeatRequestItem(
                         request = request,
+                        offices = uiState.officesMap,
                         onApprove = {
                             if (request.requestType == "REMOVE") {
                                 requestToRemove = request
