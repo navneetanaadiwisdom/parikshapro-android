@@ -77,22 +77,37 @@ interface AuthApiPoint {
 
 
 
+    @POST("users/signup")
+    suspend fun signupStudent(
+        @Body() body: UserSignupDto
+    ): Response<Boolean>
+
     @OnlyTenant
     @POST("users/signup")
-    suspend fun signup(
+    suspend fun signupOwner(
         @Body() body: UserSignupDto
     ): Response<Boolean>
 
     @OnlyTenant
     @GET("users/resend/code/{username}")
-    suspend fun signupResendCode(
+    suspend fun signupResendCodeOwner(
+        @Path("username") username: String
+    ): Response<Boolean>
+
+    @GET("users/resend/code/{username}")
+    suspend fun signupResendCodeStudent(
         @Path("username") username: String
     ): Response<Boolean>
 
 
     @OnlyTenant
     @PUT("users/activate/{code}")
-    suspend fun userActivate(
+    suspend fun userActivateOwner(
+        @Path("code") code: String
+    ): Response<Boolean>
+
+    @PUT("users/activate/{code}")
+    suspend fun userActivateStudent(
         @Path("code") code: String
     ): Response<Boolean>
 

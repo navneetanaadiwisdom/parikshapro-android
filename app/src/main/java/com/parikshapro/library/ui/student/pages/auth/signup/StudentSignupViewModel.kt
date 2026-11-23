@@ -229,7 +229,7 @@ class StudentSignupViewModel @Inject constructor(
     }
 
     private suspend fun signup(dto: UserSignupDto): Boolean {
-        val result = authRepository.signup(dto)
+        val result = authRepository.signup(dto, role = DataConstants.Auth.ROLE_STUDENT)
         if (result is DomainResult.Success && result.value) return true
         if (result is DomainResult.Failure) {
             result.throwable?.message?.let { triggerEventSnackbar(it) }
@@ -247,7 +247,7 @@ class StudentSignupViewModel @Inject constructor(
     }
 
     private suspend fun resendCode(username: String): Boolean {
-        val result = authRepository.signupResendCode(username)
+        val result = authRepository.signupResendCode(username, role = DataConstants.Auth.ROLE_STUDENT)
         if (result is DomainResult.Success) return true
         if (result is DomainResult.Failure) {
             result.throwable?.message?.let { triggerEventSnackbar(it) }

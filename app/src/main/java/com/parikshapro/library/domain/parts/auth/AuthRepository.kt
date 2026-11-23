@@ -190,11 +190,17 @@ class AuthRepository @Inject constructor(
 
     }
 
-    suspend fun signup(reqDto: UserSignupDto): DomainResult<Boolean> {
+    suspend fun signup(
+        reqDto: UserSignupDto,
+        role: String = DataConstants.Auth.DEFAULT_ROLE
+    ): DomainResult<Boolean> {
+        Timber.d("AuthRepository signup: $role")
 
-        val apiResult = authApi.signup(
-            reqDto
-        )
+        val apiResult = if (role == DataConstants.Auth.ROLE_LIBRARY) {
+            authApi.signupOwner(reqDto)
+        } else {
+            authApi.signupStudent(reqDto)
+        }
         when (apiResult) {
             is ApiResult.Success -> {
                 Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
@@ -220,9 +226,17 @@ class AuthRepository @Inject constructor(
     }
 
 
-    suspend fun signupResendCode(username: String): DomainResult<Boolean> {
+    suspend fun signupResendCode(
+        username: String,
+        role: String = DataConstants.Auth.DEFAULT_ROLE
+    ): DomainResult<Boolean> {
+        Timber.d("AuthRepository signupResendCode: $role")
 
-        val apiResult = authApi.signupResendCode(username)
+        val apiResult = if (role == DataConstants.Auth.ROLE_LIBRARY) {
+            authApi.signupResendCodeOwner(username)
+        } else {
+            authApi.signupResendCodeStudent(username)
+        }
         when (apiResult) {
             is ApiResult.Success -> {
 //                Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
@@ -242,11 +256,17 @@ class AuthRepository @Inject constructor(
 
     }
 
-    private suspend fun signupUserActivate(otpCode: String): DomainResult<Boolean> {
+    private suspend fun signupUserActivate(
+        otpCode: String,
+        role: String = DataConstants.Auth.DEFAULT_ROLE
+    ): DomainResult<Boolean> {
+        Timber.d("AuthRepository signupUserActivate: $role")
 
-        val apiResult = authApi.userActivate(
-            otpCode
-        )
+        val apiResult = if (role == DataConstants.Auth.ROLE_LIBRARY) {
+            authApi.userActivateOwner(otpCode)
+        } else {
+            authApi.userActivateStudent(otpCode)
+        }
         when (apiResult) {
             is ApiResult.Success -> {
                 Timber.d("apiResult.data: ${apiResult.data} ${apiResult.headers}")
@@ -275,8 +295,9 @@ class AuthRepository @Inject constructor(
         otpCode: String,
         role: String = DataConstants.Auth.DEFAULT_ROLE
     ): DomainResult<AuthUserRM> {
+        val targetRole = if (role.isNotBlank()) role else (mSignupDto?.role ?: DataConstants.Auth.DEFAULT_ROLE)
 
-        val activateResult = signupUserActivate(otpCode)
+        val activateResult = signupUserActivate(otpCode, targetRole)
 
 //        if(activateResult is DomainResult.Success && )
 
@@ -295,7 +316,6 @@ class AuthRepository @Inject constructor(
             return DomainResult.Failure(Throwable("unable to login"))
         }
 
-        val targetRole = if (role.isNotBlank()) role else (signupDto.role ?: DataConstants.Auth.DEFAULT_ROLE)
         Timber.d("signupUserActivateAndLogin .data: ${role} ${targetRole}")
 
         return login(username = signupDto.username, password = signupDto.password, role = targetRole)

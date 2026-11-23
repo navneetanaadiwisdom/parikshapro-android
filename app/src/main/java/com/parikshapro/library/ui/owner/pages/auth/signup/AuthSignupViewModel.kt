@@ -347,7 +347,7 @@ class AuthSignupViewModel @Inject constructor(
     }
 
     private suspend fun signup(dto: UserSignupDto): Boolean {
-        var result = authRepository.signup(dto)
+        var result = authRepository.signup(dto, role = DataConstants.Auth.ROLE_LIBRARY)
 
         if (result is DomainResult.Success && result.value) {
 //            Timber.d("validateTenant: ${result.value}")
@@ -387,7 +387,7 @@ class AuthSignupViewModel @Inject constructor(
 
 
     private suspend fun resendCode(username: String): Boolean {
-        var result = authRepository.signupResendCode(username)
+        var result = authRepository.signupResendCode(username, role = DataConstants.Auth.ROLE_LIBRARY)
 
         if (result is DomainResult.Success) {
 //            Timber.d("validateTenant: ${result.value}")

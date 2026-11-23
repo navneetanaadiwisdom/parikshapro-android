@@ -65,17 +65,28 @@ class AuthApi @Inject constructor(
         ) { apiPoint.loginStudent(username, password) }
     }
 
-    suspend fun signup(body: UserSignupDto) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.signup(body) }
+    suspend fun signupOwner(body: UserSignupDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.signupOwner(body) }
     }
 
-    suspend fun signupResendCode(username: String
-    )= withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.signupResendCode(username) }
+    suspend fun signupStudent(body: UserSignupDto) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.signupStudent(body) }
     }
 
-    suspend fun userActivate(code: String) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.userActivate(code) }
+    suspend fun signupResendCodeOwner(username: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.signupResendCodeOwner(username) }
+    }
+
+    suspend fun signupResendCodeStudent(username: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.signupResendCodeStudent(username) }
+    }
+
+    suspend fun userActivateOwner(code: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.userActivateOwner(code) }
+    }
+
+    suspend fun userActivateStudent(code: String) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.userActivateStudent(code) }
     }
 
     suspend fun forgotPassword( username: String
