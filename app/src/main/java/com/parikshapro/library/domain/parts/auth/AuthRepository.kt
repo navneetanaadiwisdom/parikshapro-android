@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
+import com.parikshapro.library.data.remote.api.internal.ApiMethodRequestCache
 import com.parikshapro.library.data.remote.api.parts.auth.AuthApi
 import com.parikshapro.library.data.remote.api.parts.auth.dto.ResetPasswordDto
 import com.parikshapro.library.data.remote.api.parts.auth.dto.UserSignupDto
@@ -28,6 +29,7 @@ import javax.inject.Singleton
 class AuthRepository @Inject constructor(
     private val authApi: AuthApi,
     private val mPreferenceStorage: PreferenceStorage,
+    private val apiMethodRequestCache: ApiMethodRequestCache,
 
     private var googleSignInProvider: GoogleSignInProvider,
     private var googleSignInLegacy: GoogleSignInLegacy
@@ -50,7 +52,13 @@ class AuthRepository @Inject constructor(
 
         Timber.d("AuthRepository: switchRole: ${role}")
         mPreferenceStorage.setCurrentActiveRole(role)
+        clearSharedRequestMarks()
 
+    }
+
+    private fun clearSharedRequestMarks() {
+        apiMethodRequestCache.clear()
+        Timber.d("Cleared shared API credential marks")
     }
 
 
@@ -106,6 +114,10 @@ class AuthRepository @Inject constructor(
         role: String = DataConstants.Auth.DEFAULT_ROLE
     ): DomainResult<AuthUserRM> {
         Timber.d("AuthRepository login: ${role} ")
+
+        if (role != DataConstants.Auth.ROLE_LIBRARY) {
+            clearSharedRequestMarks()
+        }
 
         val apiResult = if (role == DataConstants.Auth.ROLE_LIBRARY) authApi.loginOwner(
             username, password
@@ -168,6 +180,10 @@ class AuthRepository @Inject constructor(
         idToken: String,
         role: String = DataConstants.Auth.DEFAULT_ROLE
     ): DomainResult<AuthGoogleUserRM> {
+
+        if (role == DataConstants.Auth.ROLE_STUDENT) {
+            clearSharedRequestMarks()
+        }
 
         val apiResult = authApi.googleLogin(
             idToken,
