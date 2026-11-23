@@ -16,4 +16,8 @@ class ApiMethodRequestCache @Inject constructor() {
     }
 
     fun getCredentialType(requestIdentifier: Int) = map[requestIdentifier]
+
+    fun clear() {
+        map.clear()
+    }
 }
