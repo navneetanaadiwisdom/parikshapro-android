@@ -20,15 +20,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.parikshapro.library.R
+import com.parikshapro.library.types.branch.student.STLastPaymentRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
+import com.parikshapro.library.utils.UtilDate.readableDate
 
 /**
  * Created by Niraj Agent on 09-09-2026
  */
 @Composable
 fun STPendingPaymentPayoutLastPaymentCard(
+    lastPayment: STLastPaymentRM? = null,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -50,6 +54,25 @@ fun STPendingPaymentPayoutLastPaymentCard(
             Spacer(modifier = Modifier.width(TdResDimens.dp12))
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = "Last Payment", style = TdResTextStyles.p2SemiBold)
+                if (lastPayment != null) {
+                    val amountText = lastPayment.transactionAmount?.let { "₹${it.toInt()}" }
+                    val dateText = lastPayment.paymentDate.fromIsoToDateOrNull().readableDate()
+                    val modeText = lastPayment.paymentMode?.takeIf { it.isNotBlank() }
+                    val details = listOfNotNull(amountText, dateText, modeText).joinToString(" • ")
+                    if (details.isNotBlank()) {
+                        Text(
+                            text = details,
+                            style = TdResTextStyles.caption,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "No previous payment",
+                        style = TdResTextStyles.caption,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    )
+                }
             }
         }
     }

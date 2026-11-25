@@ -36,6 +36,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.ui.student.pages.dashboard.home.args.STStudentHomeArgsResultWatcher
 import com.parikshapro.library.ui.student.pages.dashboard.home.parts.*
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -86,7 +87,7 @@ fun StudentHomeScreen(
     onSeeAllPendingLockerPayments: () -> Unit = {},
     onSeeAllNotifications: () -> Unit = {},
     onAccountClick: () -> Unit = {},
-    onPaymentClick: (com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM) -> Unit = {}
+    onPaymentClick: (STStudentPendingPaymentRM) -> Unit = {}
 ) {
 
     val lazyListState = rememberLazyListState()

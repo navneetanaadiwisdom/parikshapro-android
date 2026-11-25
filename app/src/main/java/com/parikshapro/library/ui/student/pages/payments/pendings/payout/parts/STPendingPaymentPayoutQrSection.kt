@@ -1,7 +1,7 @@
 package com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +29,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -41,8 +43,13 @@ import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 @Composable
 fun STPendingPaymentPayoutQrSection(
     modifier: Modifier = Modifier,
+    qrCodePath: String? = null,
     onOpenUpiApp: () -> Unit = {},
 ) {
+    val qrUrl = qrCodePath?.takeIf { it.isNotBlank() }?.let { path ->
+        if (path.startsWith("http://") || path.startsWith("https://")) path
+        else DataConstants.URLS.PHOTO + path
+    }
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
@@ -63,15 +70,24 @@ fun STPendingPaymentPayoutQrSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(TdResDimens.dp16)),
+                        .clip(RoundedCornerShape(TdResDimens.dp16))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.student_main),
-                        contentDescription = "QR Code",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
+                    if (qrUrl != null) {
+                        AsyncImage(
+                            model = qrUrl,
+                            contentDescription = "QR Code",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Fit,
+                        )
+                    } else {
+                        Text(
+                            text = "QR code not available",
+                            style = TdResTextStyles.p2,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(TdResDimens.dp16))

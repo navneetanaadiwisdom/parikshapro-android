@@ -135,22 +135,28 @@ fun STPendingPaymentPayoutScreen(
             // Library Info Card
             item {
                 STPendingPaymentPayoutLibraryInfoCard(
-                    organizationName = uiState.upiDetails?.organizationName,
+                    organizationName = uiState.upiDetails?.organizationName ?: uiState.pendingPayment?.officeName,
                 )
             }
 
             // Amount Section
             item {
                 STPendingPaymentPayoutAmountSection(
-                    amount = uiState.paymentSetting?.amount ?: uiState.paymentRequest?.transactionAmount,
+                    amount = uiState.paymentSetting?.amount
+                        ?: uiState.pendingPayment?.payableAmount
+                        ?: uiState.pendingPayment?.amountDue
+                        ?: uiState.paymentRequest?.transactionAmount,
                 )
             }
 
             // QR Code Section
             item {
-                STPendingPaymentPayoutQrSection {
-                    /* Open UPI App intent */
-                }
+                STPendingPaymentPayoutQrSection(
+                    qrCodePath = uiState.upiDetails?.qrCodePath ?: uiState.pendingPayment?.qrCodePath,
+                    onOpenUpiApp = {
+                        /* Open UPI App intent */
+                    },
+                )
             }
 
             // Allocation Details Expandable
@@ -163,7 +169,9 @@ fun STPendingPaymentPayoutScreen(
 
             // Last Payment Section
             item {
-                STPendingPaymentPayoutLastPaymentCard()
+                STPendingPaymentPayoutLastPaymentCard(
+                    lastPayment = uiState.pendingPayment?.lastPayment,
+                )
             }
 
             // Screenshot Upload

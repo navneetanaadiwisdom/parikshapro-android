@@ -67,10 +67,11 @@ class STPendingLockerPaymentViewModel @Inject constructor(
     }
 
     fun onPaymentClick(payment: STStudentPendingPaymentRM) {
-        val route = NavDirectionsStudentApp.PendingPaymentPayout.route
-            .replace("{tenantId}", payment.tenantId ?: "")
-            .replace("{seatId}", "")
-            .replace("{lockerId}", payment.lockerAllocationId?.toString() ?: "")
+        val route = NavDirectionsStudentApp.PendingPaymentPayout.createRoute(
+            tenantId = payment.tenantId ?: "",
+            lockerId = payment.lockerAllocationId,
+            pendingPayment = payment,
+        )
         appNavigator.tryNavigateToInApp(route)
     }
 

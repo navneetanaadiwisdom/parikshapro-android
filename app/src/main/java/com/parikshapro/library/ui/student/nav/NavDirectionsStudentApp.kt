@@ -21,7 +21,27 @@ sealed class NavDirectionsStudentApp(val route: String) {
     object LockerAllocationEdit : NavDirectionsStudentApp("st_locker_allocation_edit/{tenantId}")
     object PendingSeatPayment : NavDirectionsStudentApp("st_pending_seat_payment")
     object PendingLockerPayment : NavDirectionsStudentApp("st_pending_locker_payment")
-    object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}&paymentRequestId={paymentRequestId}&kind={kind}")
+    object PendingPaymentPayout : NavDirectionsStudentApp("st_pending_payment_payout/{tenantId}?seatId={seatId}&lockerId={lockerId}&paymentRequestId={paymentRequestId}&kind={kind}&pendingPayment={pendingPayment}") {
+        fun createRoute(
+            tenantId: String,
+            seatId: Int? = null,
+            lockerId: Int? = null,
+            paymentRequestId: Int? = null,
+            kind: String? = null,
+            pendingPayment: com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM? = null,
+        ): String {
+            val encodedPayment = pendingPayment?.let {
+                com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM.toEncodedJson(it)
+            } ?: ""
+            return route
+                .replace("{tenantId}", tenantId)
+                .replace("{seatId}", seatId?.toString() ?: "")
+                .replace("{lockerId}", lockerId?.toString() ?: "")
+                .replace("{paymentRequestId}", paymentRequestId?.toString() ?: "")
+                .replace("{kind}", kind ?: "")
+                .replace("{pendingPayment}", encodedPayment)
+        }
+    }
     object Notifications : NavDirectionsStudentApp("st_notifications")
     object PaymentDetail : NavDirectionsStudentApp("st_payment_detail/{paymentId}")
     object ProfileEdit : NavDirectionsStudentApp("st_profile_edit")
@@ -89,6 +109,21 @@ fun NavGraphBuilder.studentAppGraph(navController: NavController) {
                 defaultValue = null
             },
             androidx.navigation.navArgument("lockerId") { 
+                type = androidx.navigation.NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            androidx.navigation.navArgument("paymentRequestId") {
+                type = androidx.navigation.NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            androidx.navigation.navArgument("kind") {
+                type = androidx.navigation.NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            androidx.navigation.navArgument("pendingPayment") {
                 type = androidx.navigation.NavType.StringType
                 nullable = true
                 defaultValue = null

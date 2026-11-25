@@ -1,7 +1,9 @@
 package com.parikshapro.library.types.branch.student
 
+import android.net.Uri
 import android.os.Parcelable
 import com.squareup.moshi.JsonClass
+import com.squareup.moshi.Moshi
 import kotlinx.parcelize.Parcelize
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -26,7 +28,6 @@ data class STStudentPendingPaymentRM(
     val tenantId: String? = null, // in use
     val lastPayment: STLastPaymentRM? = null, // in use
     val amountDue: Double? = null,
-    val id: Int? = null,
     val studentName: String? = null,
     val contact: String? = null,
     val emailId: String? = null,
@@ -62,6 +63,25 @@ data class STStudentPendingPaymentRM(
 
     companion object {
         private val displayFormat = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault())
+        private val moshi: Moshi by lazy { Moshi.Builder().build() }
+        private val jsonAdapter by lazy { moshi.adapter(STStudentPendingPaymentRM::class.java) }
+
+        fun toEncodedJson(payment: STStudentPendingPaymentRM): String {
+            return Uri.encode(jsonAdapter.toJson(payment))
+        }
+
+        fun fromEncodedJson(raw: String?): STStudentPendingPaymentRM? {
+            if (raw.isNullOrBlank()) return null
+            return try {
+                jsonAdapter.fromJson(raw)
+            } catch (_: Exception) {
+                try {
+                    jsonAdapter.fromJson(Uri.decode(raw))
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
 
         private fun String?.toDateOrNull(): Date? {
             if (this == null) return null

@@ -21,6 +21,7 @@ import com.parikshapro.library.types.branch.student.STLibraryUpiRM
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import com.parikshapro.library.types.branch.student.STPaymentRequestRM
 import com.parikshapro.library.types.branch.student.STStudentLockerAllocationRM
+import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentSeatAllocationRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.utils.UtilDate
@@ -45,6 +46,7 @@ data class STPendingPaymentPayoutUiState(
     val paymentRequestId: Int? = null,
     val kind: String? = null,
     val paymentRequest: STPaymentRequestRM? = null,
+    val pendingPayment: STStudentPendingPaymentRM? = null,
     val upiDetails: STLibraryUpiRM? = null,
     val paymentSetting: STOfficePaymentSettingRM? = null,
     val seatAllocation: STStudentSeatAllocationRM? = null,
@@ -73,11 +75,20 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
         private set
 
     init {
-        val tenantId = savedStateHandle.get<String>("tenantId") ?: ""
+        val pendingPayment = STStudentPendingPaymentRM.fromEncodedJson(
+            savedStateHandle.get<String>("pendingPayment")
+        )
+        val tenantId = (savedStateHandle.get<String>("tenantId") ?: "").ifBlank {
+            pendingPayment?.tenantId ?: ""
+        }
         val seatId = savedStateHandle.get<String>("seatId")?.toIntOrNull()
+            ?: pendingPayment?.seatAllocationId
         val lockerId = savedStateHandle.get<String>("lockerId")?.toIntOrNull()
+            ?: pendingPayment?.lockerAllocationId
         val paymentRequestId = savedStateHandle.get<String>("paymentRequestId")?.toIntOrNull()
-        val kind = savedStateHandle.get<String>("kind")
+        val kind = savedStateHandle.get<String>("kind")?.takeIf {
+            it.isNotBlank() && it != "{kind}"
+        }
 
         uiState = uiState.copy(
             tenantId = tenantId,
@@ -85,6 +96,7 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
             lockerId = lockerId,
             paymentRequestId = paymentRequestId,
             kind = kind,
+            pendingPayment = pendingPayment,
         )
         loadData()
     }
@@ -153,21 +165,42 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
             val studentId = preferenceStorage.studentUserId.first() ?: 0
 
             val request = STPaymentRequestEdit(
-                tenantId = uiState.tenantId.ifBlank { uiState.paymentRequest?.tenantId },
+                tenantId = uiState.tenantId.ifBlank {
+                    uiState.pendingPayment?.tenantId ?: uiState.paymentRequest?.tenantId
+                },
                 studentId = studentId,
                 seatAllocationId = uiState.seatId ?: uiState.paymentRequest?.seatAllocationId,
                 lockerAllocationId = uiState.lockerId ?: uiState.paymentRequest?.lockerAllocationId,
-                officeId = uiState.paymentSetting?.officeId ?: uiState.paymentRequest?.officeId,
-                seatNumber = uiState.seatAllocation?.seatNumber ?: uiState.paymentRequest?.seatNumber,
-                lockerNumber = uiState.lockerAllocation?.lockerNumber ?: uiState.paymentRequest?.lockerNumber,
-                shiftId = uiState.seatAllocation?.office?.shifts?.firstOrNull()?.id?.toString() ?: uiState.paymentRequest?.shiftId,
-                validTo = uiState.seatAllocation?.validTo ?: uiState.lockerAllocation?.validTo ?: uiState.paymentRequest?.validTo,
-                validFrom = uiState.seatAllocation?.validFrom ?: uiState.lockerAllocation?.validFrom ?: uiState.paymentRequest?.validFrom,
+                officeId = uiState.paymentSetting?.officeId
+                    ?: uiState.pendingPayment?.officeId
+                    ?: uiState.paymentRequest?.officeId,
+                seatNumber = uiState.seatAllocation?.seatNumber
+                    ?: uiState.pendingPayment?.seatNumber
+                    ?: uiState.paymentRequest?.seatNumber,
+                lockerNumber = uiState.lockerAllocation?.lockerNumber
+                    ?: uiState.pendingPayment?.lockerNumber
+                    ?: uiState.paymentRequest?.lockerNumber,
+                shiftId = uiState.seatAllocation?.office?.shifts?.firstOrNull()?.id?.toString()
+                    ?: uiState.pendingPayment?.shiftIds
+                    ?: uiState.paymentRequest?.shiftId,
+                validTo = uiState.seatAllocation?.validTo
+                    ?: uiState.lockerAllocation?.validTo
+                    ?: uiState.pendingPayment?.validTo
+                    ?: uiState.paymentRequest?.validTo,
+                validFrom = uiState.seatAllocation?.validFrom
+                    ?: uiState.lockerAllocation?.validFrom
+                    ?: uiState.pendingPayment?.validFrom
+                    ?: uiState.paymentRequest?.validFrom,
                 transactionId = uiState.paymentRequest?.transactionId ?: "pp_upi_${System.currentTimeMillis()}",
-                transactionAmount = uiState.paymentSetting?.amount ?: uiState.paymentRequest?.transactionAmount,
+                transactionAmount = uiState.paymentSetting?.amount
+                    ?: uiState.pendingPayment?.payableAmount
+                    ?: uiState.pendingPayment?.amountDue
+                    ?: uiState.paymentRequest?.transactionAmount,
                 paymentMode = "UPI",
                 paymentDate = UtilDate.formatQueryDate(Date()),
-                paymentType = uiState.paymentSetting?.paymentType ?: uiState.paymentRequest?.paymentType,
+                paymentType = uiState.paymentSetting?.paymentType
+                    ?: uiState.pendingPayment?.paymentType
+                    ?: uiState.paymentRequest?.paymentType,
                 screenshotPath = uploadedServerPath,
                 status = "PENDING",
             )
