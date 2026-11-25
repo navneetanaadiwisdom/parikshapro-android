@@ -13,7 +13,7 @@ import kotlinx.parcelize.Parcelize
 data class STProfileRM(
     val id: Int? = null,
     val userId: Int? = null,
-    val firstName: String,
+    val firstName: String? = null,
     val middleName: String? = null,
     val lastName: String? = null,
     val emailId: String? = null,
@@ -39,12 +39,17 @@ data class STProfileRM(
 ) : Parcelable {
 
     fun getFullName(): String {
-        return listOfNotNull(firstName, middleName?.takeIf { it.isNotBlank() }, lastName?.takeIf { it.isNotBlank() })
-            .joinToString(" ")
+        return listOfNotNull(
+            firstName?.takeIf { it.isNotBlank() },
+            middleName?.takeIf { it.isNotBlank() },
+            lastName?.takeIf { it.isNotBlank() }
+        ).joinToString(" ")
     }
 
     fun getContactInfo(): String {
-        return listOfNotNull(contact, emailId?.takeIf { it.isNotBlank() })
-            .joinToString(", ")
+        return listOfNotNull(
+            contact?.takeIf { it.isNotBlank() },
+            emailId?.takeIf { it.isNotBlank() }
+        ).joinToString(", ")
     }
 }

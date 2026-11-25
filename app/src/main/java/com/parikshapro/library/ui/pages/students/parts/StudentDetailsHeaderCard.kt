@@ -35,30 +35,43 @@ fun StudentDetailsHeaderCard(student: StudentRM, modifier: Modifier = Modifier) 
             TdResDimens.dp12
         )
     ) {
+        val fullName = student.getFirstAndLastName().trim()
+        val avatarName = fullName.ifBlank { student.emailId.orEmpty() }
         StudentAvatarWidget(
             photoPath = student.photoPath,
             size = TdResDimens.dp96,
-            name = student.getFirstAndLastName()
+            name = avatarName
         )
 
         Column(
             verticalArrangement = Arrangement.spacedBy(TdResDimens.dp4)
         ) {
-            Text(
-                "${student.firstName} ${student.lastName.orEmpty()}",
-                style = TdResTextStyles.h4Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                "${student.contact.orEmpty()}, ${student.emailId.orEmpty()}",
-                style = TdResTextStyles.h5,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-            )
-            Text(
-                "Joined:${student.registrationDate.fromIsoToDateOrNull()?.readableDate() ?: ""}",
-                style = TdResTextStyles.h6Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            ) // TODO: Format from actual date
+            if (fullName.isNotBlank()) {
+                Text(
+                    fullName,
+                    style = TdResTextStyles.h4Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            val contactInfo = listOfNotNull(
+                student.contact?.takeIf { it.isNotBlank() },
+                student.emailId?.takeIf { it.isNotBlank() }
+            ).joinToString(", ")
+            if (contactInfo.isNotBlank()) {
+                Text(
+                    contactInfo,
+                    style = TdResTextStyles.h5,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+            }
+            val joinedDate = student.registrationDate.fromIsoToDateOrNull()?.readableDate()
+            if (joinedDate != null) {
+                Text(
+                    "Joined: $joinedDate",
+                    style = TdResTextStyles.h6Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 

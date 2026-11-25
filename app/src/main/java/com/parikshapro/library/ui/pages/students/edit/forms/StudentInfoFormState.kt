@@ -62,7 +62,7 @@ data class StudentInfoFormState(
 
     fun isModified(student: StudentRM?): Boolean {
         return student?.let {
-            firstName != it.firstName ||
+            firstName != (it.firstName ?: "") ||
                     middleName != (it.middleName ?: "") ||
                     lastName != (it.lastName ?: "") ||
                     emailId != (it.emailId ?: "") ||
@@ -81,7 +81,7 @@ data class StudentInfoFormState(
 
     fun isModified(profile: STProfileRM?): Boolean {
         return profile?.let {
-            firstName != it.firstName ||
+            firstName != (it.firstName ?: "") ||
                     middleName != (it.middleName ?: "") ||
                     lastName != (it.lastName ?: "") ||
                     emailId != (it.emailId ?: "") ||
@@ -120,7 +120,7 @@ data class StudentInfoFormState(
 
     fun bind(profile: STProfileRM): StudentInfoFormState {
         return copy(
-            firstName = profile.firstName,
+            firstName = profile.firstName.orEmpty(),
             middleName = profile.middleName.orEmpty(),
             lastName = profile.lastName.orEmpty(),
             emailId = profile.emailId.orEmpty(),

@@ -17,6 +17,7 @@ import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.student.nav.NavDirectionsStudentApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -47,16 +48,26 @@ class STStudentAccountViewModel @Inject constructor(
     }
 
     fun loadData() {
+        if (uiState.isInProgress) return
         viewModelScope.launch {
-            uiState = uiState.copy(isInProgress = true)
-            
+            uiState = uiState.copy(isInProgress = true, error = null)
+
             val profileResult = profileRepository.getProfile()
+            var profileError: String? = null
             if (profileResult is DomainResult.Success) {
-                uiState = uiState.copy(profile = profileResult.value, isProfileMissing = false)
+                uiState = uiState.copy(
+                    profile = profileResult.value,
+                    isProfileMissing = false,
+                    error = null
+                )
             } else if (profileResult is DomainResult.Failure) {
                 val exception = profileResult.throwable
                 if (exception is STProfileApiException && (exception.code == 404 || exception.code == 403)) {
-                    uiState = uiState.copy(isProfileMissing = true)
+                    uiState = uiState.copy(isProfileMissing = true, profile = null, error = null)
+                } else {
+                    Timber.w(exception, "Failed to load student profile")
+                    profileError = exception?.message?.takeIf { it.isNotBlank() }
+                        ?: "Failed to load profile. Please try again."
                 }
             }
 
@@ -69,9 +80,10 @@ class STStudentAccountViewModel @Inject constructor(
 
             // Simplification: pick the first one or earliest one as "Next Payment"
             val nextPayment = allPending.minByOrNull { it.validTo ?: "" }
-            
+
             uiState = uiState.copy(
                 nextPayment = nextPayment,
+                error = profileError,
                 isInProgress = false,
                 isInitialLoaded = true
             )

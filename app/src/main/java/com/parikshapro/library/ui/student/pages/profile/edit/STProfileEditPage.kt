@@ -214,7 +214,7 @@ private fun STProfileRM.toStudentRM(): StudentRM? {
     return this.id?.let {
         StudentRM(
             id = it,
-            firstName = this.firstName,
+            firstName = this.firstName.orEmpty(),
             middleName = this.middleName,
             lastName = this.lastName,
             emailId = this.emailId,

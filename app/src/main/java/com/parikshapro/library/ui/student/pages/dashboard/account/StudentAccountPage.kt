@@ -9,6 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.types.branch.student.STProfileRM
 import com.parikshapro.library.ui.resources.drawable.TdResDrawable
 import com.parikshapro.library.ui.resources.values.TdResColors
@@ -47,7 +50,8 @@ fun StudentAccountPage(
     StudentAccountScreen(
         uiState = uiState,
         onEditClick = viewModel::onEditClick,
-        onSettingsClick = viewModel::onSettingsClick
+        onSettingsClick = viewModel::onSettingsClick,
+        onRetryClick = viewModel::loadData
     )
 }
 
@@ -56,7 +60,8 @@ fun StudentAccountPage(
 fun StudentAccountScreen(
     uiState: STStudentAccountUiState,
     onEditClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {}
+    onSettingsClick: () -> Unit = {},
+    onRetryClick: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
 
@@ -67,7 +72,11 @@ fun StudentAccountScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (uiState.isProfileMissing) "Account" else (uiState.profile?.firstName?.take(8) ?: "Student"),
+                        text = if (uiState.isProfileMissing || uiState.profile == null) {
+                            "Account"
+                        } else {
+                            uiState.profile.firstName.orEmpty().take(8).ifBlank { "Account" }
+                        },
                         style = TdResTextStyles.h4SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -128,7 +137,7 @@ fun StudentAccountScreen(
 
                 if (uiState.isProfileMissing) {
                     CreateProfileBox(onEditClick)
-                } else if (uiState.isInitialLoaded) {
+                } else if (uiState.profile != null) {
                     // Profile Info Section
                     ProfileInfoSection(uiState.profile)
 
@@ -142,7 +151,7 @@ fun StudentAccountScreen(
                     // Preparing for Card
                     InfoCard(
                         title = "Preparing for",
-                        value = uiState.profile?.exam ?: "Not specified",
+                        value = uiState.profile.exam?.takeIf { it.isNotBlank() } ?: "Not specified",
                         iconRes = R.drawable.ic_if_exam,
                         backgroundColor = TdResColors.ParikshaProGreen95,
                         contentColor = TdResColors.ParikshaProGreen30
@@ -152,6 +161,11 @@ fun StudentAccountScreen(
 
                     // Next Payment Card
                     NextPaymentCard(uiState.nextPayment)
+                } else if (uiState.isInitialLoaded && uiState.error != null) {
+                    ProfileErrorBox(
+                        message = uiState.error,
+                        onRetryClick = onRetryClick
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(TdResDimens.dp32))
@@ -220,23 +234,90 @@ fun CreateProfileBox(onClick: () -> Unit) {
 }
 
 @Composable
-fun ProfileInfoSection(profile: STProfileRM?) {
+fun ProfileErrorBox(
+    message: String,
+    onRetryClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(TdResDimens.dp24),
+        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.25f))
+    ) {
+        Column(
+            modifier = Modifier.padding(TdResDimens.dp24),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Unable to load profile",
+                style = TdResTextStyles.h5SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(TdResDimens.dp8))
+            Text(
+                text = message,
+                style = TdResTextStyles.p2,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(TdResDimens.dp20))
+            Button(
+                onClick = onRetryClick,
+                shape = RoundedCornerShape(TdResDimens.dp12),
+                colors = ButtonDefaults.buttonColors(containerColor = TdResColors.ParikshaProPurple)
+            ) {
+                Text(text = "Retry", style = TdResTextStyles.p1SemiBold, color = Color.White)
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfileInfoSection(profile: STProfileRM) {
     Column(horizontalAlignment = Alignment.Start) {
         Box {
+            val avatarUrl = profile.photoPath?.takeIf { it.isNotBlank() }?.let { path ->
+                if (path.startsWith("http://") || path.startsWith("https://")) path
+                else DataConstants.URLS.PHOTO + path
+            }
+            val displayName = profile.getFullName().ifBlank { profile.emailId.orEmpty() }
             Surface(
                 modifier = Modifier.size(100.dp),
                 shape = RoundedCornerShape(TdResDimens.dp24),
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 2.dp
             ) {
-                AsyncImage(
-                    model = profile?.photoPath,
-                    contentDescription = "Profile Photo",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    placeholder = painterResource(id = R.drawable.student_main),
-                    error = painterResource(id = R.drawable.student_main)
-                )
+                if (avatarUrl != null) {
+                    AsyncImage(
+                        model = avatarUrl,
+                        contentDescription = "Profile Photo",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val initial = displayName.trim().firstOrNull()?.uppercase()
+                        if (initial != null) {
+                            Text(
+                                text = initial,
+                                style = TdResTextStyles.h2SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = "Profile Photo",
+                                modifier = Modifier.size(44.dp),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
+                }
             }
             // Badge
             Surface(
@@ -262,12 +343,12 @@ fun ProfileInfoSection(profile: STProfileRM?) {
         Spacer(modifier = Modifier.height(TdResDimens.dp16))
 
         Text(
-            text = profile?.getFullName() ?: "Sonu Nigam",
+            text = profile.getFullName().ifBlank { "-" },
             style = TdResTextStyles.h4SemiBold.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
-        
-        val joinedDate = profile?.registrationDate?.fromIsoToDateOrNull()?.readableDate()
+
+        val joinedDate = profile.registrationDate?.fromIsoToDateOrNull()?.readableDate()
         if (joinedDate != null) {
             Text(
                 text = "Joined: $joinedDate",
@@ -276,18 +357,21 @@ fun ProfileInfoSection(profile: STProfileRM?) {
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        val contactInfo = profile.getContactInfo()
+        if (contactInfo.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
 
-        Text(
-            text = profile?.getContactInfo() ?: "8581-816-866, nigam@gmail.com",
-            style = TdResTextStyles.p1SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+            Text(
+                text = contactInfo,
+                style = TdResTextStyles.p1SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 
 @Composable
-fun AddressCard(profile: STProfileRM?) {
+fun AddressCard(profile: STProfileRM) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(TdResDimens.dp24),
@@ -301,7 +385,7 @@ fun AddressCard(profile: STProfileRM?) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(TdResDimens.dp12))
-            
+
             Row {
                 Text(
                     text = "State",
@@ -310,7 +394,7 @@ fun AddressCard(profile: STProfileRM?) {
                     modifier = Modifier.width(60.dp)
                 )
                 Text(
-                    text = ": ${profile?.state ?: ""}",
+                    text = ": ${profile.state?.takeIf { it.isNotBlank() } ?: "-"}",
                     style = TdResTextStyles.p2SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -324,7 +408,7 @@ fun AddressCard(profile: STProfileRM?) {
                     modifier = Modifier.width(60.dp)
                 )
                 Text(
-                    text = ": ${profile?.city ?: ""}",
+                    text = ": ${profile.city?.takeIf { it.isNotBlank() } ?: "-"}",
                     style = TdResTextStyles.p2SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -447,6 +531,7 @@ fun StudentAccountPagePreview() {
     ParikshaProLibraryTheme {
         StudentAccountScreen(
             uiState = STStudentAccountUiState(
+                isInitialLoaded = true,
                 profile = STProfileRM(
                     firstName = "Sonu",
                     lastName = "Nigam",
