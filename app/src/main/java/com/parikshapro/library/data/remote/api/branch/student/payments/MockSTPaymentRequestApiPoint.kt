@@ -1,9 +1,7 @@
 package com.parikshapro.library.data.remote.api.branch.student.payments
 
-import com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.types.branch.student.STPaymentRequestRM
-import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 import javax.inject.Inject
@@ -82,15 +80,56 @@ class MockSTPaymentRequestApiPoint @Inject constructor() : STPaymentRequestApiPo
     override suspend fun requestSeatPayment(
         studentId: Int,
         body: STPaymentRequestEdit
-    ): Response<STStudentPendingPaymentRM> {
-        return Response.success(STDummyDataPayment.PENDING_PAYMENT_1)
+    ): Response<STPaymentRequestRM> {
+        val newRequest = STPaymentRequestRM(
+            kind = "SEAT",
+            id = (mockPaymentRequests.maxOfOrNull { it.id ?: 0 } ?: 0) + 1,
+            userId = studentId,
+            tenantId = body.tenantId,
+            studentId = body.studentId ?: studentId,
+            officeId = body.officeId,
+            paymentType = body.paymentType ?: "MONTHLY_FEE",
+            status = "PENDING",
+            transactionId = body.transactionId,
+            transactionAmount = body.transactionAmount,
+            paymentMode = body.paymentMode,
+            paymentDate = body.paymentDate,
+            validFrom = body.validFrom,
+            validTo = body.validTo,
+            screenshotPath = body.screenshotPath,
+            seatAllocationId = body.seatAllocationId,
+            seatNumber = body.seatNumber,
+            shiftId = body.shiftId,
+        )
+        mockPaymentRequests.add(0, newRequest)
+        return Response.success(newRequest)
     }
 
     override suspend fun requestLockerPayment(
         studentId: Int,
         body: STPaymentRequestEdit
-    ): Response<STStudentPendingPaymentRM> {
-        return Response.success(STDummyDataPayment.PENDING_LOCKER_PAYMENT_1)
+    ): Response<STPaymentRequestRM> {
+        val newRequest = STPaymentRequestRM(
+            kind = "LOCKER",
+            id = (mockPaymentRequests.maxOfOrNull { it.id ?: 0 } ?: 0) + 1,
+            userId = studentId,
+            tenantId = body.tenantId,
+            studentId = body.studentId ?: studentId,
+            officeId = body.officeId,
+            paymentType = body.paymentType ?: "LOCKER_FEE",
+            status = "PENDING",
+            transactionId = body.transactionId,
+            transactionAmount = body.transactionAmount,
+            paymentMode = body.paymentMode,
+            paymentDate = body.paymentDate,
+            validFrom = body.validFrom,
+            validTo = body.validTo,
+            screenshotPath = body.screenshotPath,
+            lockerAllocationId = body.lockerAllocationId,
+            lockerNumber = body.lockerNumber,
+        )
+        mockPaymentRequests.add(0, newRequest)
+        return Response.success(newRequest)
     }
 
     override suspend fun createRegistrationPaymentRequest(

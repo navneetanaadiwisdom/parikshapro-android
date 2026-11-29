@@ -336,7 +336,10 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
     private suspend fun submitSeatPaymentRequest(studentId: Int, request: STPaymentRequestEdit): Boolean {
         val result = paymentRequestRepository.requestSeatPayment(studentId, request)
         return when (result) {
-            is DomainResult.Success -> true
+            is DomainResult.Success -> {
+                uiState = uiState.copy(paymentRequest = result.value)
+                true
+            }
             is DomainResult.Failure -> {
                 result.throwable?.printStackTrace()
                 triggerEventSnackbar(result.throwable?.message ?: "Failed to confirm payment")
@@ -348,7 +351,10 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
     private suspend fun submitLockerPaymentRequest(studentId: Int, request: STPaymentRequestEdit): Boolean {
         val result = paymentRequestRepository.requestLockerPayment(studentId, request)
         return when (result) {
-            is DomainResult.Success -> true
+            is DomainResult.Success -> {
+                uiState = uiState.copy(paymentRequest = result.value)
+                true
+            }
             is DomainResult.Failure -> {
                 result.throwable?.printStackTrace()
                 triggerEventSnackbar(result.throwable?.message ?: "Failed to confirm payment")

@@ -3,7 +3,6 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
 import com.parikshapro.library.types.branch.student.STPaymentRequestRM
-import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -22,14 +21,14 @@ interface STPaymentRequestApiPoint {
     suspend fun requestSeatPayment(
         @Path("studentId") studentId: Int,
         @Body body: STPaymentRequestEdit
-    ): Response<STStudentPendingPaymentRM>
+    ): Response<STPaymentRequestRM>
 
     @AuthorizedStudent
     @POST("v1/student/locker/payment-request/{studentId}")
     suspend fun requestLockerPayment(
         @Path("studentId") studentId: Int,
         @Body body: STPaymentRequestEdit
-    ): Response<STStudentPendingPaymentRM>
+    ): Response<STPaymentRequestRM>
 
     @AuthorizedStudent
     @POST("v1/student/registration/payment-request/{userId}")

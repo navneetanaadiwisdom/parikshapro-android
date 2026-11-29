@@ -6,7 +6,6 @@ import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPay
 import com.parikshapro.library.data.remote.base.ApiResult
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.types.branch.student.STPaymentRequestRM
-import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +19,7 @@ class STPaymentRequestRepository @Inject constructor(
     private val preferenceStorage: PreferenceStorage
 ) {
 
-    suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STStudentPendingPaymentRM> {
+    suspend fun requestSeatPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STPaymentRequestRM> {
         val apiResult = paymentRequestApi.requestSeatPayment(studentId, body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
@@ -32,7 +31,7 @@ class STPaymentRequestRepository @Inject constructor(
         }
     }
 
-    suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STStudentPendingPaymentRM> {
+    suspend fun requestLockerPayment(studentId: Int, body: STPaymentRequestEdit): DomainResult<STPaymentRequestRM> {
         val apiResult = paymentRequestApi.requestLockerPayment(studentId, body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)

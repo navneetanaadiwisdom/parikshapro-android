@@ -53,6 +53,27 @@ data class STPaymentRM(
             SimpleDateFormat("d MMMM, yyyy", Locale.getDefault())
         ) ?: "-"
 
+    val paymentDateDisplayFull: String
+        get() = paymentDate.fromIsoToDateOrNull().readableDate(
+            SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        ) ?: "-"
+
+    val validFromDisplayFull: String
+        get() = validFrom.fromIsoToDateOrNull().readableDate(
+            SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        ) ?: "-"
+
+    val validToDisplayFull: String
+        get() = validTo.fromIsoToDateOrNull().readableDate(
+            SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        ) ?: "-"
+
+    fun getShiftIds(): List<Int> {
+        return shiftId?.split(",")?.mapNotNull { id ->
+            id.toIntOrNull()
+        } ?: emptyList()
+    }
+
     val resourceLabel: String
         get() = when {
             seatNumber != null -> "Seat No: $seatNumber"

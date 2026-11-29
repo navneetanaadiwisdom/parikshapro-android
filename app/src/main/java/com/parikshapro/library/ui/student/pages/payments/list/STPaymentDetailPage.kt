@@ -24,15 +24,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.R
-import com.parikshapro.library.types.allocations.PaymentHistoryRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
-import com.parikshapro.library.types.offices.OfficeRM
-import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.types.tenants.TenantRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
-import com.parikshapro.library.ui.sections.payments.receipts.details.PaymentReceiptSection
+import com.parikshapro.library.ui.student.sections.payments.receipts.details.STPaymentReceiptSection
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.utilities.ShareUtilities
 import com.parikshapro.library.ui.utilities.capture.capturePreviewToDownload
@@ -68,44 +65,14 @@ fun STPaymentDetailPage(
             val office = uiState.office
             
             if (payment == null || activity == null) return@STPaymentDetailScreen
-            val tenant = uiState.tenant ?: com.parikshapro.library.types.tenants.TenantRM(
+            val tenant = uiState.tenant ?: TenantRM(
                 tenantId = payment.tenantId ?: "",
                 organizationName = payment.libraryName,
                 logoPath = null,
                 isActive = true
             )
 
-            val history = payment.toHistoryRM()
-            val student = StudentRM(
-                id = payment.studentId,
-                firstName = payment.studentName ?: "Student",
-                middleName = null,
-                lastName = null,
-                emailId = null,
-                contact = null,
-                gender = null,
-                whatsAppContact = null,
-                photoPath = null,
-                signaturePath = null,
-                govtIdPath = null,
-                address = null,
-                city = null,
-                state = null,
-                country = null,
-                zipcode = null,
-                registrationDate = null,
-                exam = null,
-                guardianName = null,
-                relation = null,
-                educationalQualification = null,
-                bloodGroup = null,
-                guardianEmergencyContact = null,
-                status = "ACTIVE",
-                seatAllocation = null,
-                lockerAllocation = null
-            )
-
-            val fileName = "${student.firstName.replace(" ", "-")}_${payment.dateDisplay.replace(" ", "-")}.pdf"
+            val fileName = "${(payment.studentName ?: "Student").replace(" ", "-")}_${payment.dateDisplay.replace(" ", "-")}.pdf"
 
             coroutineScope.launch {
                 try {
@@ -113,11 +80,10 @@ fun STPaymentDetailPage(
                         activity = activity,
                         widthInDp = 524.dp,
                         composable = {
-                            PaymentReceiptSection(
+                            STPaymentReceiptSection(
                                 modifier = Modifier.fillMaxWidth(),
-                                payment = history,
+                                payment = payment,
                                 tenant = tenant,
-                                student = student,
                                 office = office
                             )
                         },
@@ -237,7 +203,7 @@ fun STPaymentDetailScreen(
                     color = TdResColors.ParikshaProPurple
                 )
             } else if (uiState.payment != null) {
-                val tenant = uiState.tenant ?: com.parikshapro.library.types.tenants.TenantRM(
+                val tenant = uiState.tenant ?: TenantRM(
                     tenantId = uiState.payment.tenantId ?: "",
                     organizationName = uiState.payment.libraryName,
                     logoPath = null,
@@ -248,41 +214,9 @@ fun STPaymentDetailScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    val history = uiState.payment.toHistoryRM()
-                    
-                    val student = StudentRM(
-                        id = uiState.payment.studentId,
-                        firstName = uiState.payment.studentName ?: "Student",
-                        middleName = null,
-                        lastName = null,
-                        emailId = null,
-                        contact = null,
-                        gender = null,
-                        whatsAppContact = null,
-                        photoPath = null,
-                        signaturePath = null,
-                        govtIdPath = null,
-                        address = null,
-                        city = null,
-                        state = null,
-                        country = null,
-                        zipcode = null,
-                        registrationDate = null,
-                        exam = null,
-                        guardianName = null,
-                        relation = null,
-                        educationalQualification = null,
-                        bloodGroup = null,
-                        guardianEmergencyContact = null,
-                        status = "ACTIVE",
-                        seatAllocation = null,
-                        lockerAllocation = null
-                    )
-
-                    PaymentReceiptSection(
-                        payment = history,
+                    STPaymentReceiptSection(
+                        payment = uiState.payment,
                         tenant = tenant,
-                        student = student,
                         office = uiState.office
                     )
                 }
@@ -296,28 +230,6 @@ fun STPaymentDetailScreen(
             }
         }
     }
-}
-
-private fun STPaymentRM.toHistoryRM(): PaymentHistoryRM {
-    return PaymentHistoryRM(
-        id = paymentId,
-        officeId = officeId,
-        shiftId = shiftId,
-        seatNumber = seatNumber,
-        lockerNumber = lockerNumber,
-        studentId = studentId,
-        paymentId = paymentId,
-        allocationDate = createdDate,
-        transactionId = transactionId,
-        transactionAmount = transactionAmount,
-        paymentMode = paymentMode,
-        paymentDate = paymentDate,
-        validTo = validTo,
-        validFrom = validFrom,
-        createdDate = createdDate,
-        updatedDate = updatedDate,
-        paymentType = paymentType
-    )
 }
 
 @Preview(showBackground = true)

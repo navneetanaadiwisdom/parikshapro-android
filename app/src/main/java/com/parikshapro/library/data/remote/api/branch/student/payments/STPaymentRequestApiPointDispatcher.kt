@@ -4,7 +4,6 @@ import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.types.branch.student.STPaymentRequestRM
-import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import kotlinx.coroutines.flow.first
 import retrofit2.Response
 
@@ -28,14 +27,14 @@ class STPaymentRequestApiPointDispatcher(
     override suspend fun requestSeatPayment(
         studentId: Int,
         body: STPaymentRequestEdit
-    ): Response<STStudentPendingPaymentRM> {
+    ): Response<STPaymentRequestRM> {
         return if (isMock()) mock.requestSeatPayment(studentId, body) else real.requestSeatPayment(studentId, body)
     }
 
     override suspend fun requestLockerPayment(
         studentId: Int,
         body: STPaymentRequestEdit
-    ): Response<STStudentPendingPaymentRM> {
+    ): Response<STPaymentRequestRM> {
         return if (isMock()) mock.requestLockerPayment(studentId, body) else real.requestLockerPayment(studentId, body)
     }
 
