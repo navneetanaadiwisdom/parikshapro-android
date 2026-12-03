@@ -12,7 +12,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.student.profile.STProfileApiException
 import com.parikshapro.library.domain.student.profile.STProfileRepository
-import com.parikshapro.library.domain.parts.upload.UploadImageRepository
+import com.parikshapro.library.domain.student.upload.STUploadImageRepository
 import com.parikshapro.library.types.branch.student.STProfileRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.pages.students.edit.forms.StudentAddressFormState
@@ -51,7 +51,7 @@ class STProfileEditViewModel @Inject constructor(
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     @ApplicationContext var context: Context,
     private val profileRepository: STProfileRepository,
-    private val uploadImageRepository: UploadImageRepository
+    private val uploadImageRepository: STUploadImageRepository
 ) : ViewModel() {
 
     var uiState by mutableStateOf(STProfileEditUiState())

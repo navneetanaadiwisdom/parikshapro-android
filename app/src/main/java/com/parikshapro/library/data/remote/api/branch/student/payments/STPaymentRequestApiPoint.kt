@@ -56,6 +56,20 @@ interface STPaymentRequestApiPoint {
     ): Response<STPaymentRequestRM>
 
     @AuthorizedStudent
+    @PUT("v1/student/seat/payment-request/{id}")
+    suspend fun updateSeatPaymentRequest(
+        @Path("id") id: Int,
+        @Body body: STPaymentRequestEdit
+    ): Response<STPaymentRequestRM>
+
+    @AuthorizedStudent
+    @PUT("v1/student/locker/payment-request/{id}")
+    suspend fun updateLockerPaymentRequest(
+        @Path("id") id: Int,
+        @Body body: STPaymentRequestEdit
+    ): Response<STPaymentRequestRM>
+
+    @AuthorizedStudent
     @GET("v1/student/payment-request")
     suspend fun getStudentPaymentRequests(
         @Query("userId") userId: Int,

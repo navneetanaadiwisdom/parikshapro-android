@@ -182,6 +182,67 @@ class MockSTPaymentRequestApiPoint @Inject constructor() : STPaymentRequestApiPo
         }
     }
 
+    override suspend fun updateSeatPaymentRequest(
+        id: Int,
+        body: STPaymentRequestEdit
+    ): Response<STPaymentRequestRM> {
+        val index = mockPaymentRequests.indexOfFirst {
+            it.id == id && (it.kind == "SEAT" || it.seatAllocationId != null)
+        }
+        if (index == -1) return Response.error(404, "Not Found".toResponseBody(null))
+        val existing = mockPaymentRequests[index]
+        if (!existing.status.equals("PENDING", ignoreCase = true)) {
+            return Response.error(400, "Only a pending payment request can be updated.".toResponseBody(null))
+        }
+        val updated = existing.copy(
+            tenantId = body.tenantId ?: existing.tenantId,
+            officeId = body.officeId ?: existing.officeId,
+            transactionId = body.transactionId ?: existing.transactionId,
+            transactionAmount = body.transactionAmount ?: existing.transactionAmount,
+            paymentMode = body.paymentMode ?: existing.paymentMode,
+            paymentDate = body.paymentDate ?: existing.paymentDate,
+            validFrom = body.validFrom ?: existing.validFrom,
+            validTo = body.validTo ?: existing.validTo,
+            screenshotPath = body.screenshotPath ?: existing.screenshotPath,
+            seatAllocationId = body.seatAllocationId ?: existing.seatAllocationId,
+            seatNumber = body.seatNumber ?: existing.seatNumber,
+            shiftId = body.shiftId ?: existing.shiftId,
+            paymentType = body.paymentType ?: existing.paymentType,
+        )
+        mockPaymentRequests[index] = updated
+        return Response.success(updated)
+    }
+
+    override suspend fun updateLockerPaymentRequest(
+        id: Int,
+        body: STPaymentRequestEdit
+    ): Response<STPaymentRequestRM> {
+        val index = mockPaymentRequests.indexOfFirst {
+            it.id == id && (it.kind == "LOCKER" || it.lockerAllocationId != null)
+        }
+        if (index == -1) return Response.error(404, "Not Found".toResponseBody(null))
+        val existing = mockPaymentRequests[index]
+        if (!existing.status.equals("PENDING", ignoreCase = true)) {
+            return Response.error(400, "Only a pending payment request can be updated.".toResponseBody(null))
+        }
+        val updated = existing.copy(
+            tenantId = body.tenantId ?: existing.tenantId,
+            officeId = body.officeId ?: existing.officeId,
+            transactionId = body.transactionId ?: existing.transactionId,
+            transactionAmount = body.transactionAmount ?: existing.transactionAmount,
+            paymentMode = body.paymentMode ?: existing.paymentMode,
+            paymentDate = body.paymentDate ?: existing.paymentDate,
+            validFrom = body.validFrom ?: existing.validFrom,
+            validTo = body.validTo ?: existing.validTo,
+            screenshotPath = body.screenshotPath ?: existing.screenshotPath,
+            lockerAllocationId = body.lockerAllocationId ?: existing.lockerAllocationId,
+            lockerNumber = body.lockerNumber ?: existing.lockerNumber,
+            paymentType = body.paymentType ?: existing.paymentType,
+        )
+        mockPaymentRequests[index] = updated
+        return Response.success(updated)
+    }
+
     override suspend fun getStudentPaymentRequests(
         userId: Int,
         status: String?,

@@ -57,6 +57,20 @@ class STPaymentRequestApiPointDispatcher(
         return if (isMock()) mock.getLockerPaymentRequestById(id) else real.getLockerPaymentRequestById(id)
     }
 
+    override suspend fun updateSeatPaymentRequest(
+        id: Int,
+        body: STPaymentRequestEdit
+    ): Response<STPaymentRequestRM> {
+        return if (isMock()) mock.updateSeatPaymentRequest(id, body) else real.updateSeatPaymentRequest(id, body)
+    }
+
+    override suspend fun updateLockerPaymentRequest(
+        id: Int,
+        body: STPaymentRequestEdit
+    ): Response<STPaymentRequestRM> {
+        return if (isMock()) mock.updateLockerPaymentRequest(id, body) else real.updateLockerPaymentRequest(id, body)
+    }
+
     override suspend fun getStudentPaymentRequests(
         userId: Int,
         status: String?,

@@ -12,7 +12,7 @@ import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
-import com.parikshapro.library.domain.parts.upload.UploadImageRepository
+import com.parikshapro.library.domain.student.upload.STUploadImageRepository
 import com.parikshapro.library.domain.student.offices.STOfficesRepository
 import com.parikshapro.library.domain.student.payments.STPaymentRequestRepository
 import com.parikshapro.library.domain.student.payments.STStudentPaymentsRepository
@@ -66,7 +66,7 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
     private val paymentRequestRepository: STPaymentRequestRepository,
     private val officesRepository: STOfficesRepository,
     private val tenantsRepository: STTenantsRepository,
-    private val uploadImageRepository: UploadImageRepository,
+    private val uploadImageRepository: STUploadImageRepository,
     private val preferenceStorage: PreferenceStorage,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -275,7 +275,17 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
     }
 
     private suspend fun updatePaymentRequest(requestId: Int, request: STPaymentRequestEdit, kind: String?): Boolean {
-        val result = paymentRequestRepository.updateStudentPaymentRequest(requestId, request, kind = kind)
+        val result = when {
+            kind.equals("SEAT", ignoreCase = true) || uiState.seatId != null -> {
+                paymentRequestRepository.updateSeatPaymentRequest(requestId, request)
+            }
+            kind.equals("LOCKER", ignoreCase = true) || uiState.lockerId != null -> {
+                paymentRequestRepository.updateLockerPaymentRequest(requestId, request)
+            }
+            else -> {
+                paymentRequestRepository.updateStudentPaymentRequest(requestId, request, kind = kind)
+            }
+        }
         return when (result) {
             is DomainResult.Success -> {
                 uiState = uiState.copy(paymentRequest = result.value)
