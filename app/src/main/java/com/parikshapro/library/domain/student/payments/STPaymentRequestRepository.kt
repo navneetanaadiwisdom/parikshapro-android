@@ -72,6 +72,30 @@ class STPaymentRequestRepository @Inject constructor(
         }
     }
 
+    suspend fun getSeatPaymentRequestById(id: Int): DomainResult<STPaymentRequestRM> {
+        val apiResult = paymentRequestApi.getSeatPaymentRequestById(id)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
+    suspend fun getLockerPaymentRequestById(id: Int): DomainResult<STPaymentRequestRM> {
+        val apiResult = paymentRequestApi.getLockerPaymentRequestById(id)
+        return when (apiResult) {
+            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Exception -> {
+                apiResult.throwable.printStackTrace()
+                DomainResult.Failure(apiResult.throwable)
+            }
+            is ApiResult.Message -> DomainResult.Failure(Throwable(apiResult.message))
+        }
+    }
+
     suspend fun getStudentPaymentRequests(
         userId: Int? = null,
         status: String? = null,

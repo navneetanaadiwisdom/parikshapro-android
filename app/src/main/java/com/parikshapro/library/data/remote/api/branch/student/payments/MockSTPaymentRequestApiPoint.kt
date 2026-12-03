@@ -164,6 +164,24 @@ class MockSTPaymentRequestApiPoint @Inject constructor() : STPaymentRequestApiPo
         }
     }
 
+    override suspend fun getSeatPaymentRequestById(id: Int): Response<STPaymentRequestRM> {
+        val request = mockPaymentRequests.find { it.id == id && (it.kind == "SEAT" || it.seatAllocationId != null) }
+        return if (request != null) {
+            Response.success(request)
+        } else {
+            Response.error(404, "Not Found".toResponseBody(null))
+        }
+    }
+
+    override suspend fun getLockerPaymentRequestById(id: Int): Response<STPaymentRequestRM> {
+        val request = mockPaymentRequests.find { it.id == id && (it.kind == "LOCKER" || it.lockerAllocationId != null) }
+        return if (request != null) {
+            Response.success(request)
+        } else {
+            Response.error(404, "Not Found".toResponseBody(null))
+        }
+    }
+
     override suspend fun getStudentPaymentRequests(
         userId: Int,
         status: String?,

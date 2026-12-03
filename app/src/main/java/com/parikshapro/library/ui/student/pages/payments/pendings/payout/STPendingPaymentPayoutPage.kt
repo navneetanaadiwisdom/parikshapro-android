@@ -36,6 +36,7 @@ import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.S
 import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.STPendingPaymentPayoutConfirmButton
 import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.STPendingPaymentPayoutLastPaymentCard
 import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.STPendingPaymentPayoutLibraryInfoCard
+import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.STPendingPaymentPayoutPaidOnCard
 import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.STPendingPaymentPayoutQrSection
 import com.parikshapro.library.ui.student.pages.payments.pendings.payout.parts.STPendingPaymentPayoutScreenshotSection
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
@@ -174,6 +175,15 @@ fun STPendingPaymentPayoutScreen(
                 )
             }
 
+            // Paid On Section (when a payment request already exists)
+            uiState.paymentRequest?.let { existingRequest ->
+                item {
+                    STPendingPaymentPayoutPaidOnCard(
+                        paymentRequest = existingRequest,
+                    )
+                }
+            }
+
             // Screenshot Upload
             item {
                 STPendingPaymentPayoutScreenshotSection(
@@ -186,6 +196,7 @@ fun STPendingPaymentPayoutScreen(
             item {
                 STPendingPaymentPayoutConfirmButton(
                     isInProgress = uiState.isInProgress || uiState.isUploading,
+                    isResend = uiState.paymentRequest != null || uiState.paymentRequestId != null,
                     onConfirmPaid = onConfirmPaid,
                 )
                 Spacer(modifier = Modifier.height(TdResDimens.dp24))

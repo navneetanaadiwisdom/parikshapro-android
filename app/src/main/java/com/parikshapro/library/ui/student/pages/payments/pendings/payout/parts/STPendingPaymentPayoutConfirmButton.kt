@@ -27,6 +27,7 @@ fun STPendingPaymentPayoutConfirmButton(
     isInProgress: Boolean,
     onConfirmPaid: () -> Unit,
     modifier: Modifier = Modifier,
+    isResend: Boolean = false,
 ) {
     Button(
         onClick = onConfirmPaid,
@@ -42,7 +43,11 @@ fun STPendingPaymentPayoutConfirmButton(
         if (isInProgress) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
         } else {
-            Text(text = "Confirm if paid", style = TdResTextStyles.button, color = Color.White)
+            Text(
+                text = if (isResend) "Resend if paid" else "Send if paid",
+                style = TdResTextStyles.button,
+                color = Color.White,
+            )
         }
     }
 }

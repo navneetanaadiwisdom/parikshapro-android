@@ -86,8 +86,13 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
         val lockerId = savedStateHandle.get<String>("lockerId")?.toIntOrNull()
             ?: pendingPayment?.lockerAllocationId
         val paymentRequestId = savedStateHandle.get<String>("paymentRequestId")?.toIntOrNull()
+            ?: pendingPayment?.paymentRequestId
         val kind = savedStateHandle.get<String>("kind")?.takeIf {
             it.isNotBlank() && it != "{kind}"
+        } ?: when {
+            seatId != null -> "SEAT"
+            lockerId != null -> "LOCKER"
+            else -> null
         }
 
         uiState = uiState.copy(
@@ -242,7 +247,17 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
      */
 
     private suspend fun fetchPaymentRequestById(requestId: Int, kind: String?) {
-        val result = paymentRequestRepository.getStudentPaymentRequestById(requestId, kind = kind)
+        val result = when {
+            kind.equals("SEAT", ignoreCase = true) || uiState.seatId != null -> {
+                paymentRequestRepository.getSeatPaymentRequestById(requestId)
+            }
+            kind.equals("LOCKER", ignoreCase = true) || uiState.lockerId != null -> {
+                paymentRequestRepository.getLockerPaymentRequestById(requestId)
+            }
+            else -> {
+                paymentRequestRepository.getStudentPaymentRequestById(requestId, kind = kind)
+            }
+        }
         if (result is DomainResult.Success) {
             val req = result.value
             uiState = uiState.copy(

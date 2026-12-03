@@ -42,11 +42,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.parikshapro.library.R
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -63,6 +66,7 @@ fun STPendingPaymentPayoutScreenshotSection(
     screenshotPath: String? = null,
 ) {
     var showPicker by remember { mutableStateOf(value = false) }
+    var showFullScreen by remember { mutableStateOf(value = false) }
 
     ImageSourcePicker(
         show = showPicker,
@@ -123,20 +127,77 @@ fun STPendingPaymentPayoutScreenshotSection(
             }
         }
     } else {
-        // Attached State: Display uploaded screenshot with an option to change
+        val imageModel: Any = if (
+            screenshotPath.startsWith("http://") ||
+            screenshotPath.startsWith("https://") ||
+            screenshotPath.startsWith("content://") ||
+            screenshotPath.startsWith("file://")
+        ) {
+            screenshotPath.toUri()
+        } else {
+            DataConstants.URLS.PHOTO + screenshotPath
+        }
+
+        if (showFullScreen) {
+            Dialog(
+                onDismissRequest = { showFullScreen = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.92f))
+                        .clickable { showFullScreen = false },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(imageModel)
+                            .crossfade(enable = true)
+                            .build(),
+                        contentDescription = "Payment Screenshot Full Screen",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(TdResDimens.dp16),
+                        contentScale = ContentScale.Fit,
+                    )
+
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(TdResDimens.dp20)
+                            .size(TdResDimens.dp40)
+                            .clip(CircleShape)
+                            .clickable { showFullScreen = false },
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.6f),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_if_cancel),
+                                contentDescription = "Close",
+                                modifier = Modifier.size(TdResDimens.dp20),
+                                tint = Color.White,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Attached State: Tap image to view full screen; tap overlay button to change screenshot
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .height(200.dp)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
-                .clickable { showPicker = true },
+                .clickable { showFullScreen = true },
             contentAlignment = Alignment.Center,
         ) {
-            val uri = screenshotPath.toUri()
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(uri)
+                    .data(imageModel)
                     .crossfade(enable = true)
                     .build(),
                 contentDescription = "Payment Screenshot",
@@ -144,11 +205,13 @@ fun STPendingPaymentPayoutScreenshotSection(
                 contentScale = ContentScale.Crop,
             )
 
-            // Overlay banner/pill to change screenshot
+            // Overlay button to change screenshot (opens gallery/camera picker)
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(TdResDimens.dp12),
+                    .padding(TdResDimens.dp12)
+                    .clip(RoundedCornerShape(TdResDimens.dp12))
+                    .clickable { showPicker = true },
                 shape = RoundedCornerShape(TdResDimens.dp12),
                 color = Color.Black.copy(alpha = 0.65f),
             ) {
