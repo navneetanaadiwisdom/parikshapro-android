@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +25,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.images.FullScreenImageDialog
 import timber.log.Timber
 
 /**
@@ -115,6 +120,16 @@ fun OWPaymentRequestItem(
             } else null
 
             if (!screenshotUrl.isNullOrBlank()) {
+                var showFullScreen by remember { mutableStateOf(false) }
+
+                if (showFullScreen) {
+                    FullScreenImageDialog(
+                        imageModel = screenshotUrl,
+                        contentDescription = "Payment Screenshot",
+                        onDismiss = { showFullScreen = false },
+                    )
+                }
+
                 // Payment Image
                 AsyncImage(
                     model = screenshotUrl,
@@ -122,7 +137,8 @@ fun OWPaymentRequestItem(
                     modifier = Modifier
                         .size(width = 60.dp, height = 45.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                        .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+                        .clickable { showFullScreen = true },
                     contentScale = ContentScale.Crop
                 )
             }

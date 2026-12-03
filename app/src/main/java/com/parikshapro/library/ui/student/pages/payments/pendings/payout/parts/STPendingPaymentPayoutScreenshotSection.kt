@@ -42,8 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -54,6 +52,7 @@ import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.images.FullScreenImageDialog
 import com.parikshapro.library.ui.widgets.pickers.ImageSourcePicker
 
 /**
@@ -139,50 +138,11 @@ fun STPendingPaymentPayoutScreenshotSection(
         }
 
         if (showFullScreen) {
-            Dialog(
-                onDismissRequest = { showFullScreen = false },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.92f))
-                        .clickable { showFullScreen = false },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data(imageModel)
-                            .crossfade(enable = true)
-                            .build(),
-                        contentDescription = "Payment Screenshot Full Screen",
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(TdResDimens.dp16),
-                        contentScale = ContentScale.Fit,
-                    )
-
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(TdResDimens.dp20)
-                            .size(TdResDimens.dp40)
-                            .clip(CircleShape)
-                            .clickable { showFullScreen = false },
-                        shape = CircleShape,
-                        color = Color.Black.copy(alpha = 0.6f),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_if_cancel),
-                                contentDescription = "Close",
-                                modifier = Modifier.size(TdResDimens.dp20),
-                                tint = Color.White,
-                            )
-                        }
-                    }
-                }
-            }
+            FullScreenImageDialog(
+                imageModel = imageModel,
+                contentDescription = "Payment Screenshot Full Screen",
+                onDismiss = { showFullScreen = false },
+            )
         }
 
         // Attached State: Tap image to view full screen; tap overlay button to change screenshot

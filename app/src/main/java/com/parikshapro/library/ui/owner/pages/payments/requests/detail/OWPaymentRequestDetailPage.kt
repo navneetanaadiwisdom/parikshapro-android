@@ -25,6 +25,7 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.images.FullScreenImageDialog
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -156,7 +157,9 @@ fun OWPaymentRequestDetailScreen(
                     }
 
                     Text(
-                        text = "Andh Library",
+                        text = uiState.officeName?.takeIf { it.isNotBlank() }
+                            ?: request.tenantId?.takeIf { it.isNotBlank() }
+                            ?: "-",
                         style = TdResTextStyles.h6Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -169,7 +172,7 @@ fun OWPaymentRequestDetailScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "${if (isSeat) request.seatNumber else request.lockerNumber ?: ""}",
+                                text = (if (isSeat) request.seatNumber else request.lockerNumber)?.toString() ?: "",
                                 style = TdResTextStyles.buttonSmall,
                                 color = Color.White
                             )
@@ -184,9 +187,9 @@ fun OWPaymentRequestDetailScreen(
                         }
                     }
 
-                    if (isSeat) {
+                    if (isSeat && uiState.shiftNames.isNotEmpty()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Morning", "Evening").forEach { shift ->
+                            uiState.shiftNames.forEach { shift ->
                                 Box(
                                     modifier = Modifier
                                         .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(8.dp))
@@ -237,13 +240,24 @@ fun OWPaymentRequestDetailScreen(
                         } else null
 
                         if (!screenshotUrl.isNullOrBlank()) {
+                            var showFullScreen by remember { mutableStateOf(false) }
+
+                            if (showFullScreen) {
+                                FullScreenImageDialog(
+                                    imageModel = screenshotUrl,
+                                    contentDescription = "Payment Screenshot",
+                                    onDismiss = { showFullScreen = false },
+                                )
+                            }
+
                             AsyncImage(
                                 model = screenshotUrl,
                                 contentDescription = "Payment Screenshot",
                                 modifier = Modifier
                                     .size(width = 60.dp, height = 45.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp)),
+                                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
+                                    .clickable { showFullScreen = true },
                                 contentScale = ContentScale.Crop
                             )
                         }
