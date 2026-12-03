@@ -1,5 +1,6 @@
 package com.parikshapro.library.data.remote.api.branch.student.payments.dto
 
+import com.parikshapro.library.types.branch.student.STLastPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.squareup.moshi.JsonClass
 
@@ -17,7 +18,8 @@ data class STPendingLockerPaymentDto(
     val tenantId: String? = null,
     val paymentType: String? = null,
     val lockerAllocationId: Int? = null,
-    val paymentRequestId: Int? = null
+    val paymentRequestId: Int? = null,
+    val lastPayment: STLastPaymentRM? = null
 ) {
     fun toRM(): STStudentPendingPaymentRM = STStudentPendingPaymentRM(
         officeName = officeName,
@@ -27,6 +29,7 @@ data class STPendingLockerPaymentDto(
         validFrom = validFrom,
         validTo = validTo,
         tenantId = tenantId,
+        lastPayment = lastPayment,
         paymentType = paymentType,
         lockerAllocationId = lockerAllocationId,
         paymentRequestId = paymentRequestId
