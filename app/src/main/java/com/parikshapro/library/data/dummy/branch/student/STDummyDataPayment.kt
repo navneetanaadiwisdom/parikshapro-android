@@ -67,11 +67,14 @@ object STDummyDataPayment {
     val PENDING_PAYMENT_1 = STStudentPendingPaymentRM(
         officeName = "Common Library",
         seatNumber = 2,
+        validFrom = "2026-09-11T00:00:00.000+0000",
         validTo = "2026-10-11T00:00:00.000+0000",
         payableAmount = 1000.0,
         officeId = 1,
         seatAllocationId = 2074,
-        tenantId = "demolib"
+        tenantId = "demolib",
+        paymentType = "MONTHLY_FEE",
+        paymentRequestId = 44
     )
 
     val PENDING_PAYMENT_2 = STStudentPendingPaymentRM(
@@ -97,11 +100,14 @@ object STDummyDataPayment {
     val PENDING_LOCKER_PAYMENT_1 = STStudentPendingPaymentRM(
         officeName = "Common Library",
         lockerNumber = 2,
+        validFrom = "2026-09-11T00:00:00.000+0000",
         validTo = "2026-10-11T00:00:00.000+0000",
         payableAmount = 1000.0,
         officeId = 1,
         lockerAllocationId = 184,
-        tenantId = "demolib"
+        tenantId = "demolib",
+        paymentType = "LOCKER_FEE",
+        paymentRequestId = 15
     )
 
     val PENDING_LOCKER_PAYMENT_2 = STStudentPendingPaymentRM(

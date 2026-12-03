@@ -1,0 +1,593 @@
+{
+  "info": {
+    "name": "Student join and payment requests",
+    "description": "Student-app calls for library search and seat or locker payment requests. Sign in as a student and set auth_token to the session token. Every request sends it as x-auth-token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-auth-token",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{auth_token}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://bk.parikshapro.com"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "description": "Student session token from POST /login. Do not commit a real token."
+    },
+    {
+      "key": "user_id",
+      "value": "1484",
+      "description": "Login id of the student."
+    },
+    {
+      "key": "email_id",
+      "value": "ravis.k@example.com"
+    },
+    {
+      "key": "tenant_id",
+      "value": "priya",
+      "description": "Library id used when searching or joining."
+    },
+    {
+      "key": "due_date",
+      "value": "2026-12-02",
+      "description": "Due date in yyyy-MM-dd."
+    },
+    {
+      "key": "seat_payment_request_id",
+      "value": "44"
+    },
+    {
+      "key": "locker_payment_request_id",
+      "value": "15"
+    }
+  ],
+  "item": [
+    {
+      "name": "Library search",
+      "description": "Searching a library returns pendingJoinRequest and joinLibraryId when this login already has a pending join for that library. The fields are omitted when no request exists.",
+      "item": [
+        {
+          "name": "Get tenant details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/users/{{user_id}}/tenants/{{email_id}}/{{tenant_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "users", "{{user_id}}", "tenants", "{{email_id}}", "{{tenant_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Join request already made",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/users/{{user_id}}/tenants/{{email_id}}/{{tenant_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "users", "{{user_id}}", "tenants", "{{email_id}}", "{{tenant_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"tenantId\": \"priya\",\n  \"organizationName\": \"Priya Library\",\n  \"emailId\": \"priya@example.com\",\n  \"contact\": \"9999999999\",\n  \"pendingJoinRequest\": true,\n  \"joinLibraryId\": 28\n}"
+            },
+            {
+              "name": "No join request yet",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/users/{{user_id}}/tenants/{{email_id}}/demolib",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "users", "{{user_id}}", "tenants", "{{email_id}}", "demolib"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"tenantId\": \"demolib\",\n  \"organizationName\": \"Demo Library\",\n  \"emailId\": \"demo@example.com\",\n  \"contact\": \"8888888888\",\n  \"studentId\": 992\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get student libraries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/users/{{user_id}}/tenants/{{email_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "users", "{{user_id}}", "tenants", "{{email_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Pending join listed with joined libraries",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/users/{{user_id}}/tenants/{{email_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "users", "{{user_id}}", "tenants", "{{email_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"tenantId\": \"demolib\",\n    \"organizationName\": \"Demo Library\",\n    \"studentId\": 992\n  },\n  {\n    \"tenantId\": \"priya\",\n    \"organizationName\": \"Priya Library\",\n    \"pendingJoinRequest\": true,\n    \"joinLibraryId\": 28\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pending payments",
+      "description": "Each due seat or locker includes paymentRequestId when this student already has a pending payment request for that allocation. The field is omitted when no request exists.",
+      "item": [
+        {
+          "name": "Get pending seat payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/student/pending/payment/seat?emailId={{email_id}}&dueDate={{due_date}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "student", "pending", "payment", "seat"],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "{{email_id}}"
+                },
+                {
+                  "key": "dueDate",
+                  "value": "{{due_date}}",
+                  "description": "Calendar date in yyyy-MM-dd."
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Seat due with a payment request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/pending/payment/seat?emailId={{email_id}}&dueDate={{due_date}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "pending", "payment", "seat"],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "{{email_id}}"
+                    },
+                    {
+                      "key": "dueDate",
+                      "value": "{{due_date}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"officeName\": \"Hall\",\n    \"officeId\": 96,\n    \"shiftIds\": \"318,319\",\n    \"shiftName\": \"Morning, Evening\",\n    \"payableAmount\": 1200.0,\n    \"seatNumber\": 5,\n    \"validFrom\": \"2026-09-30T18:30:00.000Z\",\n    \"validTo\": \"2026-10-30T18:30:00.000Z\",\n    \"tenantId\": \"demolib\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"seatAllocationId\": 565,\n    \"paymentRequestId\": 44\n  }\n]"
+            },
+            {
+              "name": "Seat due without a payment request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/pending/payment/seat?emailId={{email_id}}&dueDate={{due_date}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "pending", "payment", "seat"],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "{{email_id}}"
+                    },
+                    {
+                      "key": "dueDate",
+                      "value": "{{due_date}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"officeName\": \"Hall\",\n    \"officeId\": 96,\n    \"shiftIds\": \"318,319\",\n    \"shiftName\": \"Morning, Evening\",\n    \"payableAmount\": 1200.0,\n    \"seatNumber\": 5,\n    \"validFrom\": \"2026-09-30T18:30:00.000Z\",\n    \"validTo\": \"2026-10-30T18:30:00.000Z\",\n    \"tenantId\": \"demolib\",\n    \"paymentType\": \"MONTHLY_FEE\",\n    \"seatAllocationId\": 565\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get pending locker payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/student/pending/payment/locker?emailId={{email_id}}&dueDate={{due_date}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "student", "pending", "payment", "locker"],
+              "query": [
+                {
+                  "key": "emailId",
+                  "value": "{{email_id}}"
+                },
+                {
+                  "key": "dueDate",
+                  "value": "{{due_date}}",
+                  "description": "Calendar date in yyyy-MM-dd."
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Locker due with a payment request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/pending/payment/locker?emailId={{email_id}}&dueDate={{due_date}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "pending", "payment", "locker"],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "{{email_id}}"
+                    },
+                    {
+                      "key": "dueDate",
+                      "value": "{{due_date}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"officeName\": \"Hall\",\n    \"officeId\": 96,\n    \"payableAmount\": 200.0,\n    \"lockerNumber\": 23,\n    \"validFrom\": \"2026-09-30T18:30:00.000Z\",\n    \"validTo\": \"2026-10-30T18:30:00.000Z\",\n    \"tenantId\": \"demolib\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"lockerAllocationId\": 79,\n    \"paymentRequestId\": 15\n  }\n]"
+            },
+            {
+              "name": "Locker due without a payment request",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/pending/payment/locker?emailId={{email_id}}&dueDate={{due_date}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "pending", "payment", "locker"],
+                  "query": [
+                    {
+                      "key": "emailId",
+                      "value": "{{email_id}}"
+                    },
+                    {
+                      "key": "dueDate",
+                      "value": "{{due_date}}"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"officeName\": \"Hall\",\n    \"officeId\": 96,\n    \"payableAmount\": 200.0,\n    \"lockerNumber\": 23,\n    \"validFrom\": \"2026-09-30T18:30:00.000Z\",\n    \"validTo\": \"2026-10-30T18:30:00.000Z\",\n    \"tenantId\": \"demolib\",\n    \"paymentType\": \"LOCKER_FEE\",\n    \"lockerAllocationId\": 79\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Edit payment requests",
+      "description": "A student can update only a pending seat or locker payment request that belongs to the logged-in account. Send the same body used to create the request. Null fields are left unchanged.",
+      "item": [
+        {
+          "name": "Update seat payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"seatAllocationId\": 565,\n  \"seatNumber\": 5,\n  \"officeId\": 96,\n  \"shiftId\": \"318,319\",\n  \"transactionId\": \"pp_upi_1733140000000\",\n  \"transactionAmount\": 600,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-12-02T13:56:00.000Z\",\n  \"validFrom\": \"2026-12-01T00:00:00.000Z\",\n  \"validTo\": \"2026-12-31T00:00:00.000Z\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/1484/02-Dec-2026/receipt.jpg\",\n  \"paymentType\": \"MONTHLY_FEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/student/seat/payment-request/{{seat_payment_request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "student", "seat", "payment-request", "{{seat_payment_request_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Pending seat request updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"seatAllocationId\": 565,\n  \"seatNumber\": 5,\n  \"officeId\": 96,\n  \"shiftId\": \"318,319\",\n  \"transactionId\": \"pp_upi_1733140000000\",\n  \"transactionAmount\": 600,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-12-02T13:56:00.000Z\",\n  \"validFrom\": \"2026-12-01T00:00:00.000Z\",\n  \"validTo\": \"2026-12-31T00:00:00.000Z\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/1484/02-Dec-2026/receipt.jpg\",\n  \"paymentType\": \"MONTHLY_FEE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/v1/student/seat/payment-request/{{seat_payment_request_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "seat", "payment-request", "{{seat_payment_request_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"kind\": \"SEAT\",\n  \"id\": 44,\n  \"userId\": 1484,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 992,\n  \"officeId\": 96,\n  \"paymentType\": \"MONTHLY_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_1733140000000\",\n  \"transactionAmount\": 600,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-12-02T13:56:00.000Z\",\n  \"validFrom\": \"2026-12-01T00:00:00.000Z\",\n  \"validTo\": \"2026-12-31T00:00:00.000Z\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/1484/02-Dec-2026/receipt.jpg\",\n  \"seatAllocationId\": 565,\n  \"seatNumber\": 5,\n  \"shiftId\": \"318,319\"\n}"
+            },
+            {
+              "name": "Approved seat request cannot be edited",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/seat/payment-request/{{seat_payment_request_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "seat", "payment-request", "{{seat_payment_request_id}}"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": 400,\n  \"message\": \"Only a pending payment request can be updated.\",\n  \"errors\": [\n    \"Only a pending payment request can be updated.\"\n  ]\n}"
+            },
+            {
+              "name": "Another student's seat request",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/seat/payment-request/{{seat_payment_request_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "seat", "payment-request", "{{seat_payment_request_id}}"]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": 403,\n  \"message\": \"Payment request does not belong to the logged-in student.\",\n  \"errors\": [\n    \"Payment request does not belong to the logged-in student.\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update locker payment request",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenantId\": \"demolib\",\n  \"lockerAllocationId\": 79,\n  \"lockerNumber\": 23,\n  \"officeId\": 96,\n  \"transactionId\": \"pp_upi_1733140000001\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-12-02T13:56:00.000Z\",\n  \"validFrom\": \"2026-12-01T00:00:00.000Z\",\n  \"validTo\": \"2026-12-31T00:00:00.000Z\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/1484/02-Dec-2026/locker-receipt.jpg\",\n  \"paymentType\": \"LOCKER_FEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/v1/student/locker/payment-request/{{locker_payment_request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "student", "locker", "payment-request", "{{locker_payment_request_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Pending locker request updated",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tenantId\": \"demolib\",\n  \"lockerAllocationId\": 79,\n  \"lockerNumber\": 23,\n  \"officeId\": 96,\n  \"transactionId\": \"pp_upi_1733140000001\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-12-02T13:56:00.000Z\",\n  \"validFrom\": \"2026-12-01T00:00:00.000Z\",\n  \"validTo\": \"2026-12-31T00:00:00.000Z\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/1484/02-Dec-2026/locker-receipt.jpg\",\n  \"paymentType\": \"LOCKER_FEE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/v1/student/locker/payment-request/{{locker_payment_request_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "locker", "payment-request", "{{locker_payment_request_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"kind\": \"LOCKER\",\n  \"id\": 15,\n  \"userId\": 1484,\n  \"tenantId\": \"demolib\",\n  \"studentId\": 992,\n  \"officeId\": 96,\n  \"paymentType\": \"LOCKER_FEE\",\n  \"status\": \"PENDING\",\n  \"transactionId\": \"pp_upi_1733140000001\",\n  \"transactionAmount\": 200,\n  \"paymentMode\": \"UPI\",\n  \"paymentDate\": \"2026-12-02T13:56:00.000Z\",\n  \"validFrom\": \"2026-12-01T00:00:00.000Z\",\n  \"validTo\": \"2026-12-31T00:00:00.000Z\",\n  \"screenshotPath\": \"demolib/library/payment/screenshot/images/1484/02-Dec-2026/locker-receipt.jpg\",\n  \"lockerAllocationId\": 79,\n  \"lockerNumber\": 23\n}"
+            },
+            {
+              "name": "Approved locker request cannot be edited",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/locker/payment-request/{{locker_payment_request_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "locker", "payment-request", "{{locker_payment_request_id}}"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": 400,\n  \"message\": \"Only a pending payment request can be updated.\",\n  \"errors\": [\n    \"Only a pending payment request can be updated.\"\n  ]\n}"
+            },
+            {
+              "name": "Another student's locker request",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/v1/student/locker/payment-request/{{locker_payment_request_id}}",
+                  "host": ["{{base_url}}"],
+                  "path": ["v1", "student", "locker", "payment-request", "{{locker_payment_request_id}}"]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": 403,\n  \"message\": \"Payment request does not belong to the logged-in student.\",\n  \"errors\": [\n    \"Payment request does not belong to the logged-in student.\"\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

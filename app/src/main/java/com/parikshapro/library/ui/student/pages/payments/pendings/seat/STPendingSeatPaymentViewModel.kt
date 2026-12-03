@@ -70,6 +70,8 @@ class STPendingSeatPaymentViewModel @Inject constructor(
         val route = NavDirectionsStudentApp.PendingPaymentPayout.createRoute(
             tenantId = payment.tenantId ?: "",
             seatId = payment.seatAllocationId,
+            paymentRequestId = payment.paymentRequestId,
+            kind = "SEAT",
             pendingPayment = payment,
         )
         appNavigator.tryNavigateToInApp(route)

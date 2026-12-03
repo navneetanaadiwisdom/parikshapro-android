@@ -3,6 +3,8 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 import com.parikshapro.library.BuildConfig
 import com.parikshapro.library.data.local.datastore.PreferenceStorage
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPendingLockerPaymentDto
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPendingSeatPaymentDto
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import com.parikshapro.library.types.branch.student.STPaymentListRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
@@ -30,14 +32,14 @@ class STStudentPaymentsApiPointDispatcher(
     override suspend fun getPendingSeatPayments(
         emailId: String,
         dueDate: String
-    ): Response<List<STStudentPendingPaymentRM>> {
+    ): Response<List<STPendingSeatPaymentDto>> {
         return if (isMock()) mock.getPendingSeatPayments(emailId, dueDate) else real.getPendingSeatPayments(emailId, dueDate)
     }
 
     override suspend fun getPendingLockerPayments(
         emailId: String,
         dueDate: String
-    ): Response<List<STStudentPendingPaymentRM>> {
+    ): Response<List<STPendingLockerPaymentDto>> {
         return if (isMock()) mock.getPendingLockerPayments(emailId, dueDate) else real.getPendingLockerPayments(emailId, dueDate)
     }
 

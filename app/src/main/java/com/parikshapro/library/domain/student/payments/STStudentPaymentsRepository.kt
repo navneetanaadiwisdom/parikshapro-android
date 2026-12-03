@@ -35,7 +35,7 @@ class STStudentPaymentsRepository @Inject constructor(
         
         val apiResult = paymentsApi.getPendingSeatPayments(emailId, dueDate)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> DomainResult.Success(apiResult.data.map { it.toRM() })
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
                 DomainResult.Failure(apiResult.throwable)
@@ -50,7 +50,7 @@ class STStudentPaymentsRepository @Inject constructor(
         
         val apiResult = paymentsApi.getPendingLockerPayments(emailId, dueDate)
         return when (apiResult) {
-            is ApiResult.Success -> DomainResult.Success(apiResult.data)
+            is ApiResult.Success -> DomainResult.Success(apiResult.data.map { it.toRM() })
             is ApiResult.Exception -> {
                 apiResult.throwable.printStackTrace()
                 DomainResult.Failure(apiResult.throwable)

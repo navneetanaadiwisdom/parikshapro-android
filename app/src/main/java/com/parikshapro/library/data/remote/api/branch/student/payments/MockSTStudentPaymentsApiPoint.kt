@@ -2,6 +2,8 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 
 import com.parikshapro.library.data.dummy.branch.student.STDummyDataPayment
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPendingLockerPaymentDto
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPendingSeatPaymentDto
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import com.parikshapro.library.types.branch.student.STPaymentListRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
@@ -16,15 +18,47 @@ class MockSTStudentPaymentsApiPoint @Inject constructor() : STStudentPaymentsApi
     override suspend fun getPendingSeatPayments(
         emailId: String,
         dueDate: String
-    ): Response<List<STStudentPendingPaymentRM>> {
-        return Response.success(STDummyDataPayment.PENDING_SEAT_PAYMENTS_LIST)
+    ): Response<List<STPendingSeatPaymentDto>> {
+        return Response.success(
+            STDummyDataPayment.PENDING_SEAT_PAYMENTS_LIST.map {
+                STPendingSeatPaymentDto(
+                    officeName = it.officeName,
+                    officeId = it.officeId,
+                    shiftIds = it.shiftIds,
+                    shiftName = it.shiftName,
+                    payableAmount = it.payableAmount,
+                    seatNumber = it.seatNumber,
+                    validFrom = it.validFrom,
+                    validTo = it.validTo,
+                    tenantId = it.tenantId,
+                    paymentType = it.paymentType ?: "MONTHLY_FEE",
+                    seatAllocationId = it.seatAllocationId,
+                    paymentRequestId = it.paymentRequestId
+                )
+            }
+        )
     }
 
     override suspend fun getPendingLockerPayments(
         emailId: String,
         dueDate: String
-    ): Response<List<STStudentPendingPaymentRM>> {
-        return Response.success(STDummyDataPayment.PENDING_LOCKER_PAYMENTS_LIST)
+    ): Response<List<STPendingLockerPaymentDto>> {
+        return Response.success(
+            STDummyDataPayment.PENDING_LOCKER_PAYMENTS_LIST.map {
+                STPendingLockerPaymentDto(
+                    officeName = it.officeName,
+                    officeId = it.officeId,
+                    payableAmount = it.payableAmount,
+                    lockerNumber = it.lockerNumber,
+                    validFrom = it.validFrom,
+                    validTo = it.validTo,
+                    tenantId = it.tenantId,
+                    paymentType = it.paymentType ?: "LOCKER_FEE",
+                    lockerAllocationId = it.lockerAllocationId,
+                    paymentRequestId = it.paymentRequestId
+                )
+            }
+        )
     }
 
     override suspend fun getSeatPaymentSetting(seatAllocationId: Int): Response<STOfficePaymentSettingRM> {

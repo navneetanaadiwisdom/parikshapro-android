@@ -58,7 +58,8 @@ data class STStudentPendingPaymentRM(
     val lockerNumber: Int? = null,
     val qrCodePath: String? = null,
     val seatAllocationId: Int? = null, // in use
-    val lockerAllocationId: Int? = null // in use
+    val lockerAllocationId: Int? = null, // in use
+    val paymentRequestId: Int? = null // in use
 ) : Parcelable {
 
     companion object {

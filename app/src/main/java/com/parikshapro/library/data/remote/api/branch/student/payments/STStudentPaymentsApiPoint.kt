@@ -2,6 +2,8 @@ package com.parikshapro.library.data.remote.api.branch.student.payments
 
 import com.parikshapro.library.data.remote.api.parts.auth.internal.AuthorizedStudent
 import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPaymentRequestEdit
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPendingLockerPaymentDto
+import com.parikshapro.library.data.remote.api.branch.student.payments.dto.STPendingSeatPaymentDto
 import com.parikshapro.library.types.branch.student.STOfficePaymentSettingRM
 import com.parikshapro.library.types.branch.student.STPaymentListRM
 import com.parikshapro.library.types.branch.student.STPaymentRM
@@ -23,14 +25,14 @@ interface STStudentPaymentsApiPoint {
     suspend fun getPendingSeatPayments(
         @Query("emailId") emailId: String,
         @Query("dueDate") dueDate: String
-    ): Response<List<STStudentPendingPaymentRM>>
+    ): Response<List<STPendingSeatPaymentDto>>
 
     @AuthorizedStudent
     @GET("v1/student/pending/payment/locker")
     suspend fun getPendingLockerPayments(
         @Query("emailId") emailId: String,
         @Query("dueDate") dueDate: String
-    ): Response<List<STStudentPendingPaymentRM>>
+    ): Response<List<STPendingLockerPaymentDto>>
 
     @AuthorizedStudent
     @GET("v1/student/office/payment/setting/seat")
