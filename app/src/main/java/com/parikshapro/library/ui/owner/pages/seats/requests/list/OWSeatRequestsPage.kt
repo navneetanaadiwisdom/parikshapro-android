@@ -22,9 +22,11 @@ import androidx.compose.ui.window.Dialog
 import com.parikshapro.library.R
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.pages.seats.requests.list.args.OWSeatRequestsArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.seats.requests.parts.OWSeatRequestItem
+import com.parikshapro.library.ui.owner.pages.seats.requests.parts.resolveShiftNames
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -80,6 +82,7 @@ fun OWSeatRequestsScreen(
     if (requestToRemove != null) {
         OWSeatRemoveConfirmDialog(
             request = requestToRemove!!,
+            offices = uiState.officesMap,
             onDismiss = { requestToRemove = null },
             onConfirm = {
                 onApproveRequest(requestToRemove!!)
@@ -165,10 +168,18 @@ fun OWSeatRequestsScreen(
 @Composable
 fun OWSeatRemoveConfirmDialog(
     request: OWSeatRequestRM,
+    offices: Map<Int, OfficeRM> = emptyMap(),
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
     val student = request.student
+    val currentOffice = request.currentOfficeId?.let { offices[it] }
+    val currentOfficeName = currentOffice?.name
+    val currentShiftNames = resolveShiftNames(request.getCurrentShiftIds(), currentOffice, offices)
+    val hasCurrentSeatInfo = request.currentSeatNumber != null ||
+        !currentOfficeName.isNullOrBlank() ||
+        currentShiftNames.isNotEmpty()
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -215,64 +226,62 @@ fun OWSeatRemoveConfirmDialog(
                 }
 
                 // Seat Info
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(16.dp))
-                        .padding(TdResDimens.dp16)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_if_seats),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Seat",
-                            style = TdResTextStyles.p2,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Andh Library",
-                        style = TdResTextStyles.h6Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .background(color = TdResColors.ParikshaProPink, shape = CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
+                if (hasCurrentSeatInfo) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(16.dp))
+                            .padding(TdResDimens.dp16)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_if_seats),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "${request.currentSeatNumber ?: ""}",
-                                style = TdResTextStyles.buttonSmall,
-                                color = Color.White
+                                text = "Seat",
+                                style = TdResTextStyles.p2,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
                         }
-                        repeat(2) {
-                            Spacer(modifier = Modifier.width(4.dp))
+                        if (!currentOfficeName.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = currentOfficeName,
+                                style = TdResTextStyles.h6Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (request.currentSeatNumber != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .background(color = TdResColors.ParikshaProPink.copy(alpha = 0.15f), shape = CircleShape)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("Morning", "Evening").forEach { shift ->
-                            Box(
-                                modifier = Modifier
-                                    .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    .background(color = TdResColors.ParikshaProPink, shape = CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(text = shift, style = TdResTextStyles.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+                                Text(
+                                    text = "${request.currentSeatNumber}",
+                                    style = TdResTextStyles.buttonSmall,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                        if (currentShiftNames.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                currentShiftNames.forEach { shift ->
+                                    Box(
+                                        modifier = Modifier
+                                            .background(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(8.dp))
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(text = shift, style = TdResTextStyles.caption, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+                                    }
+                                }
                             }
                         }
                     }

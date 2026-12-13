@@ -274,7 +274,7 @@ fun OWSeatRequestItem(
     }
 }
 
-private fun resolveShiftNames(
+internal fun resolveShiftNames(
     shiftIds: List<Int>,
     primaryOffice: OfficeRM?,
     offices: Map<Int, OfficeRM>

@@ -60,6 +60,7 @@ fun OWLockerRequestDetailScreen(
     if (showRemoveDialog && uiState.request != null) {
         OWLockerRemoveConfirmDialog(
             request = uiState.request,
+            offices = uiState.officesMap,
             onDismiss = { showRemoveDialog = false },
             onConfirm = {
                 onApproveRequest()

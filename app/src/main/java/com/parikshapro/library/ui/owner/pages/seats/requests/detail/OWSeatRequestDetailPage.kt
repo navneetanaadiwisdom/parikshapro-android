@@ -60,6 +60,7 @@ fun OWSeatRequestDetailScreen(
     if (showRemoveDialog && uiState.request != null) {
         OWSeatRemoveConfirmDialog(
             request = uiState.request,
+            offices = uiState.officesMap,
             onDismiss = { showRemoveDialog = false },
             onConfirm = {
                 onApproveRequest()

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.types.offices.OfficeRM
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.pages.lockers.requests.args.OWLockerRequestsArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.lockers.requests.parts.OWLockerRequestItem
@@ -73,6 +74,7 @@ fun OWLockerRequestsScreen(
     if (requestToRemove != null) {
         OWLockerRemoveConfirmDialog(
             request = requestToRemove!!,
+            offices = uiState.officesMap,
             onDismiss = { requestToRemove = null },
             onConfirm = {
                 onApproveRequest(requestToRemove!!)
@@ -164,10 +166,14 @@ fun OWLockerRequestsScreen(
 @Composable
 fun OWLockerRemoveConfirmDialog(
     request: OWLockerRequestRM,
+    offices: Map<Int, OfficeRM> = emptyMap(),
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
     val student = request.student
+    val currentOfficeName = request.currentOfficeId?.let { offices[it]?.name }
+    val hasCurrentLockerInfo = request.currentLockerNumber != null || !currentOfficeName.isNullOrBlank()
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -212,53 +218,49 @@ fun OWLockerRemoveConfirmDialog(
                     }
                 }
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(16.dp))
-                        .padding(TdResDimens.dp16)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(id = com.parikshapro.library.R.drawable.ic_if_lock),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Locker",
-                            style = TdResTextStyles.p2,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Andh Library",
-                        style = TdResTextStyles.h6Medium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .background(color = TdResColors.CameraBlue, shape = CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
+                if (hasCurrentLockerInfo) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f), shape = RoundedCornerShape(16.dp))
+                            .padding(TdResDimens.dp16)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(id = com.parikshapro.library.R.drawable.ic_if_lock),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "${request.currentLockerNumber ?: ""}",
-                                style = TdResTextStyles.buttonSmall,
-                                color = Color.White
+                                text = "Locker",
+                                style = TdResTextStyles.p2,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
                         }
-                        repeat(2) {
-                            Spacer(modifier = Modifier.width(4.dp))
+                        if (!currentOfficeName.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = currentOfficeName,
+                                style = TdResTextStyles.h6Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        if (request.currentLockerNumber != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .background(color = TdResColors.CameraBlue.copy(alpha = 0.15f), shape = CircleShape)
-                            )
+                                    .background(color = TdResColors.CameraBlue, shape = CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "${request.currentLockerNumber}",
+                                    style = TdResTextStyles.buttonSmall,
+                                    color = Color.White
+                                )
+                            }
                         }
                     }
                 }
