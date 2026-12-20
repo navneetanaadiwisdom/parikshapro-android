@@ -11,6 +11,7 @@ import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.payments.OWPaymentRequestRepository
 import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -30,6 +31,7 @@ data class OWPaymentRequestsUiState(
     val requests: List<OWPaymentRequestRM> = emptyList(),
     val kind: String? = null,
     val title: String = "Payment Requests",
+    val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
 
@@ -72,6 +74,11 @@ class OWPaymentRequestsViewModel @Inject constructor(
         }
     }
 
+    fun reloadRequests() {
+        uiState = uiState.copy(isUpdated = true)
+        loadRequests()
+    }
+
     fun navigateToDetail(request: OWPaymentRequestRM) {
         val id = request.id ?: return
         val kind = request.kind
@@ -79,7 +86,14 @@ class OWPaymentRequestsViewModel @Inject constructor(
     }
 
     fun navigateBack() {
-        appNavigator.tryNavigateBack<Unit>()
+        val resultArgs = OWPaymentRequestsResultArg(
+            resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled
+        )
+        appNavigator.tryNavigateBack(
+            result = resultArgs,
+            resultKey = OWPaymentRequestsResultArg.RESULT_KEY
+        )
     }
 
     fun onConsumedSnackbar() {

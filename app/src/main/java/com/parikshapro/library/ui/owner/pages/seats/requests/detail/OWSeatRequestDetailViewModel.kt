@@ -134,6 +134,12 @@ class OWSeatRequestDetailViewModel @Inject constructor(
         }
     }
 
+    fun reloadRequest() {
+        val id = uiState.request?.id ?: return
+        uiState = uiState.copy(isUpdated = true)
+        fetchRequest(id)
+    }
+
     fun navigateToSeatAllocationEdit() {
         val request = uiState.request ?: return
         val route = "${NavDirectionsOwnerApp.OWSeatAllocationEdit.route}${request.seatAllocationId ?: ""}?allocationRequestId=${request.id ?: ""}&studentId=${request.studentId ?: ""}"

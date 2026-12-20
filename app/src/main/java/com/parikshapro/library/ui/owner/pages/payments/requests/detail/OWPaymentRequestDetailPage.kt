@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.payments.requests.detail
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -38,6 +39,10 @@ fun OWPaymentRequestDetailPage(
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
 
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
+
     EventEffect(
         event = uiState.eventSnackbar,
         onConsumed = viewModel::onConsumedSnackbar
@@ -63,13 +68,19 @@ fun OWPaymentRequestDetailScreen(
     onApprove: () -> Unit = {},
     onReject: () -> Unit = {}
 ) {
+    val title = when (uiState.request?.kind ?: uiState.kind) {
+        DataConstants.PaymentRequest.KIND_SEAT -> "Seat Payment Request"
+        DataConstants.PaymentRequest.KIND_LOCKER -> "Locker Payment Request"
+        else -> "Payment Request"
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "Seat Payment Request",
+                        title,
                         style = TdResTextStyles.h5Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.seats.requests.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -45,6 +46,10 @@ fun OWSeatRequestsPage(
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = LocalNavigationState.rootNavigation.getNavController
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
 
     OWSeatRequestsArgsResultWatcher(navController.currentBackStackEntry) {
         viewModel.reloadRequests()

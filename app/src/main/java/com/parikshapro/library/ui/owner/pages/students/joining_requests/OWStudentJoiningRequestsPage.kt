@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.students.joining_requests
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,10 @@ fun OWStudentJoiningRequestsPage(
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
 
     EventEffect(
         event = uiState.eventSnackbar,

@@ -24,6 +24,7 @@ import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationArg
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormState
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormWidget
 import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsViewModel
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.args.OWSeatRequestsArgsResultWatcher
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
@@ -53,6 +54,10 @@ fun OWSeatAllocationEditPage(
     }
 
     SeatAllocationArgsResultWatcher(entry) {
+        viewModel.loadStates(true)
+    }
+
+    OWSeatRequestsArgsResultWatcher(entry) {
         viewModel.loadStates(true)
     }
 

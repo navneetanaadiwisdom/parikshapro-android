@@ -19,6 +19,9 @@ import com.parikshapro.library.ui.pages.shifts.list.ShiftsResultArg
 import com.parikshapro.library.ui.pages.students.args.StudentResultArg
 import com.parikshapro.library.ui.owner.pages.students.joining_requests.OWStudentJoiningRequestsResultArg
 import com.parikshapro.library.ui.owner.pages.notifications.OWNotificationsResultArg
+import com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRequestsResultArg
+import com.parikshapro.library.ui.owner.pages.payments.requests.OWPaymentRequestsResultArg
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsResultArg
 
 
 /**
@@ -69,6 +72,15 @@ fun DashboardArgsResultWatcher(
 
         val notificationsLive =
             saved.getLiveData<OWNotificationsResultArg>(OWNotificationsResultArg.RESULT_KEY)
+
+        val paymentRequestsLive =
+            saved.getLiveData<OWPaymentRequestsResultArg>(OWPaymentRequestsResultArg.RESULT_KEY)
+
+        val seatRequestsLive =
+            saved.getLiveData<OWSeatRequestsResultArg>(OWSeatRequestsResultArg.RESULT_KEY)
+
+        val lockerRequestsLive =
+            saved.getLiveData<OWLockerRequestsResultArg>(OWLockerRequestsResultArg.RESULT_KEY)
 
         val shiftObserver = Observer<ShiftEditResultArg?> { result ->
             if (result != null) {
@@ -179,6 +191,33 @@ fun DashboardArgsResultWatcher(
             }
         }
 
+        val paymentRequestsObserver = Observer<OWPaymentRequestsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWPaymentRequestsResultArg>(OWPaymentRequestsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+        val seatRequestsObserver = Observer<OWSeatRequestsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWSeatRequestsResultArg>(OWSeatRequestsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
+        val lockerRequestsObserver = Observer<OWLockerRequestsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWLockerRequestsResultArg>(OWLockerRequestsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
 
 
         shiftLive.observeForever(shiftObserver)
@@ -193,6 +232,9 @@ fun DashboardArgsResultWatcher(
         paymentUpdateLive.observeForever(paymentUpdateObserver)
         studentJoiningRequestsLive.observeForever(studentJoiningRequestsObserver)
         notificationsLive.observeForever(notificationsObserver)
+        paymentRequestsLive.observeForever(paymentRequestsObserver)
+        seatRequestsLive.observeForever(seatRequestsObserver)
+        lockerRequestsLive.observeForever(lockerRequestsObserver)
 
         onDispose {
             shiftLive.removeObserver(shiftObserver)
@@ -207,6 +249,9 @@ fun DashboardArgsResultWatcher(
             paymentUpdateLive.removeObserver(paymentUpdateObserver)
             studentJoiningRequestsLive.removeObserver(studentJoiningRequestsObserver)
             notificationsLive.removeObserver(notificationsObserver)
+            paymentRequestsLive.removeObserver(paymentRequestsObserver)
+            seatRequestsLive.removeObserver(seatRequestsObserver)
+            lockerRequestsLive.removeObserver(lockerRequestsObserver)
 
         }
     }

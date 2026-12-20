@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.payments.requests
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
+import com.parikshapro.library.ui.nav.LocalNavigationState
+import com.parikshapro.library.ui.owner.pages.payments.requests.args.OWPaymentRequestsArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.payments.requests.parts.OWPaymentRequestItem
 import com.parikshapro.library.ui.owner.sections.office.selector.OfficeSelector
 import com.parikshapro.library.ui.resources.values.TdResColors
@@ -28,6 +31,15 @@ fun OWPaymentRequestsPage(
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
+    val navController = LocalNavigationState.rootNavigation.getNavController
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
+
+    OWPaymentRequestsArgsResultWatcher(navController.currentBackStackEntry) {
+        viewModel.reloadRequests()
+    }
 
     EventEffect(
         event = uiState.eventSnackbar,

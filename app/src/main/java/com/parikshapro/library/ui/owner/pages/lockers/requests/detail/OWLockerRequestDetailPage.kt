@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.lockers.requests.detail
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -11,7 +12,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.data.dummy.DummyDataStudent
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRemoveConfirmDialog
+import com.parikshapro.library.ui.owner.pages.lockers.requests.args.OWLockerRequestsArgsResultWatcher
 import com.parikshapro.library.ui.owner.pages.lockers.requests.parts.OWLockerRequestItem
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -27,6 +30,15 @@ fun OWLockerRequestDetailPage(
 ) {
     val uiState = viewModel.uiState
     val snackbarHostState = remember { SnackbarHostState() }
+    val navController = LocalNavigationState.rootNavigation.getNavController
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
+
+    OWLockerRequestsArgsResultWatcher(navController.currentBackStackEntry) {
+        viewModel.reloadRequest()
+    }
 
     EventEffect(
         event = uiState.eventSnackbar,

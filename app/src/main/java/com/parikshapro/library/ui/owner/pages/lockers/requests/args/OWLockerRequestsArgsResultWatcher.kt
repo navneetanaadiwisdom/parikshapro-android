@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.owner.pages.lockers.requests.OWLockerRequestsResultArg
 import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditResultArg
 
 @Composable
@@ -22,6 +23,9 @@ fun OWLockerRequestsArgsResultWatcher(
         val lockerAllocationLive = saved.getLiveData<LockerAllocationEditResultArg>(
             LockerAllocationEditResultArg.RESULT_KEY
         )
+        val lockerRequestsLive = saved.getLiveData<OWLockerRequestsResultArg>(
+            OWLockerRequestsResultArg.RESULT_KEY
+        )
 
         val lockerObserver = Observer<LockerAllocationEditResultArg?> { result ->
             if (result != null) {
@@ -32,10 +36,21 @@ fun OWLockerRequestsArgsResultWatcher(
             }
         }
 
+        val lockerRequestsObserver = Observer<OWLockerRequestsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWLockerRequestsResultArg>(OWLockerRequestsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
         lockerAllocationLive.observeForever(lockerObserver)
+        lockerRequestsLive.observeForever(lockerRequestsObserver)
 
         onDispose {
             lockerAllocationLive.removeObserver(lockerObserver)
+            lockerRequestsLive.removeObserver(lockerRequestsObserver)
         }
     }
 }

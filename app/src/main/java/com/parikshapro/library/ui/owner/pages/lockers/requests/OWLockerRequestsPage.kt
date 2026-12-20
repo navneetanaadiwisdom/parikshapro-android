@@ -1,5 +1,6 @@
 package com.parikshapro.library.ui.owner.pages.lockers.requests
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -39,6 +40,10 @@ fun OWLockerRequestsPage(
 ) {
     val uiState = viewModel.uiState
     val navController = LocalNavigationState.rootNavigation.getNavController
+
+    BackHandler(enabled = true) {
+        viewModel.navigateBack()
+    }
 
     OWLockerRequestsArgsResultWatcher(navController.currentBackStackEntry) {
         viewModel.reloadRequests()

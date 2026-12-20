@@ -13,7 +13,9 @@ import com.parikshapro.library.domain.parts.offices.OfficesRepository
 import com.parikshapro.library.domain.parts.shifts.ShiftsRepository
 import com.parikshapro.library.domain.parts.students.StudentsRepository
 import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
+import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.owner.pages.payments.requests.OWPaymentRequestsResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -28,6 +30,7 @@ import javax.inject.Named
  */
 data class OWPaymentRequestDetailUiState(
     val isLoading: Boolean = false,
+    val kind: String? = null,
     val request: OWPaymentRequestRM? = null,
     val officeName: String? = null,
     val shiftNames: List<String> = emptyList(),
@@ -45,12 +48,16 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    var uiState by mutableStateOf(OWPaymentRequestDetailUiState())
+    var uiState by mutableStateOf(
+        OWPaymentRequestDetailUiState(
+            kind = savedStateHandle.getNonBlankOrNullString("kind")
+        )
+    )
         private set
 
     init {
         val id = savedStateHandle.getNonBlankOrNullString("id")?.toIntOrNull()
-        val kind = savedStateHandle.getNonBlankOrNullString("kind")
+        val kind = uiState.kind
         if (id != null) {
             fetchRequest(id, kind)
         }
@@ -172,7 +179,14 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
     }
 
     fun navigateBack() {
-        appNavigator.tryNavigateBack<Unit>()
+        val resultArgs = OWPaymentRequestsResultArg(
+            resultArg = if (uiState.isUpdated) UiConstants.NavigationResultArgs.resultSuccess
+            else UiConstants.NavigationResultArgs.resultCanceled
+        )
+        appNavigator.tryNavigateBack(
+            result = resultArgs,
+            resultKey = OWPaymentRequestsResultArg.RESULT_KEY
+        )
     }
 
     fun onConsumedSnackbar() {

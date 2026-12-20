@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.Observer
 import androidx.navigation.NavBackStackEntry
 import com.parikshapro.library.ui.UiConstants
+import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsResultArg
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 
 @Composable
@@ -22,6 +23,9 @@ fun OWSeatRequestsArgsResultWatcher(
         val seatAllocationLive = saved.getLiveData<SeatAllocationEditResultArg>(
             SeatAllocationEditResultArg.RESULT_KEY
         )
+        val seatRequestsLive = saved.getLiveData<OWSeatRequestsResultArg>(
+            OWSeatRequestsResultArg.RESULT_KEY
+        )
 
         val seatObserver = Observer<SeatAllocationEditResultArg?> { result ->
             if (result != null) {
@@ -32,10 +36,21 @@ fun OWSeatRequestsArgsResultWatcher(
             }
         }
 
+        val seatRequestsObserver = Observer<OWSeatRequestsResultArg?> { result ->
+            if (result != null) {
+                saved.remove<OWSeatRequestsResultArg>(OWSeatRequestsResultArg.RESULT_KEY)
+                if (result.resultArg == UiConstants.NavigationResultArgs.resultSuccess) {
+                    onReload()
+                }
+            }
+        }
+
         seatAllocationLive.observeForever(seatObserver)
+        seatRequestsLive.observeForever(seatRequestsObserver)
 
         onDispose {
             seatAllocationLive.removeObserver(seatObserver)
+            seatRequestsLive.removeObserver(seatRequestsObserver)
         }
     }
 }

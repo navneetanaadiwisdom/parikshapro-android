@@ -17,8 +17,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
+import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormState
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormWidget
+import com.parikshapro.library.ui.owner.pages.lockers.requests.args.OWLockerRequestsArgsResultWatcher
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
@@ -31,6 +33,11 @@ fun OWLockerAllocationEditPage(
     viewModel: OWLockerAllocationEditViewModel = hiltViewModel()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val navController = LocalNavigationState.rootNavigation.getNavController
+
+    OWLockerRequestsArgsResultWatcher(navController.currentBackStackEntry) {
+        viewModel.loadStates(true)
+    }
 
     LaunchedEffect(Unit) {
         viewModel.loadStates()

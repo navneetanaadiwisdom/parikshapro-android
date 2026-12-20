@@ -134,6 +134,12 @@ class OWLockerRequestDetailViewModel @Inject constructor(
         }
     }
 
+    fun reloadRequest() {
+        val id = uiState.request?.id ?: return
+        uiState = uiState.copy(isUpdated = true)
+        fetchRequest(id)
+    }
+
     fun navigateToLockerAllocationEdit() {
         val request = uiState.request ?: return
         val route = "${NavDirectionsOwnerApp.OWLockerAllocationEdit.route}${request.lockerAllocationId ?: ""}?allocationRequestId=${request.id ?: ""}&studentId=${request.studentId ?: ""}"
