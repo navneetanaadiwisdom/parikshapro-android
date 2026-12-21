@@ -110,7 +110,10 @@ fun OWPaymentRequestsScreen(
                 contentPadding = PaddingValues(TdResDimens.dp24),
                 verticalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
             ) {
-                items(uiState.requests, key = { it.id ?: 0 }) { request ->
+                items(
+                    items = uiState.requests,
+                    key = { "${it.kind.orEmpty()}_${it.id ?: it.hashCode()}" }
+                ) { request ->
                     OWPaymentRequestItem(
                         request = request,
                         onExtend = { onItemClick(request) }
