@@ -290,18 +290,18 @@ fun OWPaymentRequestDetailScreen(
                         style = TdResTextStyles.p1SemiBold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
+                        verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
                     ) {
                         TdDatePickerField(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                             label = "Valid From",
                             value = uiState.validFrom,
                             onValueChange = onValidFromChange
                         )
                         TdDatePickerField(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                             label = "Valid Till",
                             value = uiState.validTo,
                             onValueChange = onValidToChange
