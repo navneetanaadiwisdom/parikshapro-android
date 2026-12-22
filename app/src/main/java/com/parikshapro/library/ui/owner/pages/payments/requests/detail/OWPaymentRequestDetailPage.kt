@@ -27,6 +27,8 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.images.FullScreenImageDialog
+import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
+import java.util.Date
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -55,7 +57,9 @@ fun OWPaymentRequestDetailPage(
         snackbarHostState = snackbarHostState,
         onBackClick = viewModel::navigateBack,
         onApprove = viewModel::approveRequest,
-        onReject = viewModel::rejectRequest
+        onReject = viewModel::rejectRequest,
+        onValidFromChange = viewModel::onValidFromChange,
+        onValidToChange = viewModel::onValidToChange
     )
 }
 
@@ -66,7 +70,9 @@ fun OWPaymentRequestDetailScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onBackClick: () -> Unit = {},
     onApprove: () -> Unit = {},
-    onReject: () -> Unit = {}
+    onReject: () -> Unit = {},
+    onValidFromChange: (Date?) -> Unit = {},
+    onValidToChange: (Date?) -> Unit = {}
 ) {
     val title = when (uiState.request?.kind ?: uiState.kind) {
         DataConstants.PaymentRequest.KIND_SEAT -> "Seat Payment Request"
@@ -276,36 +282,29 @@ fun OWPaymentRequestDetailScreen(
                 }
             }
 
-            // 4. Allocation Period Card (Static)
-            Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
-                Text(
-                    "Allocation Period",
-                    style = TdResTextStyles.p1SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(TdResDimens.dp16),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
-                ) {
+            // 4. Allocation Period
+            if (request.kind == DataConstants.PaymentRequest.KIND_SEAT || request.kind == DataConstants.PaymentRequest.KIND_LOCKER) {
+                Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
+                    Text(
+                        "Allocation Period",
+                        style = TdResTextStyles.p1SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(TdResDimens.dp16),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
                     ) {
-                        Text(
-                            text = request.periodDisplay,
-                            style = TdResTextStyles.p1SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                        TdDatePickerField(
+                            modifier = Modifier.weight(1f),
+                            label = "Valid From",
+                            value = uiState.validFrom,
+                            onValueChange = onValidFromChange
                         )
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_if_calendar),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-                            modifier = Modifier.size(20.dp)
+                        TdDatePickerField(
+                            modifier = Modifier.weight(1f),
+                            label = "Valid Till",
+                            value = uiState.validTo,
+                            onValueChange = onValidToChange
                         )
                     }
                 }

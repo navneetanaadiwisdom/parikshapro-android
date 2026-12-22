@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.data.remote.api.branch.owner.payments.dto.OWPaymentRequestEdit
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.payments.OWPaymentRequestRepository
@@ -16,7 +18,10 @@ import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.pages.payments.requests.OWPaymentRequestsResultArg
+import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
+import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
 import com.parikshapro.library.utils.getNonBlankOrNullString
+import java.util.Date
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
@@ -34,6 +39,8 @@ data class OWPaymentRequestDetailUiState(
     val request: OWPaymentRequestRM? = null,
     val officeName: String? = null,
     val shiftNames: List<String> = emptyList(),
+    val validFrom: Date? = null,
+    val validTo: Date? = null,
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
 )
@@ -71,7 +78,9 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
                 val req = result.value
                 uiState = uiState.copy(
                     isLoading = false,
-                    request = req
+                    request = req,
+                    validFrom = req.validFrom.fromIsoToDateOrNull(),
+                    validTo = req.validTo.fromIsoToDateOrNull()
                 )
                 enrichRequestDetails(req)
             } else if (result is DomainResult.Failure) {
@@ -136,11 +145,42 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
         )
     }
 
+    fun onValidFromChange(date: Date?) {
+        uiState = uiState.copy(validFrom = date)
+    }
+
+    fun onValidToChange(date: Date?) {
+        uiState = uiState.copy(validTo = date)
+    }
+
     fun approveRequest() {
-        val id = uiState.request?.id ?: return
+        val request = uiState.request ?: return
+        val id = request.id ?: return
+        val seatOrLocker = request.kind.equals(DataConstants.PaymentRequest.KIND_SEAT, ignoreCase = true)
+                || request.kind.equals(DataConstants.PaymentRequest.KIND_LOCKER, ignoreCase = true)
+        if (seatOrLocker) {
+            val validFrom = uiState.validFrom
+            val validTo = uiState.validTo
+            if (validFrom == null || validTo == null) {
+                uiState = uiState.copy(eventSnackbar = triggered("Select allocation start and end dates"))
+                return
+            }
+            if (validTo.before(validFrom)) {
+                uiState = uiState.copy(eventSnackbar = triggered("Allocation end date cannot be before the start date"))
+                return
+            }
+        }
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
-            val result = repository.approveRequest(id, uiState.request?.kind)
+            val body = if (seatOrLocker) {
+                OWPaymentRequestEdit(
+                    validFrom = uiState.validFrom.toIsoStringOrNull(),
+                    validTo = uiState.validTo.toIsoStringOrNull()
+                )
+            } else {
+                null
+            }
+            val result = repository.approveRequest(id, request.kind, body)
             if (result is DomainResult.Success) {
                 uiState = uiState.copy(
                     isLoading = false,

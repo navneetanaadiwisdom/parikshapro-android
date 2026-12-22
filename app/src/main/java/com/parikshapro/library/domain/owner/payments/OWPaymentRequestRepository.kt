@@ -56,8 +56,12 @@ class OWPaymentRequestRepository @Inject constructor(
         }
     }
 
-    suspend fun approveRequest(id: Int, kind: String? = null): DomainResult<OWPaymentRequestRM> {
-        val apiResult = paymentRequestApi.approveRequest(id, kind)
+    suspend fun approveRequest(
+        id: Int,
+        kind: String? = null,
+        body: OWPaymentRequestEdit? = null
+    ): DomainResult<OWPaymentRequestRM> {
+        val apiResult = paymentRequestApi.approveRequest(id, kind, body)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
             is ApiResult.Exception -> {

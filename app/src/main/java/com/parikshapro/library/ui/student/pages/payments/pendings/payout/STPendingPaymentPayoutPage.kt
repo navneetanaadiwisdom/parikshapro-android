@@ -71,6 +71,7 @@ fun STPendingPaymentPayoutPage(
         onClose = viewModel::navigateBack,
         onToggleExpand = viewModel::onToggleExpand,
         onScreenshotUploaded = viewModel::onScreenshotUploaded,
+        onAmountChange = viewModel::onAmountChange,
         onConfirmPaid = viewModel::onConfirmPaid,
         snackbarHostState = snackbarHostState,
     )
@@ -82,6 +83,7 @@ fun STPendingPaymentPayoutScreen(
     onClose: () -> Unit = {},
     onToggleExpand: () -> Unit = {},
     onScreenshotUploaded: (String) -> Unit = {},
+    onAmountChange: (String) -> Unit = {},
     onConfirmPaid: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -143,10 +145,8 @@ fun STPendingPaymentPayoutScreen(
             // Amount Section
             item {
                 STPendingPaymentPayoutAmountSection(
-                    amount = uiState.paymentSetting?.amount
-                        ?: uiState.pendingPayment?.payableAmount
-                        ?: uiState.pendingPayment?.amountDue
-                        ?: uiState.paymentRequest?.transactionAmount,
+                    amount = uiState.amountInput,
+                    onAmountChange = onAmountChange,
                 )
             }
 
