@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.parikshapro.library.data.DataConstants
+import com.parikshapro.library.domain.parts.students.states.rememberStudentById
 import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
@@ -37,7 +38,11 @@ fun OWPaymentRequestItem(
     modifier: Modifier = Modifier,
     onExtend: () -> Unit = {}
 ) {
-    val student = request.student
+    val rememberedStudent by rememberStudentById(
+        studentId = request.studentId,
+        initialShift = request.student
+    )
+    val student = request.student ?: rememberedStudent
     val isSeat = request.kind == "SEAT"
 
     Column(
