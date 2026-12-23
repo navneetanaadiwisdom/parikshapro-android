@@ -29,8 +29,12 @@ class OWPaymentRequestApi @Inject constructor(
         return@withContext handleApi { apiPoint.getRequestById(id, kind) }
     }
 
-    suspend fun approveRequest(id: Int, kind: String? = null) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.approveRequest(id, kind) }
+    suspend fun approveRequest(
+        id: Int,
+        kind: String? = null,
+        body: OWPaymentRequestEdit? = null
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.approveRequest(id, kind, body) }
     }
 
     suspend fun rejectRequest(id: Int, kind: String? = null) = withContext(Dispatchers.IO) {

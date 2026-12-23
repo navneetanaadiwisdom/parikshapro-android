@@ -53,6 +53,7 @@ data class STPendingPaymentPayoutUiState(
     val lockerAllocation: STStudentLockerAllocationRM? = null,
     val localScreenshotUri: String? = null,
     val screenshotPath: String? = null,
+    val amountInput: String = "",
     val isUploading: Boolean = false,
     val isExpanded: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -132,7 +133,20 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                 fetchLockerPaymentSetting(activeLockerId)
             }
 
-            uiState = uiState.copy(isInProgress = false)
+            val defaultAmount = uiState.paymentSetting?.amount
+                ?: uiState.pendingPayment?.payableAmount
+                ?: uiState.pendingPayment?.amountDue
+                ?: uiState.paymentRequest?.transactionAmount
+            uiState = uiState.copy(
+                isInProgress = false,
+                amountInput = uiState.amountInput.ifBlank { defaultAmount?.toInt()?.toString().orEmpty() },
+            )
+        }
+    }
+
+    fun onAmountChange(value: String) {
+        if (value.isEmpty() || value.all { it.isDigit() }) {
+            uiState = uiState.copy(amountInput = value)
         }
     }
 
@@ -151,6 +165,11 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
         val localUri = uiState.localScreenshotUri
         if (localUri.isNullOrBlank() && uiState.screenshotPath.isNullOrBlank()) {
             triggerEventSnackbar("Please upload a payment screenshot first")
+            return
+        }
+        val amount = uiState.amountInput.toDoubleOrNull()
+        if (amount == null || amount <= 0.0) {
+            triggerEventSnackbar("Enter an amount greater than zero")
             return
         }
 
@@ -197,10 +216,7 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                     ?: uiState.pendingPayment?.validFrom
                     ?: uiState.paymentRequest?.validFrom,
                 transactionId = uiState.paymentRequest?.transactionId ?: "pp_upi_${System.currentTimeMillis()}",
-                transactionAmount = uiState.paymentSetting?.amount
-                    ?: uiState.pendingPayment?.payableAmount
-                    ?: uiState.pendingPayment?.amountDue
-                    ?: uiState.paymentRequest?.transactionAmount,
+                transactionAmount = amount,
                 paymentMode = "UPI",
                 paymentDate = UtilDate.formatQueryDate(Date()),
                 paymentType = uiState.paymentSetting?.paymentType

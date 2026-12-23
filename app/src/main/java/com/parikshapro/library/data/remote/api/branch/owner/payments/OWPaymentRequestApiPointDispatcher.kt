@@ -44,8 +44,12 @@ class OWPaymentRequestApiPointDispatcher(
         return if (isMock()) mock.getRequestById(id, kind) else real.getRequestById(id, kind)
     }
 
-    override suspend fun approveRequest(id: Int, kind: String?): Response<OWPaymentRequestRM> {
-        return if (isMock()) mock.approveRequest(id, kind) else real.approveRequest(id, kind)
+    override suspend fun approveRequest(
+        id: Int,
+        kind: String?,
+        body: OWPaymentRequestEdit?
+    ): Response<OWPaymentRequestRM> {
+        return if (isMock()) mock.approveRequest(id, kind, body) else real.approveRequest(id, kind, body)
     }
 
     override suspend fun rejectRequest(id: Int, kind: String?): Response<OWPaymentRequestRM> {

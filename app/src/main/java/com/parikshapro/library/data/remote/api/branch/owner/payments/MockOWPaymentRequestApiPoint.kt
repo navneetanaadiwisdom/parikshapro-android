@@ -42,10 +42,19 @@ class MockOWPaymentRequestApiPoint @Inject constructor() : OWPaymentRequestApiPo
         }
     }
 
-    override suspend fun approveRequest(id: Int, kind: String?): Response<OWPaymentRequestRM> {
+    override suspend fun approveRequest(
+        id: Int,
+        kind: String?,
+        body: OWPaymentRequestEdit?
+    ): Response<OWPaymentRequestRM> {
         val index = mockRequests.indexOfFirst { it.id == id && (kind == null || it.kind.equals(kind, ignoreCase = true)) }
         return if (index != -1) {
-            val updated = mockRequests[index].copy(status = "APPROVED")
+            val current = mockRequests[index]
+            val updated = current.copy(
+                status = "APPROVED",
+                validFrom = body?.validFrom ?: current.validFrom,
+                validTo = body?.validTo ?: current.validTo,
+            )
             mockRequests[index] = updated
             Response.success(updated)
         } else {
@@ -84,7 +93,7 @@ class MockOWPaymentRequestApiPoint @Inject constructor() : OWPaymentRequestApiPo
         id: Int,
         body: OWPaymentRequestEdit?
     ): Response<OWPaymentRequestRM> {
-        return approveRequest(id, kind = "REGISTRATION")
+        return approveRequest(id, kind = "REGISTRATION", body = null)
     }
 
     @Deprecated("Use rejectRequest with kind=REGISTRATION instead")

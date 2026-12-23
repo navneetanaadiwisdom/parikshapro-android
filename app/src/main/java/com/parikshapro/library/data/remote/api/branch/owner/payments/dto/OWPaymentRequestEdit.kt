@@ -15,5 +15,7 @@ data class OWPaymentRequestEdit(
     val paymentMode: String? = null,
     val paymentDate: String? = null,
     val paymentType: String? = null,
-    val screenshotPath: String? = null
+    val screenshotPath: String? = null,
+    val validFrom: String? = null,
+    val validTo: String? = null
 )

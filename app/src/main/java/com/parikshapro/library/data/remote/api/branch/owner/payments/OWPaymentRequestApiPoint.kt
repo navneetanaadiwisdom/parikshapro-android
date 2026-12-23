@@ -41,7 +41,8 @@ interface OWPaymentRequestApiPoint {
     @PUT("v1/admin/payment-request/approve/{id}")
     suspend fun approveRequest(
         @Path("id") id: Int,
-        @Query("kind") kind: String? = null
+        @Query("kind") kind: String? = null,
+        @Body body: OWPaymentRequestEdit? = null
     ): Response<OWPaymentRequestRM>
 
     @Authorized
