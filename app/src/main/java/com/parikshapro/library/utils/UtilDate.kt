@@ -147,4 +147,33 @@ object UtilDate {
         }.time
     }
 
+    fun nextPaymentPeriod(previousValidTo: String?): Pair<Date, Date> {
+        val india = TimeZone.getTimeZone("Asia/Kolkata")
+        val previousEnd = Calendar.getInstance(india)
+        val parsedPrevious = previousValidTo.fromIsoToDateOrNull()
+        if (parsedPrevious != null) {
+            previousEnd.time = parsedPrevious
+        } else {
+            previousEnd.add(Calendar.DAY_OF_MONTH, -1)
+        }
+        previousEnd.set(Calendar.HOUR_OF_DAY, 0)
+        previousEnd.set(Calendar.MINUTE, 0)
+        previousEnd.set(Calendar.SECOND, 0)
+        previousEnd.set(Calendar.MILLISECOND, 0)
+
+        val validFrom = (previousEnd.clone() as Calendar).apply {
+            add(Calendar.DAY_OF_MONTH, 1)
+        }.time
+        val validTo = (previousEnd.clone() as Calendar).apply {
+            add(Calendar.DAY_OF_MONTH, 30)
+        }.time
+        return validFrom to validTo
+    }
+
+    fun Date.toIndiaIsoString(): String {
+        val sdf = SimpleDateFormat(serverFormat, Locale.US)
+        sdf.timeZone = TimeZone.getTimeZone("Asia/Kolkata")
+        return sdf.format(this)
+    }
+
 }

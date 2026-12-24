@@ -28,7 +28,10 @@ import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.images.FullScreenImageDialog
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
+import com.parikshapro.library.utils.UtilDate.readableDate
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import de.palm.composestateevents.EventEffect
 
 /**
@@ -118,6 +121,15 @@ fun OWPaymentRequestDetailScreen(
             val request = uiState.request ?: return@Column
             val student = request.student
             val isSeat = request.kind == "SEAT"
+            val isSeatOrLocker = request.kind == DataConstants.PaymentRequest.KIND_SEAT
+                    || request.kind == DataConstants.PaymentRequest.KIND_LOCKER
+            val paymentStatusPeriod = if (isSeatOrLocker) {
+                val from = uiState.validFrom.readableDate(SimpleDateFormat("d MMM", Locale.getDefault()))
+                val to = uiState.validTo.readableDate(SimpleDateFormat("d MMM", Locale.getDefault()))
+                if (from != null && to != null) "$from - $to" else "-"
+            } else {
+                request.periodDisplay
+            }
 
             // 1. Student Info Card
             Surface(
@@ -235,7 +247,7 @@ fun OWPaymentRequestDetailScreen(
                     ) {
                         Column {
                             Text(
-                                text = request.periodDisplay,
+                                text = paymentStatusPeriod,
                                 style = TdResTextStyles.p1SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

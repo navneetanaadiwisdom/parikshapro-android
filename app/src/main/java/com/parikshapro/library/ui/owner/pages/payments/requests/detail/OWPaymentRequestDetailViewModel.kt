@@ -163,7 +163,7 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
 
         val previousValidTo = loadPreviousAllocationValidTo(req) ?: return
         val nextFrom = nextDateAfter(previousValidTo)
-        val nextTo = oneMonthLater(nextFrom)
+        val nextTo = thirtyDayPeriodEnd(nextFrom)
         uiState = uiState.copy(validFrom = nextFrom, validTo = nextTo)
     }
 
@@ -219,10 +219,10 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
         }.time
     }
 
-    private fun oneMonthLater(date: Date): Date {
+    private fun thirtyDayPeriodEnd(validFrom: Date): Date {
         return Calendar.getInstance().apply {
-            time = date
-            add(Calendar.MONTH, 1)
+            time = validFrom
+            add(Calendar.DAY_OF_MONTH, 29)
         }.time
     }
 

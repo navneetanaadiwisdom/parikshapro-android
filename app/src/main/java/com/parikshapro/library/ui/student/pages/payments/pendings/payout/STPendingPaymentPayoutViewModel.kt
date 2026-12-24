@@ -25,6 +25,7 @@ import com.parikshapro.library.types.branch.student.STStudentPendingPaymentRM
 import com.parikshapro.library.types.branch.student.STStudentSeatAllocationRM
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.utils.UtilDate
+import com.parikshapro.library.utils.UtilDate.toIndiaIsoString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
 import de.palm.composestateevents.consumed
@@ -54,6 +55,8 @@ data class STPendingPaymentPayoutUiState(
     val localScreenshotUri: String? = null,
     val screenshotPath: String? = null,
     val amountInput: String = "",
+    val paymentValidFrom: String? = null,
+    val paymentValidTo: String? = null,
     val isUploading: Boolean = false,
     val isExpanded: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed(),
@@ -133,13 +136,13 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                 fetchLockerPaymentSetting(activeLockerId)
             }
 
-            val defaultAmount = uiState.paymentSetting?.amount
-                ?: uiState.pendingPayment?.payableAmount
-                ?: uiState.pendingPayment?.amountDue
-                ?: uiState.paymentRequest?.transactionAmount
+            val defaultAmount = defaultPayoutAmount()
+            val paymentPeriod = nextPaymentPeriod()
             uiState = uiState.copy(
                 isInProgress = false,
                 amountInput = uiState.amountInput.ifBlank { defaultAmount?.toInt()?.toString().orEmpty() },
+                paymentValidFrom = paymentPeriod.first,
+                paymentValidTo = paymentPeriod.second,
             )
         }
     }
@@ -187,6 +190,11 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
             }
 
             val studentId = preferenceStorage.studentUserId.first() ?: 0
+            val paymentPeriod = nextPaymentPeriod()
+            uiState = uiState.copy(
+                paymentValidFrom = paymentPeriod.first,
+                paymentValidTo = paymentPeriod.second,
+            )
 
             val request = STPaymentRequestEdit(
                 tenantId = uiState.tenantId.ifBlank {
@@ -207,14 +215,8 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                 shiftId = uiState.seatAllocation?.office?.shifts?.firstOrNull()?.id?.toString()
                     ?: uiState.pendingPayment?.shiftIds
                     ?: uiState.paymentRequest?.shiftId,
-                validTo = uiState.seatAllocation?.validTo
-                    ?: uiState.lockerAllocation?.validTo
-                    ?: uiState.pendingPayment?.validTo
-                    ?: uiState.paymentRequest?.validTo,
-                validFrom = uiState.seatAllocation?.validFrom
-                    ?: uiState.lockerAllocation?.validFrom
-                    ?: uiState.pendingPayment?.validFrom
-                    ?: uiState.paymentRequest?.validFrom,
+                validTo = uiState.paymentValidTo,
+                validFrom = uiState.paymentValidFrom,
                 transactionId = uiState.paymentRequest?.transactionId ?: "pp_upi_${System.currentTimeMillis()}",
                 transactionAmount = amount,
                 paymentMode = "UPI",
@@ -372,6 +374,29 @@ class STPendingPaymentPayoutViewModel @Inject constructor(
                 null
             }
         }
+    }
+
+    private fun defaultPayoutAmount(): Double? {
+        val existingRequestAmount = uiState.paymentRequest?.transactionAmount
+        if (uiState.paymentRequestId != null || uiState.paymentRequest != null) {
+            return existingRequestAmount
+        }
+        return uiState.paymentSetting?.amount
+            ?: uiState.pendingPayment?.payableAmount
+            ?: uiState.pendingPayment?.amountDue
+    }
+
+    private fun nextPaymentPeriod(): Pair<String, String> {
+        val lockerPayment = uiState.kind?.equals("LOCKER", ignoreCase = true) == true
+            || (uiState.lockerId != null && uiState.seatId == null)
+            || (uiState.pendingPayment?.lockerAllocationId != null && uiState.pendingPayment?.seatAllocationId == null)
+        val previousValidTo = if (lockerPayment) {
+            uiState.lockerAllocation?.validTo ?: uiState.pendingPayment?.validTo
+        } else {
+            uiState.seatAllocation?.validTo ?: uiState.pendingPayment?.validTo
+        }
+        val period = UtilDate.nextPaymentPeriod(previousValidTo)
+        return period.first.toIndiaIsoString() to period.second.toIndiaIsoString()
     }
 
     private suspend fun submitSeatPaymentRequest(studentId: Int, request: STPaymentRequestEdit): Boolean {

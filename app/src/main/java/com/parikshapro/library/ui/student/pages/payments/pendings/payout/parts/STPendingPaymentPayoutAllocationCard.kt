@@ -157,26 +157,22 @@ fun STPendingPaymentPayoutAllocationCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(id = R.drawable.ic_if_calendar), null, modifier = Modifier.size(16.dp), tint = Color.Gray)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Period", style = TdResTextStyles.caption, color = Color.Gray)
+                        Text("Previous Allocation Period", style = TdResTextStyles.caption, color = Color.Gray)
                     }
 
                     val validFrom = if (isSeat) {
                         uiState.seatAllocation?.validFrom
                             ?: uiState.pendingPayment?.validFrom
-                            ?: uiState.paymentRequest?.validFrom
                     } else {
                         uiState.lockerAllocation?.validFrom
                             ?: uiState.pendingPayment?.validFrom
-                            ?: uiState.paymentRequest?.validFrom
                     }
                     val validTo = if (isSeat) {
                         uiState.seatAllocation?.validTo
                             ?: uiState.pendingPayment?.validTo
-                            ?: uiState.paymentRequest?.validTo
                     } else {
                         uiState.lockerAllocation?.validTo
                             ?: uiState.pendingPayment?.validTo
-                            ?: uiState.paymentRequest?.validTo
                     }
 
                     val formattedFrom = validFrom.fromIsoToDateOrNull().readableDate()
@@ -190,6 +186,27 @@ fun STPendingPaymentPayoutAllocationCard(
 
                     Text(
                         text = periodText,
+                        style = TdResTextStyles.p2SemiBold,
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(id = R.drawable.ic_if_calendar), null, modifier = Modifier.size(16.dp), tint = Color.Gray)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Payment Period", style = TdResTextStyles.caption, color = Color.Gray)
+                    }
+
+                    val paymentFrom = uiState.paymentValidFrom.fromIsoToDateOrNull().readableDate()
+                    val paymentTo = uiState.paymentValidTo.fromIsoToDateOrNull().readableDate()
+                    val paymentPeriodText = when {
+                        paymentFrom != null && paymentTo != null -> "$paymentFrom - $paymentTo"
+                        paymentFrom != null -> paymentFrom
+                        paymentTo != null -> paymentTo
+                        else -> "-"
+                    }
+                    Text(
+                        text = paymentPeriodText,
                         style = TdResTextStyles.p2SemiBold,
                     )
 
