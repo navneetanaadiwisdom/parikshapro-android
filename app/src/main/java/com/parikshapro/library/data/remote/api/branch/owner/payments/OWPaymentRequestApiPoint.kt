@@ -20,14 +20,16 @@ interface OWPaymentRequestApiPoint {
     suspend fun getAllRequests(
         @Query("kind") kind: String? = null,
         @Query("status") status: String? = null,
-        @Query("paymentType") paymentType: String? = null
+        @Query("paymentType") paymentType: String? = null,
+        @Query("officeId") officeId: Int? = null
     ): Response<List<OWPaymentRequestRM>>
 
     @Authorized
     @GET("v1/admin/payment-request/pending")
     suspend fun getPendingRequests(
         @Query("kind") kind: String? = null,
-        @Query("paymentType") paymentType: String? = null
+        @Query("paymentType") paymentType: String? = null,
+        @Query("officeId") officeId: Int? = null
     ): Response<List<OWPaymentRequestRM>>
 
     @Authorized

@@ -17,19 +17,26 @@ class MockOWPaymentRequestApiPoint @Inject constructor() : OWPaymentRequestApiPo
     override suspend fun getAllRequests(
         kind: String?,
         status: String?,
-        paymentType: String?
+        paymentType: String?,
+        officeId: Int?
     ): Response<List<OWPaymentRequestRM>> {
         var filtered = mockRequests.toList()
         if (kind != null) filtered = filtered.filter { it.kind.equals(kind, ignoreCase = true) }
         if (status != null) filtered = filtered.filter { it.status.equals(status, ignoreCase = true) }
         if (paymentType != null) filtered = filtered.filter { it.paymentType.equals(paymentType, ignoreCase = true) }
+        if (officeId != null) filtered = filtered.filter { it.officeId == null || it.officeId == officeId }
         return Response.success(filtered)
     }
 
-    override suspend fun getPendingRequests(kind: String?, paymentType: String?): Response<List<OWPaymentRequestRM>> {
+    override suspend fun getPendingRequests(
+        kind: String?,
+        paymentType: String?,
+        officeId: Int?
+    ): Response<List<OWPaymentRequestRM>> {
         var filtered = mockRequests.filter { it.status == "PENDING" }
         if (kind != null) filtered = filtered.filter { it.kind.equals(kind, ignoreCase = true) }
         if (paymentType != null) filtered = filtered.filter { it.paymentType.equals(paymentType, ignoreCase = true) }
+        if (officeId != null) filtered = filtered.filter { it.officeId == null || it.officeId == officeId }
         return Response.success(filtered)
     }
 

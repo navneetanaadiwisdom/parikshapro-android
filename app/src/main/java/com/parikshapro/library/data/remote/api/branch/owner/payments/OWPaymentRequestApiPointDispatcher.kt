@@ -27,17 +27,26 @@ class OWPaymentRequestApiPointDispatcher(
     override suspend fun getAllRequests(
         kind: String?,
         status: String?,
-        paymentType: String?
+        paymentType: String?,
+        officeId: Int?
     ): Response<List<OWPaymentRequestRM>> {
         return if (isMock()) {
-            mock.getAllRequests(kind, status, paymentType)
+            mock.getAllRequests(kind, status, paymentType, officeId)
         } else {
-            real.getAllRequests(kind, status, paymentType)
+            real.getAllRequests(kind, status, paymentType, officeId)
         }
     }
 
-    override suspend fun getPendingRequests(kind: String?, paymentType: String?): Response<List<OWPaymentRequestRM>> {
-        return if (isMock()) mock.getPendingRequests(kind, paymentType) else real.getPendingRequests(kind, paymentType)
+    override suspend fun getPendingRequests(
+        kind: String?,
+        paymentType: String?,
+        officeId: Int?
+    ): Response<List<OWPaymentRequestRM>> {
+        return if (isMock()) {
+            mock.getPendingRequests(kind, paymentType, officeId)
+        } else {
+            real.getPendingRequests(kind, paymentType, officeId)
+        }
     }
 
     override suspend fun getRequestById(id: Int, kind: String?): Response<OWPaymentRequestRM> {

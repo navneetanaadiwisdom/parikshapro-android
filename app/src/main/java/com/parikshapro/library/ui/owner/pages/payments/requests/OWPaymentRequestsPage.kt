@@ -101,8 +101,9 @@ fun OWPaymentRequestsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = TdResDimens.dp24, vertical = TdResDimens.dp8),
                 isSolid = true,
+                isAddMode = false,
                 colorPrimary = TdResColors.ParikshaProPurple,
-                isMock = true
+                isMock = false
             )
 
             LazyColumn(

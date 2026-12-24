@@ -16,13 +16,18 @@ class OWPaymentRequestApi @Inject constructor(
     suspend fun getAllRequests(
         kind: String? = null,
         status: String? = null,
-        paymentType: String? = null
+        paymentType: String? = null,
+        officeId: Int? = null
     ) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.getAllRequests(kind, status, paymentType) }
+        return@withContext handleApi { apiPoint.getAllRequests(kind, status, paymentType, officeId) }
     }
 
-    suspend fun getPendingRequests(kind: String? = null, paymentType: String? = null) = withContext(Dispatchers.IO) {
-        return@withContext handleApi { apiPoint.getPendingRequests(kind, paymentType) }
+    suspend fun getPendingRequests(
+        kind: String? = null,
+        paymentType: String? = null,
+        officeId: Int? = null
+    ) = withContext(Dispatchers.IO) {
+        return@withContext handleApi { apiPoint.getPendingRequests(kind, paymentType, officeId) }
     }
 
     suspend fun getRequestById(id: Int, kind: String? = null) = withContext(Dispatchers.IO) {

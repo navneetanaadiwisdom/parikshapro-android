@@ -19,9 +19,10 @@ class OWPaymentRequestRepository @Inject constructor(
     suspend fun getAllRequests(
         kind: String? = null,
         status: String? = null,
-        paymentType: String? = null
+        paymentType: String? = null,
+        officeId: Int? = null
     ): DomainResult<List<OWPaymentRequestRM>> {
-        val apiResult = paymentRequestApi.getAllRequests(kind, status, paymentType)
+        val apiResult = paymentRequestApi.getAllRequests(kind, status, paymentType, officeId)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
             is ApiResult.Exception -> {
@@ -32,8 +33,12 @@ class OWPaymentRequestRepository @Inject constructor(
         }
     }
 
-    suspend fun getPendingRequests(kind: String? = null, paymentType: String? = null): DomainResult<List<OWPaymentRequestRM>> {
-        val apiResult = paymentRequestApi.getPendingRequests(kind, paymentType)
+    suspend fun getPendingRequests(
+        kind: String? = null,
+        paymentType: String? = null,
+        officeId: Int? = null
+    ): DomainResult<List<OWPaymentRequestRM>> {
+        val apiResult = paymentRequestApi.getPendingRequests(kind, paymentType, officeId)
         return when (apiResult) {
             is ApiResult.Success -> DomainResult.Success(apiResult.data)
             is ApiResult.Exception -> {

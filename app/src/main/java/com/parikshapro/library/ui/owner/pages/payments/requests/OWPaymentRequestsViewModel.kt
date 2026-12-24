@@ -10,6 +10,7 @@ import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.domain.base.DomainResult
 import com.parikshapro.library.domain.owner.payments.OWPaymentRequestRepository
+import com.parikshapro.library.domain.owner.shared.SharedOwnerRepository
 import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
@@ -30,6 +31,7 @@ data class OWPaymentRequestsUiState(
     val isLoading: Boolean = false,
     val requests: List<OWPaymentRequestRM> = emptyList(),
     val kind: String? = null,
+    val officeId: Int? = null,
     val title: String = "Payment Requests",
     val isUpdated: Boolean = false,
     val eventSnackbar: StateEventWithContent<String> = consumed()
@@ -38,6 +40,7 @@ data class OWPaymentRequestsUiState(
 @HiltViewModel
 class OWPaymentRequestsViewModel @Inject constructor(
     private val repository: OWPaymentRequestRepository,
+    private val sharedOwnerRepository: SharedOwnerRepository,
     @Named(AppModule.NAVIGATOR_ROOT) val appNavigator: AppNavigator,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -54,12 +57,26 @@ class OWPaymentRequestsViewModel @Inject constructor(
 
     init {
         loadRequests()
+        viewModelScope.launch {
+            sharedOwnerRepository.selectedOfficeFlow.collect { office ->
+                val nextOfficeId = office?.id
+                if (nextOfficeId != uiState.officeId) {
+                    uiState = uiState.copy(officeId = nextOfficeId)
+                    loadRequests()
+                }
+            }
+        }
     }
 
     fun loadRequests() {
+        val officeId = uiState.officeId
+        val kind = uiState.kind
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
-            val result = repository.getPendingRequests(kind = uiState.kind)
+            val result = repository.getPendingRequests(kind = kind, officeId = officeId)
+            if (officeId != uiState.officeId) {
+                return@launch
+            }
             if (result is DomainResult.Success) {
                 uiState = uiState.copy(
                     isLoading = false,
