@@ -28,6 +28,7 @@ import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
 import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSeatAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.seats.edit.SeatAllocationEditResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -256,6 +257,54 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         }
     }
 
+    fun onConfirmRequest() {
+        if (isDecidedRequestStatus(uiState.seatRequest?.status)) {
+            Timber.w("onConfirmRequest: Request is already decided")
+            triggerEventSnackbar("This request can no longer be updated")
+            return
+        }
+        val requestId = uiState.allocationRequestId ?: uiState.seatRequest?.id
+        if (requestId == null) {
+            Timber.w("onConfirmRequest: Seat request ID is missing")
+            triggerEventSnackbar("Seat request ID is missing")
+            return
+        }
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val success = approveSeatRequest(requestId)
+            uiState = uiState.copy(isInProgress = false, isUpdated = success || uiState.isUpdated)
+            if (success) {
+                triggerEventSnackbar("Request approved successfully")
+                delay(1000)
+                navigateBack()
+            }
+        }
+    }
+
+    fun onRejectRequest() {
+        if (isDecidedRequestStatus(uiState.seatRequest?.status)) {
+            Timber.w("onRejectRequest: Request is already decided")
+            triggerEventSnackbar("This request can no longer be updated")
+            return
+        }
+        val requestId = uiState.allocationRequestId ?: uiState.seatRequest?.id
+        if (requestId == null) {
+            Timber.w("onRejectRequest: Seat request ID is missing")
+            triggerEventSnackbar("Seat request ID is missing")
+            return
+        }
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val success = rejectSeatRequest(requestId)
+            uiState = uiState.copy(isInProgress = false, isUpdated = success || uiState.isUpdated)
+            if (success) {
+                triggerEventSnackbar("Request rejected")
+                delay(1000)
+                navigateBack()
+            }
+        }
+    }
+
     fun bFormDelete() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
@@ -341,6 +390,28 @@ class OWSeatAllocationEditViewModel @Inject constructor(
         if (result is DomainResult.Success) {
             Timber.d("OWSeatAllocationEditViewModel loadSeatRequests: ${result}")
             uiState = uiState.copy(seatRequests = result.value)
+        }
+    }
+
+    private suspend fun approveSeatRequest(requestId: Int): Boolean {
+        return when (val result = seatRequestRepository.approveRequest(requestId)) {
+            is DomainResult.Success -> true
+            is DomainResult.Failure -> {
+                result.throwable?.printStackTrace()
+                triggerEventSnackbar(result.throwable?.message ?: "Failed to approve request")
+                false
+            }
+        }
+    }
+
+    private suspend fun rejectSeatRequest(requestId: Int): Boolean {
+        return when (val result = seatRequestRepository.rejectRequest(requestId)) {
+            is DomainResult.Success -> true
+            is DomainResult.Failure -> {
+                result.throwable?.printStackTrace()
+                triggerEventSnackbar(result.throwable?.message ?: "Failed to reject request")
+                false
+            }
         }
     }
 

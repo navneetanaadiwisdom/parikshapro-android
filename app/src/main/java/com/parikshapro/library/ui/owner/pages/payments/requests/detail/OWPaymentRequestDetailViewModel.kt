@@ -20,6 +20,7 @@ import com.parikshapro.library.types.branch.owner.OWPaymentRequestRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.pages.payments.requests.OWPaymentRequestsResultArg
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
 import com.parikshapro.library.utils.UtilDate.fromIsoToDateOrNull
 import com.parikshapro.library.utils.UtilDate.toIsoStringOrNull
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -88,7 +89,11 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
                     validTo = null
                 )
                 enrichRequestDetails(req)
-                applyNextAllocationPeriod(req)
+                if (isDecidedRequestStatus(req.status)) {
+                    applyStoredRequestPeriod(req)
+                } else {
+                    applyNextAllocationPeriod(req)
+                }
                 uiState = uiState.copy(isLoading = false)
             } else if (result is DomainResult.Failure) {
                 uiState = uiState.copy(
@@ -155,6 +160,13 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
     /* ********************************************************************
      *                              Domain
      */
+
+    private fun applyStoredRequestPeriod(req: OWPaymentRequestRM) {
+        uiState = uiState.copy(
+            validFrom = req.validFrom.fromIsoToDateOrNull(),
+            validTo = req.validTo.fromIsoToDateOrNull()
+        )
+    }
 
     private suspend fun applyNextAllocationPeriod(req: OWPaymentRequestRM) {
         val seatOrLocker = req.kind.equals(DataConstants.PaymentRequest.KIND_SEAT, ignoreCase = true)
@@ -227,15 +239,22 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
     }
 
     fun onValidFromChange(date: Date?) {
+        if (isDecidedRequestStatus(uiState.request?.status)) return
         uiState = uiState.copy(validFrom = date)
     }
 
     fun onValidToChange(date: Date?) {
+        if (isDecidedRequestStatus(uiState.request?.status)) return
         uiState = uiState.copy(validTo = date)
     }
 
     fun approveRequest() {
         val request = uiState.request ?: return
+        if (isDecidedRequestStatus(request.status)) {
+            Timber.w("approveRequest: Request is already decided")
+            uiState = uiState.copy(eventSnackbar = triggered("This request can no longer be updated"))
+            return
+        }
         val id = request.id ?: return
         val seatOrLocker = request.kind.equals(DataConstants.PaymentRequest.KIND_SEAT, ignoreCase = true)
                 || request.kind.equals(DataConstants.PaymentRequest.KIND_LOCKER, ignoreCase = true)
@@ -279,6 +298,11 @@ class OWPaymentRequestDetailViewModel @Inject constructor(
     }
 
     fun rejectRequest() {
+        if (isDecidedRequestStatus(uiState.request?.status)) {
+            Timber.w("rejectRequest: Request is already decided")
+            uiState = uiState.copy(eventSnackbar = triggered("This request can no longer be updated"))
+            return
+        }
         val id = uiState.request?.id ?: return
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {

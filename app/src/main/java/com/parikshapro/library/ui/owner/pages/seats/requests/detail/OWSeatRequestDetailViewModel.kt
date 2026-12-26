@@ -16,6 +16,7 @@ import com.parikshapro.library.ui.nav.base.AppNavigator
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.di.AppModule
 import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsResultArg
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
 import com.parikshapro.library.utils.getNonBlankOrNullString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.palm.composestateevents.StateEventWithContent
@@ -89,6 +90,11 @@ class OWSeatRequestDetailViewModel @Inject constructor(
     }
 
     fun approveRequest() {
+        if (isDecidedRequestStatus(uiState.request?.status)) {
+            Timber.w("approveRequest: Request is already decided")
+            uiState = uiState.copy(eventSnackbar = triggered("This request can no longer be updated"))
+            return
+        }
         val requestId = uiState.request?.id ?: return
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
@@ -112,6 +118,11 @@ class OWSeatRequestDetailViewModel @Inject constructor(
     }
 
     fun rejectRequest() {
+        if (isDecidedRequestStatus(uiState.request?.status)) {
+            Timber.w("rejectRequest: Request is already decided")
+            uiState = uiState.copy(eventSnackbar = triggered("This request can no longer be updated"))
+            return
+        }
         val requestId = uiState.request?.id ?: return
         uiState = uiState.copy(isLoading = true)
         viewModelScope.launch {
@@ -142,6 +153,10 @@ class OWSeatRequestDetailViewModel @Inject constructor(
 
     fun navigateToSeatAllocationEdit() {
         val request = uiState.request ?: return
+        if (isDecidedRequestStatus(request.status)) {
+            Timber.w("navigateToSeatAllocationEdit: Request is already decided")
+            return
+        }
         val route = "${NavDirectionsOwnerApp.OWSeatAllocationEdit.route}${request.seatAllocationId ?: ""}?allocationRequestId=${request.id ?: ""}&studentId=${request.studentId ?: ""}"
         appNavigator.tryNavigateToInApp(route)
     }

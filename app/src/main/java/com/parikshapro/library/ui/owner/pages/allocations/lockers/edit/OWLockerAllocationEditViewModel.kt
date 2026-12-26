@@ -26,6 +26,7 @@ import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.types.students.StudentRM
 import com.parikshapro.library.ui.UiConstants
 import com.parikshapro.library.ui.nav.base.AppNavigator
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormState
 import com.parikshapro.library.ui.pages.allocations.locker.edit.LockerAllocationEditResultArg
 import com.parikshapro.library.utils.getNonBlankOrNullString
@@ -252,6 +253,54 @@ class OWLockerAllocationEditViewModel @Inject constructor(
         }
     }
 
+    fun onConfirmRequest() {
+        if (isDecidedRequestStatus(uiState.lockerRequest?.status)) {
+            Timber.w("onConfirmRequest: Request is already decided")
+            triggerEventSnackbar("This request can no longer be updated")
+            return
+        }
+        val requestId = uiState.allocationRequestId ?: uiState.lockerRequest?.id
+        if (requestId == null) {
+            Timber.w("onConfirmRequest: Locker request ID is missing")
+            triggerEventSnackbar("Locker request ID is missing")
+            return
+        }
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val success = approveLockerRequest(requestId)
+            uiState = uiState.copy(isInProgress = false, isUpdated = success || uiState.isUpdated)
+            if (success) {
+                triggerEventSnackbar("Request approved successfully")
+                delay(1000)
+                navigateBack()
+            }
+        }
+    }
+
+    fun onRejectRequest() {
+        if (isDecidedRequestStatus(uiState.lockerRequest?.status)) {
+            Timber.w("onRejectRequest: Request is already decided")
+            triggerEventSnackbar("This request can no longer be updated")
+            return
+        }
+        val requestId = uiState.allocationRequestId ?: uiState.lockerRequest?.id
+        if (requestId == null) {
+            Timber.w("onRejectRequest: Locker request ID is missing")
+            triggerEventSnackbar("Locker request ID is missing")
+            return
+        }
+        viewModelScope.launch {
+            uiState = uiState.copy(isInProgress = true)
+            val success = rejectLockerRequest(requestId)
+            uiState = uiState.copy(isInProgress = false, isUpdated = success || uiState.isUpdated)
+            if (success) {
+                triggerEventSnackbar("Request rejected")
+                delay(1000)
+                navigateBack()
+            }
+        }
+    }
+
     fun bFormDelete() {
         viewModelScope.launch {
             uiState = uiState.copy(isInProgress = true)
@@ -342,6 +391,28 @@ class OWLockerAllocationEditViewModel @Inject constructor(
         if (result is DomainResult.Success) {
             Timber.d("OWLockerAllocationEditViewModel loadLockerRequests: ${result.value}")
             uiState = uiState.copy(lockerRequests = result.value)
+        }
+    }
+
+    private suspend fun approveLockerRequest(requestId: Int): Boolean {
+        return when (val result = lockerRequestRepository.approveRequest(requestId)) {
+            is DomainResult.Success -> true
+            is DomainResult.Failure -> {
+                result.throwable?.printStackTrace()
+                triggerEventSnackbar(result.throwable?.message ?: "Failed to approve request")
+                false
+            }
+        }
+    }
+
+    private suspend fun rejectLockerRequest(requestId: Int): Boolean {
+        return when (val result = lockerRequestRepository.rejectRequest(requestId)) {
+            is DomainResult.Success -> true
+            is DomainResult.Failure -> {
+                result.throwable?.printStackTrace()
+                triggerEventSnackbar(result.throwable?.message ?: "Failed to reject request")
+                false
+            }
         }
     }
 

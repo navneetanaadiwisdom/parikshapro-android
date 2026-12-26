@@ -19,7 +19,9 @@ import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.lockers.inputs.LockersInputField
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
+import com.parikshapro.library.ui.widgets.buttons.RequestActionButtonsWidget
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
 
@@ -39,7 +41,14 @@ fun OWLockerAllocationFormWidget(
     onViewRequests: (List<OWLockerRequestRM>) -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
-    onDelete: () -> Unit = {}
+    onDelete: () -> Unit = {},
+    showRequestActions: Boolean = false,
+    hideFooterActions: Boolean = false,
+    requestConfirmLabel: String = "Confirm",
+    isRemoveRequest: Boolean = false,
+    requestActionsEnabled: Boolean = true,
+    onRejectRequest: () -> Unit = {},
+    onConfirmRequest: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxWidth().padding(16.dp),
@@ -109,7 +118,19 @@ fun OWLockerAllocationFormWidget(
             )
         }
 
-        if (formState.value.isDeleteEnabled) {
+        if (!hideFooterActions && showRequestActions) {
+            RequestActionButtonsWidget(
+                confirmLabel = requestConfirmLabel,
+                confirmColor = if (isRemoveRequest) {
+                    TdResColors.StateErrorRed
+                } else {
+                    TdResColors.ParikshaProPurple
+                },
+                enabled = requestActionsEnabled,
+                onReject = onRejectRequest,
+                onConfirm = onConfirmRequest,
+            )
+        } else if (!hideFooterActions && formState.value.isDeleteEnabled) {
             DeleteButtonWidget(
                 submitLabel = "Delete",
                 isDeleteEnabled = formState.value.isDeleteEnabled,
@@ -122,7 +143,7 @@ fun OWLockerAllocationFormWidget(
                     }
                 }
             )
-        } else {
+        } else if (!hideFooterActions) {
             SubmitButtonWidget(
                 submitLabel = "Save",
                 isSubmitEnabled = formState.value.isEnabled,

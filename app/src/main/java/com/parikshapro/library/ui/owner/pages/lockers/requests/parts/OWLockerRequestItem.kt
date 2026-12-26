@@ -27,6 +27,9 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
+import com.parikshapro.library.ui.widgets.notifications.notificationStatusColor
+import com.parikshapro.library.ui.widgets.notifications.requestStatusLabel
 
 /**
  * Created by Niraj Agent on 18-09-2026
@@ -45,6 +48,7 @@ fun OWLockerRequestItem(
     val currentOfficeName = request.currentOfficeId?.let { offices[it]?.name }
     val requestedOfficeName = request.requestedOfficeId?.let { offices[it]?.name }
     val hasCurrentLockerInfo = request.currentLockerNumber != null || !currentOfficeName.isNullOrBlank()
+    val isDecided = isDecidedRequestStatus(request.status)
 
     Column(
         modifier = modifier
@@ -170,29 +174,35 @@ fun OWLockerRequestItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Waiting For Approval",
+                    text = if (isDecided) requestStatusLabel(request.status) else "Waiting For Approval",
                     style = TdResTextStyles.p2,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    color = if (isDecided) {
+                        notificationStatusColor(request.status)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    }
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
-                    TextButton(
-                        onClick = onReject,
-                        modifier = Modifier.height(TdResDimens.dp24),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Text(
-                            text = "Reject",
-                            style = TdResTextStyles.buttonSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                if (!isDecided) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
+                        TextButton(
+                            onClick = onReject,
+                            modifier = Modifier.height(TdResDimens.dp24),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text(
+                                text = "Reject",
+                                style = TdResTextStyles.buttonSmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                            )
+                        }
+
+                        MiniButtonWidget(
+                            label = if (isRemove) "Remove" else "Confirm",
+                            color = if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple,
+                            onClick = onApprove
                         )
                     }
-
-                    MiniButtonWidget(
-                        label = if (isRemove) "Remove" else "Confirm",
-                        color = if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple,
-                        onClick = onApprove
-                    )
                 }
             }
 
@@ -226,7 +236,7 @@ fun OWLockerRequestItem(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                             shape = RoundedCornerShape(12.dp)
                         )
-                        .clickable { onChangeLocker() }
+                        .then(if (isDecided) Modifier else Modifier.clickable { onChangeLocker() })
                         .padding(TdResDimens.dp12),
 
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -257,12 +267,14 @@ fun OWLockerRequestItem(
                             }
                         }
                     }
-                    IconButton(onClick = onChangeLocker, modifier = Modifier.size(TdResDimens.dp24)) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_if_edit_2),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
+                    if (!isDecided) {
+                        IconButton(onClick = onChangeLocker, modifier = Modifier.size(TdResDimens.dp24)) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_if_edit_2),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                        }
                     }
                 }
             }

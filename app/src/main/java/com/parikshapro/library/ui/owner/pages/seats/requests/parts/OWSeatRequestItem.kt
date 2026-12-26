@@ -27,6 +27,9 @@ import com.parikshapro.library.ui.resources.values.TdResTextStyles
 import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.buttons.MiniButtonWidget
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
+import com.parikshapro.library.ui.widgets.notifications.notificationStatusColor
+import com.parikshapro.library.ui.widgets.notifications.requestStatusLabel
 
 /**
  * Created by Niraj Agent on 28-08-2026
@@ -51,6 +54,7 @@ fun OWSeatRequestItem(
     val hasCurrentSeatInfo = request.currentSeatNumber != null ||
         !currentOfficeName.isNullOrBlank() ||
         currentShiftNames.isNotEmpty()
+    val isDecided = isDecidedRequestStatus(request.status)
 
     Column(
         modifier = modifier
@@ -178,25 +182,31 @@ fun OWSeatRequestItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Waiting For Approval",
+                    text = if (isDecided) requestStatusLabel(request.status) else "Waiting For Approval",
                     style = TdResTextStyles.p2,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    color = if (isDecided) {
+                        notificationStatusColor(request.status)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    }
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
-                    TextButton(
-                        onClick = onReject,
-                        modifier = Modifier.height(TdResDimens.dp24),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Text(text = "Reject", style = TdResTextStyles.buttonSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
+                if (!isDecided) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp8)) {
+                        TextButton(
+                            onClick = onReject,
+                            modifier = Modifier.height(TdResDimens.dp24),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text(text = "Reject", style = TdResTextStyles.buttonSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
+                        }
+
+                        MiniButtonWidget(
+                            label = if (isRemove) "Remove" else "Confirm",
+                            color = if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple,
+                            onClick = onApprove
+                        )
                     }
-                    
-                    MiniButtonWidget(
-                        label = if (isRemove) "Remove" else "Confirm",
-                        color = if (isRemove) TdResColors.StateErrorRed else TdResColors.ParikshaProPurple,
-                        onClick = onApprove
-                    )
                 }
             }
 
@@ -223,7 +233,7 @@ fun OWSeatRequestItem(
                         .fillMaxWidth()
                         .background(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(12.dp))
                         .border(width = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), shape = RoundedCornerShape(12.dp))
-                        .clickable { onChangeSeat() }
+                        .then(if (isDecided) Modifier else Modifier.clickable { onChangeSeat() })
                         .padding(TdResDimens.dp12),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -261,13 +271,13 @@ fun OWSeatRequestItem(
                             }
                         }
                     }
-//                    IconButton(onClick = onChangeSeat, modifier = Modifier.size(TdResDimens.dp24)) {
+                    if (!isDecided) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_if_edit_2),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
-//                    }
+                    }
                 }
             }
         }

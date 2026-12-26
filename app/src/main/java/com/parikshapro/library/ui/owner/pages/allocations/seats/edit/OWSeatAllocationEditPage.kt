@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.nav.NavDirectionsOwnerApp
 import com.parikshapro.library.types.branch.owner.OWSeatRequestRM
@@ -26,6 +27,7 @@ import com.parikshapro.library.ui.owner.pages.allocations.seats.edit.forms.OWSea
 import com.parikshapro.library.ui.owner.pages.seats.requests.list.OWSeatRequestsViewModel
 import com.parikshapro.library.ui.owner.pages.seats.requests.list.args.OWSeatRequestsArgsResultWatcher
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
@@ -69,6 +71,8 @@ fun OWSeatAllocationEditPage(
             navigateBack = { viewModel.navigateBack() },
             onSubmit = { viewModel.bFormSubmit() },
             onDelete = { viewModel.bFormDelete() },
+            onRejectRequest = { viewModel.onRejectRequest() },
+            onConfirmRequest = { viewModel.onConfirmRequest() },
             onAddShift = { viewModel.navigateToAddShift() },
             onViewRequests = { conflicts ->
                 Timber.d("#seatRequests OWSeatAllocationEditPage onViewRequests count: ${conflicts.size}")
@@ -110,6 +114,8 @@ fun OWSeatAllocationEditScreen(
     navigateBack: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onRejectRequest: () -> Unit = {},
+    onConfirmRequest: () -> Unit = {},
     onAddShift: () -> Unit = {},
     onViewRequests: (List<OWSeatRequestRM>) -> Unit = {},
     resetSeatSelections: () -> Unit = {},
@@ -151,7 +157,14 @@ fun OWSeatAllocationEditScreen(
                     onDelete = onDelete,
                     onViewRequests = onViewRequests,
                     onAddShift = onAddShift,
-                    resetSeatSelections = resetSeatSelections
+                    resetSeatSelections = resetSeatSelections,
+                    showRequestActions = uiState.allocationRequestId != null,
+                    hideFooterActions = uiState.allocationRequestId != null && isDecidedRequestStatus(uiState.seatRequest?.status),
+                    requestConfirmLabel = if (uiState.seatRequest?.requestType == DataConstants.SeatAllocationRequest.TYPE_REMOVE) "Remove" else "Confirm",
+                    isRemoveRequest = uiState.seatRequest?.requestType == DataConstants.SeatAllocationRequest.TYPE_REMOVE,
+                    requestActionsEnabled = !uiState.isInProgress,
+                    onRejectRequest = onRejectRequest,
+                    onConfirmRequest = onConfirmRequest,
                 )
             }
             item {

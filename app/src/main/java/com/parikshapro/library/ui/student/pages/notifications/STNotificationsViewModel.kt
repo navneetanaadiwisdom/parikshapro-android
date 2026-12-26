@@ -109,6 +109,18 @@ class STNotificationsViewModel @Inject constructor(
             DataConstants.Notification.TYPE_LOCKER_PAYMENT_REQUEST -> {
                 appNavigator.tryNavigateToInApp(NavDirectionsStudentApp.PendingLockerPayment.route)
             }
+            DataConstants.Notification.TYPE_REGISTRATION_PAYMENT_REQUEST -> {
+                val requestId = notification.sourceRequestId
+                if (!tenantId.isNullOrEmpty() && requestId != null) {
+                    appNavigator.tryNavigateToInApp(
+                        NavDirectionsStudentApp.PendingPaymentPayout.createRoute(
+                            tenantId = tenantId,
+                            paymentRequestId = requestId,
+                            kind = DataConstants.PaymentRequest.KIND_REGISTRATION
+                        )
+                    )
+                }
+            }
             DataConstants.Notification.TYPE_SEAT_BOOKING_REQUEST,
             DataConstants.Notification.TYPE_SEAT_CHANGE_REQUEST,
             DataConstants.Notification.TYPE_SEAT_REMOVE_REQUEST -> {

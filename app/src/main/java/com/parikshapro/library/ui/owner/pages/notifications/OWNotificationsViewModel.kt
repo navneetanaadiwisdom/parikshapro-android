@@ -127,6 +127,12 @@ class OWNotificationsViewModel @Inject constructor(
                 }
             }
 
+            DataConstants.Notification.TYPE_REGISTRATION_PAYMENT_REQUEST -> {
+                if (sourceId != null) {
+                    appNavigator.tryNavigateToInApp("${NavDirectionsOwnerApp.OWPaymentRequestDetail.route}$sourceId?kind=${DataConstants.PaymentRequest.KIND_REGISTRATION}")
+                }
+            }
+
             DataConstants.Notification.TYPE_JOIN_LIBRARY_REQUEST -> {
                 appNavigator.tryNavigateToInApp(NavDirectionsOwnerApp.StudentJoiningRequests.route)
             }

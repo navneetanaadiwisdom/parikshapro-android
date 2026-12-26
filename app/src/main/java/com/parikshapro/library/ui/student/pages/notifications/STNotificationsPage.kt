@@ -22,6 +22,7 @@ import com.parikshapro.library.types.branch.student.STNotificationRM
 import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.resources.values.TdResDimens
 import com.parikshapro.library.ui.resources.values.TdResTextStyles
+import com.parikshapro.library.ui.widgets.notifications.notificationStatusColor
 import androidx.activity.compose.BackHandler
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import de.palm.composestateevents.EventEffect
@@ -203,20 +204,42 @@ fun STNotificationItem(
                     style = TdResTextStyles.h5Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                if (!notification.message.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(TdResDimens.dp2))
+                    Text(
+                        text = notification.message,
+                        style = TdResTextStyles.p1,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                }
+                Spacer(modifier = Modifier.height(TdResDimens.dp2))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_if_calendar),
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(TdResDimens.dp14),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = notification.dateDisplay,
-                        style = TdResTextStyles.p1,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                    )
+                    Spacer(modifier = Modifier.width(TdResDimens.dp4))
+                    if (notification.statusDisplay.isNotBlank()) {
+                        Text(
+                            text = notification.statusDisplay,
+                            style = TdResTextStyles.p2,
+                            color = notificationStatusColor(notification.requestStatus)
+                        )
+                        Spacer(modifier = Modifier.width(TdResDimens.dp4))
+                        Text(
+                            text = "on ${notification.dateDisplay}",
+                            style = TdResTextStyles.p2,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    } else {
+                        Text(
+                            text = notification.dateDisplay,
+                            style = TdResTextStyles.p2,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    }
                 }
             }
         }

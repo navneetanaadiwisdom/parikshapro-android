@@ -23,7 +23,9 @@ import com.parikshapro.library.ui.sections.seats.inputs.ShiftWithSeatInputField
 import com.parikshapro.library.ui.sections.seats.inputs.ShiftsInputField
 import com.parikshapro.library.ui.owner.sections.students.inputs.OWStudentInputField
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.resources.values.TdResColors
 import com.parikshapro.library.ui.widgets.buttons.DeleteButtonWidget
+import com.parikshapro.library.ui.widgets.buttons.RequestActionButtonsWidget
 import com.parikshapro.library.ui.widgets.buttons.SubmitButtonWidget
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
 
@@ -45,7 +47,14 @@ fun OWSeatAllocationFormWidget(
     onAddShift: () -> Unit = {},
     onCancel: () -> Unit = {},
     onSubmit: () -> Unit = {},
-    onDelete: () -> Unit = {}
+    onDelete: () -> Unit = {},
+    showRequestActions: Boolean = false,
+    hideFooterActions: Boolean = false,
+    requestConfirmLabel: String = "Confirm",
+    isRemoveRequest: Boolean = false,
+    requestActionsEnabled: Boolean = true,
+    onRejectRequest: () -> Unit = {},
+    onConfirmRequest: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -149,7 +158,19 @@ fun OWSeatAllocationFormWidget(
             }
         }
 
-        if (formState.value.isDeleteEnabled) {
+        if (!hideFooterActions && showRequestActions) {
+            RequestActionButtonsWidget(
+                confirmLabel = requestConfirmLabel,
+                confirmColor = if (isRemoveRequest) {
+                    TdResColors.StateErrorRed
+                } else {
+                    TdResColors.ParikshaProPurple
+                },
+                enabled = requestActionsEnabled,
+                onReject = onRejectRequest,
+                onConfirm = onConfirmRequest,
+            )
+        } else if (!hideFooterActions && formState.value.isDeleteEnabled) {
             DeleteButtonWidget(
                 submitLabel = "Delete",
                 isDeleteEnabled = formState.value.isDeleteEnabled,
@@ -162,7 +183,7 @@ fun OWSeatAllocationFormWidget(
                     }
                 }
             )
-        } else {
+        } else if (!hideFooterActions) {
             SubmitButtonWidget(
                 submitLabel = "Save",
                 isSubmitEnabled = formState.value.isEnabled,

@@ -39,6 +39,15 @@ data class OWNotificationRM(
     val isRead: Boolean
         get() = isAdminRead == true
 
+    val statusDisplay: String
+        get() = when (requestStatus) {
+            DataConstants.Notification.STATUS_PENDING -> "Pending"
+            DataConstants.Notification.STATUS_APPROVED -> "Approved"
+            DataConstants.Notification.STATUS_REJECTED -> "Rejected"
+            DataConstants.Notification.STATUS_CANCELLED -> "Cancelled"
+            else -> requestStatus.orEmpty()
+        }
+
     val iconRes: Int
         get() = when (type) {
             DataConstants.Notification.TYPE_SEAT_PAYMENT_REQUEST,
@@ -49,6 +58,8 @@ data class OWNotificationRM(
 
             DataConstants.Notification.TYPE_LOCKER_PAYMENT_REQUEST,
             DataConstants.Notification.TYPE_LOCKER_BOOKING_REQUEST -> R.drawable.ic_if_lock
+
+            DataConstants.Notification.TYPE_REGISTRATION_PAYMENT_REQUEST -> R.drawable.ic_if_book_saved
 
             DataConstants.Notification.TYPE_LOCKER_CHANGE_REQUEST -> R.drawable.ic_if_repeat
             DataConstants.Notification.TYPE_LOCKER_REMOVE_REQUEST -> R.drawable.ic_if_trash_outlined

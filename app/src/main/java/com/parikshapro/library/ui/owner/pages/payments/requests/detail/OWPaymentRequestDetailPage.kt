@@ -28,6 +28,10 @@ import com.parikshapro.library.ui.sections.students.parts.StudentAvatarWidget
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
 import com.parikshapro.library.ui.widgets.images.FullScreenImageDialog
 import com.parikshapro.library.ui.widgets.inputs.TdDatePickerField
+import com.parikshapro.library.ui.widgets.inputs.TdOutlinedTextField
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
+import com.parikshapro.library.ui.widgets.notifications.notificationStatusColor
+import com.parikshapro.library.ui.widgets.notifications.requestStatusLabel
 import com.parikshapro.library.utils.UtilDate.readableDate
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -123,6 +127,7 @@ fun OWPaymentRequestDetailScreen(
             val isSeat = request.kind == "SEAT"
             val isSeatOrLocker = request.kind == DataConstants.PaymentRequest.KIND_SEAT
                     || request.kind == DataConstants.PaymentRequest.KIND_LOCKER
+            val isDecided = isDecidedRequestStatus(request.status)
             val paymentStatusPeriod = if (isSeatOrLocker) {
                 val from = uiState.validFrom.readableDate(SimpleDateFormat("d MMM", Locale.getDefault()))
                 val to = uiState.validTo.readableDate(SimpleDateFormat("d MMM", Locale.getDefault()))
@@ -234,7 +239,20 @@ fun OWPaymentRequestDetailScreen(
 
             // 3. Payment Status Card
             Column(verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)) {
-                Text("Payment Status", style = TdResTextStyles.p1SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Payment Status", style = TdResTextStyles.p1SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                    if (isDecided) {
+                        Text(
+                            text = requestStatusLabel(request.status),
+                            style = TdResTextStyles.p2,
+                            color = notificationStatusColor(request.status)
+                        )
+                    }
+                }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(TdResDimens.dp24),
@@ -306,49 +324,68 @@ fun OWPaymentRequestDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(TdResDimens.dp12)
                     ) {
-                        TdDatePickerField(
-                            modifier = Modifier.fillMaxWidth(),
-                            label = "Valid From",
-                            value = uiState.validFrom,
-                            onValueChange = onValidFromChange
-                        )
-                        TdDatePickerField(
-                            modifier = Modifier.fillMaxWidth(),
-                            label = "Valid Till",
-                            value = uiState.validTo,
-                            onValueChange = onValidToChange
-                        )
+                        if (isDecided) {
+                            TdOutlinedTextField(
+                                modifier = Modifier.fillMaxWidth(),
+                                label = "Valid From",
+                                value = uiState.validFrom.readableDate() ?: "-",
+                                enabled = false,
+                                disableTypingForClick = true
+                            )
+                            TdOutlinedTextField(
+                                modifier = Modifier.fillMaxWidth(),
+                                label = "Valid Till",
+                                value = uiState.validTo.readableDate() ?: "-",
+                                enabled = false,
+                                disableTypingForClick = true
+                            )
+                        } else {
+                            TdDatePickerField(
+                                modifier = Modifier.fillMaxWidth(),
+                                label = "Valid From",
+                                value = uiState.validFrom,
+                                onValueChange = onValidFromChange
+                            )
+                            TdDatePickerField(
+                                modifier = Modifier.fillMaxWidth(),
+                                label = "Valid Till",
+                                value = uiState.validTo,
+                                onValueChange = onValidToChange
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            if (!isDecided) {
+                Spacer(modifier = Modifier.weight(1f))
 
-            // 5. Actions
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
-            ) {
-                Button(
-                    onClick = onReject,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(TdResDimens.dp56),
-                    shape = RoundedCornerShape(TdResDimens.dp16),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                // 5. Actions
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(TdResDimens.dp16)
                 ) {
-                    Text("Reject", style = TdResTextStyles.button, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
-                }
+                    Button(
+                        onClick = onReject,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(TdResDimens.dp56),
+                        shape = RoundedCornerShape(TdResDimens.dp16),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                    ) {
+                        Text("Reject", style = TdResTextStyles.button, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+                    }
 
-                Button(
-                    onClick = onApprove,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(TdResDimens.dp56),
-                    shape = RoundedCornerShape(TdResDimens.dp16),
-                    colors = ButtonDefaults.buttonColors(containerColor = TdResColors.ParikshaProPurple)
-                ) {
-                    Text("Approve", style = TdResTextStyles.button, color = Color.White)
+                    Button(
+                        onClick = onApprove,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(TdResDimens.dp56),
+                        shape = RoundedCornerShape(TdResDimens.dp16),
+                        colors = ButtonDefaults.buttonColors(containerColor = TdResColors.ParikshaProPurple)
+                    ) {
+                        Text("Approve", style = TdResTextStyles.button, color = Color.White)
+                    }
                 }
             }
         }

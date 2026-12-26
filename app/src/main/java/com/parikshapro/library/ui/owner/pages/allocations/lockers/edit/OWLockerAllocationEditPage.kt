@@ -16,12 +16,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.parikshapro.library.data.DataConstants
 import com.parikshapro.library.types.branch.owner.OWLockerRequestRM
 import com.parikshapro.library.ui.nav.LocalNavigationState
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormState
 import com.parikshapro.library.ui.owner.pages.allocations.lockers.edit.forms.OWLockerAllocationFormWidget
 import com.parikshapro.library.ui.owner.pages.lockers.requests.args.OWLockerRequestsArgsResultWatcher
 import com.parikshapro.library.ui.theme.ParikshaProLibraryTheme
+import com.parikshapro.library.ui.widgets.notifications.isDecidedRequestStatus
 import de.palm.composestateevents.EventEffect
 import timber.log.Timber
 
@@ -61,6 +63,8 @@ fun OWLockerAllocationEditPage(
             navigateBack = { viewModel.navigateBack() },
             onSubmit = { viewModel.bFormSubmit() },
             onDelete = { viewModel.bFormDelete() },
+            onRejectRequest = { viewModel.onRejectRequest() },
+            onConfirmRequest = { viewModel.onConfirmRequest() },
             onOfficeChanged = { viewModel.loadStates() }, // Reload when office changes if needed
             onViewRequests = { requests ->
                 Timber.d("onViewRequests: $requests")
@@ -93,6 +97,8 @@ fun OWLockerAllocationEditScreen(
     navigateBack: () -> Unit = {},
     onSubmit: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onRejectRequest: () -> Unit = {},
+    onConfirmRequest: () -> Unit = {},
     onOfficeChanged: () -> Unit = {},
     onViewRequests: (List<OWLockerRequestRM>) -> Unit = {},
     resetLockerSelections: () -> Unit = {},
@@ -132,7 +138,14 @@ fun OWLockerAllocationEditScreen(
                     onCancel = navigateBack,
                     onDelete = onDelete,
                     onViewRequests = onViewRequests,
-                    resetLockerSelections = resetLockerSelections
+                    resetLockerSelections = resetLockerSelections,
+                    showRequestActions = uiState.allocationRequestId != null,
+                    hideFooterActions = uiState.allocationRequestId != null && isDecidedRequestStatus(uiState.lockerRequest?.status),
+                    requestConfirmLabel = if (uiState.lockerRequest?.requestType == DataConstants.LockerAllocationRequest.TYPE_REMOVE) "Remove" else "Confirm",
+                    isRemoveRequest = uiState.lockerRequest?.requestType == DataConstants.LockerAllocationRequest.TYPE_REMOVE,
+                    requestActionsEnabled = !uiState.isInProgress,
+                    onRejectRequest = onRejectRequest,
+                    onConfirmRequest = onConfirmRequest,
                 )
             }
             item {
